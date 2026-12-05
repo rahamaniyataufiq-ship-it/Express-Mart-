@@ -48,28 +48,28 @@ input,select,textarea{width:100%;padding:9px;border:1px solid #ccc;border-radius
 
 <script>
 var CATS = [
-  {n:"For You",i:"https://dummyjson.com"},
-  {n:"Mens",i:"https://dummyjson.com"},
-  {n:"Girls",i:"https://dummyjson.com"},
-  {n:"Cosmetic",i:"https://dummyjson.com"},
-  {n:"Lifestyle",i:"https://dummyjson.com"},
-  {n:"Home Appliance",i:"https://dummyjson.com"}
+  {n:"For You",i:"https://wikimedia.org"},
+  {n:"Mens",i:"https://wikimedia.org"},
+  {n:"Girls",i:"https://wikimedia.org"},
+  {n:"Cosmetic",i:"https://wikimedia.org"},
+  {n:"Lifestyle",i:"https://wikimedia.org"},
+  {n:"Home Appliance",i:"https://wikimedia.org"}
 ];
 
-var PRODS = JSON.parse(localStorage.getItem("em_p_final_ok")) || [
-  {id:"1",n:"Nike Air Jordan Lightweight Sneakers",c:"Mens",p:678,m:2999,col:["Red-Black","White"],siz:["6","7","8","9","10"],img:"https://dummyjson.com"},
-  {id:"2",n:"Mens Blue & Black Check Casual Shirt",c:"Mens",p:449,m:1599,col:["Blue-Black","Navy"],siz:["S","M","L","XL"],img:"https://dummyjson.com"},
-  {id:"3",n:"Womens Stylish Designer Party Dress",c:"Girls",p:549,m:1999,col:["Multi","Pink"],siz:["S","M","L","XL"],img:"https://dummyjson.com"},
-  {id:"4",n:"Girls Trendy Designer Handbag",c:"Girls",p:499,m:1799,col:["Blue","Black"],siz:["Medium"],img:"https://dummyjson.com"},
-  {id:"5",n:"Red Matte Lipstick & Makeup Kit",c:"Cosmetic",p:399,m:1299,col:["Red","Maroon"],siz:["Full Kit"],img:"https://dummyjson.com"},
-  {id:"6",n:"Luxury Long-Lasting Eau De Parfum",c:"Cosmetic",p:499,m:1499,col:["Classic"],siz:["100ml"],img:"https://dummyjson.com"},
-  {id:"7",n:"Brown Leather Chronograph Watch",c:"Lifestyle",p:499,m:2499,col:["Brown","Black"],siz:["Free Size"],img:"https://dummyjson.com"},
-  {id:"8",n:"750W Heavy Duty Kitchen Blender Mixer",c:"Home Appliance",p:1899,m:4599,col:["Silver-Black"],siz:["750W"],img:"https://dummyjson.com"}
+var PRODS = JSON.parse(localStorage.getItem("em_p_v9")) || [
+  {id:"1",n:"BRUTON Lightweight Sneakers for Men",c:"Mens",p:678,m:2999,col:["Black","Olive","Beige"],siz:["6","7","8","9","10"],img:"https://wikimedia.org"},
+  {id:"2",n:"Mens Slim Fit Casual Cotton Shirt",c:"Mens",p:449,m:1599,col:["Navy Blue","White","Black"],siz:["S","M","L","XL"],img:"https://wikimedia.org"},
+  {id:"3",n:"Womens Stylish Designer Party Kurti",c:"Girls",p:549,m:1999,col:["Pink","Sky Blue","Yellow"],siz:["S","M","L","XL"],img:"https://wikimedia.org"},
+  {id:"4",n:"Girls Trendy Designer Party Handbag",c:"Girls",p:499,m:1799,col:["Peach","Black","Cream"],siz:["Medium"],img:"https://wikimedia.org"},
+  {id:"5",n:"Matte Liquid Lipstick & Makeup Kit",c:"Cosmetic",p:399,m:1299,col:["Nude Shades","Red"],siz:["Full Kit"],img:"https://wikimedia.org"},
+  {id:"6",n:"Luxury Long-Lasting Eau De Parfum",c:"Cosmetic",p:499,m:1499,col:["Classic"],siz:["100ml"],img:"https://wikimedia.org"},
+  {id:"7",n:"Premium Chronograph Analog Watch",c:"Lifestyle",p:499,m:2499,col:["Black-Gold","Silver"],siz:["Free Size"],img:"https://wikimedia.org"},
+  {id:"8",n:"750W Heavy Duty Kitchen Mixer Grinder",c:"Home Appliance",p:1899,m:4599,col:["White-Blue","Black"],siz:["750W"],img:"https://wikimedia.org"}
 ];
 
-var CART = JSON.parse(localStorage.getItem("em_c_final_ok")) || [];
-var ORDERS = JSON.parse(localStorage.getItem("em_o_final_ok")) || [];
-var USER = JSON.parse(localStorage.getItem("em_u_final_ok")) || null;
+var CART = JSON.parse(localStorage.getItem("em_c_v9")) || [];
+var ORDERS = JSON.parse(localStorage.getItem("em_o_v9")) || [];
+var USER = JSON.parse(localStorage.getItem("em_u_v9")) || null;
 
 var TAB = "home";
 var CAT = "For You";
@@ -86,11 +86,11 @@ var EDIT_ID = null;
 var SLIP = null;
 
 function saveAll(){
-  localStorage.setItem("em_p_final_ok", JSON.stringify(PRODS));
-  localStorage.setItem("em_c_final_ok", JSON.stringify(CART));
-  localStorage.setItem("em_o_final_ok", JSON.stringify(ORDERS));
-  if(USER) localStorage.setItem("em_u_final_ok", JSON.stringify(USER));
-  else localStorage.removeItem("em_u_final_ok");
+  localStorage.setItem("em_p_v9", JSON.stringify(PRODS));
+  localStorage.setItem("em_c_v9", JSON.stringify(CART));
+  localStorage.setItem("em_o_v9", JSON.stringify(ORDERS));
+  if(USER) localStorage.setItem("em_u_v9", JSON.stringify(USER));
+  else localStorage.removeItem("em_u_v9");
 }
 
 function goTab(t){ TAB=t; draw(); }
@@ -124,7 +124,7 @@ function addCart(go){
 function doOtp(){
   if(OTP_STEP===1){
     var ph = document.getElementById("inpPh").value;
-    if(ph.length!==10) return alert("10 अंकों का सही मोबाइल नंबर डालें");
+    if(ph.length!==10) return alert("10 digit mobile number dalein");
     TEMP_PH = ph;
     TEMP_OTP = String(Math.floor(100000+Math.random()*900000));
     alert("Express Mart OTP: " + TEMP_OTP);
@@ -132,7 +132,7 @@ function doOtp(){
     draw();
   } else {
     var ot = document.getElementById("inpOtp").value;
-    if(ot!==TEMP_OTP && ot!=="123456") return alert("गलत OTP!");
+    if(ot!==TEMP_OTP && ot!=="123456") return alert("Galat OTP!");
     USER = {ph:"+91"+TEMP_PH};
     LOGIN_OPEN = false;
     OTP_STEP = 1;
@@ -160,7 +160,7 @@ function makeOrder(e){
   });
   CART = [];
   saveAll();
-  alert("बधाई हो! आपका ऑर्डर कन्फर्म हो गया है।");
+  alert("Order Confirm ho gaya hai!");
   TAB = "account";
   draw();
 }
@@ -168,7 +168,7 @@ function makeOrder(e){
 function checkPin(){
   var p = document.getElementById("aPin").value;
   if(p==="9278189704"){ ADMIN_OK=true; draw(); }
-  else alert("गलत पिन!");
+  else alert("Galat PIN!");
 }
 
 function saveAdminProd(e){
@@ -181,18 +181,3 @@ function saveAdminProd(e){
     m: Number(document.getElementById("apMrp").value),
     col: document.getElementById("apCol").value.split(","),
     siz: document.getElementById("apSiz").value.split(","),
-    img: document.getElementById("apImg").value || "https://dummyjson.com"
-  };
-  if(EDIT_ID){
-    for(var i=0;i<PRODS.length;i++){ if(PRODS[i].id===EDIT_ID) PRODS[i]=obj; }
-    EDIT_ID = null;
-    alert("प्रोडक्ट अपडेट हो गया!");
-  } else {
-    PRODS.unshift(obj);
-    alert("नया प्रोडक्ट स्टोर में लाइव हो गया!");
-  }
-  saveAll();
-  draw();
-}
-
-function delProd(id){
