@@ -5,26 +5,100 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Express Mart</title>
 <style>
-body{margin:0;font-family:Arial;background:#f1f3f6;padding-bottom:60px}
-header{background:#2874F0;color:#fff;padding:12px;display:flex;justify-content:space-between;align-items:center}
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{background:#f1f3f6;padding-bottom:65px}
+header{background:#2874F0;color:#fff;padding:12px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
 .cats{display:flex;gap:8px;overflow-x:auto;background:#fff;padding:10px;border-bottom:1px solid #ddd}
-.cats span{background:#eff6ff;color:#2874F0;padding:6px 12px;border-radius:15px;font-size:12px;font-weight:bold;white-space:nowrap}
+.cats button{background:#eff6ff;color:#2874F0;border:1px solid #bfdbfe;padding:6px 12px;border-radius:15px;font-size:12px;font-weight:bold;white-space:nowrap}
+.cats button.act{background:#2874F0;color:#fff}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px}
-.card{background:#fff;border-radius:8px;padding:10px;box-shadow:0 1px 4px rgba(0,0,0,0.1);text-align:center}
-.pic{height:90px;background:#dbeafe;border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:bold;color:#1e40af;margin-bottom:8px}
-.btn{display:block;background:#FFE500;color:#000;padding:8px;text-decoration:none;font-weight:bold;border-radius:5px;margin-top:6px;font-size:12px}
+.card{background:#fff;border-radius:8px;padding:8px;box-shadow:0 1px 4px rgba(0,0,0,0.1)}
+.card img{width:100%;height:125px;object-fit:cover;border-radius:6px;background:#e2e8f0}
+select,input{width:100%;padding:6px;margin-top:5px;border:1px solid #ccc;border-radius:4px;font-size:12px}
+.btn{display:block;width:100%;background:#FFE500;color:#000;border:none;padding:8px;font-weight:bold;border-radius:5px;margin-top:6px;font-size:12px}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #ddd;display:flex;justify-content:space-around;padding:10px}
+.nav button{background:none;border:none;font-weight:bold;font-size:13px;color:#2874F0}
+.box{background:#fff;margin:10px;padding:12px;border-radius:8px}
 </style>
 </head>
 <body>
 <header><b>Express <span style="color:#FFE500">Mart</span></b><a href="tel:9278189704" style="color:#fff;text-decoration:none;font-size:12px">9278189704</a></header>
-<div class="cats"><span>Mens Wear</span><span>Women's Wear</span><span>Shoe</span><span>Slippers</span><span>Sunglasses</span><span>Cosmetic</span><span>Bag</span><span>Lifestyle</span><span>Kitchen</span></div>
-<div class="grid">
-  <div class="card"><div class="pic">MENS WEAR</div><b>Cotton Shirt</b><br>₹449<a href="https://wa.me: Mens Shirt" class="btn">Buy Now (COD)</a></div>
-  <div class="card"><div class="pic">WOMEN'S WEAR</div><b>Floral Kurti</b><br>₹549<a href="https://wa.me: Women Kurti" class="btn">Buy Now (COD)</a></div>
-  <div class="card"><div class="pic">SHOE & SLIPPERS</div><b>Running Shoe</b><br>₹678<a href="https://wa.me: Running Shoe" class="btn">Buy Now (COD)</a></div>
-  <div class="card"><div class="pic">COSMETIC & BAG</div><b>Makeup Kit</b><br>₹399<a href="https://wa.me: Makeup Kit" class="btn">Buy Now (COD)</a></div>
-  <div class="card"><div class="pic">SUNGLASSES</div><b>Polarized Glass</b><br>₹299<a href="https://wa.me: Sunglasses" class="btn">Buy Now (COD)</a></div>
-  <div class="card"><div class="pic">KITCHEN</div><b>Mixer Grinder</b><br>₹1899<a href="https://wa.me: Mixer Grinder" class="btn">Buy Now (COD)</a></div>
-</div>
+<div id="cats" class="cats"></div>
+<div id="main"></div>
+<div class="nav"><button onclick="showHome()">Home Store</button><button onclick="showAdmin()">Manage Panel</button></div>
+
+<script>
+var CAT_LIST=["All","Mens Wear","Women's Wear","Shoe","Slippers","Sunglasses","Cosmetic","Bag","Lifestyle","Kitchen"];
+var DATA=JSON.parse(localStorage.getItem("em_store_v1"))||[
+  {n:"Cotton Formal Shirt",c:"Mens Wear",p:449,col:"Navy,White,Black",siz:"S,M,L,XL",img:"https://pexels.com"},
+  {n:"Floral Anarkali Kurti",c:"Women's Wear",p:549,col:"Pink,Yellow,Blue",siz:"S,M,L,XL",img:"https://pexels.com"},
+  {n:"Running Sports Shoe",c:"Shoe",p:678,col:"Black,White,Red",siz:"6,7,8,9,10",img:"https://pexels.com"},
+  {n:"Daily Comfort Slippers",c:"Slippers",p:249,col:"Black,Brown,Blue",siz:"6,7,8,9",img:"https://pexels.com"},
+  {n:"Polarized Sunglasses",c:"Sunglasses",p:299,col:"Black,Golden",siz:"Free Size",img:"https://pexels.com"},
+  {n:"Bridal Makeup Kit",c:"Cosmetic",p:399,col:"Nude,Red Shades",siz:"Full Kit",img:"https://pexels.com"},
+  {n:"Designer Party Handbag",c:"Bag",p:499,col:"Peach,Black,Cream",siz:"Medium",img:"https://pexels.com"},
+  {n:"Chronograph Analog Watch",c:"Lifestyle",p:499,col:"Black-Gold,Silver",siz:"Standard",img:"https://pexels.com"},
+  {n:"750W Kitchen Mixer",c:"Kitchen",p:1899,col:"White-Blue,Black",siz:"750W",img:"https://pexels.com"}
+];
+var CUR="All";
+
+function showHome(){
+  var ch="";
+  for(var i=0;i<CAT_LIST.length;i++){
+    var a=CUR===CAT_LIST[i]?"act":"";
+    ch+="<button class='"+a+"' onclick='CUR=\""+CAT_LIST[i]+"\";showHome()'>"+CAT_LIST[i]+"</button>";
+  }
+  document.getElementById("cats").innerHTML=ch;
+  var gh="<div class='grid'>";
+  for(var j=0;j<DATA.length;j++){
+    var it=DATA[j];
+    if(CUR!=="All"&&it.c!==CUR)continue;
+    var cols=it.col.split(","),sizs=it.siz.split(",");
+    gh+="<div class='card'><img src='"+it.img+"'><div style='font-size:10px;color:#2874F0;font-weight:bold;margin-top:4px'>"+it.c+"</div><b style='font-size:13px'>"+it.n+"</b><div style='font-weight:900;margin-top:2px'>Rs."+it.p+"</div>";
+    gh+="<select id='c"+j+"'>"+cols.map(function(x){return "<option>Color: "+x.trim()+"</option>";}).join("")+"</select>";
+    gh+="<select id='s"+j+"'>"+sizs.map(function(x){return "<option>Size: "+x.trim()+"</option>";}).join("")+"</select>";
+    gh+="<button class='btn' onclick='buy("+j+")'>Order Now (COD)</button></div>";
+  }
+  gh+="</div>";
+  document.getElementById("main").innerHTML=gh;
+}
+
+function buy(idx){
+  var it=DATA[idx];
+  var c=document.getElementById("c"+idx).value;
+  var s=document.getElementById("s"+idx).value;
+  var msg="New Order Express Mart:%0AProduct: "+it.n+"%0APrice: Rs."+it.p+"%0A"+c+"%0A"+s;
+  window.open("https://wa.me"+msg,"_blank");
+}
+
+function showAdmin(){
+  var pin=prompt("Enter Manage PIN (9278189704):");
+  if(pin!=="9278189704")return alert("Galat PIN!");
+  var ah="<div class='box'><h3>Add New Product</h3><input id='an' placeholder='Product Name'><select id='ac'>"+CAT_LIST.slice(1).map(function(x){return "<option>"+x+"</option>";}).join("")+"</select><input id='ap' type='number' placeholder='Price'><input id='acol' placeholder='Colors (Black,Red)'><input id='asiz' placeholder='Sizes (S,M,L)'><input id='aimg' placeholder='Photo URL'><button class='btn' onclick='addP()'>Publish Live</button></div>";
+  ah+="<div class='box'><h3>Manage Catalog ("+DATA.length+")</h3>";
+  for(var i=0;i<DATA.length;i++){
+    ah+="<div style='display:flex;justify-content:space-between;border-bottom:1px solid #eee;padding:6px 0;font-size:12px'><span><b>"+DATA[i].n+"</b> ("+DATA[i].c+") - Rs."+DATA[i].p+"</span><button onclick='delP("+i+")' style='color:red;border:none;background:none;font-weight:bold'>Delete</button></div>";
+  }
+  ah+="</div>";
+  document.getElementById("main").innerHTML=ah;
+}
+
+function addP(){
+  var n=document.getElementById("an").value,p=document.getElementById("ap").value;
+  if(!n||!p)return alert("Name aur Price dalein");
+  DATA.unshift({n:n,c:document.getElementById("ac").value,p:p,col:document.getElementById("acol").value||"Standard",siz:document.getElementById("asiz").value||"Free Size",img:document.getElementById("aimg").value||"https://pexels.com"});
+  localStorage.setItem("em_store_v1",JSON.stringify(DATA));
+  alert("Product Live Ho Gaya!");
+  showHome();
+}
+
+function delP(i){
+  DATA.splice(i,1);
+  localStorage.setItem("em_store_v1",JSON.stringify(DATA));
+  showAdmin();
+}
+
+showHome();
+</script>
 </body>
 </html>
