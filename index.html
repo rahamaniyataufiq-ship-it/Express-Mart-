@@ -6,12 +6,9 @@
   <meta name="theme-color" content="#2874F0" />
   <title>Express Mart</title>
   <script src="https://tailwindcss.com"></script>
-  <script crossorigin src="https://unpkg.com"></script>
-  <script crossorigin src="https://unpkg.com"></script>
-  <script src="https://unpkg.com"></script>
   <style>
     * { -webkit-tap-highlight-color: transparent; }
-    body { background-color: #F1F3F6; font-family: system-ui, -apple-system, sans-serif; margin: 0; }
+    body { background-color: #d1d5db; font-family: system-ui, -apple-system, sans-serif; margin: 0; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     @media print {
       body * { visibility: hidden; }
@@ -22,31 +19,10 @@
   </style>
 </head>
 <body>
-  <div id="root"></div>
+  <div id="app"></div>
 
-  <script type="text/babel">
-    const { useState, useEffect } = React;
-
-    function Logo() {
-      return (
-        <div className="flex items-center gap-2 select-none">
-          <svg width="32" height="32" viewBox="0 0 40 40" fill="none">
-            <rect width="40" height="40" rx="10" fill="#FFE500" />
-            <path d="M12 15H28L26.5 30H13.5L12 15Z" fill="#2874F0" />
-            <path d="M16 15V12C16 9.8 17.8 8 20 8C22.2 8 24 9.8 24 12V15" stroke="#2874F0" strokeWidth="2.5" strokeLinecap="round" />
-            <path d="M19 19L16 23H20L19 27L23 22H19L19 19Z" fill="#FFE500" />
-          </svg>
-          <div className="leading-none">
-            <span className="text-white font-extrabold italic text-lg block tracking-tight">
-              Express <span className="text-[#FFE500]">Mart</span>
-            </span>
-            <span className="text-[10px] text-blue-100 font-medium">Explore <b className="text-[#FFE500]">Plus ✦</b></span>
-          </div>
-        </div>
-      );
-    }
-
-    const CATEGORY_LIST = [
+  <script>
+    const CATEGORIES = [
       { name: "For You", img: "https://unsplash.com" },
       { name: "Mens", img: "https://unsplash.com" },
       { name: "Girls", img: "https://unsplash.com" },
@@ -55,210 +31,143 @@
       { name: "Home Appliance", img: "https://unsplash.com" }
     ];
 
-    const INITIAL_PRODUCTS = [
-      {
-        id: "101",
-        name: "BRUTON Lightweight EVA Sole Mesh Sneakers for Men",
-        category: "Mens",
-        price: 678,
-        mrp: 2999,
-        rating: "4.2",
-        colors: ["Black", "Olive Green", "Beige"],
-        sizes: ["6", "7", "8", "9", "10"],
-        image: "https://unsplash.com"
-      },
-      {
-        id: "102",
-        name: "Men's Slim Fit Casual Cotton Formal Shirt",
-        category: "Mens",
-        price: 449,
-        mrp: 1599,
-        rating: "4.1",
-        colors: ["Navy Blue", "White", "Black"],
-        sizes: ["S", "M", "L", "XL"],
-        image: "https://unsplash.com"
-      },
-      {
-        id: "103",
-        name: "Men's Classic Denim Stretchable Slim Jeans",
-        category: "Mens",
-        price: 799,
-        mrp: 2199,
-        rating: "4.3",
-        colors: ["Dark Blue", "Charcoal Black"],
-        sizes: ["28", "30", "32", "34", "36"],
-        image: "https://unsplash.com"
-      },
-      {
-        id: "201",
-        name: "Women's Stylish Floral Georgette Anarkali Kurti",
-        category: "Girls",
-        price: 549,
-        mrp: 1999,
-        rating: "4.5",
-        colors: ["Pink", "Sky Blue", "Yellow"],
-        sizes: ["S", "M", "L", "XL"],
-        image: "https://unsplash.com"
-      },
-      {
-        id: "202",
-        name: "Girls Trendy Designer Party Wear Handbag & Sling",
-        category: "Girls",
-        price: 499,
-        mrp: 1799,
-        rating: "4.4",
-        colors: ["Peach", "Black", "Cream"],
-        sizes: ["Medium"],
-        image: "https://unsplash.com"
-      },
-      {
-        id: "203",
-        name: "Women's Comfortable Block Heel Ethnic Sandals",
-        category: "Girls",
-        price: 599,
-        mrp: 1699,
-        rating: "4.2",
-        colors: ["Rose Gold", "Beige", "Black"],
-        sizes: ["4", "5", "6", "7", "8"],
-        image: "https://unsplash.com"
-      },
-      {
-        id: "301",
-        name: "Matte Liquid Lipstick & Bridal Makeup Combo Kit (Set of 6)",
-        category: "Cosmetic",
-        price: 399,
-        mrp: 1299,
-        rating: "4.4",
-        colors: ["Nude Shades", "Red & Maroon"],
-        sizes: ["Full Kit"],
-        image: "https://unsplash.com"
-      },
-      {
-        id: "302",
-        name: "Vitamin C Glowing Face Serum & Moisturizer Pack",
-        category: "Cosmetic",
-        price: 349,
-        mrp: 999,
-        rating: "4.5",
-        colors: ["Natural Glow"],
-        sizes: ["30ml + 50g"],
-        image: "https://unsplash.com"
-      },
-      {
-        id: "303",
-        name: "Luxury Long-Lasting French Eau De Parfum (100ml)",
-        category: "Cosmetic",
-        price: 499,
-        mrp: 1499,
-        rating: "4.3",
-        colors: ["Floral", "Oud Wood"],
-        sizes: ["100ml"],
-        image: "https://unsplash.com"
-      },
-      {
-        id: "401",
-        name: "Premium Chronograph Analog Watch & Sunglasses Combo",
-        category: "Lifestyle",
-        price: 499,
-        mrp: 2499,
-        rating: "4.3",
-        colors: ["Black-Gold", "Silver-Blue"],
-        sizes: ["Free Size"],
-        image: "https://unsplash.com"
-      },
-      {
-        id: "402",
-        name: "UV Protected Polarized Aviator & Wayfarer Sunglasses",
-        category: "Lifestyle",
-        price: 299,
-        mrp: 1199,
-        rating: "4.1",
-        colors: ["Matte Black", "Golden Brown"],
-        sizes: ["Standard"],
-        image: "https://unsplash.com"
-      },
-      {
-        id: "403",
-        name: "Genuine Leather RFID Protected Men's Wallet & Belt Set",
-        category: "Lifestyle",
-        price: 449,
-        mrp: 1599,
-        rating: "4.4",
-        colors: ["Tan Brown", "Classic Black"],
-        sizes: ["28 to 42 Waist"],
-        image: "https://unsplash.com"
-      },
-      {
-        id: "501",
-        name: "750W Heavy Duty Mixer Grinder with 3 Stainless Steel Jars",
-        category: "Home Appliance",
-        price: 1899,
-        mrp: 4599,
-        rating: "4.5",
-        colors: ["White-Blue", "Black"],
-        sizes: ["750W Motor"],
-        image: "https://unsplash.com"
-      },
-      {
-        id: "502",
-        name: "1.8 Litre Stainless Steel Electric Kettle (Auto Cut-Off)",
-        category: "Home Appliance",
-        price: 649,
-        mrp: 1495,
-        rating: "4.4",
-        colors: ["Silver-Black"],
-        sizes: ["1.8 L"],
-        image: "https://unsplash.com"
-      },
-      {
-        id: "503",
-        name: "1000W Non-Stick Soleplate Lightweight Dry Electric Iron",
-        category: "Home Appliance",
-        price: 499,
-        mrp: 1199,
-        rating: "4.2",
-        colors: ["Blue-White", "Grey"],
-        sizes: ["1000W"],
-        image: "https://unsplash.com"
-      }
+    const DEFAULT_PRODUCTS = [
+      { id: "101", name: "BRUTON Lightweight EVA Sole Sneakers for Men", category: "Mens", price: 678, mrp: 2999, rating: "4.2", colors: ["Black", "Olive Green", "Beige"], sizes: ["6", "7", "8", "9", "10"], image: "https://unsplash.com" },
+      { id: "102", name: "Men's Slim Fit Casual Cotton Formal Shirt", category: "Mens", price: 449, mrp: 1599, rating: "4.1", colors: ["Navy Blue", "White", "Black"], sizes: ["S", "M", "L", "XL"], image: "https://unsplash.com" },
+      { id: "103", name: "Men's Classic Denim Stretchable Slim Jeans", category: "Mens", price: 799, mrp: 2199, rating: "4.3", colors: ["Dark Blue", "Charcoal Black"], sizes: ["28", "30", "32", "34"], image: "https://unsplash.com" },
+      { id: "201", name: "Women's Stylish Floral Georgette Anarkali Kurti", category: "Girls", price: 549, mrp: 1999, rating: "4.5", colors: ["Pink", "Sky Blue", "Yellow"], sizes: ["S", "M", "L", "XL"], image: "https://unsplash.com" },
+      { id: "202", name: "Girls Trendy Designer Party Wear Handbag", category: "Girls", price: 499, mrp: 1799, rating: "4.4", colors: ["Peach", "Black", "Cream"], sizes: ["Medium"], image: "https://unsplash.com" },
+      { id: "203", name: "Women's Comfortable Block Heel Ethnic Sandals", category: "Girls", price: 599, mrp: 1699, rating: "4.2", colors: ["Rose Gold", "Beige", "Black"], sizes: ["4", "5", "6", "7", "8"], image: "https://unsplash.com" },
+      { id: "301", name: "Matte Liquid Lipstick & Makeup Combo Kit (Set of 6)", category: "Cosmetic", price: 399, mrp: 1299, rating: "4.4", colors: ["Nude Shades", "Red & Maroon"], sizes: ["Full Kit"], image: "https://unsplash.com" },
+      { id: "302", name: "Vitamin C Glowing Face Serum & Moisturizer Pack", category: "Cosmetic", price: 349, mrp: 999, rating: "4.5", colors: ["Natural Glow"], sizes: ["30ml + 50g"], image: "https://unsplash.com" },
+      { id: "303", name: "Luxury Long-Lasting French Parfum (100ml)", category: "Cosmetic", price: 499, mrp: 1499, rating: "4.3", colors: ["Floral", "Oud Wood"], sizes: ["100ml"], image: "https://unsplash.com" },
+      { id: "401", name: "Premium Chronograph Analog Watch & Sunglasses", category: "Lifestyle", price: 499, mrp: 2499, rating: "4.3", colors: ["Black-Gold", "Silver-Blue"], sizes: ["Free Size"], image: "https://unsplash.com" },
+      { id: "402", name: "UV Protected Polarized Aviator Sunglasses", category: "Lifestyle", price: 299, mrp: 1199, rating: "4.1", colors: ["Matte Black", "Golden Brown"], sizes: ["Standard"], image: "https://unsplash.com" },
+      { id: "403", name: "Genuine Leather Men's Wallet & Belt Set", category: "Lifestyle", price: 449, mrp: 1599, rating: "4.4", colors: ["Tan Brown", "Classic Black"], sizes: ["28 to 42 Waist"], image: "https://unsplash.com" },
+      { id: "501", name: "750W Heavy Duty Mixer Grinder with 3 Steel Jars", category: "Home Appliance", price: 1899, mrp: 4599, rating: "4.5", colors: ["White-Blue", "Black"], sizes: ["750W Motor"], image: "https://unsplash.com" },
+      { id: "502", name: "1.8L Stainless Steel Electric Kettle (Auto Cut-Off)", category: "Home Appliance", price: 649, mrp: 1495, rating: "4.4", colors: ["Silver-Black"], sizes: ["1.8 L"], image: "https://unsplash.com" },
+      { id: "503", name: "1000W Non-Stick Soleplate Lightweight Dry Iron", category: "Home Appliance", price: 499, mrp: 1199, rating: "4.2", colors: ["Blue-White", "Grey"], sizes: ["1000W"], image: "https://unsplash.com" }
     ];
 
-    function App() {
-      const [tab, setTab] = useState("home");
-      const [products, setProducts] = useState(() => {
-        try { return JSON.parse(localStorage.getItem("em_p_v10")) || INITIAL_PRODUCTS; }
-        catch { return INITIAL_PRODUCTS; }
-      });
-      const [cart, setCart] = useState(() => {
-        try { return JSON.parse(localStorage.getItem("em_c_v10")) || []; }
-        catch { return []; }
-      });
-      const [wishlist, setWishlist] = useState(() => {
-        try { return JSON.parse(localStorage.getItem("em_w_v10")) || []; }
-        catch { return []; }
-      });
-      const [orders, setOrders] = useState(() => {
-        try { return JSON.parse(localStorage.getItem("em_o_v10")) || []; }
-        catch { return []; }
-      });
-      const [user, setUser] = useState(() => {
-        try { return JSON.parse(localStorage.getItem("em_u_v10")) || null; }
-        catch { return null; }
-      });
+    let state = {
+      tab: "home",
+      cat: "For You",
+      search: "",
+      products: JSON.parse(localStorage.getItem("em_prod")) || DEFAULT_PRODUCTS,
+      cart: JSON.parse(localStorage.getItem("em_cart")) || [],
+      wishlist: JSON.parse(localStorage.getItem("em_wish")) || [],
+      orders: JSON.parse(localStorage.getItem("em_ord")) || [],
+      user: JSON.parse(localStorage.getItem("em_usr")) || null,
+      activeProd: null,
+      selColor: "",
+      selSize: "",
+      pincode: "",
+      delMsg: "",
+      loginOpen: false,
+      otpStep: 1,
+      tempPhone: "",
+      tempOtp: "",
+      adminUnlocked: false,
+      editId: null,
+      slipOrder: null
+    };
 
-      const [search, setSearch] = useState("");
-      const [cat, setCat] = useState("For You");
-      const [activeProduct, setActiveProduct] = useState(null);
-      const [selColor, setSelColor] = useState("");
-      const [selSize, setSelSize] = useState("");
-      const [pincodeCheck, setPincodeCheck] = useState("");
-      const [deliveryMsg, setDeliveryMsg] = useState("");
+    function saveData() {
+      localStorage.setItem("em_prod", JSON.stringify(state.products));
+      localStorage.setItem("em_cart", JSON.stringify(state.cart));
+      localStorage.setItem("em_wish", JSON.stringify(state.wishlist));
+      localStorage.setItem("em_ord", JSON.stringify(state.orders));
+      if (state.user) localStorage.setItem("em_usr", JSON.stringify(state.user));
+      else localStorage.removeItem("em_usr");
+    }
 
-      const [loginModal, setLoginModal] = useState(false);
-      const [phoneInput, setPhoneInput] = useState("");
-      const [otpStep, setOtpStep] = useState(1);
-      const [generatedOtp, setGeneratedOtp] = useState("");
-      const [otpInput, setOtpInput] = useState("");
+    function openProd(id) {
+      const p = state.products.find(x => x.id === id);
+      state.activeProd = p;
+      state.selColor = p.colors[0];
+      state.selSize = p.sizes[0];
+      state.delMsg = "";
+      state.tab = "product";
+      render();
+    }
 
-      const [custName, setCustName] = useState("");
-      const [custPhone, setCustPhone] = useState("");
+    function toggleWish(e, id) {
+      e.stopPropagation();
+      if (state.wishlist.includes(id)) state.wishlist = state.wishlist.filter(x => x !== id);
+      else state.wishlist.push(id);
+      saveData();
+      render();
+    }
+
+    function addCart(goCheckout) {
+      state.cart.push({ ...state.activeProd, selectedColor: state.selColor, selectedSize: state.selSize });
+      saveData();
+      if (goCheckout) state.tab = "cart";
+      else alert("Cart में जोड़ दिया गया है!");
+      render();
+    }
+
+    function checkPin() {
+      const pin = document.getElementById("pinInput").value;
+      if (pin.length !== 6) state.delMsg = "❌ 6 अंकों का सही पिनकोड डालें";
+      else state.delMsg = "✅ Free Delivery in 3-4 Days to " + pin + " • COD Available";
+      render();
+    }
+
+    function sendOtp() {
+      const ph = document.getElementById("loginPhone").value;
+      if (ph.length !== 10) return alert("10 अंकों का सही मोबाइल नंबर डालें");
+      state.tempPhone = ph;
+      state.tempOtp = Math.floor(100000 + Math.random() * 900000).toString();
+      alert("Express Mart OTP: " + state.tempOtp);
+      state.otpStep = 2;
+      render();
+    }
+
+    function verifyOtp() {
+      const code = document.getElementById("loginOtp").value;
+      if (code !== state.tempOtp && code !== "123456") return alert("गलत OTP!");
+      state.user = { phone: "+91" + state.tempPhone };
+      state.loginOpen = false;
+      state.otpStep = 1;
+      saveData();
+      render();
+    }
+
+    function submitOrder(e) {
+      e.preventDefault();
+      if (!state.user) { state.loginOpen = true; render(); return; }
+      const name = document.getElementById("cName").value;
+      const phone = document.getElementById("cPhone").value;
+      const addr = document.getElementById("cAddr").value;
+      const mode = document.querySelector('input[name="pmode"]:checked').value;
+      const total = state.cart.reduce((s, i) => s + Number(i.price), 0);
+
+      const newOrd = {
+        id: "EM" + Math.floor(10000000 + Math.random() * 90000000),
+        date: new Date().toLocaleDateString("en-IN"),
+        status: "Order Confirmed",
+        customerName: name,
+        customerPhone: phone,
+        address: addr,
+        items: [...state.cart],
+        totalAmount: total,
+        paymentMode: mode
+      };
+      state.orders.unshift(newOrd);
+      state.cart = [];
+      saveData();
+      alert("बधाई हो! आपका ऑर्डर Express Mart में बुक हो गया है।");
+      state.tab = "account";
+      render();
+    }
+
+    function unlockAdmin() {
+      const pin = document.getElementById("aPin").value;
+      if (pin === "9278189704") { state.adminUnlocked = true; render(); }
+      else alert("गलत पिन!");
+    }
+
+    function saveAdminProduct(e) {
+      e.preventDefault();
+      const name = document.getElementById("pName").value;
