@@ -28,7 +28,6 @@
   <script type="text/babel">
     const { useState, useEffect } = React;
 
-    // Express Mart Original Logo
     function Logo() {
       return (
         <div className="flex items-center gap-2 select-none">
@@ -48,7 +47,6 @@
       );
     }
 
-    // Flipkart Style Visual Categories with Photos
     const CATEGORY_LIST = [
       { name: "For You", img: "https://unsplash.com" },
       { name: "Mens", img: "https://unsplash.com" },
@@ -58,9 +56,7 @@
       { name: "Home Appliance", img: "https://unsplash.com" }
     ];
 
-    // 15 Ready-to-Sell Products across all 5 Categories
     const INITIAL_PRODUCTS = [
-      // MENS
       {
         id: "101",
         name: "BRUTON Lightweight EVA Sole Mesh Sneakers for Men",
@@ -94,8 +90,6 @@
         sizes: ["28", "30", "32", "34", "36"],
         image: "https://unsplash.com"
       },
-
-      // GIRLS
       {
         id: "201",
         name: "Women's Stylish Floral Georgette Anarkali Kurti",
@@ -129,8 +123,6 @@
         sizes: ["4", "5", "6", "7", "8"],
         image: "https://unsplash.com"
       },
-
-      // COSMETIC
       {
         id: "301",
         name: "Matte Liquid Lipstick & Bridal Makeup Combo Kit (Set of 6)",
@@ -164,8 +156,6 @@
         sizes: ["100ml"],
         image: "https://unsplash.com"
       },
-
-      // LIFESTYLE
       {
         id: "401",
         name: "Premium Chronograph Analog Watch & Sunglasses Combo",
@@ -199,8 +189,6 @@
         sizes: ["28 to 42 Waist"],
         image: "https://unsplash.com"
       },
-
-      // HOME APPLIANCE
       {
         id: "501",
         name: "750W Heavy Duty Mixer Grinder with 3 Stainless Steel Jars",
@@ -252,14 +240,18 @@
       const [pincodeCheck, setPincodeCheck] = useState("");
       const [deliveryMsg, setDeliveryMsg] = useState("");
 
-      // OTP Login
       const [loginModal, setLoginModal] = useState(false);
       const [phoneInput, setPhoneInput] = useState("");
       const [otpStep, setOtpStep] = useState(1);
       const [generatedOtp, setGeneratedOtp] = useState("");
       const [otpInput, setOtpInput] = useState("");
 
-      // Checkout
       const [custName, setCustName] = useState("");
       const [custPhone, setCustPhone] = useState("");
       const [custAddr, setCustAddr] = useState("");
+      const [payMode, setPayMode] = useState("COD");
+
+      const [printSlipOrder, setPrintSlipOrder] = useState(null);
+
+      const [adminUnlocked, setAdminUnlocked] = useState(false);
+      const [adminPin, setAdminPin] = useState("");
