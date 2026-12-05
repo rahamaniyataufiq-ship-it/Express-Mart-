@@ -46,40 +46,43 @@ input,select,textarea{width:100%;padding:9px;border:1px solid #ccc;border-radius
 <body>
 <div id="root"></div>
 <script>
+function pic(bg,ico,txt){
+  return "data:image/svg+xml;utf8,<svg xmlns='http://w3.org' width='300' height='300'><rect width='300' height='300' fill='"+bg+"'/><text x='150' y='155' font-size='95' text-anchor='middle'>"+ico+"</text><text x='150' y='245' font-size='22' font-family='Arial' font-weight='bold' fill='%23222' text-anchor='middle'>"+txt+"</text></svg>";
+}
 var CATS=[
-  {n:"For You",i:"https://picsum.photos"},
-  {n:"Mens Wear",i:"https://picsum.photos"},
-  {n:"Women's Wear",i:"https://picsum.photos"},
-  {n:"Shoe",i:"https://picsum.photos"},
-  {n:"Slippers",i:"https://picsum.photos"},
-  {n:"Sunglasses",i:"https://picsum.photos"},
-  {n:"Cosmetic",i:"https://picsum.photos"},
-  {n:"Bag",i:"https://picsum.photos"},
-  {n:"Lifestyle",i:"https://picsum.photos"},
-  {n:"Kitchen",i:"https://picsum.photos"}
+  {n:"For You",i:pic("%23dbeafe","🛍️","All Deals")},
+  {n:"Mens Wear",i:pic("%23e0e7ff","👕","Mens")},
+  {n:"Women's Wear",i:pic("%23fce7f3","👗","Womens")},
+  {n:"Shoe",i:pic("%23fef3c7","👟","Shoe")},
+  {n:"Slippers",i:pic("%23dcfce7","🩴","Slippers")},
+  {n:"Sunglasses",i:pic("%23f3e8ff","🕶️","Glasses")},
+  {n:"Cosmetic",i:pic("%23ffe4e6","💄","Cosmetic")},
+  {n:"Bag",i:pic("%23ffedd5","👜","Bags")},
+  {n:"Lifestyle",i:pic("%23e0f2fe","⌚","Lifestyle")},
+  {n:"Kitchen",i:pic("%23fef9c3","🔌","Kitchen")}
 ];
-var PRODS=JSON.parse(localStorage.getItem("em_p_all10"))||[
-  {id:"1",n:"Mens Slim Fit Cotton Shirt",c:"Mens Wear",p:449,m:1599,col:["Navy","White","Black"],siz:["S","M","L","XL"],img:"https://picsum.photos"},
-  {id:"2",n:"Womens Stylish Floral Kurti",c:"Women's Wear",p:549,m:1999,col:["Pink","Sky Blue","Yellow"],siz:["S","M","L","XL"],img:"https://picsum.photos"},
-  {id:"3",n:"BRUTON Lightweight Running Shoe",c:"Shoe",p:678,m:2999,col:["Black","Olive","Beige"],siz:["6","7","8","9","10"],img:"https://picsum.photos"},
-  {id:"4",n:"Comfortable Daily Wear Slippers",c:"Slippers",p:249,m:799,col:["Black","Brown","Blue"],siz:["6","7","8","9"],img:"https://picsum.photos"},
-  {id:"5",n:"UV Protected Polarized Sunglasses",c:"Sunglasses",p:299,m:1199,col:["Black","Golden"],siz:["Standard"],img:"https://picsum.photos"},
-  {id:"6",n:"Matte Lipstick & Bridal Makeup Kit",c:"Cosmetic",p:399,m:1299,col:["Nude","Red"],siz:["Full Kit"],img:"https://picsum.photos"},
-  {id:"7",n:"Girls Designer Party Handbag & Backpack",c:"Bag",p:499,m:1799,col:["Peach","Black","Cream"],siz:["Medium"],img:"https://picsum.photos"},
-  {id:"8",n:"Premium Chronograph Analog Watch",c:"Lifestyle",p:499,m:2499,col:["Black-Gold","Silver"],siz:["Free Size"],img:"https://picsum.photos"},
-  {id:"9",n:"750W Heavy Duty Kitchen Mixer Grinder",c:"Kitchen",p:1899,m:4599,col:["White-Blue","Black"],siz:["750W"],img:"https://picsum.photos"}
+var PRODS=JSON.parse(localStorage.getItem("em_p_svg"))||[
+  {id:"1",n:"Mens Slim Fit Cotton Shirt",c:"Mens Wear",p:449,m:1599,col:["Navy","White","Black"],siz:["S","M","L","XL"],img:pic("%23e0e7ff","👔","Mens Shirt")},
+  {id:"2",n:"Womens Stylish Floral Kurti",c:"Women's Wear",p:549,m:1999,col:["Pink","Sky Blue","Yellow"],siz:["S","M","L","XL"],img:pic("%23fce7f3","👗","Floral Kurti")},
+  {id:"3",n:"BRUTON Lightweight Running Shoe",c:"Shoe",p:678,m:2999,col:["Black","Olive","Beige"],siz:["6","7","8","9","10"],img:pic("%23fef3c7","👟","Sports Shoe")},
+  {id:"4",n:"Comfortable Daily Wear Slippers",c:"Slippers",p:249,m:799,col:["Black","Brown","Blue"],siz:["6","7","8","9"],img:pic("%23dcfce7","🩴","Slippers")},
+  {id:"5",n:"UV Protected Polarized Sunglasses",c:"Sunglasses",p:299,m:1199,col:["Black","Golden"],siz:["Standard"],img:pic("%23f3e8ff","🕶️","Sunglasses")},
+  {id:"6",n:"Matte Lipstick & Bridal Makeup Kit",c:"Cosmetic",p:399,m:1299,col:["Nude","Red"],siz:["Full Kit"],img:pic("%23ffe4e6","💄","Makeup Kit")},
+  {id:"7",n:"Girls Designer Party Handbag",c:"Bag",p:499,m:1799,col:["Peach","Black","Cream"],siz:["Medium"],img:pic("%23ffedd5","👜","Handbag")},
+  {id:"8",n:"Premium Chronograph Analog Watch",c:"Lifestyle",p:499,m:2499,col:["Black-Gold","Silver"],siz:["Free Size"],img:pic("%23e0f2fe","⌚","Smart Watch")},
+  {id:"9",n:"750W Heavy Duty Kitchen Mixer",c:"Kitchen",p:1899,m:4599,col:["White-Blue","Black"],siz:["750W"],img:pic("%23fef9c3","🍹","Mixer Grinder")}
 ];
-var CART=JSON.parse(localStorage.getItem("em_c_all10"))||[];
-var ORDERS=JSON.parse(localStorage.getItem("em_o_all10"))||[];
-var USER=JSON.parse(localStorage.getItem("em_u_all10"))||null;
+var CART=JSON.parse(localStorage.getItem("em_c_svg"))||[];
+var ORDERS=JSON.parse(localStorage.getItem("em_o_svg"))||[];
+var USER=JSON.parse(localStorage.getItem("em_u_svg"))||null;
 var TAB="home",CAT="For You",SEARCH="",ACT_P=null,SEL_C="",SEL_S="",LOGIN_OPEN=false,OTP_STEP=1,TEMP_PH="",TEMP_OTP="",ADMIN_OK=false,EDIT_ID=null,SLIP=null;
 
 function saveAll(){
-  localStorage.setItem("em_p_all10",JSON.stringify(PRODS));
-  localStorage.setItem("em_c_all10",JSON.stringify(CART));
-  localStorage.setItem("em_o_all10",JSON.stringify(ORDERS));
-  if(USER)localStorage.setItem("em_u_all10",JSON.stringify(USER));
-  else localStorage.removeItem("em_u_all10");
+  localStorage.setItem("em_p_svg",JSON.stringify(PRODS));
+  localStorage.setItem("em_c_svg",JSON.stringify(CART));
+  localStorage.setItem("em_o_svg",JSON.stringify(ORDERS));
+  if(USER)localStorage.setItem("em_u_svg",JSON.stringify(USER));
+  else localStorage.removeItem("em_u_svg");
 }
 function openProd(id){
   for(var i=0;i<PRODS.length;i++){if(PRODS[i].id===id){ACT_P=PRODS[i];break;}}
@@ -113,7 +116,7 @@ function makeOrder(e){
 }
 function saveAdminProd(e){
   e.preventDefault();
-  var obj={id:EDIT_ID||String(Date.now()),n:document.getElementById("apName").value,c:document.getElementById("apCat").value,p:Number(document.getElementById("apPrice").value),m:Number(document.getElementById("apMrp").value),col:document.getElementById("apCol").value.split(","),siz:document.getElementById("apSiz").value.split(","),img:document.getElementById("apImg").value||"https://picsum.photos"};
+  var obj={id:EDIT_ID||String(Date.now()),n:document.getElementById("apName").value,c:document.getElementById("apCat").value,p:Number(document.getElementById("apPrice").value),m:Number(document.getElementById("apMrp").value),col:document.getElementById("apCol").value.split(","),siz:document.getElementById("apSiz").value.split(","),img:document.getElementById("apImg").value||pic("%23dbeafe","📦",document.getElementById("apCat").value)};
   if(EDIT_ID){for(var i=0;i<PRODS.length;i++){if(PRODS[i].id===EDIT_ID)PRODS[i]=obj;}EDIT_ID=null;alert("Product Update ho gaya!");}
   else{PRODS.unshift(obj);alert("Naya Product Live ho gaya!");}
   saveAll();draw();
@@ -132,7 +135,5 @@ function draw(){
     h+="<div class='cats'>";
     for(var i=0;i<CATS.length;i++){
       var act=CAT===CATS[i].n?"act":"";
-      h+="<button class='cat "+act+"' onclick='CAT=\""+CATS[i].n+"\";draw()'><img src='"+CATS[i].i+"'><span>"+CATS[i].n+"</span></button>";
+      h+="<button class='cat "+act+"' onclick='CAT=\""+CATS[i].n+"\";draw()'><img src=\""+CATS[i].i+"\"><span>"+CATS[i].n+"</span></button>";
     }
-    h+="</div><div class='banner'><span style='background:#2874F0;font-size:10px;padding:2px 6px;border-radius:4px'>EXPRESS MART</span><h2 style='font-size:17px;margin:6px 0'>Fashion • Footwear • Cosmetic • Kitchen</h2><p style='font-size:12px'>Cash on Delivery • 10-Day Return • Helpline: 9278189704</p></div>";
-    var list=[];
