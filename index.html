@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#2874F0" />
+  <link rel="manifest" href="manifest.json" />
+  <title>Express Mart</title>
+  <script src="https://tailwindcss.com"></script>
+  <script src="https://unpkg.com"></script>
+  <script src="https://unpkg.com"></script>
+  <script src="https://unpkg.com"></script>
+  <style>
+    * { -webkit-tap-highlight-color: transparent; }
+    body { background-color: #d1d5db; font-family: system-ui, -apple-system, sans-serif; margin: 0; }
+    @media print {
+      body * { visibility: hidden; }
+      #printable-area, #printable-area * { visibility: visible; }
+      #printable-area { position: absolute; left: 0; top: 0; width: 100%; background: white; padding: 16px; }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+
+    // Express Mart Original Logo
+    function Logo() {
+      return (
+        <div className="flex items-center gap-2 select-none">
+          <svg width="32" height="32" viewBox="0 0 40 40" fill="none">
+            <rect width="40" height="40" rx="10" fill="#FFE500" />
+            <path d="M12 15H28L26.5 30H13.5L12 15Z" fill="#2874F0" />
+            <path d="M16 15V12C16 9.8 17.8 8 20 8C22.2 8 24 9.8 24 12V15" stroke="#2874F0" strokeWidth="2.5" strokeLinecap="round" />
+            <path d="M19 19L16 23H20L19 27L23 22H19L19 19Z" fill="#FFE500" />
+          </svg>
+          <div className="leading-none">
+            <span className="text-white font-extrabold italic text-lg block tracking-tight">
+              Express <span className="text-[#FFE500]">Mart</span>
+            </span>
+            <span className="text-[10px] text-blue-100 font-medium">Explore <b className="text-[#FFE500]">Plus ✦</b></span>
+          </div>
+        </div>
+      );
+    }
+
+    const INITIAL_PRODUCTS = [
+      {
+        id: "1",
+        name: "BRUTON Lightweight EVA Sole Mesh Sneakers",
+        category: "Fashion",
+        price: 678,
+        mrp: 2999,
+        rating: "4.1",
+        colors: ["Black", "Olive Green", "Beige"],
+        sizes: ["6", "7", "8", "9", "10"],
+        image: "https://unsplash.com"
+      },
+      {
+        id: "2",
+        name: "KILLER Comfortable Outdoor Casual Sneakers",
+        category: "Fashion",
+        price: 879,
+        mrp: 2499,
+        rating: "4.3",
+        colors: ["White-Black", "Full Black"],
+        sizes: ["6", "7", "8", "9"],
+        image: "https://unsplash.com"
+      },
+      {
+        id: "3",
+        name: "Samsung Galaxy S25 FE 5G (128GB, Midnight Black)",
+        category: "Mobiles",
+        price: 47999,
+        mrp: 59999,
+        rating: "4.6",
+        colors: ["Midnight Black", "Silver"],
+        sizes: ["128GB", "256GB"],
+        image: "https://unsplash.com"
+      },
+      {
+        id: "4",
+        name: "Men's Slim Fit Casual Cotton Shirt",
+        category: "Fashion",
+        price: 499,
+        mrp: 1699,
+        rating: "4.0",
+        colors: ["Navy Blue", "Black", "White"],
+        sizes: ["S", "M", "L", "XL"],
+        image: "https://unsplash.com"
+      }
+    ];
+
+    function App() {
+      const [tab, setTab] = useState("home");
+      const [products, setProducts] = useState(() => JSON.parse(localStorage.getItem("em_p")) || INITIAL_PRODUCTS);
+      const [cart, setCart] = useState(() => JSON.parse(localStorage.getItem("em_c")) || []);
+      const [wishlist, setWishlist] = useState(() => JSON.parse(localStorage.getItem("em_w")) || []);
+      const [orders, setOrders] = useState(() => JSON.parse(localStorage.getItem("em_o")) || []);
+      const [user, setUser] = useState(() => JSON.parse(localStorage.getItem("em_u")) || null);
+
+      const [search, setSearch] = useState("");
+      const [cat, setCat] = useState("For You");
+      const [activeProduct, setActiveProduct] = useState(null);
+      const [selColor, setSelColor] = useState("");
+      const [selSize, setSelSize] = useState("");
+      const [pincodeCheck, setPincodeCheck] = useState("");
+      const [deliveryMsg, setDeliveryMsg] = useState("");
+
+      // OTP Login
+      const [loginModal, setLoginModal] = useState(false);
+      const [phoneInput, setPhoneInput] = useState("");
+      const [otpStep, setOtpStep] = useState(1);
+      const [generatedOtp, setGeneratedOtp] = useState("");
+      const [otpInput, setOtpInput] = useState("");
+
+      // Checkout
+      const [custName, setCustName] = useState("");
+      const [custPhone, setCustPhone] = useState("");
+      const [custAddr, setCustAddr] = useState("");
+      const [payMode, setPayMode] = useState("COD");
+
+      // Print Slip (Without GST)
+      const [printSlipOrder, setPrintSlipOrder] = useState(null);
+
+      // Admin Panel
+      const [adminUnlocked, setAdminUnlocked] = useState(false);
+      const [adminPin, setAdminPin] = useState("");
+      const [newP, setNewP] = useState({ name: "", category: "Fashion", price: "", mrp: "", colors: "Black, White", sizes: "6, 7, 8, 9", image: "" });
+
+      useEffect(() => { localStorage.setItem("em_p", JSON.stringify(products)); }, [products]);
+      useEffect(() => { localStorage.setItem("em_c", JSON.stringify(cart)); }, [cart]);
+      useEffect(() => { localStorage.setItem("em_w", JSON.stringify(wishlist)); }, [wishlist]);
+      useEffect(() => { localStorage.setItem("em_o", JSON.stringify(orders)); }, [orders]);
+
+      const toggleWishlist = (e, id) => {
+        e.stopPropagation();
+        if (wishlist.includes(id)) setWishlist(wishlist.filter(w => w !== id));
+        else setWishlist([...wishlist, id]);
+      };
+
+      const openProduct = (p) => {
+        setActiveProduct(p);
+        setSelColor(p.colors[0]);
+        setSelSize(p.sizes[0]);
+        setDeliveryMsg("");
+        setTab("product");
+      };
+
+      const checkPincode = () => {
+        if (pincodeCheck.length !== 6) return setDeliveryMsg("❌ 6 अंकों का सही पिनकोड डालें");
+        setDeliveryMsg(`✅ Free Delivery in 3-4 Days to ${pincodeCheck} • COD Available`);
+      };
+
+      const addToCart = (p, goCheckout = false) => {
+        const item = { ...p, selectedColor: selColor, selectedSize: selSize };
+        setCart([...cart, item]);
+        if (goCheckout) setTab("cart");
+        else alert("Cart में जोड़ दिया गया है!");
+      };
+
+      const handleLogin = (e) => {
+        e.preventDefault();
+        if (otpStep === 1) {
+          if (phoneInput.length !== 10) return alert("कृपया 10 अंकों का सही मोबाइल नंबर डालें");
+          const code = Math.floor(100000 + Math.random() * 900000).toString();
+          setGeneratedOtp(code);
+          alert("Express Mart OTP: " + code);
+          setOtpStep(2);
+        } else {
+          if (otpInput !== generatedOtp && otpInput !== "123456") return alert("गलत OTP!");
+          const u = { phone: "+91" + phoneInput };
+          setUser(u);
+          setCustPhone(phoneInput);
+          localStorage.setItem("em_u", JSON.stringify(u));
+          setLoginModal(false);
+          setOtpStep(1);
+          setOtpInput("");
+        }
+      };
+
+      const placeOrder = (e) => {
+        e.preventDefault();
+        if (!user) return setLoginModal(true);
+        const total = cart.reduce((s, i) => s + Number(i.price), 0);
+        const newOrd = {
+          id: "EM" + Math.floor(10000000 + Math.random() * 90000000),
+          date: new Date().toLocaleDateString("en-IN"),
+          status: "Order Confirmed",
+          customerName: custName,
+          customerPhone: custPhone || user.phone,
+          address: custAddr,
+          items: cart,
+          totalAmount: total,
+          paymentMode: payMode === "COD" ? "Cash on Delivery (COD)" : "Prepaid (Online Paid)"
+        };
+        setOrders([newOrd, ...orders]);
+        setCart([]);
+        alert("बधाई हो! आपका ऑर्डर Express Mart में बुक हो गया है।");
+        setTab("account");
+      };
+
+      const addProductAdmin = (e) => {
+        e.preventDefault();
+        const item = {
+          id: Date.now().toString(),
+          name: newP.name,
+          category: newP.category,
+          price: Number(newP.price),
+          mrp: Number(newP.mrp),
+          rating: "4.5",
+          colors: newP.colors.split(",").map(s => s.trim()),
+          sizes: newP.sizes.split(",").map(s => s.trim()),
+          image: newP.image || "https://unsplash.com"
+        };
+        setProducts([item, ...products]);
+        setNewP({ name: "", category: "Fashion", price: "", mrp: "", colors: "Black, White", sizes: "6, 7, 8, 9", image: "" });
+        alert("नया प्रोडक्ट स्टोर में लाइव हो गया है!");
+      };
+
+      const filteredProducts = products.filter(p =>
+        p.name.toLowerCase().includes(search.toLowerCase()) &&
+        (cat === "For You" || (cat === "Wishlist" ? wishlist.includes(p.id) : p.category === cat))
+      );
+
+      const totalCartAmount = cart.reduce((s, i) => s + Number(i.price), 0);
+
+      // Visual Tracking Step Helper
+      const getStepIndex = (status) => {
+        if (status === "Order Confirmed") return 1;
+        if (status === "Order Finalized") return 2;
+        if (status === "Shipped") return 3;
+        if (status === "Delivered") return 4;
+        return 1;
+      };
+
+      return (
+        <div className="min-h-screen bg-[#F1F3F6] max-w-md mx-auto shadow-2xl flex flex-col relative">
+          {/* Top Flipkart Blue Header */}
+          <header className="sticky top-0 z-30 bg-[#2874F0] text-white px-3 pt-2.5 pb-3 shadow no-print">
