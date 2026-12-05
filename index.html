@@ -1,183 +1,25 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Express Mart</title>
 <style>
-*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
-body{background:#e5e7eb}
-.app{max-width:480px;margin:0 auto;background:#f1f3f6;min-height:100vh;padding-bottom:70px}
-header{background:#2874F0;color:#fff;padding:12px;position:sticky;top:0;z-index:20}
-.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
-.logo{font-weight:900;font-size:20px;font-style:italic;cursor:pointer}
-.logo span{color:#FFE500}
-.help{background:#1d5bbf;color:#fff;text-decoration:none;font-size:11px;padding:5px 10px;border-radius:15px;font-weight:bold}
-.wbtn{background:#fff;color:#2874F0;border:none;padding:5px 10px;border-radius:4px;font-weight:bold;font-size:12px}
-.sbox{width:100%;padding:9px;border-radius:5px;border:none;font-size:14px}
-.cats{display:flex;overflow-x:auto;background:#fff;padding:10px;gap:12px;border-bottom:1px solid #ddd}
-.cat{text-align:center;min-width:65px;font-size:11px;font-weight:bold;color:#333;border:none;background:none;cursor:pointer}
-.cat.act{color:#2874F0}
-.cat img{width:50px;height:50px;border-radius:50%;object-fit:cover;border:2px solid #2874F0;display:block;margin:0 auto 4px;background:#e0e7ff}
-.banner{margin:10px;background:linear-gradient(90deg,#ff7a00,#ff9e00);color:#fff;padding:16px;border-radius:10px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px}
-.card{background:#fff;border:1px solid #ddd;border-radius:8px;overflow:hidden;cursor:pointer}
-.card img{width:100%;height:140px;object-fit:cover;background:#f3f4f6}
-.cbody{padding:8px}
-.ctag{font-size:10px;color:#2874F0;font-weight:bold}
-.ctitle{font-size:12px;font-weight:bold;margin:4px 0;height:30px;overflow:hidden}
-.cprice{font-size:15px;font-weight:900}
-.cmrp{font-size:11px;color:#888;text-decoration:line-through}
-.coff{font-size:11px;color:#16a34a;font-weight:bold}
-.buybtn{display:block;text-align:center;background:#FFE500;color:#000;border:none;font-weight:bold;padding:10px;border-radius:5px;margin-top:6px;font-size:13px;width:100%;cursor:pointer}
-.bbtn{background:#2874F0;color:#fff;border:none;font-weight:bold;padding:8px 12px;border-radius:5px;font-size:12px;cursor:pointer}
-.chip{padding:6px 12px;border:1px solid #ccc;border-radius:5px;background:#fff;margin:4px 4px 0 0;font-size:12px;cursor:pointer}
-.chip.sel{border-color:#2874F0;background:#eff6ff;color:#2874F0;font-weight:bold}
-.sec{background:#fff;padding:12px;margin-top:8px}
-input,select,textarea{width:100%;padding:9px;border:1px solid #ccc;border-radius:5px;margin-bottom:8px;font-size:13px}
-.nav{position:fixed;bottom:0;left:0;right:0;max-width:480px;margin:0 auto;background:#fff;border-top:1px solid #ddd;display:flex;justify-content:space-around;padding:10px 0;font-size:12px;font-weight:bold;z-index:30}
-.nav button{background:none;border:none;font-size:12px;font-weight:bold;color:#555;cursor:pointer}
-.nav button.act{color:#2874F0}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,0.75);display:flex;align-items:center;justify-content:center;padding:15px;z-index:50}
-.mbox{background:#fff;padding:16px;border-radius:8px;width:100%;max-width:400px;max-height:90vh;overflow-y:auto}
-@media print{body *{visibility:hidden}#parea,#parea *{visibility:visible}#parea{position:absolute;left:0;top:0;width:100%}.noprint{display:none!important}}
+body{margin:0;font-family:Arial;background:#f1f3f6}
+header{background:#2874F0;color:#fff;padding:15px;display:flex;justify-content:space-between;align-items:center}
+.card{background:#fff;margin:12px;padding:15px;border-radius:8px;box-shadow:0 2px 5px rgba(0,0,0,0.1)}
+.btn{background:#FFE500;color:#000;padding:10px 15px;text-decoration:none;font-weight:bold;border-radius:5px;display:inline-block;margin-top:10px}
 </style>
 </head>
 <body>
-<div id="root"></div>
-
-<script>
-var CATS = [
-  {n:"For You",i:"https://wikimedia.org"},
-  {n:"Mens",i:"https://wikimedia.org"},
-  {n:"Girls",i:"https://wikimedia.org"},
-  {n:"Cosmetic",i:"https://wikimedia.org"},
-  {n:"Lifestyle",i:"https://wikimedia.org"},
-  {n:"Home Appliance",i:"https://wikimedia.org"}
-];
-
-var PRODS = JSON.parse(localStorage.getItem("em_p_v9")) || [
-  {id:"1",n:"BRUTON Lightweight Sneakers for Men",c:"Mens",p:678,m:2999,col:["Black","Olive","Beige"],siz:["6","7","8","9","10"],img:"https://wikimedia.org"},
-  {id:"2",n:"Mens Slim Fit Casual Cotton Shirt",c:"Mens",p:449,m:1599,col:["Navy Blue","White","Black"],siz:["S","M","L","XL"],img:"https://wikimedia.org"},
-  {id:"3",n:"Womens Stylish Designer Party Kurti",c:"Girls",p:549,m:1999,col:["Pink","Sky Blue","Yellow"],siz:["S","M","L","XL"],img:"https://wikimedia.org"},
-  {id:"4",n:"Girls Trendy Designer Party Handbag",c:"Girls",p:499,m:1799,col:["Peach","Black","Cream"],siz:["Medium"],img:"https://wikimedia.org"},
-  {id:"5",n:"Matte Liquid Lipstick & Makeup Kit",c:"Cosmetic",p:399,m:1299,col:["Nude Shades","Red"],siz:["Full Kit"],img:"https://wikimedia.org"},
-  {id:"6",n:"Luxury Long-Lasting Eau De Parfum",c:"Cosmetic",p:499,m:1499,col:["Classic"],siz:["100ml"],img:"https://wikimedia.org"},
-  {id:"7",n:"Premium Chronograph Analog Watch",c:"Lifestyle",p:499,m:2499,col:["Black-Gold","Silver"],siz:["Free Size"],img:"https://wikimedia.org"},
-  {id:"8",n:"750W Heavy Duty Kitchen Mixer Grinder",c:"Home Appliance",p:1899,m:4599,col:["White-Blue","Black"],siz:["750W"],img:"https://wikimedia.org"}
-];
-
-var CART = JSON.parse(localStorage.getItem("em_c_v9")) || [];
-var ORDERS = JSON.parse(localStorage.getItem("em_o_v9")) || [];
-var USER = JSON.parse(localStorage.getItem("em_u_v9")) || null;
-
-var TAB = "home";
-var CAT = "For You";
-var SEARCH = "";
-var ACT_P = null;
-var SEL_C = "";
-var SEL_S = "";
-var LOGIN_OPEN = false;
-var OTP_STEP = 1;
-var TEMP_PH = "";
-var TEMP_OTP = "";
-var ADMIN_OK = false;
-var EDIT_ID = null;
-var SLIP = null;
-
-function saveAll(){
-  localStorage.setItem("em_p_v9", JSON.stringify(PRODS));
-  localStorage.setItem("em_c_v9", JSON.stringify(CART));
-  localStorage.setItem("em_o_v9", JSON.stringify(ORDERS));
-  if(USER) localStorage.setItem("em_u_v9", JSON.stringify(USER));
-  else localStorage.removeItem("em_u_v9");
-}
-
-function goTab(t){ TAB=t; draw(); }
-function setCat(c){ CAT=c; draw(); }
-function setSearch(v){ SEARCH=v; draw(); }
-function setCol(c){ SEL_C=c; draw(); }
-function setSiz(s){ SEL_S=s; draw(); }
-function openLogin(v){ LOGIN_OPEN=v; draw(); }
-function logoutUser(){ USER=null; saveAll(); draw(); }
-function setSlip(idx){ SLIP = idx===null ? null : ORDERS[idx]; draw(); }
-function setEdit(id){ EDIT_ID=id; draw(); window.scrollTo(0,0); }
-
-function openProd(id){
-  for(var i=0;i<PRODS.length;i++){
-    if(PRODS[i].id===id){ ACT_P=PRODS[i]; break; }
-  }
-  SEL_C = ACT_P.col[0];
-  SEL_S = ACT_P.siz[0];
-  TAB = "product";
-  draw();
-}
-
-function addCart(go){
-  CART.push({id:ACT_P.id, n:ACT_P.n, p:ACT_P.p, img:ACT_P.img, sc:SEL_C, ss:SEL_S});
-  saveAll();
-  if(go) TAB="cart";
-  else alert("Cart me add ho gaya!");
-  draw();
-}
-
-function doOtp(){
-  if(OTP_STEP===1){
-    var ph = document.getElementById("inpPh").value;
-    if(ph.length!==10) return alert("10 digit mobile number dalein");
-    TEMP_PH = ph;
-    TEMP_OTP = String(Math.floor(100000+Math.random()*900000));
-    alert("Express Mart OTP: " + TEMP_OTP);
-    OTP_STEP = 2;
-    draw();
-  } else {
-    var ot = document.getElementById("inpOtp").value;
-    if(ot!==TEMP_OTP && ot!=="123456") return alert("Galat OTP!");
-    USER = {ph:"+91"+TEMP_PH};
-    LOGIN_OPEN = false;
-    OTP_STEP = 1;
-    saveAll();
-    draw();
-  }
-}
-
-function makeOrder(e){
-  e.preventDefault();
-  if(!USER){ LOGIN_OPEN=true; draw(); return; }
-  var tot = 0;
-  for(var i=0;i<CART.length;i++) tot += Number(CART[i].p);
-  var pm = document.getElementById("pmCod").checked ? "Cash on Delivery (COD)" : "Prepaid (Online Paid)";
-  ORDERS.unshift({
-    id: "EM" + Math.floor(10000000+Math.random()*90000000),
-    date: new Date().toLocaleDateString("en-IN"),
-    status: "Order Confirmed",
-    cname: document.getElementById("cName").value,
-    cphone: document.getElementById("cPhone").value,
-    caddr: document.getElementById("cAddr").value,
-    items: CART.slice(),
-    total: tot,
-    pmode: pm
-  });
-  CART = [];
-  saveAll();
-  alert("Order Confirm ho gaya hai!");
-  TAB = "account";
-  draw();
-}
-
-function checkPin(){
-  var p = document.getElementById("aPin").value;
-  if(p==="9278189704"){ ADMIN_OK=true; draw(); }
-  else alert("Galat PIN!");
-}
-
-function saveAdminProd(e){
-  e.preventDefault();
-  var obj = {
-    id: EDIT_ID || String(Date.now()),
-    n: document.getElementById("apName").value,
-    c: document.getElementById("apCat").value,
-    p: Number(document.getElementById("apPrice").value),
-    m: Number(document.getElementById("apMrp").value),
-    col: document.getElementById("apCol").value.split(","),
-    siz: document.getElementById("apSiz").value.split(","),
+<header>
+  <b>Express <span style="color:#FFE500">Mart</span></b>
+  <a href="tel:9278189704" style="color:#fff;text-decoration:none">📞 9278189704</a>
+</header>
+<div class="card">
+  <h3>Express Mart Store Live!</h3>
+  <p>Mens • Girls • Cosmetic • Lifestyle • Home Appliance</p>
+  <a href="https://wa.me" class="btn">Order on WhatsApp</a>
+</div>
+</body>
+</html>
