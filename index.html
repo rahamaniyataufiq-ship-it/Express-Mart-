@@ -13,9 +13,9 @@ header{background:#2874F0;color:#fff;padding:12px;display:flex;justify-content:s
 .cats button.act{background:#2874F0;color:#fff}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px}
 .card{background:#fff;border-radius:8px;padding:8px;box-shadow:0 1px 4px rgba(0,0,0,0.1)}
-.card img{width:100%;height:125px;object-fit:contain;border-radius:6px;background:#f8fafc;padding:4px}
-select,input{width:100%;padding:6px;margin-top:5px;border:1px solid #ccc;border-radius:4px;font-size:12px}
-.btn{display:block;width:100%;background:#FFE500;color:#000;border:none;padding:8px;font-weight:bold;border-radius:5px;margin-top:6px;font-size:12px}
+.card img{width:100%;height:130px;object-fit:cover;border-radius:6px;background:#e2e8f0}
+select,input{width:100%;padding:7px;margin-top:6px;border:1px solid #ccc;border-radius:4px;font-size:12px}
+.btn{display:block;width:100%;background:#FFE500;color:#000;border:none;padding:9px;font-weight:bold;border-radius:5px;margin-top:6px;font-size:12px}
 .nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #ddd;display:flex;justify-content:space-around;padding:10px}
 .nav button{background:none;border:none;font-weight:bold;font-size:13px;color:#2874F0}
 .box{background:#fff;margin:10px;padding:12px;border-radius:8px}
@@ -29,18 +29,14 @@ select,input{width:100%;padding:6px;margin-top:5px;border:1px solid #ccc;border-
 
 <script>
 var CAT_LIST=["All","Mens Wear","Women's Wear","Shoe","Slippers","Sunglasses","Cosmetic","Bag","Lifestyle","Kitchen"];
-var DATA=JSON.parse(localStorage.getItem("em_store_v2"))||[
-  {n:"Cotton Formal Shirt",c:"Mens Wear",p:449,col:"Navy,White,Black",siz:"S,M,L,XL",img:"https://fakestoreapi.com"},
-  {n:"Floral Anarkali Kurti",c:"Women's Wear",p:549,col:"Pink,Yellow,Blue",siz:"S,M,L,XL",img:"https://fakestoreapi.com"},
-  {n:"Running Sports Shoe",c:"Shoe",p:678,col:"Black,White,Red",siz:"6,7,8,9,10",img:"https://fakestoreapi.com"},
-  {n:"Daily Comfort Slippers",c:"Slippers",p:249,col:"Black,Brown,Blue",siz:"6,7,8,9",img:"https://fakestoreapi.com"},
-  {n:"Polarized Sunglasses",c:"Sunglasses",p:299,col:"Black,Golden",siz:"Free Size",img:"https://fakestoreapi.com"},
-  {n:"Bridal Makeup Kit",c:"Cosmetic",p:399,col:"Nude,Red Shades",siz:"Full Kit",img:"https://fakestoreapi.com"},
-  {n:"Designer Party Handbag",c:"Bag",p:499,col:"Peach,Black,Cream",siz:"Medium",img:"https://fakestoreapi.com"},
-  {n:"Chronograph Analog Watch",c:"Lifestyle",p:499,col:"Black-Gold,Silver",siz:"Standard",img:"https://fakestoreapi.com"},
-  {n:"750W Kitchen Mixer",c:"Kitchen",p:1899,col:"White-Blue,Black",siz:"750W",img:"https://fakestoreapi.com"}
+var DEF_IMG="data:image/svg+xml;utf8,<svg xmlns='http://w3.org' width='300' height='300'><rect width='300' height='300' fill='%23dbeafe'/><text x='150' y='155' font-size='24' font-family='Arial' font-weight='bold' fill='%231e40af' text-anchor='middle'>EXPRESS MART</text></svg>";
+var DATA=JSON.parse(localStorage.getItem("em_gallery_v1"))||[
+  {n:"Cotton Formal Shirt",c:"Mens Wear",p:449,col:"Navy,White,Black",siz:"S,M,L,XL",img:DEF_IMG},
+  {n:"Floral Anarkali Kurti",c:"Women's Wear",p:549,col:"Pink,Yellow,Blue",siz:"S,M,L,XL",img:DEF_IMG},
+  {n:"Running Sports Shoe",c:"Shoe",p:678,col:"Black,White,Red",siz:"6,7,8,9,10",img:DEF_IMG},
+  {n:"Daily Comfort Slippers",c:"Slippers",p:249,col:"Black,Brown,Blue",siz:"6,7,8,9",img:DEF_IMG}
 ];
-var CUR="All";
+var CUR="All", TEMP_IMG="";
 
 function showHome(){
   var ch="";
@@ -54,7 +50,7 @@ function showHome(){
     var it=DATA[j];
     if(CUR!=="All"&&it.c!==CUR)continue;
     var cols=it.col.split(","),sizs=it.siz.split(",");
-    gh+="<div class='card'><img src='"+it.img+"'><div style='font-size:10px;color:#2874F0;font-weight:bold;margin-top:4px'>"+it.c+"</div><b style='font-size:13px'>"+it.n+"</b><div style='font-weight:900;margin-top:2px'>Rs."+it.p+"</div>";
+    gh+="<div class='card'><img src=\""+it.img+"\"><div style='font-size:10px;color:#2874F0;font-weight:bold;margin-top:4px'>"+it.c+"</div><b style='font-size:13px'>"+it.n+"</b><div style='font-weight:900;margin-top:2px'>Rs."+it.p+"</div>";
     gh+="<select id='c"+j+"'>"+cols.map(function(x){return "<option>Color: "+x.trim()+"</option>";}).join("")+"</select>";
     gh+="<select id='s"+j+"'>"+sizs.map(function(x){return "<option>Size: "+x.trim()+"</option>";}).join("")+"</select>";
     gh+="<button class='btn' onclick='buy("+j+")'>Order Now (COD)</button></div>";
@@ -71,13 +67,38 @@ function buy(idx){
   window.open("https://wa.me"+msg,"_blank");
 }
 
+function pickFile(input){
+  var file=input.files[0];
+  if(!file)return;
+  var reader=new FileReader();
+  reader.onload=function(e){
+    var img=new Image();
+    img.onload=function(){
+      var canvas=document.createElement("canvas");
+      canvas.width=300; canvas.height=300;
+      canvas.getContext("2d").drawImage(img,0,0,300,300);
+      TEMP_IMG=canvas.toDataURL("image/jpeg",0.7);
+      document.getElementById("prev").src=TEMP_IMG;
+    };
+    img.src=e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
 function showAdmin(){
   var pin=prompt("Enter Manage PIN (9278189704):");
   if(pin!=="9278189704")return alert("Galat PIN!");
-  var ah="<div class='box'><h3>Add New Product</h3><input id='an' placeholder='Product Name'><select id='ac'>"+CAT_LIST.slice(1).map(function(x){return "<option>"+x+"</option>";}).join("")+"</select><input id='ap' type='number' placeholder='Price'><input id='acol' placeholder='Colors (Black,Red)'><input id='asiz' placeholder='Sizes (S,M,L)'><input id='aimg' placeholder='Photo URL'><button class='btn' onclick='addP()'>Publish Live</button></div>";
+  TEMP_IMG="";
+  var ah="<div class='box'><h3>Add Product with Phone Photo</h3>";
+  ah+="<label style='display:block;font-size:12px;font-weight:bold;margin-top:6px;color:#2874F0'>1. Select Photo from Gallery:</label>";
+  ah+="<input type='file' accept='image/*' onchange='pickFile(this)'>";
+  ah+="<img id='prev' src=\""+DEF_IMG+"\" style='width:80px;height:80px;object-fit:cover;border-radius:6px;margin-top:4px;border:1px solid #ccc'>";
+  ah+="<input id='an' placeholder='Product Name'><select id='ac'>"+CAT_LIST.slice(1).map(function(x){return "<option>"+x+"</option>";}).join("")+"</select>";
+  ah+="<input id='ap' type='number' placeholder='Price (Rs.)'><input id='acol' placeholder='Colors (Black,Red)'><input id='asiz' placeholder='Sizes (S,M,L)'>";
+  ah+="<button class='btn' onclick='addP()'>Save & Publish Live</button></div>";
   ah+="<div class='box'><h3>Manage Catalog ("+DATA.length+")</h3>";
   for(var i=0;i<DATA.length;i++){
-    ah+="<div style='display:flex;justify-content:space-between;border-bottom:1px solid #eee;padding:6px 0;font-size:12px'><span><b>"+DATA[i].n+"</b> ("+DATA[i].c+") - Rs."+DATA[i].p+"</span><button onclick='delP("+i+")' style='color:red;border:none;background:none;font-weight:bold'>Delete</button></div>";
+    ah+="<div style='display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #eee;padding:6px 0;font-size:12px'><span><b>"+DATA[i].n+"</b> ("+DATA[i].c+") - Rs."+DATA[i].p+"</span><button onclick='delP("+i+")' style='color:red;border:none;background:none;font-weight:bold'>Delete</button></div>";
   }
   ah+="</div>";
   document.getElementById("main").innerHTML=ah;
@@ -86,15 +107,15 @@ function showAdmin(){
 function addP(){
   var n=document.getElementById("an").value,p=document.getElementById("ap").value;
   if(!n||!p)return alert("Name aur Price dalein");
-  DATA.unshift({n:n,c:document.getElementById("ac").value,p:p,col:document.getElementById("acol").value||"Standard",siz:document.getElementById("asiz").value||"Free Size",img:document.getElementById("aimg").value||"https://fakestoreapi.com"});
-  localStorage.setItem("em_store_v2",JSON.stringify(DATA));
-  alert("Product Live Ho Gaya!");
+  DATA.unshift({n:n,c:document.getElementById("ac").value,p:p,col:document.getElementById("acol").value||"Standard",siz:document.getElementById("asiz").value||"Free Size",img:TEMP_IMG||DEF_IMG});
+  localStorage.setItem("em_gallery_v1",JSON.stringify(DATA));
+  alert("Product Photo ke sath Live Ho Gaya!");
   showHome();
 }
 
 function delP(i){
   DATA.splice(i,1);
-  localStorage.setItem("em_store_v2",JSON.stringify(DATA));
+  localStorage.setItem("em_gallery_v1",JSON.stringify(DATA));
   showAdmin();
 }
 
