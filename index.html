@@ -5,24 +5,65 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#2874F0" />
   <title>Express Mart</title>
-  <script src="https://tailwindcss.com"></script>
   <style>
-    * { -webkit-tap-highlight-color: transparent; }
-    body { background-color: #d1d5db; font-family: system-ui, -apple-system, sans-serif; margin: 0; }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background: #e5e7eb; color: #111; }
+    .app { max-width: 480px; margin: 0 auto; background: #f1f3f6; min-height: 100vh; padding-bottom: 65px; position: relative; }
+    header { background: #2874F0; color: #fff; padding: 10px 12px; position: sticky; top: 0; z-index: 20; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .logo { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+    .logo-icon { width: 32px; height: 32px; background: #FFE500; color: #2874F0; font-weight: 900; font-size: 20px; border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+    .logo-text { font-size: 18px; font-weight: 900; font-style: italic; }
+    .logo-text span { color: #FFE500; }
+    .help-btn { background: #1d5bbf; color: #fff; text-decoration: none; font-size: 11px; padding: 4px 10px; border-radius: 20px; font-weight: bold; }
+    .login-btn { background: #fff; color: #2874F0; border: none; padding: 5px 12px; border-radius: 4px; font-weight: bold; font-size: 12px; }
+    .search-box { width: 100%; padding: 9px 12px; border-radius: 6px; border: none; font-size: 14px; outline: none; }
+    .cats { display: flex; overflow-x: auto; background: #fff; padding: 10px 8px; gap: 12px; border-bottom: 1px solid #ddd; }
+    .cat-item { display: flex; flex-direction: column; align-items: center; min-width: 65px; border: none; background: none; cursor: pointer; }
+    .cat-item img { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; border: 2px solid #ddd; }
+    .cat-item.active img { border-color: #2874F0; }
+    .cat-item span { font-size: 11px; margin-top: 4px; color: #333; }
+    .cat-item.active span { color: #2874F0; font-weight: bold; }
+    .banner { margin: 10px; background: linear-gradient(90deg, #ff7a00, #ff9e00); color: #fff; padding: 16px; border-radius: 10px; }
+    .banner span { background: #2874F0; font-size: 10px; padding: 2px 6px; border-radius: 4px; font-weight: bold; }
+    .banner h2 { font-size: 18px; margin: 6px 0 4px; }
+    .banner p { font-size: 12px; }
+    .section { background: #fff; padding: 12px; margin-top: 8px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    .card { border: 1px solid #e0e0e0; border-radius: 8px; overflow: hidden; background: #fff; position: relative; }
+    .card img { width: 100%; height: 140px; object-fit: cover; background: #f9f9f9; }
+    .card-body { padding: 8px; }
+    .cat-tag { font-size: 10px; color: #2874F0; font-weight: bold; }
+    .title { font-size: 12px; font-weight: 600; margin: 3px 0; height: 32px; overflow: hidden; }
+    .price-row { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
+    .off { color: #16a34a; font-size: 12px; font-weight: bold; }
+    .mrp { color: #888; text-decoration: line-through; font-size: 11px; }
+    .price { font-size: 15px; font-weight: 900; margin-top: 2px; }
+    .wish-btn { position: absolute; top: 6px; right: 6px; background: #fff; border: none; border-radius: 50%; width: 28px; height: 28px; box-shadow: 0 1px 4px rgba(0,0,0,0.2); font-size: 14px; }
+    .nav { position: fixed; bottom: 0; left: 0; right: 0; max-width: 480px; margin: 0 auto; background: #fff; border-top: 1px solid #ddd; display: flex; justify-content: space-around; padding: 8px 0; z-index: 30; }
+    .nav button { background: none; border: none; font-size: 12px; color: #555; font-weight: 600; }
+    .nav button.active { color: #2874F0; font-weight: 900; }
+    .btn-yellow { background: #FFE500; color: #000; border: none; font-weight: bold; padding: 12px; width: 100%; font-size: 14px; border-radius: 6px; }
+    .btn-blue { background: #2874F0; color: #fff; border: none; font-weight: bold; padding: 10px 14px; font-size: 13px; border-radius: 6px; }
+    .btn-green { background: #16a34a; color: #fff; border: none; font-weight: bold; padding: 10px; width: 100%; font-size: 13px; border-radius: 6px; }
+    .chip { padding: 6px 12px; border: 1px solid #ccc; border-radius: 6px; background: #fff; font-size: 12px; font-weight: bold; margin: 4px 4px 0 0; }
+    .chip.selected { border-color: #2874F0; background: #eff6ff; color: #2874F0; }
+    input, select, textarea { width: 100%; padding: 9px; border: 1px solid #ccc; border-radius: 6px; margin-bottom: 8px; font-size: 13px; }
+    .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.7); display: flex; align-items: center; justify-content: center; padding: 15px; z-index: 50; }
+    .modal-box { background: #fff; padding: 18px; border-radius: 10px; width: 100%; max-width: 400px; max-height: 90vh; overflow-y: auto; }
     @media print {
       body * { visibility: hidden; }
       #printable-area, #printable-area * { visibility: visible; }
-      #printable-area { position: absolute; left: 0; top: 0; width: 100%; background: white; padding: 16px; }
+      #printable-area { position: absolute; left: 0; top: 0; width: 100%; }
       .no-print { display: none !important; }
     }
   </style>
 </head>
 <body>
-  <div id="app"></div>
+  <div id="root"></div>
 
   <script>
-    const CATEGORIES = [
+    const CATS = [
       { name: "For You", img: "https://unsplash.com" },
       { name: "Mens", img: "https://unsplash.com" },
       { name: "Girls", img: "https://unsplash.com" },
@@ -31,143 +72,64 @@
       { name: "Home Appliance", img: "https://unsplash.com" }
     ];
 
-    const DEFAULT_PRODUCTS = [
-      { id: "101", name: "BRUTON Lightweight EVA Sole Sneakers for Men", category: "Mens", price: 678, mrp: 2999, rating: "4.2", colors: ["Black", "Olive Green", "Beige"], sizes: ["6", "7", "8", "9", "10"], image: "https://unsplash.com" },
-      { id: "102", name: "Men's Slim Fit Casual Cotton Formal Shirt", category: "Mens", price: 449, mrp: 1599, rating: "4.1", colors: ["Navy Blue", "White", "Black"], sizes: ["S", "M", "L", "XL"], image: "https://unsplash.com" },
-      { id: "103", name: "Men's Classic Denim Stretchable Slim Jeans", category: "Mens", price: 799, mrp: 2199, rating: "4.3", colors: ["Dark Blue", "Charcoal Black"], sizes: ["28", "30", "32", "34"], image: "https://unsplash.com" },
-      { id: "201", name: "Women's Stylish Floral Georgette Anarkali Kurti", category: "Girls", price: 549, mrp: 1999, rating: "4.5", colors: ["Pink", "Sky Blue", "Yellow"], sizes: ["S", "M", "L", "XL"], image: "https://unsplash.com" },
-      { id: "202", name: "Girls Trendy Designer Party Wear Handbag", category: "Girls", price: 499, mrp: 1799, rating: "4.4", colors: ["Peach", "Black", "Cream"], sizes: ["Medium"], image: "https://unsplash.com" },
-      { id: "203", name: "Women's Comfortable Block Heel Ethnic Sandals", category: "Girls", price: 599, mrp: 1699, rating: "4.2", colors: ["Rose Gold", "Beige", "Black"], sizes: ["4", "5", "6", "7", "8"], image: "https://unsplash.com" },
-      { id: "301", name: "Matte Liquid Lipstick & Makeup Combo Kit (Set of 6)", category: "Cosmetic", price: 399, mrp: 1299, rating: "4.4", colors: ["Nude Shades", "Red & Maroon"], sizes: ["Full Kit"], image: "https://unsplash.com" },
-      { id: "302", name: "Vitamin C Glowing Face Serum & Moisturizer Pack", category: "Cosmetic", price: 349, mrp: 999, rating: "4.5", colors: ["Natural Glow"], sizes: ["30ml + 50g"], image: "https://unsplash.com" },
-      { id: "303", name: "Luxury Long-Lasting French Parfum (100ml)", category: "Cosmetic", price: 499, mrp: 1499, rating: "4.3", colors: ["Floral", "Oud Wood"], sizes: ["100ml"], image: "https://unsplash.com" },
-      { id: "401", name: "Premium Chronograph Analog Watch & Sunglasses", category: "Lifestyle", price: 499, mrp: 2499, rating: "4.3", colors: ["Black-Gold", "Silver-Blue"], sizes: ["Free Size"], image: "https://unsplash.com" },
-      { id: "402", name: "UV Protected Polarized Aviator Sunglasses", category: "Lifestyle", price: 299, mrp: 1199, rating: "4.1", colors: ["Matte Black", "Golden Brown"], sizes: ["Standard"], image: "https://unsplash.com" },
-      { id: "403", name: "Genuine Leather Men's Wallet & Belt Set", category: "Lifestyle", price: 449, mrp: 1599, rating: "4.4", colors: ["Tan Brown", "Classic Black"], sizes: ["28 to 42 Waist"], image: "https://unsplash.com" },
-      { id: "501", name: "750W Heavy Duty Mixer Grinder with 3 Steel Jars", category: "Home Appliance", price: 1899, mrp: 4599, rating: "4.5", colors: ["White-Blue", "Black"], sizes: ["750W Motor"], image: "https://unsplash.com" },
-      { id: "502", name: "1.8L Stainless Steel Electric Kettle (Auto Cut-Off)", category: "Home Appliance", price: 649, mrp: 1495, rating: "4.4", colors: ["Silver-Black"], sizes: ["1.8 L"], image: "https://unsplash.com" },
-      { id: "503", name: "1000W Non-Stick Soleplate Lightweight Dry Iron", category: "Home Appliance", price: 499, mrp: 1199, rating: "4.2", colors: ["Blue-White", "Grey"], sizes: ["1000W"], image: "https://unsplash.com" }
+    const INIT_PRODS = [
+      { id: "101", name: "BRUTON Lightweight Sneakers for Men", category: "Mens", price: 678, mrp: 2999, colors: ["Black", "Olive", "Beige"], sizes: ["6", "7", "8", "9", "10"], image: "https://unsplash.com" },
+      { id: "102", name: "Men's Slim Fit Casual Cotton Shirt", category: "Mens", price: 449, mrp: 1599, colors: ["Navy Blue", "White", "Black"], sizes: ["S", "M", "L", "XL"], image: "https://unsplash.com" },
+      { id: "201", name: "Women's Stylish Floral Anarkali Kurti", category: "Girls", price: 549, mrp: 1999, colors: ["Pink", "Sky Blue", "Yellow"], sizes: ["S", "M", "L", "XL"], image: "https://unsplash.com" },
+      { id: "202", name: "Girls Trendy Party Wear Handbag", category: "Girls", price: 499, mrp: 1799, colors: ["Peach", "Black", "Cream"], sizes: ["Medium"], image: "https://unsplash.com" },
+      { id: "301", name: "Matte Liquid Lipstick & Makeup Kit", category: "Cosmetic", price: 399, mrp: 1299, colors: ["Nude Shades", "Red"], sizes: ["Full Kit"], image: "https://unsplash.com" },
+      { id: "302", name: "Vitamin C Glowing Face Serum Pack", category: "Cosmetic", price: 349, mrp: 999, colors: ["Natural"], sizes: ["30ml"], image: "https://unsplash.com" },
+      { id: "401", name: "Premium Analog Watch & Sunglasses", category: "Lifestyle", price: 499, mrp: 2499, colors: ["Black-Gold", "Silver"], sizes: ["Free Size"], image: "https://unsplash.com" },
+      { id: "402", name: "UV Protected Polarized Sunglasses", category: "Lifestyle", price: 299, mrp: 1199, colors: ["Black", "Brown"], sizes: ["Standard"], image: "https://unsplash.com" },
+      { id: "501", name: "750W Heavy Duty Mixer Grinder (3 Jars)", category: "Home Appliance", price: 1899, mrp: 4599, colors: ["White-Blue", "Black"], sizes: ["750W"], image: "https://unsplash.com" },
+      { id: "502", name: "1.8L Stainless Steel Electric Kettle", category: "Home Appliance", price: 649, mrp: 1495, colors: ["Silver"], sizes: ["1.8 L"], image: "https://unsplash.com" }
     ];
 
-    let state = {
+    let S = {
       tab: "home",
       cat: "For You",
       search: "",
-      products: JSON.parse(localStorage.getItem("em_prod")) || DEFAULT_PRODUCTS,
-      cart: JSON.parse(localStorage.getItem("em_cart")) || [],
-      wishlist: JSON.parse(localStorage.getItem("em_wish")) || [],
-      orders: JSON.parse(localStorage.getItem("em_ord")) || [],
-      user: JSON.parse(localStorage.getItem("em_usr")) || null,
-      activeProd: null,
-      selColor: "",
-      selSize: "",
-      pincode: "",
-      delMsg: "",
-      loginOpen: false,
+      prods: JSON.parse(localStorage.getItem("em_p1")) || INIT_PRODS,
+      cart: JSON.parse(localStorage.getItem("em_c1")) || [],
+      wish: JSON.parse(localStorage.getItem("em_w1")) || [],
+      orders: JSON.parse(localStorage.getItem("em_o1")) || [],
+      user: JSON.parse(localStorage.getItem("em_u1")) || null,
+      activeP: null,
+      col: "",
+      siz: "",
+      loginModal: false,
       otpStep: 1,
-      tempPhone: "",
+      tempPh: "",
       tempOtp: "",
-      adminUnlocked: false,
+      adminOk: false,
       editId: null,
-      slipOrder: null
+      slip: null
     };
 
-    function saveData() {
-      localStorage.setItem("em_prod", JSON.stringify(state.products));
-      localStorage.setItem("em_cart", JSON.stringify(state.cart));
-      localStorage.setItem("em_wish", JSON.stringify(state.wishlist));
-      localStorage.setItem("em_ord", JSON.stringify(state.orders));
-      if (state.user) localStorage.setItem("em_usr", JSON.stringify(state.user));
-      else localStorage.removeItem("em_usr");
+    function save() {
+      localStorage.setItem("em_p1", JSON.stringify(S.prods));
+      localStorage.setItem("em_c1", JSON.stringify(S.cart));
+      localStorage.setItem("em_w1", JSON.stringify(S.wish));
+      localStorage.setItem("em_o1", JSON.stringify(S.orders));
+      if (S.user) localStorage.setItem("em_u1", JSON.stringify(S.user));
+      else localStorage.removeItem("em_u1");
     }
 
-    function openProd(id) {
-      const p = state.products.find(x => x.id === id);
-      state.activeProd = p;
-      state.selColor = p.colors[0];
-      state.selSize = p.sizes[0];
-      state.delMsg = "";
-      state.tab = "product";
-      render();
+    function openP(id) {
+      const p = S.prods.find(x => x.id === id);
+      S.activeP = p;
+      S.col = p.colors[0];
+      S.siz = p.sizes[0];
+      S.tab = "product";
+      draw();
     }
 
-    function toggleWish(e, id) {
-      e.stopPropagation();
-      if (state.wishlist.includes(id)) state.wishlist = state.wishlist.filter(x => x !== id);
-      else state.wishlist.push(id);
-      saveData();
-      render();
-    }
-
-    function addCart(goCheckout) {
-      state.cart.push({ ...state.activeProd, selectedColor: state.selColor, selectedSize: state.selSize });
-      saveData();
-      if (goCheckout) state.tab = "cart";
+    function addC(go) {
+      S.cart.push({ ...S.activeP, selectedColor: S.col, selectedSize: S.siz });
+      save();
+      if (go) S.tab = "cart";
       else alert("Cart में जोड़ दिया गया है!");
-      render();
-    }
-
-    function checkPin() {
-      const pin = document.getElementById("pinInput").value;
-      if (pin.length !== 6) state.delMsg = "❌ 6 अंकों का सही पिनकोड डालें";
-      else state.delMsg = "✅ Free Delivery in 3-4 Days to " + pin + " • COD Available";
-      render();
+      draw();
     }
 
     function sendOtp() {
-      const ph = document.getElementById("loginPhone").value;
-      if (ph.length !== 10) return alert("10 अंकों का सही मोबाइल नंबर डालें");
-      state.tempPhone = ph;
-      state.tempOtp = Math.floor(100000 + Math.random() * 900000).toString();
-      alert("Express Mart OTP: " + state.tempOtp);
-      state.otpStep = 2;
-      render();
-    }
-
-    function verifyOtp() {
-      const code = document.getElementById("loginOtp").value;
-      if (code !== state.tempOtp && code !== "123456") return alert("गलत OTP!");
-      state.user = { phone: "+91" + state.tempPhone };
-      state.loginOpen = false;
-      state.otpStep = 1;
-      saveData();
-      render();
-    }
-
-    function submitOrder(e) {
-      e.preventDefault();
-      if (!state.user) { state.loginOpen = true; render(); return; }
-      const name = document.getElementById("cName").value;
-      const phone = document.getElementById("cPhone").value;
-      const addr = document.getElementById("cAddr").value;
-      const mode = document.querySelector('input[name="pmode"]:checked').value;
-      const total = state.cart.reduce((s, i) => s + Number(i.price), 0);
-
-      const newOrd = {
-        id: "EM" + Math.floor(10000000 + Math.random() * 90000000),
-        date: new Date().toLocaleDateString("en-IN"),
-        status: "Order Confirmed",
-        customerName: name,
-        customerPhone: phone,
-        address: addr,
-        items: [...state.cart],
-        totalAmount: total,
-        paymentMode: mode
-      };
-      state.orders.unshift(newOrd);
-      state.cart = [];
-      saveData();
-      alert("बधाई हो! आपका ऑर्डर Express Mart में बुक हो गया है।");
-      state.tab = "account";
-      render();
-    }
-
-    function unlockAdmin() {
-      const pin = document.getElementById("aPin").value;
-      if (pin === "9278189704") { state.adminUnlocked = true; render(); }
-      else alert("गलत पिन!");
-    }
-
-    function saveAdminProduct(e) {
-      e.preventDefault();
-      const name = document.getElementById("pName").value;
