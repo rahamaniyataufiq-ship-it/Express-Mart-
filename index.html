@@ -1,33 +1,138 @@
 <!DOCTYPE html>
-<html>
+<html lang="hi">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Express Mart</title>
 <style>
-body{margin:0;font-family:Arial;background:#f1f3f6;padding-bottom:60px}
-header{background:#2874F0;color:#fff;padding:14px;display:flex;justify-content:space-between;align-items:center}
-.cats{display:flex;gap:8px;overflow-x:auto;background:#fff;padding:10px;border-bottom:1px solid #ddd}
-.cats span{background:#eff6ff;color:#2874F0;padding:6px 12px;border-radius:15px;font-size:12px;font-weight:bold;white-space:nowrap}
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{background:#e5e7eb}
+.app{max-width:480px;margin:0 auto;background:#f1f3f6;min-height:100vh;padding-bottom:70px}
+header{background:#2874F0;color:#fff;padding:12px;position:sticky;top:0;z-index:20}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.logo{font-weight:900;font-size:20px;font-style:italic;cursor:pointer}
+.logo span{color:#FFE500}
+.help{background:#1d5bbf;color:#fff;text-decoration:none;font-size:11px;padding:5px 10px;border-radius:15px;font-weight:bold}
+.wbtn{background:#fff;color:#2874F0;border:none;padding:5px 10px;border-radius:4px;font-weight:bold;font-size:12px}
+.sbox{width:100%;padding:9px;border-radius:5px;border:none;font-size:14px}
+.cats{display:flex;overflow-x:auto;background:#fff;padding:10px;gap:12px;border-bottom:1px solid #ddd}
+.cat{text-align:center;min-width:68px;font-size:11px;font-weight:bold;color:#333;border:none;background:none;cursor:pointer}
+.cat.act{color:#2874F0}
+.cat img{width:50px;height:50px;border-radius:50%;object-fit:cover;border:2px solid #2874F0;display:block;margin:0 auto 4px;background:#e0e7ff}
+.banner{margin:10px;background:linear-gradient(90deg,#ff7a00,#ff9e00);color:#fff;padding:16px;border-radius:10px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px}
-.card{background:#fff;border-radius:8px;padding:8px;box-shadow:0 1px 4px rgba(0,0,0,0.1)}
-.card img{width:100%;height:120px;object-fit:cover;border-radius:6px;background:#eee}
-.btn{display:block;text-align:center;background:#FFE500;color:#000;padding:8px;text-decoration:none;font-weight:bold;border-radius:5px;margin-top:6px;font-size:12px}
+.card{background:#fff;border:1px solid #ddd;border-radius:8px;overflow:hidden;cursor:pointer}
+.card img{width:100%;height:135px;object-fit:cover;background:#f3f4f6}
+.cbody{padding:8px}
+.ctag{font-size:10px;color:#2874F0;font-weight:bold}
+.ctitle{font-size:12px;font-weight:bold;margin:4px 0;height:30px;overflow:hidden}
+.cprice{font-size:15px;font-weight:900}
+.cmrp{font-size:11px;color:#888;text-decoration:line-through}
+.coff{font-size:11px;color:#16a34a;font-weight:bold}
+.buybtn{display:block;text-align:center;background:#FFE500;color:#000;border:none;font-weight:bold;padding:10px;border-radius:5px;margin-top:6px;font-size:13px;width:100%;cursor:pointer}
+.bbtn{background:#2874F0;color:#fff;border:none;font-weight:bold;padding:8px 12px;border-radius:5px;font-size:12px;cursor:pointer}
+.chip{padding:6px 12px;border:1px solid #ccc;border-radius:5px;background:#fff;margin:4px 4px 0 0;font-size:12px;cursor:pointer}
+.chip.sel{border-color:#2874F0;background:#eff6ff;color:#2874F0;font-weight:bold}
+.sec{background:#fff;padding:12px;margin-top:8px}
+input,select,textarea{width:100%;padding:9px;border:1px solid #ccc;border-radius:5px;margin-bottom:8px;font-size:13px}
+.nav{position:fixed;bottom:0;left:0;right:0;max-width:480px;margin:0 auto;background:#fff;border-top:1px solid #ddd;display:flex;justify-content:space-around;padding:10px 0;font-size:12px;font-weight:bold;z-index:30}
+.nav button{background:none;border:none;font-size:12px;font-weight:bold;color:#555;cursor:pointer}
+.nav button.act{color:#2874F0}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,0.75);display:flex;align-items:center;justify-content:center;padding:15px;z-index:50}
+.mbox{background:#fff;padding:16px;border-radius:8px;width:100%;max-width:400px;max-height:90vh;overflow-y:auto}
+@media print{body *{visibility:hidden}#parea,#parea *{visibility:visible}#parea{position:absolute;left:0;top:0;width:100%}.noprint{display:none!important}}
 </style>
 </head>
 <body>
-<header>
-  <b>Express <span style="color:#FFE500">Mart</span></b>
-  <a href="tel:9278189704" style="color:#fff;text-decoration:none;font-size:13px">📞 9278189704</a>
-</header>
-<div class="cats">
-  <span>Mens</span><span>Girls</span><span>Cosmetic</span><span>Lifestyle</span><span>Home Appliance</span>
-</div>
-<div class="grid">
-  <div class="card"><img src="https://picsum.photos"><h4>Mens Sneakers</h4><b>₹678</b><a href="https://wa.me: Sneakers" class="btn">Buy Now (COD)</a></div>
-  <div class="card"><img src="https://picsum.photos"><h4>Girls Kurti</h4><b>₹549</b><a href="https://wa.me: Kurti" class="btn">Buy Now (COD)</a></div>
-  <div class="card"><img src="https://picsum.photos"><h4>Makeup Kit</h4><b>₹399</b><a href="https://wa.me: Makeup" class="btn">Buy Now (COD)</a></div>
-  <div class="card"><img src="https://picsum.photos"><h4>Analog Watch</h4><b>₹499</b><a href="https://wa.me: Watch" class="btn">Buy Now (COD)</a></div>
-</div>
-</body>
-</html>
+<div id="root"></div>
+<script>
+var CATS=[
+  {n:"For You",i:"https://picsum.photos"},
+  {n:"Mens Wear",i:"https://picsum.photos"},
+  {n:"Women's Wear",i:"https://picsum.photos"},
+  {n:"Shoe",i:"https://picsum.photos"},
+  {n:"Slippers",i:"https://picsum.photos"},
+  {n:"Sunglasses",i:"https://picsum.photos"},
+  {n:"Cosmetic",i:"https://picsum.photos"},
+  {n:"Bag",i:"https://picsum.photos"},
+  {n:"Lifestyle",i:"https://picsum.photos"},
+  {n:"Kitchen",i:"https://picsum.photos"}
+];
+var PRODS=JSON.parse(localStorage.getItem("em_p_all10"))||[
+  {id:"1",n:"Mens Slim Fit Cotton Shirt",c:"Mens Wear",p:449,m:1599,col:["Navy","White","Black"],siz:["S","M","L","XL"],img:"https://picsum.photos"},
+  {id:"2",n:"Womens Stylish Floral Kurti",c:"Women's Wear",p:549,m:1999,col:["Pink","Sky Blue","Yellow"],siz:["S","M","L","XL"],img:"https://picsum.photos"},
+  {id:"3",n:"BRUTON Lightweight Running Shoe",c:"Shoe",p:678,m:2999,col:["Black","Olive","Beige"],siz:["6","7","8","9","10"],img:"https://picsum.photos"},
+  {id:"4",n:"Comfortable Daily Wear Slippers",c:"Slippers",p:249,m:799,col:["Black","Brown","Blue"],siz:["6","7","8","9"],img:"https://picsum.photos"},
+  {id:"5",n:"UV Protected Polarized Sunglasses",c:"Sunglasses",p:299,m:1199,col:["Black","Golden"],siz:["Standard"],img:"https://picsum.photos"},
+  {id:"6",n:"Matte Lipstick & Bridal Makeup Kit",c:"Cosmetic",p:399,m:1299,col:["Nude","Red"],siz:["Full Kit"],img:"https://picsum.photos"},
+  {id:"7",n:"Girls Designer Party Handbag & Backpack",c:"Bag",p:499,m:1799,col:["Peach","Black","Cream"],siz:["Medium"],img:"https://picsum.photos"},
+  {id:"8",n:"Premium Chronograph Analog Watch",c:"Lifestyle",p:499,m:2499,col:["Black-Gold","Silver"],siz:["Free Size"],img:"https://picsum.photos"},
+  {id:"9",n:"750W Heavy Duty Kitchen Mixer Grinder",c:"Kitchen",p:1899,m:4599,col:["White-Blue","Black"],siz:["750W"],img:"https://picsum.photos"}
+];
+var CART=JSON.parse(localStorage.getItem("em_c_all10"))||[];
+var ORDERS=JSON.parse(localStorage.getItem("em_o_all10"))||[];
+var USER=JSON.parse(localStorage.getItem("em_u_all10"))||null;
+var TAB="home",CAT="For You",SEARCH="",ACT_P=null,SEL_C="",SEL_S="",LOGIN_OPEN=false,OTP_STEP=1,TEMP_PH="",TEMP_OTP="",ADMIN_OK=false,EDIT_ID=null,SLIP=null;
+
+function saveAll(){
+  localStorage.setItem("em_p_all10",JSON.stringify(PRODS));
+  localStorage.setItem("em_c_all10",JSON.stringify(CART));
+  localStorage.setItem("em_o_all10",JSON.stringify(ORDERS));
+  if(USER)localStorage.setItem("em_u_all10",JSON.stringify(USER));
+  else localStorage.removeItem("em_u_all10");
+}
+function openProd(id){
+  for(var i=0;i<PRODS.length;i++){if(PRODS[i].id===id){ACT_P=PRODS[i];break;}}
+  SEL_C=ACT_P.col[0];SEL_S=ACT_P.siz[0];TAB="product";draw();
+}
+function addCart(go){
+  CART.push({id:ACT_P.id,n:ACT_P.n,p:ACT_P.p,img:ACT_P.img,sc:SEL_C,ss:SEL_S});
+  saveAll();
+  if(go)TAB="cart";else alert("Cart me add ho gaya!");
+  draw();
+}
+function doOtp(){
+  if(OTP_STEP===1){
+    var ph=document.getElementById("inpPh").value;
+    if(ph.length!==10)return alert("10 digit mobile number dalein");
+    TEMP_PH=ph;TEMP_OTP=String(Math.floor(100000+Math.random()*900000));
+    alert("Express Mart OTP: "+TEMP_OTP);OTP_STEP=2;draw();
+  }else{
+    var ot=document.getElementById("inpOtp").value;
+    if(ot!==TEMP_OTP&&ot!=="123456")return alert("Galat OTP!");
+    USER={ph:"+91"+TEMP_PH};LOGIN_OPEN=false;OTP_STEP=1;saveAll();draw();
+  }
+}
+function makeOrder(e){
+  e.preventDefault();
+  if(!USER){LOGIN_OPEN=true;draw();return;}
+  var tot=0;for(var i=0;i<CART.length;i++)tot+=Number(CART[i].p);
+  var pm=document.getElementById("pmCod").checked?"Cash on Delivery (COD)":"Prepaid (Online Paid)";
+  ORDERS.unshift({id:"EM"+Math.floor(10000000+Math.random()*90000000),date:new Date().toLocaleDateString("en-IN"),status:"Order Confirmed",cname:document.getElementById("cName").value,cphone:document.getElementById("cPhone").value,caddr:document.getElementById("cAddr").value,items:CART.slice(),total:tot,pmode:pm});
+  CART=[];saveAll();alert("Order Confirm ho gaya hai!");TAB="account";draw();
+}
+function saveAdminProd(e){
+  e.preventDefault();
+  var obj={id:EDIT_ID||String(Date.now()),n:document.getElementById("apName").value,c:document.getElementById("apCat").value,p:Number(document.getElementById("apPrice").value),m:Number(document.getElementById("apMrp").value),col:document.getElementById("apCol").value.split(","),siz:document.getElementById("apSiz").value.split(","),img:document.getElementById("apImg").value||"https://picsum.photos"};
+  if(EDIT_ID){for(var i=0;i<PRODS.length;i++){if(PRODS[i].id===EDIT_ID)PRODS[i]=obj;}EDIT_ID=null;alert("Product Update ho gaya!");}
+  else{PRODS.unshift(obj);alert("Naya Product Live ho gaya!");}
+  saveAll();draw();
+}
+function delProd(id){var a=[];for(var i=0;i<PRODS.length;i++){if(PRODS[i].id!==id)a.push(PRODS[i]);}PRODS=a;saveAll();draw();}
+
+function draw(){
+  var h="<div class='app'><header class='noprint'><div class='top'><div class='logo' onclick='TAB=\"home\";CAT=\"For You\";draw()'>Express <span>Mart</span></div><div style='display:flex;gap:8px;align-items:center'><a href='tel:9278189704' class='help'>📞 9278189704</a>";
+  if(!USER)h+="<button class='wbtn' onclick='LOGIN_OPEN=true;draw()'>Login</button>";
+  else h+="<button class='wbtn' onclick='TAB=\"account\";draw()'>"+USER.ph.slice(-4)+"</button>";
+  h+="</div></div>";
+  if(TAB==="home")h+="<input class='sbox' oninput='SEARCH=this.value;draw()' value='"+SEARCH+"' placeholder='🔍 Search Mens, Womens, Shoe, Slippers, Kitchen...'>";
+  h+="</header>";
+
+  if(TAB==="home"){
+    h+="<div class='cats'>";
+    for(var i=0;i<CATS.length;i++){
+      var act=CAT===CATS[i].n?"act":"";
+      h+="<button class='cat "+act+"' onclick='CAT=\""+CATS[i].n+"\";draw()'><img src='"+CATS[i].i+"'><span>"+CATS[i].n+"</span></button>";
+    }
+    h+="</div><div class='banner'><span style='background:#2874F0;font-size:10px;padding:2px 6px;border-radius:4px'>EXPRESS MART</span><h2 style='font-size:17px;margin:6px 0'>Fashion • Footwear • Cosmetic • Kitchen</h2><p style='font-size:12px'>Cash on Delivery • 10-Day Return • Helpline: 9278189704</p></div>";
+    var list=[];
