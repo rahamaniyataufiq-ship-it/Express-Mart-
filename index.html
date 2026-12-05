@@ -4,15 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#2874F0" />
-  <link rel="manifest" href="manifest.json" />
   <title>Express Mart</title>
   <script src="https://tailwindcss.com"></script>
-  <script src="https://unpkg.com"></script>
-  <script src="https://unpkg.com"></script>
+  <script crossorigin src="https://unpkg.com"></script>
+  <script crossorigin src="https://unpkg.com"></script>
   <script src="https://unpkg.com"></script>
   <style>
     * { -webkit-tap-highlight-color: transparent; }
-    body { background-color: #d1d5db; font-family: system-ui, -apple-system, sans-serif; margin: 0; }
+    body { background-color: #F1F3F6; font-family: system-ui, -apple-system, sans-serif; margin: 0; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     @media print {
       body * { visibility: hidden; }
@@ -226,11 +225,26 @@
 
     function App() {
       const [tab, setTab] = useState("home");
-      const [products, setProducts] = useState(() => JSON.parse(localStorage.getItem("em_p_final")) || INITIAL_PRODUCTS);
-      const [cart, setCart] = useState(() => JSON.parse(localStorage.getItem("em_c")) || []);
-      const [wishlist, setWishlist] = useState(() => JSON.parse(localStorage.getItem("em_w")) || []);
-      const [orders, setOrders] = useState(() => JSON.parse(localStorage.getItem("em_o")) || []);
-      const [user, setUser] = useState(() => JSON.parse(localStorage.getItem("em_u")) || null);
+      const [products, setProducts] = useState(() => {
+        try { return JSON.parse(localStorage.getItem("em_p_v10")) || INITIAL_PRODUCTS; }
+        catch { return INITIAL_PRODUCTS; }
+      });
+      const [cart, setCart] = useState(() => {
+        try { return JSON.parse(localStorage.getItem("em_c_v10")) || []; }
+        catch { return []; }
+      });
+      const [wishlist, setWishlist] = useState(() => {
+        try { return JSON.parse(localStorage.getItem("em_w_v10")) || []; }
+        catch { return []; }
+      });
+      const [orders, setOrders] = useState(() => {
+        try { return JSON.parse(localStorage.getItem("em_o_v10")) || []; }
+        catch { return []; }
+      });
+      const [user, setUser] = useState(() => {
+        try { return JSON.parse(localStorage.getItem("em_u_v10")) || null; }
+        catch { return null; }
+      });
 
       const [search, setSearch] = useState("");
       const [cat, setCat] = useState("For You");
@@ -248,10 +262,3 @@
 
       const [custName, setCustName] = useState("");
       const [custPhone, setCustPhone] = useState("");
-      const [custAddr, setCustAddr] = useState("");
-      const [payMode, setPayMode] = useState("COD");
-
-      const [printSlipOrder, setPrintSlipOrder] = useState(null);
-
-      const [adminUnlocked, setAdminUnlocked] = useState(false);
-      const [adminPin, setAdminPin] = useState("");
