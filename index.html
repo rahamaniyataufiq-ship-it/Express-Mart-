@@ -13,6 +13,7 @@
   <style>
     * { -webkit-tap-highlight-color: transparent; }
     body { background-color: #d1d5db; font-family: system-ui, -apple-system, sans-serif; margin: 0; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
     @media print {
       body * { visibility: hidden; }
       #printable-area, #printable-area * { visibility: visible; }
@@ -47,56 +48,197 @@
       );
     }
 
+    // Flipkart Style Visual Categories with Photos
+    const CATEGORY_LIST = [
+      { name: "For You", img: "https://unsplash.com" },
+      { name: "Mens", img: "https://unsplash.com" },
+      { name: "Girls", img: "https://unsplash.com" },
+      { name: "Cosmetic", img: "https://unsplash.com" },
+      { name: "Lifestyle", img: "https://unsplash.com" },
+      { name: "Home Appliance", img: "https://unsplash.com" }
+    ];
+
+    // 15 Ready-to-Sell Products across all 5 Categories
     const INITIAL_PRODUCTS = [
+      // MENS
       {
-        id: "1",
-        name: "BRUTON Lightweight EVA Sole Mesh Sneakers",
-        category: "Fashion",
+        id: "101",
+        name: "BRUTON Lightweight EVA Sole Mesh Sneakers for Men",
+        category: "Mens",
         price: 678,
         mrp: 2999,
-        rating: "4.1",
+        rating: "4.2",
         colors: ["Black", "Olive Green", "Beige"],
         sizes: ["6", "7", "8", "9", "10"],
         image: "https://unsplash.com"
       },
       {
-        id: "2",
-        name: "KILLER Comfortable Outdoor Casual Sneakers",
-        category: "Fashion",
-        price: 879,
+        id: "102",
+        name: "Men's Slim Fit Casual Cotton Formal Shirt",
+        category: "Mens",
+        price: 449,
+        mrp: 1599,
+        rating: "4.1",
+        colors: ["Navy Blue", "White", "Black"],
+        sizes: ["S", "M", "L", "XL"],
+        image: "https://unsplash.com"
+      },
+      {
+        id: "103",
+        name: "Men's Classic Denim Stretchable Slim Jeans",
+        category: "Mens",
+        price: 799,
+        mrp: 2199,
+        rating: "4.3",
+        colors: ["Dark Blue", "Charcoal Black"],
+        sizes: ["28", "30", "32", "34", "36"],
+        image: "https://unsplash.com"
+      },
+
+      // GIRLS
+      {
+        id: "201",
+        name: "Women's Stylish Floral Georgette Anarkali Kurti",
+        category: "Girls",
+        price: 549,
+        mrp: 1999,
+        rating: "4.5",
+        colors: ["Pink", "Sky Blue", "Yellow"],
+        sizes: ["S", "M", "L", "XL"],
+        image: "https://unsplash.com"
+      },
+      {
+        id: "202",
+        name: "Girls Trendy Designer Party Wear Handbag & Sling",
+        category: "Girls",
+        price: 499,
+        mrp: 1799,
+        rating: "4.4",
+        colors: ["Peach", "Black", "Cream"],
+        sizes: ["Medium"],
+        image: "https://unsplash.com"
+      },
+      {
+        id: "203",
+        name: "Women's Comfortable Block Heel Ethnic Sandals",
+        category: "Girls",
+        price: 599,
+        mrp: 1699,
+        rating: "4.2",
+        colors: ["Rose Gold", "Beige", "Black"],
+        sizes: ["4", "5", "6", "7", "8"],
+        image: "https://unsplash.com"
+      },
+
+      // COSMETIC
+      {
+        id: "301",
+        name: "Matte Liquid Lipstick & Bridal Makeup Combo Kit (Set of 6)",
+        category: "Cosmetic",
+        price: 399,
+        mrp: 1299,
+        rating: "4.4",
+        colors: ["Nude Shades", "Red & Maroon"],
+        sizes: ["Full Kit"],
+        image: "https://unsplash.com"
+      },
+      {
+        id: "302",
+        name: "Vitamin C Glowing Face Serum & Moisturizer Pack",
+        category: "Cosmetic",
+        price: 349,
+        mrp: 999,
+        rating: "4.5",
+        colors: ["Natural Glow"],
+        sizes: ["30ml + 50g"],
+        image: "https://unsplash.com"
+      },
+      {
+        id: "303",
+        name: "Luxury Long-Lasting French Eau De Parfum (100ml)",
+        category: "Cosmetic",
+        price: 499,
+        mrp: 1499,
+        rating: "4.3",
+        colors: ["Floral", "Oud Wood"],
+        sizes: ["100ml"],
+        image: "https://unsplash.com"
+      },
+
+      // LIFESTYLE
+      {
+        id: "401",
+        name: "Premium Chronograph Analog Watch & Sunglasses Combo",
+        category: "Lifestyle",
+        price: 499,
         mrp: 2499,
         rating: "4.3",
-        colors: ["White-Black", "Full Black"],
-        sizes: ["6", "7", "8", "9"],
+        colors: ["Black-Gold", "Silver-Blue"],
+        sizes: ["Free Size"],
         image: "https://unsplash.com"
       },
       {
-        id: "3",
-        name: "Samsung Galaxy S25 FE 5G (128GB, Midnight Black)",
-        category: "Mobiles",
-        price: 47999,
-        mrp: 59999,
-        rating: "4.6",
-        colors: ["Midnight Black", "Silver"],
-        sizes: ["128GB", "256GB"],
+        id: "402",
+        name: "UV Protected Polarized Aviator & Wayfarer Sunglasses",
+        category: "Lifestyle",
+        price: 299,
+        mrp: 1199,
+        rating: "4.1",
+        colors: ["Matte Black", "Golden Brown"],
+        sizes: ["Standard"],
         image: "https://unsplash.com"
       },
       {
-        id: "4",
-        name: "Men's Slim Fit Casual Cotton Shirt",
-        category: "Fashion",
+        id: "403",
+        name: "Genuine Leather RFID Protected Men's Wallet & Belt Set",
+        category: "Lifestyle",
+        price: 449,
+        mrp: 1599,
+        rating: "4.4",
+        colors: ["Tan Brown", "Classic Black"],
+        sizes: ["28 to 42 Waist"],
+        image: "https://unsplash.com"
+      },
+
+      // HOME APPLIANCE
+      {
+        id: "501",
+        name: "750W Heavy Duty Mixer Grinder with 3 Stainless Steel Jars",
+        category: "Home Appliance",
+        price: 1899,
+        mrp: 4599,
+        rating: "4.5",
+        colors: ["White-Blue", "Black"],
+        sizes: ["750W Motor"],
+        image: "https://unsplash.com"
+      },
+      {
+        id: "502",
+        name: "1.8 Litre Stainless Steel Electric Kettle (Auto Cut-Off)",
+        category: "Home Appliance",
+        price: 649,
+        mrp: 1495,
+        rating: "4.4",
+        colors: ["Silver-Black"],
+        sizes: ["1.8 L"],
+        image: "https://unsplash.com"
+      },
+      {
+        id: "503",
+        name: "1000W Non-Stick Soleplate Lightweight Dry Electric Iron",
+        category: "Home Appliance",
         price: 499,
-        mrp: 1699,
-        rating: "4.0",
-        colors: ["Navy Blue", "Black", "White"],
-        sizes: ["S", "M", "L", "XL"],
+        mrp: 1199,
+        rating: "4.2",
+        colors: ["Blue-White", "Grey"],
+        sizes: ["1000W"],
         image: "https://unsplash.com"
       }
     ];
 
     function App() {
       const [tab, setTab] = useState("home");
-      const [products, setProducts] = useState(() => JSON.parse(localStorage.getItem("em_p")) || INITIAL_PRODUCTS);
+      const [products, setProducts] = useState(() => JSON.parse(localStorage.getItem("em_p_final")) || INITIAL_PRODUCTS);
       const [cart, setCart] = useState(() => JSON.parse(localStorage.getItem("em_c")) || []);
       const [wishlist, setWishlist] = useState(() => JSON.parse(localStorage.getItem("em_w")) || []);
       const [orders, setOrders] = useState(() => JSON.parse(localStorage.getItem("em_o")) || []);
@@ -121,123 +263,3 @@
       const [custName, setCustName] = useState("");
       const [custPhone, setCustPhone] = useState("");
       const [custAddr, setCustAddr] = useState("");
-      const [payMode, setPayMode] = useState("COD");
-
-      // Print Slip (Without GST)
-      const [printSlipOrder, setPrintSlipOrder] = useState(null);
-
-      // Admin Panel
-      const [adminUnlocked, setAdminUnlocked] = useState(false);
-      const [adminPin, setAdminPin] = useState("");
-      const [newP, setNewP] = useState({ name: "", category: "Fashion", price: "", mrp: "", colors: "Black, White", sizes: "6, 7, 8, 9", image: "" });
-
-      useEffect(() => { localStorage.setItem("em_p", JSON.stringify(products)); }, [products]);
-      useEffect(() => { localStorage.setItem("em_c", JSON.stringify(cart)); }, [cart]);
-      useEffect(() => { localStorage.setItem("em_w", JSON.stringify(wishlist)); }, [wishlist]);
-      useEffect(() => { localStorage.setItem("em_o", JSON.stringify(orders)); }, [orders]);
-
-      const toggleWishlist = (e, id) => {
-        e.stopPropagation();
-        if (wishlist.includes(id)) setWishlist(wishlist.filter(w => w !== id));
-        else setWishlist([...wishlist, id]);
-      };
-
-      const openProduct = (p) => {
-        setActiveProduct(p);
-        setSelColor(p.colors[0]);
-        setSelSize(p.sizes[0]);
-        setDeliveryMsg("");
-        setTab("product");
-      };
-
-      const checkPincode = () => {
-        if (pincodeCheck.length !== 6) return setDeliveryMsg("❌ 6 अंकों का सही पिनकोड डालें");
-        setDeliveryMsg(`✅ Free Delivery in 3-4 Days to ${pincodeCheck} • COD Available`);
-      };
-
-      const addToCart = (p, goCheckout = false) => {
-        const item = { ...p, selectedColor: selColor, selectedSize: selSize };
-        setCart([...cart, item]);
-        if (goCheckout) setTab("cart");
-        else alert("Cart में जोड़ दिया गया है!");
-      };
-
-      const handleLogin = (e) => {
-        e.preventDefault();
-        if (otpStep === 1) {
-          if (phoneInput.length !== 10) return alert("कृपया 10 अंकों का सही मोबाइल नंबर डालें");
-          const code = Math.floor(100000 + Math.random() * 900000).toString();
-          setGeneratedOtp(code);
-          alert("Express Mart OTP: " + code);
-          setOtpStep(2);
-        } else {
-          if (otpInput !== generatedOtp && otpInput !== "123456") return alert("गलत OTP!");
-          const u = { phone: "+91" + phoneInput };
-          setUser(u);
-          setCustPhone(phoneInput);
-          localStorage.setItem("em_u", JSON.stringify(u));
-          setLoginModal(false);
-          setOtpStep(1);
-          setOtpInput("");
-        }
-      };
-
-      const placeOrder = (e) => {
-        e.preventDefault();
-        if (!user) return setLoginModal(true);
-        const total = cart.reduce((s, i) => s + Number(i.price), 0);
-        const newOrd = {
-          id: "EM" + Math.floor(10000000 + Math.random() * 90000000),
-          date: new Date().toLocaleDateString("en-IN"),
-          status: "Order Confirmed",
-          customerName: custName,
-          customerPhone: custPhone || user.phone,
-          address: custAddr,
-          items: cart,
-          totalAmount: total,
-          paymentMode: payMode === "COD" ? "Cash on Delivery (COD)" : "Prepaid (Online Paid)"
-        };
-        setOrders([newOrd, ...orders]);
-        setCart([]);
-        alert("बधाई हो! आपका ऑर्डर Express Mart में बुक हो गया है।");
-        setTab("account");
-      };
-
-      const addProductAdmin = (e) => {
-        e.preventDefault();
-        const item = {
-          id: Date.now().toString(),
-          name: newP.name,
-          category: newP.category,
-          price: Number(newP.price),
-          mrp: Number(newP.mrp),
-          rating: "4.5",
-          colors: newP.colors.split(",").map(s => s.trim()),
-          sizes: newP.sizes.split(",").map(s => s.trim()),
-          image: newP.image || "https://unsplash.com"
-        };
-        setProducts([item, ...products]);
-        setNewP({ name: "", category: "Fashion", price: "", mrp: "", colors: "Black, White", sizes: "6, 7, 8, 9", image: "" });
-        alert("नया प्रोडक्ट स्टोर में लाइव हो गया है!");
-      };
-
-      const filteredProducts = products.filter(p =>
-        p.name.toLowerCase().includes(search.toLowerCase()) &&
-        (cat === "For You" || (cat === "Wishlist" ? wishlist.includes(p.id) : p.category === cat))
-      );
-
-      const totalCartAmount = cart.reduce((s, i) => s + Number(i.price), 0);
-
-      // Visual Tracking Step Helper
-      const getStepIndex = (status) => {
-        if (status === "Order Confirmed") return 1;
-        if (status === "Order Finalized") return 2;
-        if (status === "Shipped") return 3;
-        if (status === "Delivered") return 4;
-        return 1;
-      };
-
-      return (
-        <div className="min-h-screen bg-[#F1F3F6] max-w-md mx-auto shadow-2xl flex flex-col relative">
-          {/* Top Flipkart Blue Header */}
-          <header className="sticky top-0 z-30 bg-[#2874F0] text-white px-3 pt-2.5 pb-3 shadow no-print">
