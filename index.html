@@ -33,8 +33,8 @@ select,input,textarea{width:100%;padding:8px;margin-top:6px;border:1px solid #cc
   <div class="top-row">
     <div style="font-size:17px"><b>Express <span style="color:#ffe500">Mart</span></b> <span style="font-size:10px;background:#2e7d32;padding:2px 6px;border-radius:4px">⚡ 24Hr Delivery</span></div>
     <div style="display:flex;gap:6px;align-items:center">
-      <button onclick="openMyOrdersBox()" style="background:#ffe500;color:#000;border:none;padding:5px 8px;border-radius:5px;font-size:11px;font-weight:bold;cursor:pointer">My Orders</button>
-      <div id="userArea" onclick="openLogin()" style="background:rgba(255,255,255,.2);padding:5px 10px;border-radius:5px;font-size:12px;cursor:pointer">Login</div>
+      <button onclick="openMyOrdersBox()" style="background:#ffe500;color:#000;border:none;padding:5px 8px;border-radius:5px;font-size:11px;font-weight:bold">My Orders</button>
+      <div id="userArea" onclick="openLogin()" style="background:rgba(255,255,255,.2);padding:5px 10px;border-radius:5px;font-size:12px">Login</div>
     </div>
   </div>
   <input class="search" id="q" oninput="showHome()" placeholder="Search Shirt, Charger, Headphone, Cover...">
@@ -51,62 +51,144 @@ select,input,textarea{width:100%;padding:8px;margin-top:6px;border:1px solid #cc
 <script src="part3.js?v=2"></script>
 <script src="fix.js?v=3"></script>
 <script>
-if('serviceWorker' in navigator)navigator.serviceWorker.getRegistrations().then(r=>r.forEach(x=>x.unregister()));
-const BIZ_UPI="8858819704-1@okbizaxis";
-const BIZ_MC="BCR2DN4T2CF6JM25";
-function getCfg(){try{return JSON.parse(localStorage.getItem("em_disc_cfg"))||{active:true,title:"🎉 MEGA SALE",pct:40,code:"EXPRESS50"}}catch(e){return{active:true,title:"🎉 MEGA SALE",pct:40,code:"EXPRESS50"}}}
-function drawQR(t){
-  let c=document.createElement("canvas");c.width=90;c.height=90;let x=c.getContext("2d");
-  x.fillStyle="#fff";x.fillRect(0,0,90,90);x.fillStyle="#000";let s=0;
-  for(let i=0;i<t.length;i++)s+=t.charCodeAt(i)*(i+1);
-  for(let r=0;r<16;r++)for(let col=0;col<16;col++){
-    let sq=(r<5&&col<5)||(r<5&&col>=11)||(r>=11&&col<5);
-    let f=sq?(r%4===0||col%4===0||(r===2&&col===2)||(r===2&&col===13)||(r===13&&col===2)):((r*13+col*29+s)%3===0);
-    if(f)x.fillRect(col*5+5,r*5+5,5,5);
+const BIZ_UPI = "8858819704-1@okbizaxis";
+const BIZ_MC = "BCR2DN4T2CF6JM25";
+
+function getCfg() {
+  try {
+    return JSON.parse(localStorage.getItem("em_disc_cfg")) || { active: true, title: "MEGA SALE", pct: 40, code: "EXPRESS50" };
+  } catch (e) {
+    return { active: true, title: "MEGA SALE", pct: 40, code: "EXPRESS50" };
+  }
+}
+
+function drawQR(t) {
+  var c = document.createElement("canvas");
+  c.width = 90; c.height = 90;
+  var x = c.getContext("2d");
+  x.fillStyle = "#fff"; x.fillRect(0, 0, 90, 90);
+  x.fillStyle = "#000";
+  var s = 0;
+  for (var i = 0; i < t.length; i++) { s += t.charCodeAt(i) * (i + 1); }
+  for (var r = 0; r < 16; r++) {
+    for (var col = 0; col < 16; col++) {
+      var sq = (r < 5 && col < 5) || (r < 5 && col >= 11) || (r >= 11 && col < 5);
+      var f = sq ? (r % 4 === 0 || col % 4 === 0 || (r === 2 && col === 2) || (r === 2 && col === 13) || (r === 13 && col === 2)) : ((r * 13 + col * 29 + s) % 3 === 0);
+      if (f) { x.fillRect(col * 5 + 5, r * 5 + 5, 5, 5); }
+    }
   }
   return c.toDataURL();
 }
-function getAllOrders(){
-  let list=[];["orders","em_orders","allOrders"].forEach(k=>{try{let d=JSON.parse(localStorage.getItem(k)||"[]");if(Array.isArray(d))list=list.concat(d)}catch(e){}});
-  let seen={};return list.filter(o=>{let id=o.trackingId||o.id;if(!id||seen[id])return false;seen[id]=true;return true});
+
+function getAllOrders() {
+  var list = [];
+  var keys = ["orders", "em_orders", "allOrders"];
+  for (var i = 0; i < keys.length; i++) {
+    try {
+      var d = JSON.parse(localStorage.getItem(keys[i]) || "[]");
+      if (Array.isArray(d)) { list = list.concat(d); }
+    } catch (e) {}
+  }
+  var seen = {};
+  return list.filter(function(o) {
+    var id = o.trackingId || o.id;
+    if (!id || seen[id]) { return false; }
+    seen[id] = true;
+    return true;
+  });
 }
-function saveNewOrder(txt){
-  let tid=(txt.match(/EM-\d+/)||["EM-"+Math.floor(100000+Math.random()*900000)])[0];
-  let item=(txt.match(/Item:\s*(.+)/)||[0,"Express Mart Item"])[1];
-  let cust=(txt.match(/Customer:\s*([^\n]+)/)||[0,"Customer"])[1];
-  let addr=(txt.match(/Address:\s*([^\n]+)/)||[0,"Bansgaon, UP"])[1];
-  let amt=(txt.match(/Rs\.?\s*(\d+)/i)||[0,"299"])[1];
-  let mode=(document.getElementById("paySel")?document.getElementById("paySel").value:"COD");
-  let list=getAllOrders();
-  if(!list.some(o=>o.trackingId===tid)){
-    list.unshift({trackingId:tid,item:item,customerName:cust,address:addr,total:amt,paymentMode:mode,date:new Date().toLocaleDateString()});
-    localStorage.setItem("em_orders",JSON.stringify(list));
-    localStorage.setItem("orders",JSON.stringify(list));
+
+function saveNewOrder(txt) {
+  var mTid = txt.match(/EM-\d+/);
+  var tid = mTid ? mTid[0] : ("EM-" + Math.floor(100000 + Math.random() * 900000));
+  var mItem = txt.match(/Item:\s*(.+)/);
+  var item = mItem ? mItem[1] : "Express Mart Item";
+  var mCust = txt.match(/Customer:\s*([^\n]+)/);
+  var cust = mCust ? mCust[1] : "Customer";
+  var mAddr = txt.match(/Address:\s*([^\n]+)/);
+  var addr = mAddr ? mAddr[1] : "Bansgaon, UP";
+  var mAmt = txt.match(/Rs\.?\s*(\d+)/i);
+  var amt = mAmt ? mAmt[1] : "299";
+  var sel = document.getElementById("paySel");
+  var mode = sel ? sel.value : "COD";
+  var list = getAllOrders();
+  var exists = list.some(function(o) { return o.trackingId === tid; });
+  if (!exists) {
+    list.unshift({ trackingId: tid, item: item, customerName: cust, address: addr, total: amt, paymentMode: mode });
+    localStorage.setItem("em_orders", JSON.stringify(list));
+    localStorage.setItem("orders", JSON.stringify(list));
   }
 }
-function openMyOrdersBox(){
-  let orders=getAllOrders();
-  let html=orders.length?orders.map(o=>`<div style="border:1px solid #ddd;padding:10px;border-radius:6px;margin-top:8px;font-size:12px"><b>${o.trackingId}</b> • <span style="color:#2e7d32">${o.paymentMode||"COD"}</span><br><b>Item:</b> ${o.item}<br><b>Price:</b> Rs.${o.total} • <b>Address:</b> ${o.address}</div>`).join(""):"<p style='color:#666;font-size:13px;margin-top:8px'>Abhi koi order nahi hai.</p>";
-  document.getElementById("main").innerHTML=`<div class="box"><h3 style="color:#2874f0">📦 My Orders (${orders.length})</h3>${html}</div>`;
-}
-function openMyLabel(){
-  let orders=getAllOrders();
-  let list=orders.length?orders.map(o=>{let id=o.trackingId||o.id;return`<div style="border:1px solid #ddd;padding:8px;border-radius:6px;margin-top:6px;display:flex;justify-content:space-between;align-items:center"><div><b>${id}</b><br><small>${o.customerName||"Customer"} • Rs.${o.total||299} (${o.paymentMode||"COD"})</small></div><button class="btn-blue" style="width:auto;margin:0;padding:5px 10px" onclick="mkLbl('${id}')">Print</button></div>`}).join(""):"<p style='font-size:13px;color:#666;margin-top:6px'>Abhi koi order nahi hai.</p>";
-  document.getElementById("main").innerHTML=`<div class="box no-print"><h3 style="color:#2874f0">Shipping Label & Dispatch</h3><input id="tidIn" placeholder="Enter Tracking ID (EM-XXXXXX)"><button class="btn-blue" onclick="mkLbl(document.getElementById('tidIn').value)">Generate E-Kart Label</button></div><div class="box no-print"><h3>Ready to Ship (${orders.length})</h3>${list}</div><div id="lblOut"></div>`;
-}
-function mkLbl(id){
-  id=(id||"").trim();if(!id)return alert("Tracking ID daalein!");
-  let o=getAllOrders().find(x=>x.trackingId===id)||{trackingId:id,customerName:"Customer",address:"India",item:"Express Mart Product",total:"299",paymentMode:"COD"};
-  document.getElementById("lblOut").innerHTML=`<div class="box" style="border:2px solid #000"><div style="display:flex;justify-content:space-between;border-bottom:2px solid #000;padding-bottom:6px"><div><b style="font-size:16px">EXPRESS MART</b><br><small>E-Kart 24Hr Logistics</small></div><div style="text-align:right"><b>${o.paymentMode||"COD"} • Rs.${o.total}</b><br><small>AWB: ${id}</small></div></div><div style="display:flex;justify-content:space-between;align-items:center;margin:10px 0"><div style="font-size:12px;line-height:1.5"><b>To:</b> ${o.customerName}<br>${o.address}<br><b>Item:</b> ${o.item}<br><b>Return:</b> Bansgaon, UP</div><img src="${drawQR(id)}" style="width:85px;height:85px"></div><button class="btn-green no-print" onclick="window.print()">🖨️ Print Label</button></div>`;
-}
-function saveDisc(){
-  localStorage.setItem("em_disc_cfg",JSON.stringify({active:document.getElementById("dcA").value==="true",title:document.getElementById("dcT").value,pct:Number(document.getElementById("dcP").value)||0,code:document.getElementById("dcC").value}));
-  alert("Discount Saved!");showHome();
-}
-setInterval(()=>{
-  const m=document.getElementById("main");if(!m)return;
-  if(m.querySelector(".grid")&&!document.getElementById("emBanner")){
-    let c=getCfg();if(c.active){let b=document.createElement("div");b.id="emBanner";b.style.cssText="background:linear-gradient(90deg,#ff512f,#dd2476);color:#fff;margin:10px 10px 0;padding:10px;border-radius:8px;display:flex;justify-content:space-between;align-items:center";b.innerHTML=`<div><b>${c.title} (${c.pct}% OFF)</b><br><small>Code: ${c.code}</small></div><button onclick="navigator.clipboard.writeText('${c.code}');alert('Code ${c.code} Copied!')" style="background:#ffe500;color:#000;border:none;padding:5px 10px;border-radius:5px;font-weight:bold">Copy</button>`;m.insertBefore(b,m.firstChild);}
+
+function openMyOrdersBox() {
+  var orders = getAllOrders();
+  var html = "";
+  if (orders.length > 0) {
+    for (var i = 0; i < orders.length; i++) {
+      var o = orders[i];
+      html += '<div style="border:1px solid #ddd;padding:10px;border-radius:6px;margin-top:8px;font-size:12px">' +
+              '<b>' + o.trackingId + '</b> • <span style="color:#2e7d32">' + (o.paymentMode || "COD") + '</span><br>' +
+              '<b>Item:</b> ' + o.item + '<br><b>Price:</b> Rs.' + o.total + ' • <b>Address:</b> ' + o.address + '</div>';
+    }
+  } else {
+    html = '<p style="color:#666;font-size:13px;margin-top:8px">Abhi koi order nahi hai.</p>';
   }
-  if(m.innerText.includes("Add Product")&&!document.getElementById("emDisc")){
-    let c=getCfg(),d=document.createElement("div");d.id="emDisc";d.className="box";d.style.border="2px solid #2e7d32";
+  document.getElementById("main").innerHTML = '<div class="box"><h3 style="color:#2874f0">My Orders (' + orders.length + ')</h3>' + html + '</div>';
+}
+
+function openMyLabel() {
+  var orders = getAllOrders();
+  var list = "";
+  if (orders.length > 0) {
+    for (var i = 0; i < orders.length; i++) {
+      var o = orders[i];
+      var id = o.trackingId || o.id;
+      list += '<div style="border:1px solid #ddd;padding:8px;border-radius:6px;margin-top:6px;display:flex;justify-content:space-between;align-items:center">' +
+              '<div><b>' + id + '</b><br><small>' + (o.customerName || "Customer") + ' • Rs.' + (o.total || 299) + ' (' + (o.paymentMode || "COD") + ')</small></div>' +
+              '<button class="btn-blue" style="width:auto;margin:0;padding:5px 10px" onclick="mkLbl(\'' + id + '\')">Print</button></div>';
+    }
+  } else {
+    list = '<p style="font-size:13px;color:#666;margin-top:6px">Abhi koi order nahi hai.</p>';
+  }
+  document.getElementById("main").innerHTML =
+    '<div class="box no-print"><h3 style="color:#2874f0">Shipping Label & Dispatch</h3>' +
+    '<input id="tidIn" placeholder="Enter Tracking ID (EM-XXXXXX)">' +
+    '<button class="btn-blue" onclick="mkLbl(document.getElementById(\'tidIn\').value)">Generate E-Kart Label</button></div>' +
+    '<div class="box no-print"><h3>Ready to Ship (' + orders.length + ')</h3>' + list + '</div>' +
+    '<div id="lblOut"></div>';
+}
+
+function mkLbl(id) {
+  id = (id || "").trim();
+  if (!id) { return alert("Tracking ID daalein!"); }
+  var orders = getAllOrders();
+  var o = null;
+  for (var i = 0; i < orders.length; i++) {
+    if (orders[i].trackingId === id) { o = orders[i]; break; }
+  }
+  if (!o) {
+    o = { trackingId: id, customerName: "Customer", address: "India", item: "Express Mart Product", total: "299", paymentMode: "COD" };
+  }
+  document.getElementById("lblOut").innerHTML =
+    '<div class="box" style="border:2px solid #000">' +
+    '<div style="display:flex;justify-content:space-between;border-bottom:2px solid #000;padding-bottom:6px">' +
+    '<div><b style="font-size:16px">EXPRESS MART</b><br><small>E-Kart 24Hr Logistics</small></div>' +
+    '<div style="text-align:right"><b>' + (o.paymentMode || "COD") + ' • Rs.' + o.total + '</b><br><small>AWB: ' + id + '</small></div></div>' +
+    '<div style="display:flex;justify-content:space-between;align-items:center;margin:10px 0">' +
+    '<div style="font-size:12px;line-height:1.5"><b>To:</b> ' + o.customerName + '<br>' + o.address + '<br><b>Item:</b> ' + o.item + '<br><b>Return:</b> Bansgaon, UP</div>' +
+    '<img src="' + drawQR(id) + '" style="width:85px;height:85px"></div>' +
+    '<button class="btn-green no-print" onclick="window.print()">Print Label</button></div>';
+}
+
+function saveDisc() {
+  var cfg = {
+    active: document.getElementById("dcA").value === "true",
+    title: document.getElementById("dcT").value,
+    pct: Number(document.getElementById("dcP").value) || 0,
+    code: document.getElementById("dcC").value
+  };
+  localStorage.setItem("em_disc_cfg", JSON.stringify(cfg));
+  alert("Discount Saved!");
+  showHome();
+}
+
