@@ -28,3 +28,11 @@ function buy(i){
   CUR_MSG="ORDER CONFIRMED\nTracking ID: "+tid+"\nName: "+USER.n+"\nMobile: "+USER.p+"\nAddress: "+USER.a+"\nProduct: "+it.n+" (Rs."+it.p+")\n"+c+" | "+s;
   document.getElementById("main").innerHTML="<div class='box' style='border:2px solid #2874f0'><h3 style='color:#2874f0'>Confirm Order</h3><p style='font-size:13px;margin:8px 0'><b>Tracking ID:</b> "+tid+"<br><b>Item:</b> "+it.n+" (Rs."+it.p+")<br><b>Details:</b> "+c+", "+s+"<br><b>Customer:</b> "+USER.n+" ("+USER.p+")<br><b>Address:</b> "+USER.a+"</p><button onclick='goWa()' style='width:100%;border:none;background:#25D366;color:#fff;padding:12px;border-radius:6px;font-weight:bold;margin-top:10px;font-size:14px'>Send Order on WhatsApp</button><button onclick='showHome()' style='width:100%;border:none;background:none;margin-top:10px;color:#666'>Cancel</button></div>";
 }
+function goWa(){
+  var u = "https:" + "https://wa.me" + encodeURIComponent(CUR_MSG);
+  var a = document.createElement("a");
+  a.href = u;
+  a.target = "_top";
+  document.body.appendChild(a);
+  a.click();
+}
