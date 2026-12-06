@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Express Mart</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+  body{background:#f1f3f6;padding-bottom:70px}
+  header{background:#2874f0;color:#fff;padding:12px 15px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:100;box-shadow:0 2px 5px rgba(0,0,0,0.1)}
+  .cats{display:flex;gap:8px;overflow-x:auto;background:#fff;padding:10px;border-bottom:1px solid #ddd}
+  .cats button{background:#efff5f;color:#2874f0;border:1px solid #bfdbfe;padding:6px 14px;border-radius:15px;font-size:12px;font-weight:bold;white-space:nowrap;cursor:pointer}
+  .cats button.act{background:#2874f0;color:#fff}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px}
+  .card{background:#fff;border-radius:8px;padding:8px;box-shadow:0 1px 4px rgba(0,0,0,0.1);display:flex;flex-direction:column;justify-content:space-between}
+  .card img{width:100%;height:130px;object-fit:cover;border-radius:6px;background:#e2e8f0}
+  select,input{width:100%;padding:8px;margin-top:6px;border:1px solid #ccc;border-radius:5px;font-size:12px}
+  .btn{display:block;width:100%;background:#ffe500;color:#000;border:none;padding:10px;font-weight:bold;border-radius:5px;margin-top:8px;cursor:pointer;font-size:13px}
+  .btn-blue{background:#2874f0;color:#fff}
+  .nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #ddd;display:flex;justify-content:space-around;padding:12px;z-index:100}
+  .nav button{background:none;border:none;font-weight:bold;font-size:13px;color:#2874f0;cursor:pointer}
+  .box{background:#fff;margin:12px;padding:15px;border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,0.1)}
+  
+  /* OTP Login Modal */
+  .modal-bg{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.6);z-index:999;align-items:center;justify-content:center;padding:15px}
+  .modal{background:#fff;width:100%;max-width:360px;padding:20px;border-radius:10px;text-align:center;box-shadow:0 4px 15px rgba(0,0,0,0.2)}
+  .modal h3{color:#2874f0;margin-bottom:8px}
+  .modal p{font-size:12px;color:#555;margin-bottom:12px}
+  .otp-banner{background:#e0f2fe;color:#0369a1;padding:8px;border-radius:6px;font-size:13px;font-weight:bold;margin:8px 0;display:none}
+</style>
+</head>
+<body>
+
+<header>
+  <div><b>Express <span style="color:#ffe500">Mart</span></b></div>
+  <div style="font-size:12px">
+    <span id="userBadge" onclick="openLogin()" style="background:rgba(255,255,255,0.2);padding:4px 8px;border-radius:4px;cursor:pointer">Login</span>
+  </div>
+</header>
+
+<div class="cats" id="cats"></div>
+<div id="main"></div>
+
+<div class="nav">
+  <button onclick="showHome()">🏠 Home Store</button>
+  <button onclick="askAdminPin()">⚙️ Manage Panel</button>
+</div>
+
+<!-- OTP Login Modal -->
+<div class="modal-bg" id="loginModal">
+  <div class="modal">
+    <h3>Express Mart Login</h3>
+    <p id="loginSub">Apna 10-digit Mobile Number dalein</p>
+    
+    <div id="stepPhone">
+      <input type="text" id="custName" placeholder="Apna Naam likhein">
+      <input type="tel" id="custPhone" maxlength="10" placeholder="Mobile Number (10 digits)">
+      <button class="btn btn-blue" onclick="sendOTP()">Send OTP</button>
+    </div>
+
+    <div id="stepOtp" style="display:none">
+      <div class="otp-banner" id="demoOtpBox"></div>
+      <input type="number" id="otpInput" placeholder="6-digit OTP dalein">
+      <button class="btn" onclick="verifyOTP()">Verify & Login</button>
+      <button onclick="resetLogin()" style="background:none;border:none;color:#2874f0;font-size:12px;margin-top:8px">Number Badlein</button>
+    </div>
+
+    <button onclick="closeLogin()" style="background:none;border:none;color:#888;font-size:12px;margin-top:12px">Band Karein</button>
+  </div>
+</div>
+
+<script>
+var CAT_LIST = ["All","Mens Wear","Women's Wear","Shoe","Slippers","Sunglasses","Cosmetic","Bag","Lifestyle","Kitchen"];
+var DEF_IMG = "data:image/svg+xml;utf8,<svg xmlns='http://w3.org' width='300' height='300'><rect width='300' height='300' fill='%23e2e8f0'/><text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle' fill='%2364748b' font-family='Arial' font-size='18'>Express Mart</text></svg>";
+
+var DATA = JSON.parse(localStorage.getItem("em_gallery_v1")) || [
+  {n:"Cotton Formal Shirt", c:"Mens Wear", p:449, col:"Navy,White,Black", siz:"S,M,L,XL", img:DEF_IMG},
+  {n:"Floral Anarkali Kurti", c:"Women's Wear", p:549, col:"Pink,Yellow,Blue", siz:"S,M,L,XL", img:DEF_IMG},
+  {n:"Running Sports Shoe", c:"Shoe", p:679, col:"Black,White,Red", siz:"6,7,8,9,10", img:DEF_IMG},
+  {n:"Daily Comfort Slippers", c:"Slippers", p:249, col:"Black,Brown,Blue", siz:"6,7,8,9", img:DEF_IMG}
+];
+
+var CUR = "All", TEMP_IMG = "", GENERATED_OTP = "", PENDING_ORDER_IDX = null;
+var USER = JSON.parse(localStorage.getItem("em_user")) || null;
+
+function updateUserUI(){
+  if(USER && USER.phone){
+    document.getElementById("userBadge").innerText = "👤 " + USER.phone;
+  } else {
+    document.getElementById("userBadge").innerText = "Login";
+  }
+}
+
+function openLogin(){
+  document.getElementById("loginModal").style.display = "flex";
+}
+
+function closeLogin(){
+  document.getElementById("loginModal").style.display = "none";
+}
+
+function resetLogin(){
+  document.getElementById("stepPhone").style.display = "block";
+  document.getElementById("stepOtp").style.display = "none";
+  document.getElementById("loginSub").innerText = "Apna 10-digit Mobile Number dalein";
+}
+
+function sendOTP(){
+  var name = document.getElementById("custName").value.trim();
+  var phone = document.getElementById("custPhone").value.trim();
+  if(!name){ alert("Kripya apna naam likhein"); return; }
+  if(phone.length !== 10 || isNaN(phone)){ alert("Sahi 10-digit mobile number dalein"); return; }
+  
+  // 6-digit OTP generate
+  GENERATED_OTP = Math.floor(100000 + Math.random() * 900000).toString();
+  
+  document.getElementById("stepPhone").style.display = "none";
+  document.getElementById("stepOtp").style.display = "block";
+  document.getElementById("loginSub").innerText = "+91 " + phone + " par OTP bheja gaya hai";
+  
+  var box = document.getElementById("demoOtpBox");
+  box.style.display = "block";
+  box.innerText = "Aapka Verification OTP: " + GENERATED_OTP;
+}
+
+function verifyOTP(){
+  var entered = document.getElementById("otpInput").value.trim();
+  if(entered !== GENERATED_OTP){
+    alert("Galat OTP! Kripya sahi OTP dalein.");
+    return;
+  }
+  var name = document.getElementById("custName").value.trim();
+  var phone = document.getElementById("custPhone").value.trim();
+  USER = { name: name, phone: phone };
+  localStorage.setItem("em_user", JSON.stringify(USER));
+  updateUserUI();
+  closeLogin();
+  alert("Login Safal! Swagat hai " + name);
+  
+  if(PENDING_ORDER_IDX !== null){
+    var idx = PENDING_ORDER_IDX;
+    PENDING_ORDER_IDX = null;
+    buy(idx);
+  }
+}
+
+function showHome(){
+  var ch = "";
+  for(var i=0; i<CAT_LIST.length; i++){
+    var a = CUR === CAT_LIST[i] ? "act" : "";
+    ch += "<button class='"+a+"' onclick=\"CUR='"+CAT_LIST[i]+"';showHome()\">"+CAT_LIST[i]+"</button>";
+  }
+  document.getElementById("cats").innerHTML = ch;
+  
+  var gh = "<div class='grid'>";
+  for(var j=0; j<DATA.length; j++){
+    var it = DATA[j];
+    if(CUR !== "All" && it.c !== CUR) continue;
+    var cols = it.col.split(","), sizs = it.siz.split(",");
+    gh += "<div class='card'><div>";
+    gh += "<img src='"+it.img+"'>";
+    gh += "<div style='font-size:10px;color:#2874f0;font-weight:bold;margin-top:5px'>"+it.c+"</div>";
+    gh += "<div style='font-size:13px;font-weight:bold;margin:2px 0'>"+it.n+"</div>";
+    gh += "<div style='font-size:14px;font-weight:bold;color:#111'>Rs."+it.p+"</div>";
+    gh += "<select id='c"+j+"'>"+cols.map(function(x){return "<option>Color: "+x.trim()+"</option>";}).join("")+"</select>";
+    gh += "<select id='s"+j+"'>"+sizs.map(function(x){return "<option>Size: "+x.trim()+"</option>";}).join("")+"</select>";
+    gh += "</div><button class='btn' onclick='buy("+j+")'>Order Now (COD)</button></div>";
+  }
+  gh += "</div>";
+  document.getElementById("main").innerHTML = gh;
+}
+
+function buy(idx){
+  if(!USER){
+    PENDING_ORDER_IDX = idx;
+    openLogin();
+    return;
+  }
+  var it = DATA[idx];
+  var c = document.getElementById('c'+idx).value;
+  var s = document.getElementById('s'+idx).value;
+  var msg = "*New Order - Express Mart*\n" +
+            "Customer: " + USER.name + "\n" +
+            "Mobile: " + USER.phone + "\n" +
+            "Product: " + it.n + "\n" +
+            "Price: Rs." + it.p + "\n" +
+            c + "\n" + s;
+  var url = "https://whatsapp.com" + encodeURIComponent(msg);
+  window.location.href = url;
+}
+
+function askAdminPin(){
+  var ah = "<div class='box'><h3>Admin Login</h3><p style='font-size:12px;color:#555;margin:6px 0'>Manage Panel kholne ke liye PIN dalein</p>";
+  ah += "<input type='password' id='apin' placeholder='Enter PIN'>";
+  ah += "<button class='btn btn-blue' onclick='checkAdminPin()'>Open Panel</button></div>";
+  document.getElementById("main").innerHTML = ah;
+}
+
+function checkAdminPin(){
+  var pin = document.getElementById("apin").value.trim();
+  if(pin === "9278189704"){ showAdmin(); }
+  else { alert("Galat PIN!"); }
+}
+
+function pickFile(input){
+  var file = input.files[0];
+  if(!file) return;
+  var reader = new FileReader();
+  reader.onload = function(e){
+    var img = new Image();
+    img.onload = function(){
+      var canvas = document.createElement("canvas");
+      canvas.width = 300; canvas.height = 300;
+      canvas.getContext("2d").drawImage(img,0,0,300,300);
+      TEMP_IMG = canvas.toDataURL("image/jpeg",0.7);
+      document.getElementById("prev").src = TEMP_IMG;
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function showAdmin(){
+  TEMP_IMG = "";
+  var ah = "<div class='box'><h3>Add Product with Photo</h3>";
