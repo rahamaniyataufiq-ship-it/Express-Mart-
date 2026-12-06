@@ -122,10 +122,8 @@ function assignPacket(id){
   }
   if(!found)return alert("Yeh Tracking ID system me nahi mili!");
   localStorage.setItem("em_orders",JSON.stringify(list));cPut("orders/"+found.trackingId,found);loadDash();
-  var custPh=(found.customerName.match(/\d{10}/)||[""])[0];
-  var msg="🚚 *EXPRESS MART: OUT FOR DELIVERY*\nNamaste "+found.customerName+",\nAapka order *"+found.trackingId+"* ("+found.item+") aaj delivery ke liye nikal chuka hai.\n*Amount:* Rs."+found.total+" ("+(found.paymentMode||"COD")+")\n*Partner:* "+CUR.name+" ("+CUR.phone+")";
-  if(custPh)window.location.href="https://wa.me"+custPh+"?text="+encodeURIComponent(msg);
-  else alert("Packet Assigned (Out for Delivery)!");
+alert("Packet Out for Delivery mark ho gaya!");
+
 }
 
 function openSigPad(id){
@@ -152,7 +150,8 @@ function saveStatus(id,st,rsn,sig){
   localStorage.setItem("em_orders",JSON.stringify(list));if(t)cPut("orders/"+id,t);loadDash();
   var rep="📦 *LOGISTICS: "+st.toUpperCase()+"*\nAWB: "+id+"\nPartner: "+CUR.name+" ("+CUR.phone+")"+(t?"\nAmount: Rs."+t.total+" ("+(t.paymentMode||"COD")+")":"")+(rsn?"\nReason: "+rsn:"")+(sig?"\nSignature POD: Verified ✅":"");
   window.location.href="https://wa.me"+ADMIN_WA+"?text="+encodeURIComponent(rep);
-}
+alert("Packet status update ho gaya!");
+
 
 function openHubPin(){
   if(prompt("Enter Secret Hub PIN:")!==HUB_PIN)return alert("Wrong PIN!");
