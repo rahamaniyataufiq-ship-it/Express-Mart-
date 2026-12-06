@@ -121,22 +121,24 @@ function loadDash(){
   var orders=JSON.parse(localStorage.getItem("em_orders")||"[]");
   var pend=orders.filter(function(o){return o.status!=="Delivered";});
   var done=orders.filter(function(o){return o.status==="Delivered";});
-  var cash=0;done.forEach(function(o){if((o.paymentMode||"COD").toUpperCase()==="COD")cash+=(Number(o.total)||0);});
+  var cash=0;done.forEach(function(o){if((o.paymentMode||"COD")==="COD")cash+=(Number(o.total)||0);});
   var selfieTag=CUR.selfie?'<img src="'+CUR.selfie+'" style="width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid #16a34a">':'';
   var h='<div class="box"><div style="display:flex;gap:10px;align-items:center">'+selfieTag+'<div><b>'+CUR.name+' ✅</b><br><small>Mobile: '+CUR.phone+' • Aadhaar: XXXX-'+CUR.aadhaar.slice(-4)+'</small></div></div><div class="grid"><div class="stat"><b>'+orders.length+'</b><br><small>Total</small></div><div class="stat"><b style="color:#16a34a">'+done.length+'</b><br><small>Delivered</small></div><div class="stat"><b style="color:#ea580c">'+pend.length+'</b><br><small>Pending</small></div><div class="stat"><b style="color:#b91c1c">Rs.'+cash+'</b><br><small>COD Cash</small></div></div></div>';
   h+=pend.length?pend.map(function(o){
     var isR=o.status&&o.status.indexOf("Requested")!==-1;
     var rImg=(isR&&o.returnImg)?'<img src="'+o.returnImg+'" style="width:90px;height:90px;object-fit:cover;border-radius:6px;margin-top:6px">':'';
-    var ph=(o.customerName.match(/\d{10}/)||[""])[0];
-    var callBtn=ph?'<a href="tel:'+ph+'" style="background:#0284c7;color:#fff;padding:10px 14px;border-radius:6px;text-decoration:none;font-weight:bold;font-size:13px">Call</a>':'';
-    return '<div class="box" style="border-left:4px solid '+(isR?'#dc2626':'#2563eb')+'"><b>'+o.trackingId+'</b> ('+(isR?o.status:(o.paymentMode||"COD")+' • Rs.'+o.total)+')<br><small><b>To:</b> '+o.customerName+'<br><b>Addr:</b> '+o.address+'<br><b>Item:</b> '+o.item+'</small><br>'+rImg+'<div style="display:flex;gap:8px;margin-top:10px">'+callBtn+'<button type="button" class="btn btn-green" style="margin:0;flex:1" onclick="markDone(\''+o.trackingId+'\')">Mark '+(isR?'Pickup Done':'Delivered')+'</button></div></div>';
-  }).join(""):'<div class="box" style="text-align:center;color:#16a34a;font-weight:bold">Sabhi packets deliver ho chuke hain!</div>';
+    return '<div class="box" style="border-left:4px solid '+(isR?'#dc2626':'#2563eb')+'"><b>'+o.trackingId+'</b> ('+(isR?o.status:(o.paymentMode||"COD")+' • Rs.'+o.total)+')<br><small><b>To:</b> '+o.customerName+'<br><b>Addr:</b> '+o.address+'<br><b>Item:</b> '+o.item+'</small><br>'+rImg+'<button type="button" class="btn btn-green" onclick="markDone(\''+o.trackingId+'\')">Mark '+(isR?'Pickup Done':'Delivered')+'</button></div>';
+  }).join(""):'<div class="box" style="text-align:center;color:#64748b">Koi pending packet nahi hai.</div>';
   document.getElementById("app").innerHTML=h;
 }
 
 function markDone(id){
-  if(!confirm("Kya aapne "+id+" deliver kar diya hai?"))return;
   var list=JSON.parse(localStorage.getItem("em_orders")||"[]"),t=null;
   for(var i=0;i<list.length;i++)if(list[i].trackingId===id){list[i].status="Delivered";t=list[i];break;}
-  localStorage.setItem("em_orders",JSON.stringify(list));
-  loadDash();
+  localStorage.setItem("em_orders",JSON.stringify(list));loadDash();
+  window.location.href="https://wa.me"+ADMIN_WA+"?text="+encodeURIComponent("DELIVERED: "+id+" by "+CUR.name+(t?" (Rs."+t.total+")":""));
+}
+var s=localStorage.getItem("em_p_cur");if(s){CUR=JSON.parse(s);loadDash();}else showLogin();
+</script>
+</body>
+</html>
