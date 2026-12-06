@@ -101,10 +101,15 @@ if ('serviceWorker' in navigator) {
   }
 
   // 1. Order Form me COD + Prepaid UPI Payment Option Jodna
+  
+  // 1. Order Form me COD + Prepaid UPI Payment Option Jodna (Har Button ke saath)
   function injectPaymentOptions() {
     const main = document.getElementById("main");
     if (!main || document.getElementById("em-pay-box")) return;
-    const confirmBtn = Array.from(main.querySelectorAll("button")).find(b => b.innerText && (b.innerText.includes("Confirm Order") || b.innerText.includes("Place Order")));
+    const hasAddr = main.querySelector("textarea") || Array.from(main.querySelectorAll("input")).some(i => (i.placeholder || "").toLowerCase().match(/address|mobile|phone|pincode/));
+    if (!hasAddr || main.innerText.includes("Add Product")) return;
+
+    const confirmBtn = Array.from(main.querySelectorAll("button")).find(b => !b.closest(".nav") && !b.closest("header") && !(b.innerText || "").includes("Back"));
     if (!confirmBtn) return;
 
     const priceMatch = main.innerText.match(/Rs\.?\s*(\d+)/i);
@@ -112,7 +117,7 @@ if ('serviceWorker' in navigator) {
 
     const div = document.createElement("div");
     div.id = "em-pay-box";
-    div.style.cssText = "background:#f0f7ff;border:1px solid #bfdbfe;padding:10px;border-radius:8px;margin-top:10px";
+    div.style.cssText = "background:#f0f7ff;border:1px solid #bfdbfe;padding:10px;border-radius:8px;margin:10px 0";
     div.innerHTML = `
       <label style="font-size:12px;font-weight:bold;color:#1e40af">Payment Method Chunein:</label>
       <select id="emPayMethod" onchange="document.getElementById('upiPayDiv').style.display=(this.value==='PREPAID'?'block':'none')">
