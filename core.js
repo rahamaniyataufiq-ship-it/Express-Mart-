@@ -30,6 +30,18 @@ function verifyOtp(){
   localStorage.setItem("em_u7",JSON.stringify(USER));sync();closeLogin();
   if(PIDX!==null){var x=PIDX;PIDX=null;buy(x);}
 }
+function zoomImg(idx){
+  var it=DATA[idx],arr=it.imgs||[it.img||DEF];
+  var z=document.getElementById("zBox");
+  if(!z){
+    z=document.createElement("div");z.id="zBox";
+    z.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,0.92);z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:15px";
+    document.body.appendChild(z);
+  }
+  var th=arr.map(function(u){return"<img src='"+u+"' onclick=\"document.getElementById('zMain').src='"+u+"'\" style='width:55px;height:55px;object-fit:cover;border-radius:6px;border:2px solid #fff;margin:0 4px'>"}).join("");
+  z.innerHTML="<button onclick=\"document.getElementById('zBox').style.display='none'\" style='position:absolute;top:15px;right:15px;background:#ef4444;color:#fff;border:none;padding:8px 14px;border-radius:6px;font-weight:bold'>Close X</button><img id='zMain' src='"+arr[0]+"' style='max-width:100%;max-height:70vh;border-radius:8px;object-fit:contain'><div style='color:#fff;font-weight:bold;margin:10px 0'>"+it.n+" - Rs."+it.p+"</div><div style='display:flex;overflow-x:auto'>"+th+"</div>";
+  z.style.display="flex";
+}
 function showHome(){
   var s=(document.getElementById("q").value||"").toLowerCase();
   document.getElementById("cats").innerHTML=CATS.map(function(c){return"<button class='"+(CUR===c?"act":"")+"' onclick=\"CUR='"+c.replace("'","\\'")+"';showHome()\">"+c+"</button>";}).join("");
@@ -39,7 +51,7 @@ function showHome(){
     if(CUR!=="All"&&it.c!==CUR)continue;
     if(s&&it.n.toLowerCase().indexOf(s)===-1)continue;
     var thumbs=arr.length>1?"<div style='display:flex;gap:4px;margin-top:5px;overflow-x:auto'>"+arr.map(function(u){return"<img src='"+u+"' onclick=\"document.getElementById('mimg"+i+"').src='"+u+"'\" style='width:32px;height:32px;border-radius:4px;border:1px solid #2874f0;cursor:pointer'>"}).join("")+"</div>":"";
-    h+="<div class='card'><div><img id='mimg"+i+"' src='"+arr[0]+"' onerror=\"this.src='"+DEF+"'\">"+thumbs+"<div style='font-size:10px;color:#2874f0;font-weight:bold;margin-top:4px'>"+it.c+"</div><div style='font-size:13px;font-weight:bold'>"+it.n+"</div><div style='font-size:14px;font-weight:bold'>Rs."+it.p+"</div><select id='c"+i+"'>"+it.col.split(",").map(function(x){return"<option>Color: "+x.trim()+"</option>";}).join("")+"</select><select id='s"+i+"'>"+it.siz.split(",").map(function(x){return"<option>Size: "+x.trim()+"</option>";}).join("")+"</select></div><button class='btn' onclick='buy("+i+")'>Order Now (COD)</button></div>";
+    h+="<div class='card'><div><img id='mimg"+i+"' src='"+arr[0]+"' onclick='zoomImg("+i+")' onerror=\"this.src='"+DEF+"'\" style='cursor:zoom-in'>"+thumbs+"<div style='font-size:10px;color:#2874f0;font-weight:bold;margin-top:4px'>"+it.c+"</div><div style='font-size:13px;font-weight:bold'>"+it.n+"</div><div style='font-size:14px;font-weight:bold'>Rs."+it.p+"</div><select id='c"+i+"'>"+it.col.split(",").map(function(x){return"<option>Color: "+x.trim()+"</option>";}).join("")+"</select><select id='s"+i+"'>"+it.siz.split(",").map(function(x){return"<option>Size: "+x.trim()+"</option>";}).join("")+"</select></div><button class='btn' onclick='buy("+i+")'>Order Now (COD)</button></div>";
   }
   document.getElementById("main").innerHTML=h+"</div>";
 }
@@ -60,7 +72,7 @@ function pickImg(el){
   var pBox=document.getElementById("prvBox");pBox.innerHTML="";
   for(var k=0;k<Math.min(files.length,5);k++){
     (function(f){
-      var r=new FileReader();r.onload=function(e){var im=new Image();im.onload=function(){var cv=document.createElement("canvas");cv.width=300;cv.height=300;cv.getContext("2d").drawImage(im,0,0,300,300);var d=cv.toDataURL("image/jpeg",0.65);TMP_IMGS.push(d);pBox.innerHTML+="<img src='"+d+"' style='width:55px;height:55px;object-fit:cover;border-radius:5px;margin-right:5px'>";};im.src=e.target.result;};r.readAsDataURL(f);
+      var r=new FileReader();r.onload=function(e){var im=new Image();im.onload=function(){var cv=document.createElement("canvas");cv.width=600;cv.height=600;cv.getContext("2d").drawImage(im,0,0,600,600);var d=cv.toDataURL("image/jpeg",0.75);TMP_IMGS.push(d);pBox.innerHTML+="<img src='"+d+"' style='width:55px;height:55px;object-fit:cover;border-radius:5px;margin-right:5px'>";};im.src=e.target.result;};r.readAsDataURL(f);
     })(files[k]);
   }
 }
