@@ -143,7 +143,7 @@ if ('serviceWorker' in navigator) {
     const cfg = getCfg();
 
     // Admin Discount Control Box
-    if ((main.innerText.includes("Add New Product") || main.innerText.includes("Manage Products")) && !main.innerText.includes("PIN") && !document.getElementById("discCtrl")) {
+    if ((main.innerText.includes("Add Product") || main.innerText.includes("Manage Products")) && !main.innerText.includes("PIN") && !document.getElementById("discCtrl")) {
       const box = document.createElement("div");
       box.id = "discCtrl"; box.className = "box"; box.style.border = "2px solid #2e7d32";
       box.innerHTML = `<h3 style="color:#2e7d32">🎯 Discount Control</h3><select id="dOn"><option value="1" ${cfg.active?"selected":""}>Offer ON</option><option value="0" ${!cfg.active?"selected":""}>Offer OFF</option></select><input id="dTit" value="${cfg.title}" placeholder="Offer Title"><input id="dPct" type="number" value="${cfg.pct}" placeholder="Discount %"><input id="dCod" value="${cfg.code}" placeholder="Coupon Code"><button class="btn-blue" style="background:#2e7d32" onclick="localStorage.setItem('em_disc_cfg',JSON.stringify({active:document.getElementById('dOn').value==='1',title:document.getElementById('dTit').value,pct:Number(document.getElementById('dPct').value)||30,code:document.getElementById('dCod').value}));alert('Discount Saved!');">Save Discount</button>`;
@@ -175,11 +175,19 @@ if ('serviceWorker' in navigator) {
         }
       });
     }
-  }, 400);
+    }, 400);
+
+  document.addEventListener("click", function(e) {
+    const b = e.target.closest("button");
+    if (b && b.innerText && b.innerText.includes("Print Label") && b.closest(".nav")) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      window.openScannerInvoice();
+    }
+  }, true);
 })();
 </script>
 </body>
 </html>
-
 
 
