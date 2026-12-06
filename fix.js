@@ -124,3 +124,41 @@ window.submitReturnWithPhoto = function(tid, type) {
   var msg = "Hello Express Mart,\nMujhe " + type + " chahiye.\nTracking ID: " + tid + "\nReason: " + reason;
   window.location.href = "https://wa.me" + encodeURIComponent(msg);
 };
+function handleAdminRet(tid, status) {
+  var list = JSON.parse(localStorage.getItem("em_orders") || "[]");
+  for (var i = 0; i < list.length; i++) {
+    if (list[i].trackingId === tid) {
+      list[i].status = status;
+      if (typeof syncCloudOrder === "function") syncCloudOrder(list[i]);
+      break;
+    }
+  }
+  localStorage.setItem("em_orders", JSON.stringify(list));
+  var box = document.getElementById("adminRetBox");
+  if (box) box.remove();
+}
+
+setInterval(function() {
+  var m = document.getElementById("main");
+  if (m && m.innerText.indexOf("Add Product") !== -1 && !document.getElementById("adminRetBox")) {
+    var orders = JSON.parse(localStorage.getItem("em_orders") || "[]");
+    var reqs = orders.filter(function(x) { return x.status && x.status.indexOf("Requested") !== -1; });
+    var html = reqs.length ? reqs.map(function(x) {
+      var imgHtml = x.returnImg ? '<div style="margin:6px 0"><img src="' + x.returnImg + '" style="width:110px;height:110px;object-fit:cover;border-radius:6px;border:1px solid #ef4444"></div>' : '<small style="color:#666">(No photo uploaded)</small>';
+      return '<div style="border:1px solid #fca5a5;background:#fef2f2;padding:10px;border-radius:6px;margin-top:8px;font-size:12px">' +
+        '<b>' + x.trackingId + '</b> • <span style="color:#b91c1c;font-weight:bold">' + x.status + '</span><br>' +
+        '<b>Customer:</b> ' + x.customerName + '<br><b>Reason:</b> ' + (x.reason || "N/A") + imgHtml +
+        '<div style="display:flex;gap:8px;margin-top:6px">' +
+        '<button onclick="handleAdminRet(\'' + x.trackingId + '\',\'Return Approved\')" style="flex:1;background:#16a34a;color:#fff;border:none;padding:6px;border-radius:4px;font-weight:bold">✅ Approve</button>' +
+        '<button onclick="handleAdminRet(\'' + x.trackingId + '\',\'Return Rejected\')" style="flex:1;background:#dc2626;color:#fff;border:none;padding:6px;border-radius:4px;font-weight:bold">❌ Reject</button>' +
+        '</div></div>';
+    }).join("") : '<p style="color:#666;font-size:12px;margin-top:6px">Abhi koi Return/Replacement request nahi hai.</p>';
+
+    var d = document.createElement("div");
+    d.id = "adminRetBox";
+    d.className = "box no-print";
+    d.style.border = "2px solid #dc2626";
+    d.innerHTML = '<h3 style="color:#b91c1c">↩️ Return & Replacement Requests (' + reqs.length + ')</h3>' + html;
+    m.insertBefore(d, m.firstChild);
+  }
+}, 500);
