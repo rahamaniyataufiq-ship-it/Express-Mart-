@@ -88,40 +88,6 @@ function showOfferPopup() {
 }
 setTimeout(showOfferPopup, 1200);
 
-setInterval(function() {
-  var navBtns = document.querySelectorAll(".nav button");
-  for (var i = 0; i < navBtns.length; i++) {
-    if (navBtns[i].innerText && navBtns[i].innerText.indexOf("Print Label") !== -1) navBtns[i].style.display = "none";
-  }
-
-  var payDiv = document.getElementById("emPay");
-  if (payDiv && !document.getElementById("cpnBox")) {
-    var d = document.createElement("div");
-    d.id = "cpnBox";
-    d.style.cssText = "background:#fffbeb;border:1px dashed #f59e0b;padding:8px;border-radius:6px;margin-bottom:8px";
-    d.innerHTML = '<b style="font-size:12px;color:#b45309">First Order Coupon Code:</b><div style="display:flex;gap:6px;margin-top:4px"><input id="cpnIn" placeholder="Code dalein (e.g. EXPRESS50)" style="margin:0;padding:6px;font-size:12px"><button type="button" onclick="applyEmCoupon()" style="background:#f59e0b;color:#000;border:none;padding:0 12px;border-radius:5px;font-weight:bold;font-size:12px">Apply</button></div>';
-    payDiv.parentNode.insertBefore(d, payDiv);
-  }
-
-  var m = document.getElementById("main");
-  if (m && m.innerText.indexOf("Add Product") !== -1 && !document.getElementById("secretAdminBox")) {
-    var o = JSON.parse(localStorage.getItem("em_orders") || "[]");
-    var lblList = o.length ? o.map(function(x) {
-      return '<div style="border:1px solid #ddd;padding:8px;border-radius:6px;margin-top:6px;display:flex;justify-content:space-between;align-items:center"><div><b>' + x.trackingId + '</b><br><small>' + x.customerName + ' • Rs.' + x.total + ' (' + (x.paymentMode || "COD") + ')</small></div><button class="btn-blue" style="width:auto;margin:0;padding:5px 10px" onclick="mkLbl(\'' + x.trackingId + '\')">Print</button></div>';
-    }).join("") : '<p style="color:#666;font-size:12px;margin-top:6px">Abhi koi order nahi hai.</p>';
-
-    var reqs = o.filter(function(x) { return x.status && x.status.indexOf("Requested") !== -1; });
-    var reqList = reqs.length ? reqs.map(function(x) {
-      return '<div style="border:1px solid #fca5a5;background:#fef2f2;padding:8px;border-radius:6px;margin-top:6px;font-size:12px"><b>' + x.trackingId + '</b> • <span style="color:#b91c1c">' + x.status + '</span><br><b>Customer:</b> ' + x.customerName + '<div style="display:flex;gap:6px;margin-top:6px"><button onclick="setReqStatus(\'' + x.trackingId + '\',\'Approved\')" style="background:#2e7d32;color:#fff;border:none;padding:4px 8px;border-radius:4px;font-size:11px">Approve</button><button onclick="setReqStatus(\'' + x.trackingId + '\',\'Rejected\')" style="background:#ef4444;color:#fff;border:none;padding:4px 8px;border-radius:4px;font-size:11px">Reject</button></div></div>';
-    }).join("") : '<p style="color:#666;font-size:12px;margin-top:6px">Koi nayi Return/Replacement request nahi hai.</p>';
-
-    var wrap = document.createElement("div");
-    wrap.id = "secretAdminBox";
-    wrap.innerHTML = '<div class="box no-print" style="border:2px solid #2874f0"><h3 style="color:#2874f0">Shipping Label & Ready to Ship (' + o.length + ')</h3><input id="tidIn" placeholder="Enter Tracking ID (EM-XXXXXX)"><button class="btn-blue" onclick="mkLbl(document.getElementById(\'tidIn\').value)">Generate E-Kart Label</button>' + lblList + '<div id="lblOut"></div></div>' +
-      '<div class="box no-print" style="border:2px solid #ef4444"><h3 style="color:#b91c1c">Return & Replacement Requests (' + reqs.length + ')</h3>' + reqList + '</div>';
-    m.insertBefore(wrap, m.firstChild);
-  }
-}, 400);
 window.mkLbl = function(id) {
   id = (id || "").trim().toUpperCase();
   if (!id) return alert("Tracking ID daalein!");
@@ -133,25 +99,68 @@ window.mkLbl = function(id) {
 
   var realId = o.trackingId || id;
   var qrUrl = (typeof drawQR === "function") ? drawQR(realId) : "";
+  window._lastLblData = { id: realId, name: o.customerName, addr: o.address, item: o.item, total: o.total, mode: o.paymentMode || "COD", qr: qrUrl };
+
   document.getElementById("lblOut").innerHTML =
-    '<div id="printAreaBox" style="border:2px solid #000;padding:12px;border-radius:6px;margin-top:10px;background:#fff">' +
+    '<div style="border:2px solid #000;padding:12px;border-radius:6px;margin-top:10px;background:#fff">' +
     '<div style="display:flex;justify-content:space-between;border-bottom:2px solid #000;padding-bottom:6px">' +
     '<div><b style="font-size:16px">EXPRESS MART</b><br><small>E-Kart 24Hr Logistics</small></div>' +
     '<div style="text-align:right"><b>' + (o.paymentMode || "COD") + ' • Rs.' + o.total + '</b><br><small>AWB: ' + realId + '</small></div></div>' +
     '<div style="display:flex;justify-content:space-between;align-items:center;margin:10px 0">' +
-    '<div style="font-size:12px;line-height:1.5"><b>To:</b> ' + o.customerName + '<br>' + o.address + '<br><b>Item:</b> ' + o.item + '<br><b>Return:</b> Bansgaon, UP</div>' +
+    '<div style="font-size:13px;line-height:1.5;font-weight:bold">To: ' + o.customerName + '<br>Address: ' + o.address + '<br>Item: ' + o.item + '<br><span style="font-weight:normal;font-size:11px">Return: Bansgaon, UP</span></div>' +
     '<img src="' + qrUrl + '" style="width:85px;height:85px"></div>' +
-    '<button type="button" class="btn-green no-print" onclick="printSingleLabel()">🖨️ Print / Save PDF Label</button></div>';
+    '<button type="button" class="btn-green no-print" onclick="downloadLabelImg()">📥 Download Label Photo (For Print)</button></div>';
 };
 
-window.printSingleLabel = function() {
-  var area = document.getElementById("printAreaBox");
-  if (!area) return;
-  var w = window.open("", "_blank");
-  if (w) {
-    w.document.write('<html><head><title>Express Mart Label</title><style>body{font-family:Arial,sans-serif;padding:20px}.no-print{display:none!important}</style></head><body>' + area.innerHTML + '<script>window.onload=function(){window.print();}<\/script></body></html>');
-    w.document.close();
-  } else {
-    window.print();
-  }
+window.downloadLabelImg = function() {
+  var d = window._lastLblData;
+  if (!d) return;
+  var cv = document.createElement("canvas");
+  cv.width = 600; cv.height = 360;
+  var ctx = cv.getContext("2d");
+  ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, 600, 360);
+  ctx.strokeStyle = "#000000"; ctx.lineWidth = 4; ctx.strokeRect(10, 10, 580, 340);
+
+  ctx.fillStyle = "#000000";
+  ctx.font = "bold 26px Arial"; ctx.fillText("EXPRESS MART", 25, 50);
+  ctx.font = "15px Arial"; ctx.fillText("E-Kart 24Hr Express Logistics", 25, 74);
+
+  ctx.textAlign = "right";
+  ctx.font = "bold 22px Arial"; ctx.fillText(d.mode + " • Rs." + d.total, 575, 50);
+  ctx.font = "bold 16px Arial"; ctx.fillText("AWB: " + d.id, 575, 74);
+  ctx.textAlign = "left";
+
+  ctx.beginPath(); ctx.moveTo(10, 90); ctx.lineTo(590, 90); ctx.lineWidth = 2; ctx.stroke();
+
+  ctx.font = "bold 20px Arial"; ctx.fillText("Deliver To: " + d.name, 25, 130);
+  ctx.font = "bold 17px Arial";
+  ctx.fillText("Address: " + (d.addr || "").slice(0, 38), 25, 162);
+  ctx.fillText("Item: " + (d.item || "").slice(0, 38), 25, 196);
+  ctx.font = "15px Arial";
+  ctx.fillText("Return Hub: Express Mart, Bansgaon, UP", 25, 236);
+
+  ctx.beginPath(); ctx.moveTo(10, 265); ctx.lineTo(590, 265); ctx.stroke();
+  ctx.font = "bold 15px Arial"; ctx.fillText("100% Genuine Product • 7-Day Easy Return & Replacement", 25, 305);
+
+  var im = new Image();
+  im.onload = function() {
+    ctx.drawImage(im, 455, 115, 120, 120);
+    var a = document.createElement("a");
+    a.download = "Label_" + d.id + ".png";
+    a.href = cv.toDataURL("image/png");
+    a.click();
+  };
+  im.src = d.qr;
 };
+
+setInterval(function() {
+  var navBtns = document.querySelectorAll(".nav button");
+  for (var i = 0; i < navBtns.length; i++) {
+    if (navBtns[i].innerText && navBtns[i].innerText.indexOf("Print Label") !== -1) navBtns[i].style.display = "none";
+  }
+
+  var payDiv = document.getElementById("emPay");
+  if (payDiv && !document.getElementById("cpnBox")) {
+    var d = document.createElement("div");
+    d.id = "cpnBox";
+    d.style.cssText = "background:#fffbeb;border:1px dashed #f59e0b;padding:8px;border-radius:6px;margin-bottom:8px";
