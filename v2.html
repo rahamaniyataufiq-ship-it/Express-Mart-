@@ -23,13 +23,9 @@ select,input,textarea{width:100%;padding:8px;margin-top:6px;border:1px solid #cc
 .nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #ddd;display:flex;justify-content:space-around;padding:12px;z-index:100}
 .nav button{background:none;border:none;font-weight:bold;font-size:13px;color:#2874f0}
 .box{background:#fff;margin:12px;padding:15px;border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,.1)}
-.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:999;align-items:center;justify-content:center;padding:15px}
-.modal{background:#fff;width:100%;max-width:360px;padding:20px;border-radius:10px;text-align:center}
-.otp-box{background:#e0f2fe;color:#0369a1;padding:8px;border-radius:6px;font-size:14px;font-weight:bold;margin:8px 0;display:none}
 </style>
 </head>
 <body>
-
 <header>
   <div class="top-row">
     <div style="font-size:18px"><b>Express <span style="color:#ffe500">Mart</span></b></div>
@@ -37,38 +33,14 @@ select,input,textarea{width:100%;padding:8px;margin-top:6px;border:1px solid #cc
   </div>
   <input class="search" id="q" oninput="showHome()" placeholder="Search products (Shirt, Kurti, Shoe...)">
 </header>
-
 <div class="cats" id="cats"></div>
 <div id="main"></div>
-
 <div class="nav">
   <button onclick="CUR='All';document.getElementById('q').value='';showHome()">Home Store</button>
   <button onclick="askPin()">Manage Panel</button>
 </div>
-
-<div class="modal-bg" id="loginModal">
-  <div class="modal">
-    <h3 style="color:#2874f0">Customer Login & Address</h3>
-    <p id="lSub" style="font-size:12px;color:#555;margin:6px 0">Apni jankari aur 10-digit Mobile dalein</p>
-    <div id="s1">
-      <input id="un" placeholder="Full Name (Poora Naam)">
-      <input id="up" type="tel" maxlength="10" placeholder="10-Digit Mobile Number">
-      <textarea id="ua" rows="2" placeholder="Delivery Address + Pincode"></textarea>
-      <button class="btn btn-blue" onclick="sendOtp()">Send OTP</button>
-    </div>
-    <div id="s2" style="display:none">
-      <div class="otp-box" id="otpShow"></div>
-      <input id="oi" type="number" placeholder="Enter 6-Digit OTP">
-      <button class="btn" onclick="verifyOtp()">Verify & Continue</button>
-      <button onclick="resetLogin()" style="background:none;border:none;color:#2874f0;font-size:12px;margin-top:8px">Edit Details</button>
-    </div>
-    <button onclick="closeLogin()" style="background:none;border:none;color:#888;font-size:12px;margin-top:10px">Close</button>
-  </div>
-</div>
-
-<script src="part1.js"></script>
-<script src="part2.js"></script>
-<script src="part3.js"></script>
+<script src="part1.js?v=2"></script>
+<script src="part2.js?v=2"></script>
+<script src="part3.js?v=2"></script>
 </body>
 </html>
-
