@@ -1,58 +1,75 @@
-function saveOrderRecord(tid, item, det, name, phone, addr){
-  var list = JSON.parse(localStorage.getItem("em_ekart_orders")) || [];
-  list = list.filter(function(x){ return x.tid !== tid; });
-  list.unshift({ tid: tid, item: item, det: det, name: name, phone: phone, addr: addr });
-  localStorage.setItem("em_ekart_orders", JSON.stringify(list));
-}
+// Mobile-Friendly Print Sticker Label & Working QR/Barcode (invoice.js)
 
-function openScannerInvoice(){
-  var list = JSON.parse(localStorage.getItem("em_ekart_orders")) || [];
-  var h = "<div class='box'><h3 style='color:#2874f0'>Shipping Label & Dispatch</h3>" +
-    "<input id='scanIn' placeholder='Enter Tracking ID (EM-XXXXXX)'>" +
-    "<button class='btn btn-blue' onclick='findAndPrint()'>Generate E-Kart Label</button></div>" +
-    "<div class='box'><h3>Ready to Ship (" + list.length + ")</h3>";
-  if(!list.length) h += "<p style='font-size:12px;color:#666;margin-top:6px'>Abhi koi order nahi hai.</p>";
-  for(var i=0; i<list.length; i++){
-    var o = list[i];
-    h += "<div style='border-bottom:1px solid #eee;padding:8px 0;font-size:12px;display:flex;justify-content:space-between;align-items:center'>" +
-      "<div><b>" + o.tid + "</b><br>" + o.name + " (" + o.phone + ")</div>" +
-      "<button class='btn' style='width:auto;padding:6px 10px;margin:0' onclick=\"printSlip('" + o.tid + "')\">Print Label</button></div>";
+(function() {
+  // Purane broken image icons ko asli QR aur Barcode se badalna
+  function fixLabelImages() {
+    const main = document.getElementById("main");
+    if (!main) return;
+    const text = main.innerText || "";
+    const match = text.match(/EM-\d+/);
+    if (!match) return;
+    const tid = match[0];
+
+    const imgs = main.querySelectorAll("img");
+    if (imgs.length >= 2) {
+      // Pehli image: Vertical Barcode
+      imgs[0].src = `https://metafloor.com{tid}&rotate=L&scale=2`;
+      imgs[0].style.objectFit = "contain";
+      // Dusri image: Square QR Code
+      imgs[1].src = `https://qrserver.com{tid}`;
+      imgs[1].style.objectFit = "contain";
+    }
   }
-  document.getElementById("main").innerHTML = h + "</div>";
-}
 
-function findAndPrint(){
-  var id = document.getElementById("scanIn").value.trim().toUpperCase();
-  if(!id) return alert("Tracking ID dalein");
-  printSlip(id);
-}
+  // Print Sticker Label button ko 100% working banana
+  document.addEventListener("click", function(e) {
+    const btn = e.target.closest("button");
+    if (!btn) return;
+    if (btn.innerText.includes("Print Sticker Label")) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      printOnlySticker();
+    }
+  }, true);
 
-function printSlip(tid){
-  var list = JSON.parse(localStorage.getItem("em_ekart_orders")) || [];
-  var o = list.find(function(x){ return x.tid === tid; });
-  if(!o) return alert("Is Tracking ID ka order nahi mila!");
-  var payload = JSON.stringify({t:o.tid, n:o.name, p:o.phone, a:o.addr, i:o.item, d:o.det});
-  var qrUrl = "https://qrserver.com" + encodeURIComponent(payload);
-  var barUrl = "https://metafloor.com" + encodeURIComponent(o.tid) + "&scale=2&rotate=L&includetext";
-  document.getElementById("main").innerHTML = "<div class='box' id='printArea' style='border:2px solid #000;background:#fff;color:#000;font-family:monospace;padding:12px'>" +
-    "<div style='display:flex;justify-content:space-between;border-bottom:2px solid #000;padding-bottom:6px;font-weight:bold;font-size:13px'><span>STD Express Mart</span><span>COD / PARCEL</span></div>" +
-    "<div style='display:flex;gap:10px;padding:10px 0;border-bottom:2px solid #000;align-items:center'><img src='" + barUrl + "' style='width:55px;height:160px;object-fit:contain'>" +
-    "<div style='flex:1'><img src='" + qrUrl + "' style='width:125px;height:125px;display:block;margin-bottom:8px'><div style='font-family:Arial,sans-serif;font-size:12px;line-height:1.4'><b>" + o.name + "</b><br>Mob: <b>" + o.phone + "</b><br>" + o.addr + "</div></div></div>" +
-    "<div style='padding-top:6px;font-size:11px;display:flex;justify-content:space-between'><span><b>" + o.tid + "</b> | " + o.item + "</span><span><b>Express Mart</b></span></div></div>" +
-    "<button class='btn btn-blue' onclick='window.print()'>Print Sticker Label</button><button class='btn' onclick='openScannerInvoice()'>Back</button>";
-}
+  function printOnlySticker() {
+    const main = document.getElementById("main");
+    if (!main) return;
+    // Sticker wale box ko nikalna
+    const stickerBox = main.querySelector("div");
+    if (!stickerBox) {
+      window.print();
+      return;
+    }
 
-setInterval(function(){
-  var p = document.querySelector(".box p");
-  if(p && p.innerText.indexOf("Tracking ID:") !== -1){
-    var lines = p.innerText.split("\n");
-    var tid = (lines[0]||"").replace("Tracking ID: ","").trim();
-    var item = (lines[1]||"").replace("Item: ","").trim();
-    var det = (lines[2]||"").replace("Details: ","").trim();
-    var cLine = (lines[3]||"").replace("Customer: ","").trim();
-    var name = cLine.split("(")[0].trim();
-    var phone = (cLine.split("(")[1]||"").replace(")","").trim();
-    var addr = (lines[4]||"").replace("Address: ","").trim();
-    if(tid) saveOrderRecord(tid, item, det, name, phone, addr);
+    // Print ke liye sirf sticker dikhane wala style lagana
+    let printStyle = document.getElementById("em-print-style");
+    if (!printStyle) {
+      printStyle = document.createElement("style");
+      printStyle.id = "em-print-style";
+      printStyle.innerHTML = `
+        @media print {
+          body * { visibility: hidden !important; }
+          #em-sticker-target, #em-sticker-target * { visibility: visible !important; }
+          #em-sticker-target {
+            position: fixed !important;
+            left: 10px !important;
+            top: 10px !important;
+            width: 95% !important;
+            max-width: 400px !important;
+            background: #fff !important;
+          }
+        }
+      `;
+      document.head.appendChild(printStyle);
+    }
+
+    stickerBox.id = "em-sticker-target";
+    setTimeout(() => {
+      window.print();
+    }, 200);
   }
-}, 1000);
+
+  // Har bar screen badalne par QR/Barcode check karna
+  setInterval(fixLabelImages, 800);
+})();
