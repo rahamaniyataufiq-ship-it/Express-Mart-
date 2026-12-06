@@ -194,3 +194,91 @@ if ('serviceWorker' in navigator) {
       <div class="box">
         <h3 style="color:#d32f2f">🔄 7-Day Return / Replacement</h3>
         <p style="font-size:13px;margin:6px 0">Order ID: <b>${tid}</b></p>
+        <select id="retChoice" onchange="document.getElementById('refundUpiBox').style.display=(this.value==='Return & Refund'?'block':'none')">
+          <option value="Replacement">🔄 Product Replacement (Badalna hai)</option>
+          <option value="Return & Refund">💸 Return & Refund (Paisa wapas chahiye)</option>
+        </select>
+        <select id="retWhy">
+          <option value="Size / Fitting Issue">Size / Fitting ki samasya</option>
+          <option value="Damaged Product">Product kata-phata ya kharab hai</option>
+          <option value="Wrong Product">Galat product aa gaya hai</option>
+        </select>
+        <div id="refundUpiBox" style="display:none;margin-top:8px">
+          <label style="font-size:12px;font-weight:bold;color:#2e7d32">Apni UPI ID dalein (Refund isme aayega):</label>
+          <input id="custRefundUpi" placeholder="e.g. yourname@okaxis / mobile@paytm">
+        </div>
+        <button class="btn-blue" style="background:#d32f2f" onclick="submitCustReturn('${tid}')">Submit Request</button>
+        <button class="btn" onclick="openMyOrders()">Cancel</button>
+      </div>`;
+  };
+
+  window.submitCustReturn = function(tid) {
+    const type = document.getElementById("retChoice").value;
+    const reason = document.getElementById("retWhy").value;
+    const upi = document.getElementById("custRefundUpi")?.value.trim() || "";
+    if (type === "Return & Refund" && !upi) return alert("Refund lene ke liye apni UPI ID zaroor dalein!");
+    const d = JSON.parse(localStorage.getItem("em_returns") || "{}");
+    d[tid] = { type: type, reason: reason, upi: upi };
+    localStorage.setItem("em_returns", JSON.stringify(d));
+    alert("Aapki " + type + " request darj ho gayi hai!");
+    openMyOrders();
+  };
+
+  setInterval(() => {
+    injectPaymentOptions();
+    const u = document.getElementById("userArea");
+    if (u && !document.getElementById("myOrdBtn")) {
+      const b = document.createElement("button");
+      b.id = "myOrdBtn"; b.textContent = "My Orders";
+      b.style.cssText = "background:#ffe500;color:#111;border:none;padding:5px 9px;border-radius:5px;font-weight:bold;font-size:12px;margin-left:auto;margin-right:8px";
+      b.onclick = window.openMyOrders;
+      u.parentElement.insertBefore(b, u);
+    }
+
+    const main = document.getElementById("main");
+    if (!main) return;
+    const cfg = getCfg();
+
+    if ((main.innerText.includes("Add Product") || main.innerText.includes("Manage Products")) && !main.innerText.includes("PIN") && !document.getElementById("discCtrl")) {
+      const box = document.createElement("div");
+      box.id = "discCtrl"; box.className = "box"; box.style.border = "2px solid #2e7d32";
+      box.innerHTML = `<h3 style="color:#2e7d32">🎯 Discount Control</h3><select id="dOn"><option value="1" ${cfg.active?"selected":""}>Offer ON</option><option value="0" ${!cfg.active?"selected":""}>Offer OFF</option></select><input id="dTit" value="${cfg.title}" placeholder="Offer Title"><input id="dPct" type="number" value="${cfg.pct}" placeholder="Discount %"><input id="dCod" value="${cfg.code}" placeholder="Coupon Code"><button class="btn-blue" style="background:#2e7d32" onclick="localStorage.setItem('em_disc_cfg',JSON.stringify({active:document.getElementById('dOn').value==='1',title:document.getElementById('dTit').value,pct:Number(document.getElementById('dPct').value)||30,code:document.getElementById('dCod').value}));alert('Discount Saved!');">Save Discount</button>`;
+      main.prepend(box);
+    }
+
+    const cards = main.querySelectorAll(".card");
+    if (cfg.active && cards.length && !document.getElementById("saleBan")) {
+      const b = document.createElement("div");
+      b.id = "saleBan";
+      b.style.cssText = "background:linear-gradient(90deg,#ff512f,#dd2476);color:#fff;margin:10px 10px 0;padding:10px;border-radius:8px;display:flex;justify-content:space-between;align-items:center";
+      b.innerHTML = `<div><b>${cfg.title} (${cfg.pct}% OFF)</b><br><small>Code: <b>${cfg.code}</b></small></div><button onclick="alert('Code Copied: ${cfg.code}')" style="background:#ffe500;color:#111;border:none;padding:5px 9px;border-radius:5px;font-weight:bold">Copy</button>`;
+      main.prepend(b);
+    }
+    if (cfg.active) {
+      cards.forEach(c => {
+        if (c.dataset.ok) return;
+        const m = c.innerHTML.match(/Rs\.(\d+)/);
+        if (m) {
+          const sp = parseInt(m[1], 10), mrp = Math.round(sp / (1 - cfg.pct / 100));
+          c.style.position = "relative";
+          const tag = document.createElement("span");
+          tag.textContent = cfg.pct + "% OFF";
+          tag.style.cssText = "position:absolute;top:8px;left:8px;background:#2e7d32;color:#fff;font-size:11px;font-weight:bold;padding:2px 6px;border-radius:4px";
+          c.appendChild(tag);
+          c.innerHTML = c.innerHTML.replace(m[0], `<b>Rs.${sp}</b> <del style="color:#888;font-size:12px">Rs.${mrp}</del>`);
+          c.dataset.ok = "1";
+        }
+      });
+    }
+  }, 400);
+
+  document.addEventListener("click", function(e) {
+    const b = e.target.closest("button");
+    if (b && b.innerText && b.innerText.includes("Print Label") && b.closest(".nav")) {
+      e.preventDefault(); e.stopImmediatePropagation(); window.openScannerInvoice();
+    }
+  }, true);
+})();
+</script>
+</body>
+</html>
