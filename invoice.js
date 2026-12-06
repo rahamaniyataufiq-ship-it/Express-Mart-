@@ -53,3 +53,20 @@ function printSlip(tid){
     "<button class='btn' onclick='openScannerInvoice()'>Back</button>";
   document.getElementById("main").innerHTML = slip;
 }
+document.addEventListener("click", function(e){
+  if(e.target && e.target.innerText && e.target.innerText.indexOf("Order Now") !== -1){
+    setTimeout(function(){
+      var p = document.querySelector(".box p");
+      if(!p) return;
+      var lines = p.innerText.split("\n");
+      var tid = (lines[0]||"").replace("Tracking ID: ","").trim();
+      var item = (lines[1]||"").replace("Item: ","").trim();
+      var det = (lines[2]||"").replace("Details: ","").trim();
+      var cLine = (lines[3]||"").replace("Customer: ","").trim();
+      var name = cLine.split("(")[0].trim();
+      var phone = (cLine.split("(")[1]||"").replace(")","").trim();
+      var addr = (lines[4]||"").replace("Address: ","").trim();
+      if(tid) saveOrderRecord(tid, item, det, name, phone, addr);
+    }, 300);
+  }
+});
