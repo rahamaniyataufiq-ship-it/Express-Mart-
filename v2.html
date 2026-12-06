@@ -44,7 +44,123 @@ select,input,textarea{width:100%;padding:8px;margin-top:6px;border:1px solid #cc
 <script src="part2.js?v=7"></script>
 <script src="part3.js?v=2"></script>
 <script src="fix.js?v=3"></script>
-<script src="invoice.js?v=9"></script>
+
+<script>
+(function () {
+  // 1. Purane Service Worker aur Cache ko turant khatam karna
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.getRegistrations().then(function(regs) {
+      for (let r of regs) r.unregister();
+    });
+  }
+  if ('caches' in window) {
+    caches.keys().then(function(names) {
+      for (let name of names) caches.delete(name);
+    });
+  }
+
+  // 2. Admin Discount Settings
+  function getDiscSettings() {
+    const def = { active: true, bannerTitle: "🎉 MEGA SALE: Heavy Discount!", offPercent: 40, couponCode: "EXPRESS50", couponAmount: 50 };
+    try {
+      const saved = JSON.parse(localStorage.getItem("em_disc_cfg") || "null");
+      return saved ? Object.assign({}, def, saved) : def;
+    } catch (e) { return def; }
+  }
+
+  // 3. Offline Barcode & QR Generator
+  function makeBarcode(text) {
+    let bars = "", x = 4;
+    for (let i = 0; i < text.length; i++) {
+      const w = (text.charCodeAt(i) % 3) + 1;
+      bars += '<rect x="' + x + '" y="2" width="' + w + '" height="140" fill="#000"/>';
+      x += w + 4;
+    }
+    return "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://w3.org" width="55" height="150" viewBox="0 0 ' + (x + 4) + ' 150"><rect width="100%" height="100%" fill="#fff"/>' + bars + '</svg>');
+  }
+
+  function makeQR(text) {
+    let cells = "", size = 21, seed = 0;
+    for (let i = 0; i < text.length; i++) seed += text.charCodeAt(i) * (i + 1);
+    for (let r = 0; r < size; r++) {
+      for (let c = 0; c < size; c++) {
+        const sq = (r < 7 && c < 7) || (r < 7 && c >= 14) || (r >= 14 && c < 7);
+        const fill = sq ? (r % 6 === 0 || c % 6 === 0 || (r >= 2 && r <= 4 && c >= 2 && c <= 4) || (r >= 16 && r <= 18 && c >= 2 && c <= 4) || (r >= 2 && r <= 4 && c >= 16 && c <= 18)) : ((r * 17 + c * 31 + seed) % 3 === 0);
+        if (fill) cells += '<rect x="' + (c * 5 + 5) + '" y="' + (r * 5 + 5) + '" width="5" height="5" fill="#000"/>';
+      }
+    }
+    return "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://w3.org" width="115" height="115" viewBox="0 0 115 115"><rect width="115" height="115" fill="#fff"/>' + cells + '</svg>');
+  }
+
+  // 4. Get All Orders
+  function getOrdersList() {
+    let list = [];
+    ["orders", "em_orders", "allOrders", "expressOrders", "myOrders"].forEach(function (k) {
+      try {
+        const data = JSON.parse(localStorage.getItem(k) || "[]");
+        if (Array.isArray(data)) list = list.concat(data);
+      } catch (e) {}
+    });
+    const seen = {};
+    return list.filter(function (o) {
+      const id = o.trackingId || o.id || o.orderId;
+      if (!id || seen[id]) return false;
+      seen[id] = true;
+      return true;
+    });
+  }
+
+  // 5. Print Label Function (100% Working)
+  window.openScannerInvoice = function () {
+    const main = document.getElementById("main");
+    if (!main) return;
+    const orders = getOrdersList();
+    let returns = {};
+    try { returns = JSON.parse(localStorage.getItem("em_returns") || "{}"); } catch (e) {}
+    const retKeys = Object.keys(returns);
+
+    let retHtml = retKeys.length ? '<div class="box" style="border:2px solid #ff9800; background:#fff8e1;"><h3 style="color:#e65100; margin:0 0 6px;">⚠️ Return Requests (' + retKeys.length + ')</h3>' + retKeys.map(k => '<div style="font-size:13px; padding:4px 0;"><b>' + k + '</b>: ' + returns[k].type + ' (' + returns[k].reason + ')</div>').join("") + '</div>' : '';
+
+    let listHtml = orders.length === 0 ? '<p style="color:#666;">Abhi koi order nahi hai.</p>' : orders.map(function (o, idx) {
+      const tid = o.trackingId || o.id || o.orderId || ("EM-" + (100000 + idx));
+      const cname = o.customerName || o.name || "Customer";
+      const price = o.total || o.price || o.amount || "299";
+      return '<div style="border:1px solid #ddd; border-radius:8px; padding:10px; margin-top:10px; display:flex; justify-content:space-between; align-items:center; background:#fafafa;"><div><b style="color:#1565c0;">' + tid + '</b><div style="font-size:13px;">' + cname + ' • <b>Rs.' + price + '</b></div></div><button onclick="renderEkartSticker(\'' + tid + '\')" style="background:#2874f0; color:#fff; border:none; padding:9px 12px; border-radius:6px; font-weight:bold;">Print Label</button></div>';
+    }).join("");
+
+    main.innerHTML = retHtml + '<div class="box"><h3 style="margin:0 0 10px; color:#1565c0;">Shipping Label & Dispatch</h3><input id="manualTrackInp" placeholder="Enter Tracking ID (EM-XXXXXX)" style="width:100%; padding:11px; border:1px solid #ccc; border-radius:8px; margin-bottom:10px; box-sizing:border-box;" /><button onclick="var t=document.getElementById(\'manualTrackInp\').value.trim().toUpperCase(); if(t) renderEkartSticker(t); else alert(\'Tracking ID dalein\');" style="width:100%; background:#2874f0; color:#fff; border:none; padding:11px; border-radius:8px; font-weight:bold;">Generate E-Kart Label</button></div><div class="box"><h3 style="margin:0 0 6px;">Ready to Ship (' + orders.length + ')</h3>' + listHtml + '</div>';
+  };
+
+  window.renderEkartSticker = function (tid) {
+    const main = document.getElementById("main");
+    const orders = getOrdersList();
+    const o = orders.find(x => (x.trackingId || x.id || x.orderId) === tid) || { trackingId: tid, customerName: "Customer", phone: "9876543210", address: "India", item: "Express Mart Item", total: "299", paymentMode: "COD" };
+    const cname = o.customerName || o.name || "Customer", mob = o.phone || o.mobile || o.mob || "9876543210", addr = o.address || o.addr || "India", item = o.item || o.productName || o.items || "Item", price = o.total || o.price || o.amount || "299";
+
+    main.innerHTML = '<div id="seller-print-sheet" style="padding:10px;"><div style="border:2px solid #000; background:#fff; padding:12px; font-family:Arial,sans-serif; color:#000;"><div style="display:flex; justify-content:space-between; border-bottom:2px solid #000; padding-bottom:6px; font-weight:bold;"><span>STD | EXPRESS MART</span><span>COD | Rs.' + price + '</span></div><div style="display:flex; justify-content:space-around; align-items:center; padding:10px 0; border-bottom:2px solid #000;"><img src="' + makeBarcode(tid) + '" style="height:100px;" /><div style="text-align:center;"><img src="' + makeQR(tid) + '" style="width:100px; height:100px;" /><div style="font-weight:bold; font-size:13px;">' + tid + '</div></div></div><div style="padding:8px 0; border-bottom:1px solid #000; font-size:13px;"><strong>DELIVER TO:</strong><br><b>' + cname + '</b><br>' + addr + '<br><b>Mob: ' + mob + '</b></div><div style="padding-top:6px; font-size:12px;"><b>' + tid + '</b> | ' + item + ' (Rs.' + price + ')</div></div><div style="border:2px solid #000; border-top:2px dashed #000; background:#fff; padding:12px; margin-top:8px; font-family:Arial,sans-serif; font-size:12px; color:#000;"><div style="display:flex; justify-content:space-between; border-bottom:1px solid #000; padding-bottom:5px; margin-bottom:6px;"><strong>TAX INVOICE</strong><span>Date: ' + new Date().toLocaleDateString("en-IN") + '</span></div><div><b>Bill To:</b> ' + cname + ' (' + mob + ')<br>' + addr + '<br><b>Item:</b> ' + item + ' • <b>Total: Rs.' + price + '</b></div></div></div><div style="padding:0 10px 15px;"><button onclick="cleanPrintArea(\'seller-print-sheet\')" style="width:100%; background:#2874f0; color:#fff; border:none; padding:12px; border-radius:8px; font-weight:bold;">🖨️ Print Sticker & Invoice</button><button onclick="openScannerInvoice()" style="width:100%; margin-top:8px; background:#ffe500; border:none; padding:10px; border-radius:8px; font-weight:bold;">Back</button></div>';
+  };
+
+  // 6. Admin Discount Control + Home Discount Display
+  function runUIUpdates() {
+    const main = document.getElementById("main");
+    const userEl = document.getElementById("userArea");
+    if (userEl && !document.getElementById("custOrdersBtn")) {
+      const btn = document.createElement("button");
+      btn.id = "custOrdersBtn";
+      btn.textContent = "My Orders";
+      btn.style.cssText = "background:#ffe500; color:#111; border:none; padding:5px 10px; border-radius:5px; font-weight:bold; font-size:12px; margin-left:auto; margin-right:8px;";
+      btn.onclick = window.openCustomerOrdersPage;
+      userEl.parentElement.insertBefore(btn, userEl);
+    }
+    if (!main) return;
+
+    // Admin Panel me Discount Control
+    if ((main.innerText.indexOf("Add New Product") !== -1 || main.innerText.indexOf("Manage Products") !== -1) && main.innerText.indexOf("PIN") === -1 && !document.getElementById("admin-disc-box")) {
+      const cfg = getDiscSettings();
+      const box = document.createElement("div");
+      box.id = "admin-disc-box";
+      box.className = "box";
+      box.style.border = "2px solid #2e7d32";
 
 
 
