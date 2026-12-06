@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Express Mart - Delivery Partner</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{background:#f1f5f9;color:#111;padding-bottom:30px}
+header{background:#1e293b;color:#fff;padding:14px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
+.box{background:#fff;margin:12px;padding:15px;border-radius:10px;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+input{width:100%;padding:10px;margin-top:8px;border:1px solid #cbd5e1;border-radius:6px;font-size:14px}
+.btn{display:block;width:100%;border:none;padding:11px;border-radius:6px;font-weight:bold;font-size:14px;margin-top:10px;cursor:pointer;text-align:center;text-decoration:none}
+.btn-blue{background:#2563eb;color:#fff}
+.btn-green{background:#16a34a;color:#fff}
+.btn-call{background:#0284c7;color:#fff;padding:7px 12px;border-radius:5px;font-size:12px;text-decoration:none;font-weight:bold}
+.badge{padding:3px 8px;border-radius:4px;font-size:11px;font-weight:bold}
+</style>
+</head>
+<body>
+<header>
+  <div><b style="font-size:17px">Express <span style="color:#facc15">Partner</span></b><br><small style="color:#94a3b8">24Hr Delivery Executive App</small></div>
+  <span style="background:#16a34a;padding:4px 8px;border-radius:4px;font-size:11px;font-weight:bold">ONLINE</span>
+</header>
+<div id="app"></div>
+
+<script>
+var PARTNER_PIN = "1234";
+var ADMIN_WA = "919278189704";
+
+function showLogin() {
+  document.getElementById("app").innerHTML =
+    '<div class="box" style="margin-top:30px;text-align:center">' +
+    '<h2 style="color:#1e293b;margin-bottom:6px">Delivery Partner Login</h2>' +
+    '<p style="font-size:13px;color:#64748b">Apna 4-Digit Partner PIN dalein</p>' +
+    '<input type="password" id="pPin" placeholder="Enter PIN (1234)" style="text-align:center;font-size:18px;letter-spacing:4px">' +
+    '<button class="btn btn-blue" onclick="checkPartner()">Login Partner App</button></div>';
+}
+
+function checkPartner() {
+  if (document.getElementById("pPin").value === PARTNER_PIN) {
+    sessionStorage.setItem("em_partner_ok", "1");
+    loadTasks();
+  } else {
+    alert("Galat PIN! Sahi PIN dalein.");
+  }
+}
+
+function loadTasks() {
+  var orders = JSON.parse(localStorage.getItem("em_orders") || "[]");
+  var pending = orders.filter(function(o) { return o.status !== "Delivered"; });
+  var done = orders.filter(function(o) { return o.status === "Delivered"; });
+
+  var html = '<div class="box" style="background:#eff6ff;border:1px solid #bfdbfe;display:flex;justify-content:space-between;align-items:center">' +
+    '<div><b>Pending Delivery: ' + pending.length + '</b><br><small style="color:#16a34a">Completed Today: ' + done.length + '</small></div>' +
+    '<button onclick="loadTasks()" style="background:#2563eb;color:#fff;border:none;padding:6px 12px;border-radius:5px;font-weight:bold;font-size:12px">Refresh</button></div>';
+
+  html += '<div class="box"><h3 style="margin-bottom:8px;color:#1e293b">Scan / Verify Tracking ID</h3>' +
+    '<input id="scanId" placeholder="AWB / Tracking ID (EM-XXXXXX)">' +
+    '<button class="btn btn-green" onclick="markDelivered(document.getElementById(\'scanId\').value)">Verify & Mark Delivered</button></div>';
+
+  if (pending.length > 0) {
+    for (var i = 0; i < pending.length; i++) {
+      var o = pending[i];
+      var phone = (o.phone || (o.customerName.match(/\d{10}/) || [""])[0]);
+      var callBtn = phone ? '<a href="tel:' + phone + '" class="btn-call">Call Customer</a>' : '';
+      html += '<div class="box" style="border-left:5px solid #2563eb">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">' +
+        '<b style="font-size:15px">' + o.trackingId + '</b>' +
+        '<span class="badge" style="background:#fef08a;color:#854d0e">' + (o.paymentMode || "COD") + ' • Rs.' + o.total + '</span></div>' +
+        '<p style="font-size:13px;line-height:1.5;margin-bottom:8px"><b>Customer:</b> ' + o.customerName + '<br>' +
+        '<b>Address:</b> ' + o.address + '<br><b>Item:</b> ' + o.item + '</p>' +
+        '<div style="display:flex;gap:8px;align-items:center">' + callBtn +
+        '<button onclick="markDelivered(\'' + o.trackingId + '\')" style="flex:1;background:#16a34a;color:#fff;border:none;padding:8px;border-radius:5px;font-weight:bold;font-size:12px">Mark Delivered</button></div></div>';
+    }
+  } else {
+    html += '<div class="box" style="text-align:center;color:#64748b"><p>Abhi koi pending delivery nahi hai!</p></div>';
+  }
+
+  document.getElementById("app").innerHTML = html;
+}
+
+function markDelivered(id) {
+  id = (id || "").trim().toUpperCase();
+  if (!id) return alert("Tracking ID daalein!");
+  var cleanId = id.replace(/[^A-Z0-9]/g, "");
+  var orders = JSON.parse(localStorage.getItem("em_orders") || "[]");
+  var found = null;
+  for (var i = 0; i < orders.length; i++) {
+    if ((orders[i].trackingId || "").toUpperCase().replace(/[^A-Z0-9]/g, "") === cleanId) {
+      orders[i].status = "Delivered";
+      found = orders[i];
+      break;
+    }
+  }
+  localStorage.setItem("em_orders", JSON.stringify(orders));
+  loadTasks();
+  var msg = "DELIVERY COMPLETED\nTracking ID: " + (found ? found.trackingId : id) +
+            (found ? "\nCustomer: " + found.customerName + "\nCash Collected: Rs." + found.total + " (" + (found.paymentMode || "COD") + ")" : "");
+  window.location.href = "https://wa.me" + ADMIN_WA + "?text=" + encodeURIComponent(msg);
+}
+
+if (sessionStorage.getItem("em_partner_ok") === "1") loadTasks(); else showLogin();
+</script>
+</body>
+</html>
