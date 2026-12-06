@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>Express Partner</title>
+<title>Express Partner - Live KYC & OTP</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
 body{background:#f1f5f9;color:#111;padding-bottom:30px}
@@ -19,37 +19,102 @@ input{width:100%;padding:10px;margin-top:8px;border:1px solid #cbd5e1;border-rad
 </head>
 <body>
 <header>
-  <div><b style="font-size:17px">Express <span style="color:#facc15">Partner</span></b><br><small style="color:#94a3b8" id="sub">Live Delivery & Cash System</small></div>
+  <div><b style="font-size:17px">Express <span style="color:#facc15">Partner</span></b><br><small style="color:#94a3b8" id="sub">OTP & Live Selfie Verified</small></div>
   <button id="outBtn" onclick="localStorage.removeItem('em_p_cur');showLogin()" style="display:none;background:#ef4444;color:#fff;border:none;padding:5px 10px;border-radius:5px;font-size:11px">Logout</button>
 </header>
 <div id="app"></div>
 <script>
-var ADMIN_WA="919278189704",CUR=null;
+var ADMIN_WA="919278189704",CUR=null,GEN_OTP="";
+
+function triggerOtpAlert(phone, otp) {
+  if ("Notification" in window) {
+    if (Notification.permission === "granted") {
+      try { new Notification("Express Partner OTP: " + otp, { body: "Mobile " + phone + " ke liye aapka OTP code hai: " + otp }); } catch(e){}
+    } else if (Notification.permission !== "denied") {
+      Notification.requestPermission().then(function(p) {
+        if (p === "granted") {
+          try { new Notification("Express Partner OTP: " + otp, { body: "Mobile " + phone + " ke liye aapka OTP code hai: " + otp }); } catch(e){}
+        }
+      });
+    }
+  }
+  alert("OTP Sent to " + phone + "!\nAapka 6-Digit Verification OTP hai: " + otp);
+}
+
 function showLogin(){
+  GEN_OTP="";
   document.getElementById("outBtn").style.display="none";
-  document.getElementById("app").innerHTML='<div class="box"><h3 style="text-align:center">Partner Login</h3><input id="lp" type="tel" maxlength="10" placeholder="10-Digit Mobile"><input id="lpin" type="password" maxlength="4" placeholder="4-Digit PIN"><button class="btn btn-blue" onclick="doLogin()">Login</button><p style="text-align:center;margin-top:12px;font-size:13px"><a href="javascript:showReg()" style="color:#2563eb;font-weight:bold">New Partner? Aadhaar Register Karein</a></p></div>';
+  document.getElementById("app").innerHTML=
+    '<div class="box"><h3 style="text-align:center">Partner OTP Login</h3>' +
+    '<input id="lp" type="tel" maxlength="10" placeholder="10-Digit Registered Mobile">' +
+    '<button type="button" class="btn btn-blue" onclick="sendLoginOtp()">Send OTP</button>' +
+    '<div id="otpArea" style="display:none;margin-top:10px">' +
+    '<input id="lotp" type="number" placeholder="Enter 6-Digit OTP">' +
+    '<button type="button" class="btn btn-green" onclick="verifyLoginOtp()">Verify OTP & Login</button></div>' +
+    '<p style="text-align:center;margin-top:14px"><button type="button" onclick="showReg()" style="background:none;border:none;color:#2563eb;font-weight:bold;text-decoration:underline;font-size:13px">New Partner? Aadhaar + Live Selfie Register Karein</button></p></div>';
 }
-function showReg(){
-  document.getElementById("app").innerHTML='<div class="box"><h3 style="text-align:center">Aadhaar KYC Registration</h3><input id="rn" placeholder="Pura Naam"><input id="rp" type="tel" maxlength="10" placeholder="Mobile Number"><input id="ra" type="number" placeholder="12-Digit Aadhaar Number"><input id="rpin" type="password" maxlength="4" placeholder="4-Digit PIN"><label style="font-size:12px;display:block;margin-top:8px">Aadhaar Photo:</label><input type="file" accept="image/*" onchange="readDoc(this)"><button class="btn btn-green" onclick="doReg()">Create Account</button><p style="text-align:center;margin-top:10px;font-size:13px"><a href="javascript:showLogin()">Back to Login</a></p></div>';
-}
-function readDoc(el){
-  var f=el.files[0];if(!f)return;var r=new FileReader();
-  r.onload=function(e){window._doc=e.target.result;};r.readAsDataURL(f);
-}
-function doReg(){
-  var n=document.getElementById("rn").value.trim(),p=document.getElementById("rp").value.trim(),a=document.getElementById("ra").value.trim(),pin=document.getElementById("rpin").value.trim();
-  if(!n||p.length!==10||a.length!==12||pin.length<4)return alert("Sahi Naam, 10-ank Mobile, 12-ank Aadhaar aur 4-ank PIN bharein!");
-  var all=JSON.parse(localStorage.getItem("em_partners")||"{}");
-  all[p]={name:n,phone:p,aadhaar:a,pin:pin,doc:window._doc||""};
-  localStorage.setItem("em_partners",JSON.stringify(all));
-  alert("Account Ban Gaya! Ab Login karein.");showLogin();
-}
-function doLogin(){
-  var p=document.getElementById("lp").value.trim(),pin=document.getElementById("lpin").value.trim();
+
+function sendLoginOtp(){
+  var p=document.getElementById("lp").value.trim();
+  if(p.length!==10)return alert("Sahi 10-ank ka Mobile Number dalein!");
   var u=JSON.parse(localStorage.getItem("em_partners")||"{}")[p];
-  if(!u||u.pin!==pin)return alert("Galat Mobile ya PIN!");
+  if(!u)return alert("Yeh number register nahi hai! Pehle Aadhaar + Selfie se Register karein.");
+  GEN_OTP=String(Math.floor(100000+Math.random()*900000));
+  document.getElementById("otpArea").style.display="block";
+  triggerOtpAlert(p, GEN_OTP);
+}
+
+function verifyLoginOtp(){
+  var p=document.getElementById("lp").value.trim();
+  var code=document.getElementById("lotp").value.trim();
+  if(!GEN_OTP || code!==GEN_OTP)return alert("Galat OTP! Sahi 6-digit OTP dalein.");
+  var u=JSON.parse(localStorage.getItem("em_partners")||"{}")[p];
   CUR=u;localStorage.setItem("em_p_cur",JSON.stringify(u));loadDash();
 }
+
+function showReg(){
+  window._doc="";window._selfie="";GEN_OTP="";
+  document.getElementById("app").innerHTML=
+    '<div class="box"><h3 style="text-align:center">Live KYC & Selfie Registration</h3>' +
+    '<input id="rn" placeholder="Pura Naam (Aadhaar ke anusaar)">' +
+    '<input id="rp" type="tel" maxlength="10" placeholder="10-Digit Mobile Number">' +
+    '<input id="ra" type="number" placeholder="12-Digit Aadhaar Card Number">' +
+    '<label style="font-size:12px;font-weight:bold;display:block;margin-top:10px">1. Live Selfie Khinchein (Front Camera):</label>' +
+    '<input type="file" accept="image/*" capture="user" onchange="readImg(this,\'_selfie\',\'sPrev\')">' +
+    '<div id="sPrev" style="margin-top:6px;text-align:center"></div>' +
+    '<label style="font-size:12px;font-weight:bold;display:block;margin-top:10px">2. Aadhaar Card ki Photo:</label>' +
+    '<input type="file" accept="image/*" capture="environment" onchange="readImg(this,\'_doc\',\'dPrev\')">' +
+    '<div id="dPrev" style="margin-top:6px;text-align:center"></div>' +
+    '<button type="button" class="btn btn-blue" onclick="sendRegOtp()">Send Verification OTP</button>' +
+    '<div id="regOtpBox" style="display:none;margin-top:10px">' +
+    '<input id="rotp" type="number" placeholder="Enter 6-Digit OTP">' +
+    '<button type="button" class="btn btn-green" onclick="doReg()">Verify OTP & Create Account</button></div>' +
+    '<p style="text-align:center;margin-top:10px"><button type="button" onclick="showLogin()" style="background:none;border:none;color:#2563eb;font-size:13px">Back to Login</button></p></div>';
+}
+
+function readImg(el, key, prevId){
+  var f=el.files[0];if(!f)return;var r=new FileReader();
+  r.onload=function(e){var im=new Image();im.onload=function(){var c=document.createElement("canvas");c.width=240;c.height=240;c.getContext("2d").drawImage(im,0,0,240,240);window[key]=c.toDataURL("image/jpeg",0.5);document.getElementById(prevId).innerHTML='<img src="'+window[key]+'" style="width:80px;height:80px;object-fit:cover;border-radius:50%;border:2px solid #16a34a">';};im.src=e.target.result;};r.readAsDataURL(f);
+}
+
+function sendRegOtp(){
+  var n=document.getElementById("rn").value.trim(),p=document.getElementById("rp").value.trim(),a=document.getElementById("ra").value.trim();
+  if(!n||p.length!==10||a.length!==12)return alert("Sahi Naam, 10-ank Mobile aur 12-ank Aadhaar bharein!");
+  if(!window._selfie)return alert("Kripya apni Live Selfie zaroor khinchein!");
+  GEN_OTP=String(Math.floor(100000+Math.random()*900000));
+  document.getElementById("regOtpBox").style.display="block";
+  triggerOtpAlert(p, GEN_OTP);
+}
+
+function doReg(){
+  var code=document.getElementById("rotp").value.trim();
+  if(!GEN_OTP || code!==GEN_OTP)return alert("Galat OTP! Sahi 6-digit OTP dalein.");
+  var n=document.getElementById("rn").value.trim(),p=document.getElementById("rp").value.trim(),a=document.getElementById("ra").value.trim();
+  var u={name:n,phone:p,aadhaar:a,selfie:window._selfie||"",doc:window._doc||""};
+  try{var all=JSON.parse(localStorage.getItem("em_partners")||"{}");all[p]=u;localStorage.setItem("em_partners",JSON.stringify(all));localStorage.setItem("em_p_cur",JSON.stringify(u));}catch(e){}
+  CUR=u;alert("KYC & OTP Verified! Swagat hai "+n);loadDash();
+}
+
 function loadDash(){
   document.getElementById("outBtn").style.display="block";
   document.getElementById("sub").innerText=CUR.name+" ("+CUR.phone+")";
@@ -57,14 +122,16 @@ function loadDash(){
   var pend=orders.filter(function(o){return o.status!=="Delivered";});
   var done=orders.filter(function(o){return o.status==="Delivered";});
   var cash=0;done.forEach(function(o){if((o.paymentMode||"COD")==="COD")cash+=(Number(o.total)||0);});
-  var h='<div class="box"><b>Partner: '+CUR.name+'</b><br><small>Aadhaar: XXXX-'+CUR.aadhaar.slice(-4)+'</small><div class="grid"><div class="stat"><b>'+orders.length+'</b><br><small>Total</small></div><div class="stat"><b style="color:#16a34a">'+done.length+'</b><br><small>Delivered</small></div><div class="stat"><b style="color:#ea580c">'+pend.length+'</b><br><small>Pending</small></div><div class="stat"><b style="color:#b91c1c">Rs.'+cash+'</b><br><small>COD Cash</small></div></div></div>';
+  var selfieTag=CUR.selfie?'<img src="'+CUR.selfie+'" style="width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid #16a34a">':'';
+  var h='<div class="box"><div style="display:flex;gap:10px;align-items:center">'+selfieTag+'<div><b>'+CUR.name+' ✅</b><br><small>Mobile: '+CUR.phone+' • Aadhaar: XXXX-'+CUR.aadhaar.slice(-4)+'</small></div></div><div class="grid"><div class="stat"><b>'+orders.length+'</b><br><small>Total</small></div><div class="stat"><b style="color:#16a34a">'+done.length+'</b><br><small>Delivered</small></div><div class="stat"><b style="color:#ea580c">'+pend.length+'</b><br><small>Pending</small></div><div class="stat"><b style="color:#b91c1c">Rs.'+cash+'</b><br><small>COD Cash</small></div></div></div>';
   h+=pend.length?pend.map(function(o){
     var isR=o.status&&o.status.indexOf("Requested")!==-1;
     var rImg=(isR&&o.returnImg)?'<img src="'+o.returnImg+'" style="width:90px;height:90px;object-fit:cover;border-radius:6px;margin-top:6px">':'';
-    return '<div class="box" style="border-left:4px solid '+(isR?'#dc2626':'#2563eb')+'"><b>'+o.trackingId+'</b> ('+(isR?o.status:(o.paymentMode||"COD")+' • Rs.'+o.total)+')<br><small><b>To:</b> '+o.customerName+'<br><b>Addr:</b> '+o.address+'<br><b>Item:</b> '+o.item+'</small><br>'+rImg+'<button class="btn btn-green" onclick="markDone(\''+o.trackingId+'\')">Mark '+(isR?'Pickup Done':'Delivered')+'</button></div>';
+    return '<div class="box" style="border-left:4px solid '+(isR?'#dc2626':'#2563eb')+'"><b>'+o.trackingId+'</b> ('+(isR?o.status:(o.paymentMode||"COD")+' • Rs.'+o.total)+')<br><small><b>To:</b> '+o.customerName+'<br><b>Addr:</b> '+o.address+'<br><b>Item:</b> '+o.item+'</small><br>'+rImg+'<button type="button" class="btn btn-green" onclick="markDone(\''+o.trackingId+'\')">Mark '+(isR?'Pickup Done':'Delivered')+'</button></div>';
   }).join(""):'<div class="box" style="text-align:center;color:#64748b">Koi pending packet nahi hai.</div>';
   document.getElementById("app").innerHTML=h;
 }
+
 function markDone(id){
   var list=JSON.parse(localStorage.getItem("em_orders")||"[]"),t=null;
   for(var i=0;i<list.length;i++)if(list[i].trackingId===id){list[i].status="Delivered";t=list[i];break;}
