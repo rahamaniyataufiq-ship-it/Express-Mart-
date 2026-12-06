@@ -26,7 +26,7 @@ select,input,textarea{width:100%;padding:8px;margin-top:6px;border:1px solid #cc
 .nav button{background:none;border:none;font-weight:bold;font-size:13px;color:#2874f0;cursor:pointer}
 .box{background:#fff;margin:12px;padding:15px;border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,.1)}
 @media print{
-  header,.cats,.nav,button{display:none!important}
+  header,.cats,.nav,button,.no-print{display:none!important}
   body{background:#fff!important;padding:0!important}
 }
 </style>
@@ -35,7 +35,10 @@ select,input,textarea{width:100%;padding:8px;margin-top:6px;border:1px solid #cc
 <header>
   <div class="top-row">
     <div style="font-size:17px"><b>Express <span style="color:#ffe500">Mart</span></b> <span style="font-size:10px;background:#2e7d32;padding:2px 6px;border-radius:4px;vertical-align:middle">⚡ 24Hr Delivery</span></div>
-    <div id="userArea" onclick="openLogin()" style="background:rgba(255,255,255,.2);padding:5px 10px;border-radius:5px;font-size:12px;cursor:pointer">Login</div>
+    <div style="display:flex;gap:6px;align-items:center">
+      <button onclick="if(typeof showMyOrders==='function')showMyOrders()" style="background:#ffe500;color:#000;border:none;padding:5px 8px;border-radius:5px;font-size:11px;font-weight:bold;cursor:pointer">My Orders</button>
+      <div id="userArea" onclick="openLogin()" style="background:rgba(255,255,255,.2);padding:5px 10px;border-radius:5px;font-size:12px;cursor:pointer">Login</div>
+    </div>
   </div>
   <input class="search" id="q" oninput="showHome()" placeholder="Search Shirt, Charger, Headphone, Cover...">
 </header>
@@ -59,28 +62,11 @@ if ('serviceWorker' in navigator) {
 
 (function() {
   const MY_UPI = "rahamaniyataufiq@okhdfcbank";
-  const EXTRA_CATS = ["Mobile Accessories", "Headphones", "Mobile Covers"];
 
   function getCfg() {
     try { return JSON.parse(localStorage.getItem("em_disc_cfg")) || { active: true, title: "🎉 MEGA SALE • 100% Genuine", pct: 40, code: "EXPRESS50" }; }
     catch(e) { return { active: true, title: "🎉 MEGA SALE • 100% Genuine", pct: 40, code: "EXPRESS50" }; }
   }
-
-  function ensureGenuineElectronics() {
-    try {
-      let prods = JSON.parse(localStorage.getItem("products") || "[]");
-      if (Array.isArray(prods) && !prods.some(p => p.id === "P901")) {
-        const techItems = [
-          { id: "P901", name: "Fast 33W Original Charger (Type-C)", cat: "Mobile Accessories", price: 349, colors: "White", sizes: "6 Months Guarantee", img: "https://unsplash.com" },
-          { id: "P902", name: "Wireless Bluetooth Neckband Pro", cat: "Headphones", price: 499, colors: "Black, Blue", sizes: "6 Months Guarantee", img: "https://unsplash.com" },
-          { id: "P903", name: "Unbreakable Braided Fast Cable", cat: "Mobile Accessories", price: 149, colors: "Black, Red", sizes: "6 Months Guarantee", img: "https://unsplash.com" },
-          { id: "P904", name: "Shockproof Matte Back Cover", cat: "Mobile Covers", price: 179, colors: "Black, Transparent", sizes: "All Models", img: "https://unsplash.com" }
-        ];
-        localStorage.setItem("products", JSON.stringify(prods.concat(techItems)));
-      }
-    } catch(e) {}
-  }
-  ensureGenuineElectronics();
 
   function makeBarcode(t) {
     const c = document.createElement("canvas");
@@ -130,49 +116,80 @@ if ('serviceWorker' in navigator) {
     });
   }
 
-  function parseWhatsAppText(txt) {
-    const tidMatch = txt.match(/EM-\d+/);
-    const itemMatch = txt.match(/Item:\s*(.+)/);
-    const detMatch = txt.match(/Details:\s*(.+)/);
-    const custMatch = txt.match(/Customer:\s*([^\n(]+)\s*\(?(\d*)\)?/);
-    const addrMatch = txt.match(/Address:\s*(.+)/);
-    const priceMatch = txt.match(/Rs\.?\s*(\d+)/i);
-    const payMatch = txt.match(/Payment:\s*(.+)/);
+  // 1. Discount Banner & Offer Injection
+  function injectDiscountBanner() {
+    const main = document.getElementById("main");
+    if (!main || document.getElementById("em-disc-banner")) return;
+    if (!main.querySelector(".grid")) return;
+    const cfg = getCfg();
+    if (!cfg.active) return;
 
-    return {
-      trackingId: tidMatch ? tidMatch[0] : ("EM-" + Math.floor(100000 + Math.random() * 900000)),
-      item: (itemMatch ? itemMatch[1].trim() : "Express Mart Item") + (detMatch ? " (" + detMatch[1].trim() + ")" : ""),
-      total: priceMatch ? priceMatch[1] : "299",
-      customerName: custMatch ? custMatch[1].trim() : "Customer",
-      phone: (custMatch && custMatch[2]) ? custMatch[2].trim() : "N/A",
-      address: addrMatch ? addrMatch[1].trim() : "India",
-      paymentMode: payMatch ? payMatch[1].trim() : "COD",
-      orderTime: Date.now()
-    };
+    const banner = document.createElement("div");
+    banner.id = "em-disc-banner";
+    banner.style.cssText = "background:linear-gradient(90deg,#ff512f,#dd2476);color:#fff;margin:10px 10px 0;padding:10px 12px;border-radius:8px;display:flex;justify-content:space-between;align-items:center";
+    banner.innerHTML = `
+      <div>
+        <div style="font-weight:bold;font-size:13px">${cfg.title} (${cfg.pct}% OFF)</div>
+        <div style="font-size:11px;opacity:.9">Code: <b>${cfg.code}</b></div>
+      </div>
+      <button onclick="navigator.clipboard.writeText('${cfg.code}');alert('Code ${cfg.code} Copied!')" style="background:#ffe500;color:#000;border:none;padding:5px 10px;border-radius:5px;font-weight:bold;font-size:11px;cursor:pointer">Copy</button>
+    `;
+    main.insertBefore(banner, main.firstChild);
   }
 
-  // 1. Order Screen par COD + Online UPI Payment & Auto-Save
-  function injectPaymentOptions() {
+  // 2. Manage Panel me Discount Control wapas jodna
+  function injectDiscountControl() {
     const main = document.getElementById("main");
-    if (!main || document.getElementById("em-pay-box")) return;
+    if (!main || document.getElementById("em-disc-ctrl")) return;
+    if (!main.innerText.includes("Add Product")) return;
+    const cfg = getCfg();
 
-    const waBtn = Array.from(main.querySelectorAll("button")).find(b => b.innerText && b.innerText.includes("Send Order on WhatsApp"));
-    if (!waBtn) return;
-
-    const txt = main.innerText || "";
-    const priceMatch = txt.match(/Rs\.?\s*(\d+)/i);
-    const amt = priceMatch ? priceMatch[1] : "299";
-
-    const div = document.createElement("div");
-    div.id = "em-pay-box";
-    div.style.cssText = "background:#f0f7ff;border:1px solid #bfdbfe;padding:10px;border-radius:8px;margin:10px 0;text-align:left";
-    div.innerHTML = `
-      <div style="font-size:11px;color:#2e7d32;font-weight:bold;margin-bottom:6px">🛡️ 100% Genuine Product • 7-Day Return & Guarantee</div>
-      <label style="font-size:12px;font-weight:bold;color:#1e40af">Payment Method Chunein:</label>
-      <select id="emPayMethod" onchange="document.getElementById('upiPayDiv').style.display=(this.value==='PREPAID'?'block':'none')">
-        <option value="COD">💵 Cash on Delivery (COD)</option>
-        <option value="PREPAID">📲 Prepaid Online (UPI / GPay / PhonePe)</option>
+    const box = document.createElement("div");
+    box.id = "em-disc-ctrl";
+    box.className = "box";
+    box.style.border = "2px solid #2e7d32";
+    box.innerHTML = `
+      <h3 style="color:#2e7d32;margin-bottom:8px">🎯 Discount Control</h3>
+      <select id="dcActive">
+        <option value="true" ${cfg.active ? "selected" : ""}>Offer ON</option>
+        <option value="false" ${!cfg.active ? "selected" : ""}>Offer OFF</option>
       </select>
-      <div id="upiPayDiv" style="display:none;margin-top:8px;background:#fff;padding:10px;border-radius:6px;border:1px dashed #2874f0;font-size:12px">
-        <div style="margin-bottom:6px"><b>Merchant UPI ID:</b> <span style="color:#2874f0">${MY_UPI}</span></div>
-        <a href="upi://pay?pa=${MY_UPI}&pn=Express%20Mart&am=${amt}&cu=INR" style="display:block;text-align:center;background:#2e7d32;color:#fff;padding:8px;border-radius:5px;text-decoration:none;font-weight:bold;margin-bottom:6px">Pay ₹${amt} via UPI App</a>
+      <input id="dcTitle" value="${cfg.title}" placeholder="Offer Title">
+      <input id="dcPct" type="number" value="${cfg.pct}" placeholder="Discount %">
+      <input id="dcCode" value="${cfg.code}" placeholder="Coupon Code">
+      <button class="btn-green" onclick="saveDiscCfg()">Save Discount</button>
+    `;
+    main.insertBefore(box, main.firstChild);
+  }
+
+  window.saveDiscCfg = function() {
+    const cfg = {
+      active: document.getElementById("dcActive").value === "true",
+      title: document.getElementById("dcTitle").value,
+      pct: Number(document.getElementById("dcPct").value) || 0,
+      code: document.getElementById("dcCode").value
+    };
+    localStorage.setItem("em_disc_cfg", JSON.stringify(cfg));
+    alert("Discount Settings Saved!");
+    if (typeof showHome === "function") showHome();
+  };
+
+  // 3. Print Label / Shipping Label wapas chalu karna
+  window.openScannerInvoice = function() {
+    const main = document.getElementById("main");
+    const orders = getOrders();
+    let listHtml = orders.length ? orders.map(o => {
+      const tid = o.trackingId || o.id;
+      return `<div style="border:1px solid #ddd;padding:10px;border-radius:6px;margin-top:8px;display:flex;justify-content:space-between;align-items:center">
+        <div><b>${tid}</b><br><span style="font-size:12px;color:#555">${o.customerName || "Customer"} • Rs.${o.total || o.price || 299}</span></div>
+        <button class="btn-blue" style="width:auto;margin:0;padding:6px 12px" onclick="renderLabel('${tid}')">Print</button>
+      </div>`;
+    }).join("") : "<p style='font-size:13px;color:#666;margin-top:6px'>Abhi koi order nahi hai.</p>";
+
+    main.innerHTML = `
+      <div class="box no-print">
+        <h3 style="color:#2874f0;margin-bottom:6px">Shipping Label & Dispatch</h3>
+        <input id="scanTid" placeholder="Enter Tracking ID (EM-XXXXXX)">
+        <button class="btn-blue" onclick="renderLabel(document.getElementById('scanTid').value)">Generate E-Kart Label</button>
+      </div>
+      <div class="box no-print">
