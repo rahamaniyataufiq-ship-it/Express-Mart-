@@ -1,5 +1,5 @@
 function goWa(){
-  var p = "919278189704";
-  var t = encodeURIComponent(CUR_MSG);
-  window.location.assign("https://whatsapp.com" + p + "&text=" + t);
+  var txt = document.querySelector(".box p").innerText;
+  var url = "whatsapp://send?phone=919278189704&text=" + encodeURIComponent(txt);
+  window.location.href = url;
 }
