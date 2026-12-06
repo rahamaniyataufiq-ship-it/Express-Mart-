@@ -51,14 +51,14 @@ select,input,textarea{width:100%;padding:8px;margin-top:6px;border:1px solid #cc
     <h3 style="color:#2874f0">Customer Login & Address</h3>
     <p id="lSub" style="font-size:12px;color:#555;margin:6px 0">Apni jankari aur 10-digit Mobile dalein</p>
     <div id="s1">
-      <input id="uName" placeholder="Full Name (Poora Naam)">
-      <input id="uPhone" type="tel" maxlength="10" placeholder="10-Digit Mobile Number">
-      <textarea id="uAddr" rows="2" placeholder="Delivery Address + Pincode"></textarea>
+      <input id="un" placeholder="Full Name (Poora Naam)">
+      <input id="up" type="tel" maxlength="10" placeholder="10-Digit Mobile Number">
+      <textarea id="ua" rows="2" placeholder="Delivery Address + Pincode"></textarea>
       <button class="btn btn-blue" onclick="sendOtp()">Send OTP</button>
     </div>
     <div id="s2" style="display:none">
       <div class="otp-box" id="otpShow"></div>
-      <input id="otpIn" type="number" placeholder="Enter 6-Digit OTP">
+      <input id="oi" type="number" placeholder="Enter 6-Digit OTP">
       <button class="btn" onclick="verifyOtp()">Verify & Continue</button>
       <button onclick="resetLogin()" style="background:none;border:none;color:#2874f0;font-size:12px;margin-top:8px">Edit Details</button>
     </div>
@@ -66,105 +66,6 @@ select,input,textarea{width:100%;padding:8px;margin-top:6px;border:1px solid #cc
   </div>
 </div>
 
-<script>
-var CATS=["All","Mens Wear","Women's Wear","Shoe","Slippers","Sunglasses","Cosmetic","Bag","Lifestyle","Kitchen"];
-var DEF="https://flaticon.com";
-var INIT_DATA=[
-  {n:"Cotton Formal Shirt",c:"Mens Wear",p:449,col:"Navy,White,Black",siz:"S,M,L,XL",img:DEF},
-  {n:"Floral Anarkali Kurti",c:"Women's Wear",p:549,col:"Pink,Yellow,Blue",siz:"S,M,L,XL",img:DEF},
-  {n:"Running Sports Shoe",c:"Shoe",p:679,col:"Black,White,Red",siz:"6,7,8,9,10",img:DEF},
-  {n:"Daily Comfort Slippers",c:"Slippers",p:249,col:"Black,Brown,Blue",siz:"6,7,8,9",img:DEF}
-];
-var DATA=[];
-try{DATA=JSON.parse(localStorage.getItem("em_pro_v1"))||INIT_DATA;}catch(e){DATA=INIT_DATA;}
-if(!Array.isArray(DATA)||!DATA.length)DATA=INIT_DATA;
-
-var CUR="All",TMP_IMG="",OTP="",PEND_IDX=null,USER=null;
-try{USER=JSON.parse(localStorage.getItem("em_pro_user"));}catch(e){}
-
-function syncUser(){
-  document.getElementById("userArea").innerText=(USER&&USER.phone)?(USER.name.split(" ")[0]+" | "+USER.phone):"Login";
-}
-function openLogin(){
-  if(USER){
-    if(confirm("Logged in as "+USER.name+" ("+USER.phone+"). Kya aap Logout karna chahte hain?")){
-      USER=null;localStorage.removeItem("em_pro_user");syncUser();
-    }
-    return;
-  }
-  document.getElementById("loginModal").style.display="flex";
-}
-function closeLogin(){document.getElementById("loginModal").style.display="none";}
-function resetLogin(){document.getElementById("s1").style.display="block";document.getElementById("s2").style.display="none";}
-
-function sendOtp(){
-  var n=document.getElementById("uName").value.trim(),p=document.getElementById("uPhone").value.trim(),a=document.getElementById("uAddr").value.trim();
-  if(!n||!a)return alert("Naam aur Delivery Address zaroori hai");
-  if(p.length!==10||isNaN(p))return alert("Sahi 10-digit Mobile Number dalein");
-  OTP=Math.floor(100000+Math.random()*900000).toString();
-  document.getElementById("s1").style.display="none";
-  document.getElementById("s2").style.display="block";
-  document.getElementById("lSub").innerText="+91 "+p+" par OTP bheja gaya";
-  var b=document.getElementById("otpShow");b.style.display="block";b.innerText="Your OTP: "+OTP;
-}
-function verifyOtp(){
-  if(document.getElementById("otpIn").value.trim()!==OTP)return alert("Galat OTP! Kripya sahi OTP dalein.");
-  USER={name:document.getElementById("uName").value.trim(),phone:document.getElementById("uPhone").value.trim(),addr:document.getElementById("uAddr").value.trim()};
-  localStorage.setItem("em_pro_user",JSON.stringify(USER));
-  syncUser();closeLogin();
-  if(PEND_IDX!==null){var i=PEND_IDX;PEND_IDX=null;buy(i);}
-}
-function showHome(){
-  var q=(document.getElementById("q").value||"").toLowerCase();
-  document.getElementById("cats").innerHTML=CATS.map(function(c){
-    return"<button class='"+(CUR===c?"act":"")+"' onclick=\"CUR='"+c.replace("'","\\'")+"';showHome()\">"+c+"</button>";
-  }).join("");
-  var html="<div class='grid'>";
-  for(var i=0;i<DATA.length;i++){
-    var it=DATA[i];
-    if(CUR!=="All"&&it.c!==CUR)continue;
-    if(q&&it.n.toLowerCase().indexOf(q)===-1&&it.c.toLowerCase().indexOf(q)===-1)continue;
-    html+="<div class='card'><div><img src='"+(it.img||DEF)+"' onerror=\"this.src='"+DEF+"'\">"+
-      "<div style='font-size:10px;color:#2874f0;font-weight:bold;margin-top:5px'>"+it.c+"</div>"+
-      "<div style='font-size:13px;font-weight:bold;margin:2px 0'>"+it.n+"</div>"+
-      "<div style='font-size:14px;font-weight:bold'>Rs."+it.p+"</div>"+
-      "<select id='c"+i+"'>"+it.col.split(",").map(function(x){return"<option>Color: "+x.trim()+"</option>";}).join("")+"</select>"+
-      "<select id='s"+i+"'>"+it.siz.split(",").map(function(x){return"<option>Size: "+x.trim()+"</option>";}).join("")+"</select>"+
-      "</div><button class='btn' onclick='buy("+i+")'>Order Now (COD)</button></div>";
-  }
-  document.getElementById("main").innerHTML=html+"</div>";
-}
-function buy(i){
-  if(!USER){PEND_IDX=i;openLogin();return;}
-  var it=DATA[i],c=document.getElementById("c"+i).value,s=document.getElementById("s"+i).value;
-  var msg="NEW ORDER - EXPRESS MART\n------------------------\nCustomer: "+USER.name+"\nMobile: "+USER.phone+"\nAddress: "+USER.addr+"\n------------------------\nProduct: "+it.n+"\nPrice: Rs."+it.p+"\n"+c+"\n"+s+"\nPayment: Cash On Delivery (COD)";
-  window.location.href="https://whatsapp.com"+encodeURIComponent(msg);
-}
-function askPin(){
-  document.getElementById("main").innerHTML="<div class='box'><h3>Admin Manage Panel</h3><input type='password' id='pinIn' placeholder='Enter Admin PIN'><button class='btn btn-blue' onclick='chkPin()'>Login Panel</button></div>";
-}
-function chkPin(){
-  if(document.getElementById("pinIn").value.trim()==="9278189704")showAdmin();
-  else alert("Wrong PIN!");
-}
-function pickImg(el){
-  var f=el.files[0];if(!f)return;
-  var r=new FileReader();
-  r.onload=function(e){
-    var im=new Image();
-    im.onload=function(){
-      var cv=document.createElement("canvas");cv.width=300;cv.height=300;
-      cv.getContext("2d").drawImage(im,0,0,300,300);
-      TMP_IMG=cv.toDataURL("image/jpeg",0.7);
-      document.getElementById("prv").src=TMP_IMG;
-    };
-    im.src=e.target.result;
-  };
-  r.readAsDataURL(f);
-}
-function showAdmin(){
-  TMP_IMG="";
-  var h="<div class='box'><h3>Add New Product</h3><input type='file' accept='image/*' onchange='pickImg(this)'>"+
-    "<img id='prv' src='"+DEF+"' style='width:80px;height:80px;object-fit:cover;border-radius:6px;margin-top:6px'>"+
-    "<input id='pn' placeholder='Product Name'><select id='pc'>"+CATS.slice(1).map(function(x){return"<option>"+x+"</option>";}).join("")+"</select>"+
-    "<input id='pp' type='number' placeholder='Price (Rs.)'><input id='pcol' placeholder='Colors (Black,White)'><input id='psiz' placeholder='Sizes (S,M,L,XL)'>"+
+<script src="core.js"></script>
+</body>
+</html>
