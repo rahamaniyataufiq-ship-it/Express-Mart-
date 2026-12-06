@@ -3,35 +3,41 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>Express Mart</title>
+<title>Express Mart - Genuine Store</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
-body{background:#f1f3f6;padding-bottom:70px;color:#111}
-header{background:#2874f0;color:#fff;padding:10px 14px;position:sticky;top:0;z-index:100;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+body{background:#f1f3f6;padding-bottom:75px;color:#111}
+header{background:#2874f0;color:#fff;padding:10px 14px;position:sticky;top:0;z-index:100;box-shadow:0 2px 6px rgba(0,0,0,.2)}
 .top-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
 .search{width:100%;padding:8px 12px;border:none;border-radius:6px;font-size:13px;outline:none}
-.cats{display:flex;gap:8px;overflow-x:auto;background:#fff;padding:10px;border-bottom:1px solid #ddd}
-.cats button{background:#eff6ff;color:#2874f0;border:1px solid #bfdbfe;padding:6px 14px;border-radius:20px;font-size:12px;font-weight:bold;white-space:nowrap}
+.cats{display:flex;gap:8px;overflow-x:auto;background:#fff;padding:10px;border-bottom:1px solid #ddd;scrollbar-width:none}
+.cats::-webkit-scrollbar{display:none}
+.cats button{background:#e7f6ff;color:#2874f0;border:1px solid #bfdbfe;padding:6px 14px;border-radius:20px;font-size:12px;font-weight:bold;white-space:nowrap;cursor:pointer}
 .cats button.act{background:#2874f0;color:#fff}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px}
-.card{background:#fff;border-radius:8px;padding:8px;box-shadow:0 1px 4px rgba(0,0,0,.1);display:flex;flex-direction:column;justify-content:space-between}
+.card{background:#fff;border-radius:8px;padding:8px;box-shadow:0 1px 4px rgba(0,0,0,.1);display:flex;flex-direction:column;justify-content:space-between;position:relative}
 .card img{width:100%;height:135px;object-fit:cover;border-radius:6px;background:#e2e8f0}
-select,input,textarea{width:100%;padding:8px;margin-top:6px;border:1px solid #ccc;border-radius:6px;font-size:12px}
-.btn{display:block;width:100%;background:#ffe500;color:#000;border:none;padding:10px;font-weight:bold;border-radius:6px;margin-top:8px;font-size:13px;cursor:pointer}
-.btn-blue{background:#2874f0;color:#fff}
-.btn-red{background:#ef4444;color:#fff;padding:5px 10px;border:none;border-radius:4px;font-size:11px}
-.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #ddd;display:flex;justify-content:space-around;padding:12px;z-index:100}
-.nav button{background:none;border:none;font-weight:bold;font-size:13px;color:#2874f0}
+select,input,textarea{width:100%;padding:8px;margin-top:6px;border:1px solid #ccc;border-radius:6px;font-size:13px}
+.btn{display:block;width:100%;background:#ffe500;color:#000;border:none;padding:10px;font-weight:bold;border-radius:6px;margin-top:8px;cursor:pointer}
+.btn-blue{display:block;width:100%;background:#2874f0;color:#fff;border:none;padding:10px;font-weight:bold;border-radius:6px;margin-top:8px;cursor:pointer}
+.btn-green{display:block;width:100%;background:#2e7d32;color:#fff;border:none;padding:10px;font-weight:bold;border-radius:6px;margin-top:8px;cursor:pointer}
+.btn-red{background:#ef4444;color:#fff;padding:5px 10px;border:none;border-radius:4px;font-size:11px;cursor:pointer}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #ddd;display:flex;justify-content:space-around;padding:10px 0;z-index:100;box-shadow:0 -2px 5px rgba(0,0,0,.05)}
+.nav button{background:none;border:none;font-weight:bold;font-size:13px;color:#2874f0;cursor:pointer}
 .box{background:#fff;margin:12px;padding:15px;border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,.1)}
+@media print{
+  header,.cats,.nav,button{display:none!important}
+  body{background:#fff!important;padding:0!important}
+}
 </style>
 </head>
 <body>
 <header>
   <div class="top-row">
-    <div style="font-size:18px"><b>Express <span style="color:#ffe500">Mart</span></b></div>
-    <div id="userArea" onclick="openLogin()" style="background:rgba(255,255,255,.2);padding:5px 10px;border-radius:5px;font-size:12px;font-weight:bold">Login</div>
+    <div style="font-size:17px"><b>Express <span style="color:#ffe500">Mart</span></b> <span style="font-size:10px;background:#2e7d32;padding:2px 6px;border-radius:4px;vertical-align:middle">⚡ 24Hr Delivery</span></div>
+    <div id="userArea" onclick="openLogin()" style="background:rgba(255,255,255,.2);padding:5px 10px;border-radius:5px;font-size:12px;cursor:pointer">Login</div>
   </div>
-  <input class="search" id="q" oninput="showHome()" placeholder="Search products (Shirt, Kurti, Shoe...)">
+  <input class="search" id="q" oninput="showHome()" placeholder="Search Shirt, Charger, Headphone, Cover...">
 </header>
 <div class="cats" id="cats"></div>
 <div id="main"></div>
@@ -40,10 +46,12 @@ select,input,textarea{width:100%;padding:8px;margin-top:6px;border:1px solid #cc
   <button onclick="openScannerInvoice()">Print Label</button>
   <button onclick="askPin()">Manage Panel</button>
 </div>
+
 <script src="part1.js?v=2"></script>
 <script src="part2.js?v=7"></script>
 <script src="part3.js?v=2"></script>
 <script src="fix.js?v=3"></script>
+
 <script>
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.getRegistrations().then(r => r.forEach(reg => reg.unregister()));
@@ -51,13 +59,29 @@ if ('serviceWorker' in navigator) {
 
 (function() {
   const MY_UPI = "rahamaniyataufiq@okhdfcbank";
+  const EXTRA_CATS = ["Mobile Accessories", "Headphones", "Mobile Covers"];
 
   function getCfg() {
-    try { return JSON.parse(localStorage.getItem("em_disc_cfg")) || { active: true, title: "🎉 MEGA SALE", pct: 40, code: "EXPRESS50" }; }
-    catch(e) { return { active: true, title: "🎉 MEGA SALE", pct: 40, code: "EXPRESS50" }; }
+    try { return JSON.parse(localStorage.getItem("em_disc_cfg")) || { active: true, title: "🎉 MEGA SALE • 100% Genuine", pct: 40, code: "EXPRESS50" }; }
+    catch(e) { return { active: true, title: "🎉 MEGA SALE • 100% Genuine", pct: 40, code: "EXPRESS50" }; }
   }
 
-  // Clean Canvas Barcode & QR (100% Visible Always)
+  function ensureGenuineElectronics() {
+    try {
+      let prods = JSON.parse(localStorage.getItem("products") || "[]");
+      if (Array.isArray(prods) && !prods.some(p => p.id === "P901")) {
+        const techItems = [
+          { id: "P901", name: "Fast 33W Original Charger (Type-C)", cat: "Mobile Accessories", price: 349, colors: "White", sizes: "6 Months Guarantee", img: "https://unsplash.com" },
+          { id: "P902", name: "Wireless Bluetooth Neckband Pro", cat: "Headphones", price: 499, colors: "Black, Blue", sizes: "6 Months Guarantee", img: "https://unsplash.com" },
+          { id: "P903", name: "Unbreakable Braided Fast Cable", cat: "Mobile Accessories", price: 149, colors: "Black, Red", sizes: "6 Months Guarantee", img: "https://unsplash.com" },
+          { id: "P904", name: "Shockproof Matte Back Cover", cat: "Mobile Covers", price: 179, colors: "Black, Transparent", sizes: "All Models", img: "https://unsplash.com" }
+        ];
+        localStorage.setItem("products", JSON.stringify(prods.concat(techItems)));
+      }
+    } catch(e) {}
+  }
+  ensureGenuineElectronics();
+
   function makeBarcode(t) {
     const c = document.createElement("canvas");
     c.width = 70; c.height = 140;
@@ -97,28 +121,53 @@ if ('serviceWorker' in navigator) {
     ["orders", "em_orders", "allOrders", "expressOrders"].forEach(k => {
       try { let d = JSON.parse(localStorage.getItem(k) || "[]"); if (Array.isArray(d)) list = list.concat(d); } catch(e) {}
     });
-    return list;
+    const seen = {};
+    return list.filter(o => {
+      const id = o.trackingId || o.id;
+      if (!id || seen[id]) return false;
+      seen[id] = true;
+      return true;
+    });
   }
 
-  // 1. Order Form me COD + Prepaid UPI Payment Option Jodna
-  
-  // 1. Order Form me COD + Prepaid UPI Payment Option Jodna (Har Button ke saath)
+  function parseWhatsAppText(txt) {
+    const tidMatch = txt.match(/EM-\d+/);
+    const itemMatch = txt.match(/Item:\s*(.+)/);
+    const detMatch = txt.match(/Details:\s*(.+)/);
+    const custMatch = txt.match(/Customer:\s*([^\n(]+)\s*\(?(\d*)\)?/);
+    const addrMatch = txt.match(/Address:\s*(.+)/);
+    const priceMatch = txt.match(/Rs\.?\s*(\d+)/i);
+    const payMatch = txt.match(/Payment:\s*(.+)/);
+
+    return {
+      trackingId: tidMatch ? tidMatch[0] : ("EM-" + Math.floor(100000 + Math.random() * 900000)),
+      item: (itemMatch ? itemMatch[1].trim() : "Express Mart Item") + (detMatch ? " (" + detMatch[1].trim() + ")" : ""),
+      total: priceMatch ? priceMatch[1] : "299",
+      customerName: custMatch ? custMatch[1].trim() : "Customer",
+      phone: (custMatch && custMatch[2]) ? custMatch[2].trim() : "N/A",
+      address: addrMatch ? addrMatch[1].trim() : "India",
+      paymentMode: payMatch ? payMatch[1].trim() : "COD",
+      orderTime: Date.now()
+    };
+  }
+
+  // 1. Order Screen par COD + Online UPI Payment & Auto-Save
   function injectPaymentOptions() {
     const main = document.getElementById("main");
     if (!main || document.getElementById("em-pay-box")) return;
-    const hasAddr = main.querySelector("textarea") || Array.from(main.querySelectorAll("input")).some(i => (i.placeholder || "").toLowerCase().match(/address|mobile|phone|pincode/));
-    if (!hasAddr || main.innerText.includes("Add Product")) return;
 
-    const confirmBtn = Array.from(main.querySelectorAll("button")).find(b => !b.closest(".nav") && !b.closest("header") && !(b.innerText || "").includes("Back"));
-    if (!confirmBtn) return;
+    const waBtn = Array.from(main.querySelectorAll("button")).find(b => b.innerText && b.innerText.includes("Send Order on WhatsApp"));
+    if (!waBtn) return;
 
-    const priceMatch = main.innerText.match(/Rs\.?\s*(\d+)/i);
+    const txt = main.innerText || "";
+    const priceMatch = txt.match(/Rs\.?\s*(\d+)/i);
     const amt = priceMatch ? priceMatch[1] : "299";
 
     const div = document.createElement("div");
     div.id = "em-pay-box";
-    div.style.cssText = "background:#f0f7ff;border:1px solid #bfdbfe;padding:10px;border-radius:8px;margin:10px 0";
+    div.style.cssText = "background:#f0f7ff;border:1px solid #bfdbfe;padding:10px;border-radius:8px;margin:10px 0;text-align:left";
     div.innerHTML = `
+      <div style="font-size:11px;color:#2e7d32;font-weight:bold;margin-bottom:6px">🛡️ 100% Genuine Product • 7-Day Return & Guarantee</div>
       <label style="font-size:12px;font-weight:bold;color:#1e40af">Payment Method Chunein:</label>
       <select id="emPayMethod" onchange="document.getElementById('upiPayDiv').style.display=(this.value==='PREPAID'?'block':'none')">
         <option value="COD">💵 Cash on Delivery (COD)</option>
@@ -127,163 +176,3 @@ if ('serviceWorker' in navigator) {
       <div id="upiPayDiv" style="display:none;margin-top:8px;background:#fff;padding:10px;border-radius:6px;border:1px dashed #2874f0;font-size:12px">
         <div style="margin-bottom:6px"><b>Merchant UPI ID:</b> <span style="color:#2874f0">${MY_UPI}</span></div>
         <a href="upi://pay?pa=${MY_UPI}&pn=Express%20Mart&am=${amt}&cu=INR" style="display:block;text-align:center;background:#2e7d32;color:#fff;padding:8px;border-radius:5px;text-decoration:none;font-weight:bold;margin-bottom:6px">Pay ₹${amt} via UPI App</a>
-        <input id="upiRefInp" placeholder="Payment ke baad 12-digit UTR / Ref No. dalein">
-      </div>
-    `;
-    confirmBtn.parentNode.insertBefore(div, confirmBtn);
-
-    confirmBtn.addEventListener("click", function() {
-      const pm = document.getElementById("emPayMethod")?.value || "COD";
-      const utr = document.getElementById("upiRefInp")?.value.trim() || "";
-      localStorage.setItem("em_last_pay", JSON.stringify({ mode: pm, utr: utr }));
-    }, true);
-  }
-
-  // 2. Seller Print Label + Return & UPI Refund List
-  window.openScannerInvoice = function() {
-    const main = document.getElementById("main");
-    const orders = getOrders();
-    const rets = JSON.parse(localStorage.getItem("em_returns") || "{}");
-    const rKeys = Object.keys(rets);
-
-    let rHtml = rKeys.length ? `<div class="box" style="border:2px solid #ff9800;background:#fff8e1"><h3 style="color:#e65100">⚠️ Return / Refund Requests (${rKeys.length})</h3>${rKeys.map(k => {
-      const r = typeof rets[k] === "object" ? rets[k] : { type: rets[k], reason: "", upi: "" };
-      return `<div style="font-size:12px;padding:6px 0;border-bottom:1px solid #ffe0b2"><b>${k}</b>: ${r.type} (${r.reason || "Request"})<br>${r.upi ? `<span style="color:#2e7d32;font-weight:bold">Refund UPI: ${r.upi}</span>` : ""}</div>`;
-    }).join("")}</div>` : "";
-
-    let oHtml = !orders.length ? `<p style="color:#666;margin-top:6px">Abhi koi order nahi hai.</p>` : orders.map((o, i) => {
-      const tid = o.trackingId || o.id || ("EM-" + (100000 + i));
-      return `<div style="border:1px solid #ddd;border-radius:8px;padding:10px;margin-top:8px;display:flex;justify-content:space-between;align-items:center"><div><b>${tid}</b><br><small>${o.customerName||o.name||"Customer"} • Rs.${o.total||o.price||299}</small></div><button onclick="showSticker('${tid}')" style="background:#2874f0;color:#fff;border:none;padding:8px 12px;border-radius:6px;font-weight:bold">Print Label</button></div>`;
-    }).join("");
-
-    main.innerHTML = rHtml + `<div class="box"><h3 style="color:#2874f0">Shipping Label & Dispatch</h3><input id="tInp" placeholder="Enter Tracking ID (EM-XXXXXX)"><button class="btn-blue" onclick="let v=document.getElementById('tInp').value.trim().toUpperCase(); if(v) showSticker(v); else alert('ID dalein');">Generate E-Kart Label</button></div><div class="box"><h3>Ready to Ship (${orders.length})</h3>${oHtml}</div>`;
-  };
-
-  window.showSticker = function(tid) {
-    const o = getOrders().find(x => (x.trackingId || x.id) === tid) || { customerName: "Customer", phone: "9876543210", address: "India", item: "Express Mart Item", total: "299" };
-    const lastPay = JSON.parse(localStorage.getItem("em_last_pay") || '{"mode":"COD","utr":""}');
-    const payLabel = o.paymentMode || lastPay.mode || "COD";
-
-    document.getElementById("main").innerHTML = `
-      <div id="printBox" style="padding:10px">
-        <div style="border:2px solid #000;background:#fff;padding:12px">
-          <div style="display:flex;justify-content:space-between;border-bottom:2px solid #000;padding-bottom:6px;font-weight:bold"><span>STD | EXPRESS MART</span><span>${payLabel} | Rs.${o.total||o.price||299}</span></div>
-          <div style="display:flex;justify-content:space-around;align-items:center;padding:10px 0;border-bottom:2px solid #000">
-            <img src="${makeBarcode(tid)}" style="height:105px"><div style="text-align:center"><img src="${makeQR(tid)}" style="width:100px;height:100px"><div style="font-weight:bold;font-size:13px">${tid}</div></div>
-          </div>
-          <div style="padding:8px 0;font-size:13px"><b>DELIVER TO:</b><br>${o.customerName||o.name||"Customer"}<br>${o.address||"India"}<br><b>Mob: ${o.phone||o.mob||"N/A"}</b></div>
-        </div>
-        <div style="border:2px solid #000;border-top:2px dashed #000;background:#fff;padding:12px;margin-top:6px;font-size:12px">
-          <b>TAX INVOICE</b> | Date: ${new Date().toLocaleDateString("en-IN")}<br>
-          Item: ${o.item||o.productName||"Express Mart Item"} • <b>Total: Rs.${o.total||o.price||299}</b> (${payLabel})
-        </div>
-      </div>
-      <div style="padding:0 10px"><button class="btn-blue" onclick="window.print()">🖨️ Print Sticker & Invoice</button><button class="btn" onclick="openScannerInvoice()">Back</button></div>`;
-  };
-
-  // 3. Customer My Orders + Bill Download + 7-Day Return/Replacement + Customer Refund UPI
-  window.openMyOrders = function() {
-    const orders = getOrders();
-    const rets = JSON.parse(localStorage.getItem("em_returns") || "{}");
-    if (!orders.length) { document.getElementById("main").innerHTML = `<div class="box"><h3>My Orders</h3><p>Koi order nahi hai.</p><button class="btn-blue" onclick="showHome()">Back</button></div>`; return; }
-    document.getElementById("main").innerHTML = `<div style="padding:10px 12px 0;display:flex;justify-content:space-between;align-items:center"><h3>My Orders & 7-Day Returns</h3><button onclick="showHome()" style="padding:5px 10px">Back</button></div>` + orders.map((o, i) => {
-      const tid = o.trackingId || o.id || ("EM-" + (100000 + i));
-      const r = rets[tid];
-      const rInfo = r ? (typeof r === "object" ? `${r.type} (${r.upi ? "UPI: " + r.upi : r.reason})` : r) : "";
-      return `<div class="box" style="border-left:4px solid #2874f0"><b>Order: ${tid}</b><p style="margin:5px 0">${o.item||o.productName||"Item"} • <b>Rs.${o.total||o.price||299}</b></p><div style="display:flex;gap:8px"><button onclick="window.print()" style="flex:1;background:#2874f0;color:#fff;border:none;padding:8px;border-radius:5px;font-weight:bold">📄 Download Bill</button>${r ? `<span style="color:#e65100;font-size:11px;font-weight:bold;align-self:center">✔ ${rInfo}</span>` : `<button onclick="openReturnForm('${tid}')" style="flex:1;background:#fff;color:#d32f2f;border:1px solid #d32f2f;padding:8px;border-radius:5px;font-weight:bold">🔄 Return / Replace</button>`}</div></div>`;
-    }).join("");
-  };
-
-  window.openReturnForm = function(tid) {
-    document.getElementById("main").innerHTML = `
-      <div class="box">
-        <h3 style="color:#d32f2f">🔄 7-Day Return / Replacement</h3>
-        <p style="font-size:13px;margin:6px 0">Order ID: <b>${tid}</b></p>
-        <select id="retChoice" onchange="document.getElementById('refundUpiBox').style.display=(this.value==='Return & Refund'?'block':'none')">
-          <option value="Replacement">🔄 Product Replacement (Badalna hai)</option>
-          <option value="Return & Refund">💸 Return & Refund (Paisa wapas chahiye)</option>
-        </select>
-        <select id="retWhy">
-          <option value="Size / Fitting Issue">Size / Fitting ki samasya</option>
-          <option value="Damaged Product">Product kata-phata ya kharab hai</option>
-          <option value="Wrong Product">Galat product aa gaya hai</option>
-        </select>
-        <div id="refundUpiBox" style="display:none;margin-top:8px">
-          <label style="font-size:12px;font-weight:bold;color:#2e7d32">Apni UPI ID dalein (Refund isme aayega):</label>
-          <input id="custRefundUpi" placeholder="e.g. yourname@okaxis / mobile@paytm">
-        </div>
-        <button class="btn-blue" style="background:#d32f2f" onclick="submitCustReturn('${tid}')">Submit Request</button>
-        <button class="btn" onclick="openMyOrders()">Cancel</button>
-      </div>`;
-  };
-
-  window.submitCustReturn = function(tid) {
-    const type = document.getElementById("retChoice").value;
-    const reason = document.getElementById("retWhy").value;
-    const upi = document.getElementById("custRefundUpi")?.value.trim() || "";
-    if (type === "Return & Refund" && !upi) return alert("Refund lene ke liye apni UPI ID zaroor dalein!");
-    const d = JSON.parse(localStorage.getItem("em_returns") || "{}");
-    d[tid] = { type: type, reason: reason, upi: upi };
-    localStorage.setItem("em_returns", JSON.stringify(d));
-    alert("Aapki " + type + " request darj ho gayi hai!");
-    openMyOrders();
-  };
-
-  setInterval(() => {
-    injectPaymentOptions();
-    const u = document.getElementById("userArea");
-    if (u && !document.getElementById("myOrdBtn")) {
-      const b = document.createElement("button");
-      b.id = "myOrdBtn"; b.textContent = "My Orders";
-      b.style.cssText = "background:#ffe500;color:#111;border:none;padding:5px 9px;border-radius:5px;font-weight:bold;font-size:12px;margin-left:auto;margin-right:8px";
-      b.onclick = window.openMyOrders;
-      u.parentElement.insertBefore(b, u);
-    }
-
-    const main = document.getElementById("main");
-    if (!main) return;
-    const cfg = getCfg();
-
-    if ((main.innerText.includes("Add Product") || main.innerText.includes("Manage Products")) && !main.innerText.includes("PIN") && !document.getElementById("discCtrl")) {
-      const box = document.createElement("div");
-      box.id = "discCtrl"; box.className = "box"; box.style.border = "2px solid #2e7d32";
-      box.innerHTML = `<h3 style="color:#2e7d32">🎯 Discount Control</h3><select id="dOn"><option value="1" ${cfg.active?"selected":""}>Offer ON</option><option value="0" ${!cfg.active?"selected":""}>Offer OFF</option></select><input id="dTit" value="${cfg.title}" placeholder="Offer Title"><input id="dPct" type="number" value="${cfg.pct}" placeholder="Discount %"><input id="dCod" value="${cfg.code}" placeholder="Coupon Code"><button class="btn-blue" style="background:#2e7d32" onclick="localStorage.setItem('em_disc_cfg',JSON.stringify({active:document.getElementById('dOn').value==='1',title:document.getElementById('dTit').value,pct:Number(document.getElementById('dPct').value)||30,code:document.getElementById('dCod').value}));alert('Discount Saved!');">Save Discount</button>`;
-      main.prepend(box);
-    }
-
-    const cards = main.querySelectorAll(".card");
-    if (cfg.active && cards.length && !document.getElementById("saleBan")) {
-      const b = document.createElement("div");
-      b.id = "saleBan";
-      b.style.cssText = "background:linear-gradient(90deg,#ff512f,#dd2476);color:#fff;margin:10px 10px 0;padding:10px;border-radius:8px;display:flex;justify-content:space-between;align-items:center";
-      b.innerHTML = `<div><b>${cfg.title} (${cfg.pct}% OFF)</b><br><small>Code: <b>${cfg.code}</b></small></div><button onclick="alert('Code Copied: ${cfg.code}')" style="background:#ffe500;color:#111;border:none;padding:5px 9px;border-radius:5px;font-weight:bold">Copy</button>`;
-      main.prepend(b);
-    }
-    if (cfg.active) {
-      cards.forEach(c => {
-        if (c.dataset.ok) return;
-        const m = c.innerHTML.match(/Rs\.(\d+)/);
-        if (m) {
-          const sp = parseInt(m[1], 10), mrp = Math.round(sp / (1 - cfg.pct / 100));
-          c.style.position = "relative";
-          const tag = document.createElement("span");
-          tag.textContent = cfg.pct + "% OFF";
-          tag.style.cssText = "position:absolute;top:8px;left:8px;background:#2e7d32;color:#fff;font-size:11px;font-weight:bold;padding:2px 6px;border-radius:4px";
-          c.appendChild(tag);
-          c.innerHTML = c.innerHTML.replace(m[0], `<b>Rs.${sp}</b> <del style="color:#888;font-size:12px">Rs.${mrp}</del>`);
-          c.dataset.ok = "1";
-        }
-      });
-    }
-  }, 400);
-
-  document.addEventListener("click", function(e) {
-    const b = e.target.closest("button");
-    if (b && b.innerText && b.innerText.includes("Print Label") && b.closest(".nav")) {
-      e.preventDefault(); e.stopImmediatePropagation(); window.openScannerInvoice();
-    }
-  }, true);
-})();
-</script>
-</body>
-</html>
