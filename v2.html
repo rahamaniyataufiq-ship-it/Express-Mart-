@@ -20,8 +20,6 @@
   .nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #ddd;display:flex;justify-content:space-around;padding:12px;z-index:100}
   .nav button{background:none;border:none;font-weight:bold;font-size:13px;color:#2874f0;cursor:pointer}
   .box{background:#fff;margin:12px;padding:15px;border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,0.1)}
-  
-  /* OTP Login Modal */
   .modal-bg{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.6);z-index:999;align-items:center;justify-content:center;padding:15px}
   .modal{background:#fff;width:100%;max-width:360px;padding:20px;border-radius:10px;text-align:center;box-shadow:0 4px 15px rgba(0,0,0,0.2)}
   .modal h3{color:#2874f0;margin-bottom:8px}
@@ -46,25 +44,21 @@
   <button onclick="askAdminPin()">⚙️ Manage Panel</button>
 </div>
 
-<!-- OTP Login Modal -->
 <div class="modal-bg" id="loginModal">
   <div class="modal">
     <h3>Express Mart Login</h3>
     <p id="loginSub">Apna 10-digit Mobile Number dalein</p>
-    
     <div id="stepPhone">
       <input type="text" id="custName" placeholder="Apna Naam likhein">
       <input type="tel" id="custPhone" maxlength="10" placeholder="Mobile Number (10 digits)">
       <button class="btn btn-blue" onclick="sendOTP()">Send OTP</button>
     </div>
-
     <div id="stepOtp" style="display:none">
       <div class="otp-banner" id="demoOtpBox"></div>
       <input type="number" id="otpInput" placeholder="6-digit OTP dalein">
       <button class="btn" onclick="verifyOTP()">Verify & Login</button>
       <button onclick="resetLogin()" style="background:none;border:none;color:#2874f0;font-size:12px;margin-top:8px">Number Badlein</button>
     </div>
-
     <button onclick="closeLogin()" style="background:none;border:none;color:#888;font-size:12px;margin-top:12px">Band Karein</button>
   </div>
 </div>
@@ -84,66 +78,38 @@ var CUR = "All", TEMP_IMG = "", GENERATED_OTP = "", PENDING_ORDER_IDX = null;
 var USER = JSON.parse(localStorage.getItem("em_user")) || null;
 
 function updateUserUI(){
-  if(USER && USER.phone){
-    document.getElementById("userBadge").innerText = "👤 " + USER.phone;
-  } else {
-    document.getElementById("userBadge").innerText = "Login";
-  }
+  document.getElementById("userBadge").innerText = (USER && USER.phone) ? ("👤 " + USER.phone) : "Login";
 }
-
-function openLogin(){
-  document.getElementById("loginModal").style.display = "flex";
-}
-
-function closeLogin(){
-  document.getElementById("loginModal").style.display = "none";
-}
-
+function openLogin(){ document.getElementById("loginModal").style.display = "flex"; }
+function closeLogin(){ document.getElementById("loginModal").style.display = "none"; }
 function resetLogin(){
   document.getElementById("stepPhone").style.display = "block";
   document.getElementById("stepOtp").style.display = "none";
   document.getElementById("loginSub").innerText = "Apna 10-digit Mobile Number dalein";
 }
-
 function sendOTP(){
   var name = document.getElementById("custName").value.trim();
   var phone = document.getElementById("custPhone").value.trim();
-  if(!name){ alert("Kripya apna naam likhein"); return; }
-  if(phone.length !== 10 || isNaN(phone)){ alert("Sahi 10-digit mobile number dalein"); return; }
-  
-  // 6-digit OTP generate
+  if(!name) return alert("Kripya apna naam likhein");
+  if(phone.length !== 10 || isNaN(phone)) return alert("Sahi 10-digit mobile number dalein");
   GENERATED_OTP = Math.floor(100000 + Math.random() * 900000).toString();
-  
   document.getElementById("stepPhone").style.display = "none";
   document.getElementById("stepOtp").style.display = "block";
   document.getElementById("loginSub").innerText = "+91 " + phone + " par OTP bheja gaya hai";
-  
   var box = document.getElementById("demoOtpBox");
   box.style.display = "block";
   box.innerText = "Aapka Verification OTP: " + GENERATED_OTP;
 }
-
 function verifyOTP(){
-  var entered = document.getElementById("otpInput").value.trim();
-  if(entered !== GENERATED_OTP){
-    alert("Galat OTP! Kripya sahi OTP dalein.");
-    return;
-  }
+  if(document.getElementById("otpInput").value.trim() !== GENERATED_OTP) return alert("Galat OTP! Kripya sahi OTP dalein.");
   var name = document.getElementById("custName").value.trim();
   var phone = document.getElementById("custPhone").value.trim();
   USER = { name: name, phone: phone };
   localStorage.setItem("em_user", JSON.stringify(USER));
   updateUserUI();
   closeLogin();
-  alert("Login Safal! Swagat hai " + name);
-  
-  if(PENDING_ORDER_IDX !== null){
-    var idx = PENDING_ORDER_IDX;
-    PENDING_ORDER_IDX = null;
-    buy(idx);
-  }
+  if(PENDING_ORDER_IDX !== null){ var idx = PENDING_ORDER_IDX; PENDING_ORDER_IDX = null; buy(idx); }
 }
-
 function showHome(){
   var ch = "";
   for(var i=0; i<CAT_LIST.length; i++){
@@ -151,14 +117,12 @@ function showHome(){
     ch += "<button class='"+a+"' onclick=\"CUR='"+CAT_LIST[i]+"';showHome()\">"+CAT_LIST[i]+"</button>";
   }
   document.getElementById("cats").innerHTML = ch;
-  
   var gh = "<div class='grid'>";
   for(var j=0; j<DATA.length; j++){
     var it = DATA[j];
     if(CUR !== "All" && it.c !== CUR) continue;
     var cols = it.col.split(","), sizs = it.siz.split(",");
-    gh += "<div class='card'><div>";
-    gh += "<img src='"+it.img+"'>";
+    gh += "<div class='card'><div><img src='"+it.img+"'>";
     gh += "<div style='font-size:10px;color:#2874f0;font-weight:bold;margin-top:5px'>"+it.c+"</div>";
     gh += "<div style='font-size:13px;font-weight:bold;margin:2px 0'>"+it.n+"</div>";
     gh += "<div style='font-size:14px;font-weight:bold;color:#111'>Rs."+it.p+"</div>";
@@ -169,42 +133,23 @@ function showHome(){
   gh += "</div>";
   document.getElementById("main").innerHTML = gh;
 }
-
 function buy(idx){
-  if(!USER){
-    PENDING_ORDER_IDX = idx;
-    openLogin();
-    return;
-  }
+  if(!USER){ PENDING_ORDER_IDX = idx; openLogin(); return; }
   var it = DATA[idx];
   var c = document.getElementById('c'+idx).value;
   var s = document.getElementById('s'+idx).value;
-  var msg = "*New Order - Express Mart*\n" +
-            "Customer: " + USER.name + "\n" +
-            "Mobile: " + USER.phone + "\n" +
-            "Product: " + it.n + "\n" +
-            "Price: Rs." + it.p + "\n" +
-            c + "\n" + s;
-  var url = "https://whatsapp.com" + encodeURIComponent(msg);
-  window.location.href = url;
+  var msg = "*New Order - Express Mart*\nCustomer: " + USER.name + "\nMobile: " + USER.phone + "\nProduct: " + it.n + "\nPrice: Rs." + it.p + "\n" + c + "\n" + s;
+  window.location.href = "https://whatsapp.com" + encodeURIComponent(msg);
 }
-
 function askAdminPin(){
-  var ah = "<div class='box'><h3>Admin Login</h3><p style='font-size:12px;color:#555;margin:6px 0'>Manage Panel kholne ke liye PIN dalein</p>";
-  ah += "<input type='password' id='apin' placeholder='Enter PIN'>";
-  ah += "<button class='btn btn-blue' onclick='checkAdminPin()'>Open Panel</button></div>";
-  document.getElementById("main").innerHTML = ah;
+  document.getElementById("main").innerHTML = "<div class='box'><h3>Admin Login</h3><p style='font-size:12px;color:#555;margin:6px 0'>PIN dalein</p><input type='password' id='apin' placeholder='Enter PIN'><button class='btn btn-blue' onclick='checkAdminPin()'>Open Panel</button></div>";
 }
-
 function checkAdminPin(){
-  var pin = document.getElementById("apin").value.trim();
-  if(pin === "9278189704"){ showAdmin(); }
-  else { alert("Galat PIN!"); }
+  if(document.getElementById("apin").value.trim() === "9278189704") showAdmin();
+  else alert("Galat PIN!");
 }
-
 function pickFile(input){
-  var file = input.files[0];
-  if(!file) return;
+  var file = input.files[0]; if(!file) return;
   var reader = new FileReader();
   reader.onload = function(e){
     var img = new Image();
@@ -219,7 +164,6 @@ function pickFile(input){
   };
   reader.readAsDataURL(file);
 }
-
 function showAdmin(){
   TEMP_IMG = "";
-  var ah = "<div class='box'><h3>Add Product with Photo</h3>";
+  var ah = "<div class='box'><h3>Add Product</h3><input type='file' accept='image/*' onchange='pickFile(this)'><img id='prev' src='"+DEF_IMG+"' style='width:80px;height:80px;object-fit:cover;border-radius:6px;margin-top:6px'><input id='an' placeholder='Product Name'><select id='ac'>"+CAT_LIST.slice(1).map(function(x){return "<option>"+x+"</option>";}).join("")+"</select><input id='ap' type='number' placeholder='Price'><input id='acol' placeholder='Colors'><input id='asiz' placeholder='Sizes'><button class='btn' onclick='addP()'>Save & Publish</button></div>";
