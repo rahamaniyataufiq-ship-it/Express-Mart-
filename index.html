@@ -1,1 +1,50 @@
-<meta http-equiv="refresh" content="0; url=store.html" />
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Express Mart</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{background:#f1f3f6;padding-bottom:70px;color:#111}
+header{background:#2874f0;color:#fff;padding:10px 14px;position:sticky;top:0;z-index:100;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.top-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.search{width:100%;padding:8px 12px;border:none;border-radius:6px;font-size:13px;outline:none}
+.cats{display:flex;gap:8px;overflow-x:auto;background:#fff;padding:10px;border-bottom:1px solid #ddd}
+.cats button{background:#eff6ff;color:#2874f0;border:1px solid #bfdbfe;padding:6px 14px;border-radius:20px;font-size:12px;font-weight:bold;white-space:nowrap}
+.cats button.act{background:#2874f0;color:#fff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px}
+.card{background:#fff;border-radius:8px;padding:8px;box-shadow:0 1px 4px rgba(0,0,0,.1);display:flex;flex-direction:column;justify-content:space-between}
+.card img{width:100%;height:135px;object-fit:cover;border-radius:6px;background:#e2e8f0}
+select,input,textarea{width:100%;padding:8px;margin-top:6px;border:1px solid #ccc;border-radius:6px;font-size:12px}
+.btn{display:block;width:100%;background:#ffe500;color:#000;border:none;padding:10px;font-weight:bold;border-radius:6px;margin-top:8px;font-size:13px;cursor:pointer}
+.btn-blue{background:#2874f0;color:#fff}
+.btn-red{background:#ef4444;color:#fff;padding:5px 10px;border:none;border-radius:4px;font-size:11px}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #ddd;display:flex;justify-content:space-around;padding:12px;z-index:100}
+.nav button{background:none;border:none;font-weight:bold;font-size:13px;color:#2874f0}
+.box{background:#fff;margin:12px;padding:15px;border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,.1)}
+</style>
+</head>
+<body>
+<header>
+  <div class="top-row">
+    <div style="font-size:18px"><b>Express <span style="color:#ffe500">Mart</span></b></div>
+    <div id="userArea" onclick="openLogin()" style="background:rgba(255,255,255,.2);padding:5px 10px;border-radius:5px;font-size:12px;font-weight:bold">Login</div>
+  </div>
+  <input class="search" id="q" oninput="showHome()" placeholder="Search products (Shirt, Kurti, Shoe...)">
+</header>
+<div class="cats" id="cats"></div>
+<div id="main"></div>
+<div class="nav">
+  <button onclick="CUR='All';document.getElementById('q').value='';showHome()">Home Store</button>
+  <button onclick="openScannerInvoice()">Print Label</button>
+  <button onclick="askPin()">Manage Panel</button>
+</div>
+<script src="part1.js?v=2"></script>
+<script src="part2.js?v=7"></script>
+<script src="part3.js?v=2"></script>
+<script src="fix.js?v=3"></script>
+<script src="invoice.js?v=9"></script>
+
+
+
