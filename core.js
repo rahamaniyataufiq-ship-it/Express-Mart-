@@ -10,7 +10,10 @@ var ORDERS=JSON.parse(localStorage.getItem("em_o7"))||[];
 var USER=JSON.parse(localStorage.getItem("em_u7"))||null;
 var CUR="All",TMP_IMGS=[],OTP="",PIDX=null,ZSCALE=1;
 
-function sync(){document.getElementById("userArea").innerText=USER?(USER.n.split(" ")[0]+" | Orders("+ORDERS.length+")"):"Login";}
+function sync(){
+  var u=document.getElementById("userArea");
+  if(u)u.innerText=USER?(USER.n.split(" ")[0]+" | Orders("+ORDERS.length+")"):"Login";
+}
 function openLogin(){
   if(USER){showMyOrders();return;}
   resetLogin();
@@ -24,16 +27,11 @@ function resetLogin(){
 }
 function sendOtp(){
   var n=document.getElementById("uName").value.trim(),p=document.getElementById("uPhone").value.trim(),a=document.getElementById("uAddr").value.trim();
-  if(!n)return alert("Kripya apna poora naam likhein");
-  if(p.length!==10||isNaN(p))return alert("Sahi 10-digit Mobile Number dalein");
-  if(!a)return alert("Delivery Address aur Pincode dalein");
+  if(!n||!a||p.length!==10||isNaN(p))return alert("Sahi Name, 10-digit Mobile aur Address dalein");
   OTP=Math.floor(100000+Math.random()*900000).toString();
   document.getElementById("s1").style.display="none";
   document.getElementById("s2").style.display="block";
-  document.getElementById("lSub").innerText="+91 "+p+" ke liye OTP taiyar hai";
-  var b=document.getElementById("otpShow");
-  b.style.display="block";
-  b.innerText="Verification OTP: "+OTP;
+  var b=document.getElementById("otpShow");if(b){b.style.display="block";b.innerText="Aapka OTP: "+OTP;}
 }
 function verifyOtp(){
   var code=document.getElementById("otpIn").value.trim();
@@ -123,12 +121,3 @@ function pickImg(el){
 }
 function showAdmin(){
   TMP_IMGS=[];
-function sendOtp(){
-  var n=document.getElementById("uName").value.trim(),p=document.getElementById("uPhone").value.trim(),a=document.getElementById("uAddr").value.trim();
-  if(!n||!a||p.length!==10||isNaN(p))return alert("Sahi Name, 10-digit Mobile aur Address dalein");
-  OTP=Math.floor(100000+Math.random()*900000).toString();
-  document.getElementById("s1").style.display="none";
-  document.getElementById("s2").style.display="block";
-  var b=document.getElementById("otpShow");if(b){b.style.display="block";b.innerText="Aapka OTP: "+OTP;}
-}
-  
