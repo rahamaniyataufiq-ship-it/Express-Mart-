@@ -54,3 +54,73 @@ setInterval(function(){
     m.insertBefore(w,m.firstChild);
   }
 },400);
+var DB_URL = ""; // Yahan apna Firebase link dalein (jaise: https://firebaseio.com)
+
+function syncCloudOrder(orderObj) {
+  if (!DB_URL) return;
+  fetch(DB_URL.replace(/\/$/, "") + "/orders/" + orderObj.trackingId + ".json", {
+    method: "PUT",
+    body: JSON.stringify(orderObj)
+  }).catch(function() {});
+}
+
+// Customer ke liye Photo ke saath Return / Replacement Request
+window.reqReturn = function(tid, type) {
+  var overlay = document.createElement("div");
+  overlay.id = "retModal";
+  overlay.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:9999;display:flex;align-items:center;justify-content:center;padding:15px";
+  overlay.innerHTML =
+    '<div style="background:#fff;border-radius:10px;max-width:350px;width:100%;padding:16px">' +
+    '<h3 style="color:#b91c1c;margin-bottom:8px">' + type + ' Request (' + tid + ')</h3>' +
+    '<label style="font-size:12px;font-weight:bold">1. Karan likhein (Reason):</label>' +
+    '<input id="retReason" placeholder="Jaise: Size chhota hai / Damage hai">' +
+    '<label style="font-size:12px;font-weight:bold;display:block;margin-top:8px">2. Saman ki Saf Photo khinchein/chunein:</label>' +
+    '<input type="file" id="retPhoto" accept="image/*">' +
+    '<div id="retPrev" style="margin-top:8px;text-align:center"></div>' +
+    '<div style="display:flex;gap:8px;margin-top:12px">' +
+    '<button onclick="document.getElementById(\'retModal\').remove()" style="flex:1;background:#eee;border:none;padding:9px;border-radius:5px;font-weight:bold">Cancel</button>' +
+    '<button onclick="submitReturnWithPhoto(\'' + tid + '\',\'' + type + '\')" class="btn-green" style="flex:1;margin:0">Submit Request</button>' +
+    '</div></div>';
+  document.body.appendChild(overlay);
+
+  document.getElementById("retPhoto").onchange = function(e) {
+    var f = e.target.files[0];
+    if (!f) return;
+    var r = new FileReader();
+    r.onload = function(ev) {
+      var im = new Image();
+      im.onload = function() {
+        var cv = document.createElement("canvas");
+        cv.width = 450; cv.height = 450;
+        cv.getContext("2d").drawImage(im, 0, 0, 450, 450);
+        window._retImgData = cv.toDataURL("image/jpeg", 0.75);
+        document.getElementById("retPrev").innerHTML = '<img src="' + window._retImgData + '" style="width:120px;height:120px;object-fit:cover;border-radius:6px;border:1px solid #ccc">';
+      };
+      im.src = ev.target.result;
+    };
+    r.readAsDataURL(f);
+  };
+};
+
+window.submitReturnWithPhoto = function(tid, type) {
+  var reason = (document.getElementById("retReason").value || "").trim();
+  if (!reason) return alert("Kripya karan (Reason) likhein!");
+  var photo = window._retImgData || "";
+  var list = JSON.parse(localStorage.getItem("em_orders") || "[]");
+  var updated = null;
+  for (var i = 0; i < list.length; i++) {
+    if (list[i].trackingId === tid) {
+      list[i].status = type + " Requested";
+      list[i].reason = reason;
+      list[i].returnImg = photo;
+      updated = list[i];
+      break;
+    }
+  }
+  localStorage.setItem("em_orders", JSON.stringify(list));
+  if (updated) syncCloudOrder(updated);
+  document.getElementById("retModal").remove();
+  if (typeof openMyOrdersBox === "function") openMyOrdersBox();
+  var msg = "Hello Express Mart,\nMujhe " + type + " chahiye.\nTracking ID: " + tid + "\nReason: " + reason;
+  window.location.href = "https://wa.me" + encodeURIComponent(msg);
+};
