@@ -205,3 +205,32 @@ setInterval(function() {
   if (wa && !document.getElementById("emPay")) {
     var amt = (m.innerText.match(/Rs\.?\s*(\d+)/i) || [0, "299"])[1], p = document.createElement("div"); p.id = "emPay";
     p.style.cssText = "background:#f0f7ff;border:1px solid #bfdbfe;padding:10px;border-radius:8px;margin:8px 0";
+    p.innerHTML = '<b style="font-size:12px;color:#1e40af">Payment Mode Chunein:</b><select id="paySel" onchange="document.getElementById(\'upiBox\').style.display=this.value===\'UPI\'?\'block\':\'none\'"><option value="COD">Cash on Delivery (COD)</option><option value="UPI">Online UPI Payment</option></select><div id="upiBox" style="display:none;margin-top:8px"><a href="upi://pay?pa=' + BIZ_UPI + '&pn=Express%20Mart&mc=' + BIZ_MC + '&am=' + amt + '&cu=INR" style="display:block;text-align:center;background:#2e7d32;color:#fff;padding:9px;border-radius:5px;text-decoration:none;font-weight:bold">Pay Rs.' + amt + ' via UPI App</a></div>';
+    wa.parentNode.insertBefore(p, wa);
+  }
+}, 300);
+
+document.addEventListener("click", function(e) {
+  if (e.target && e.target.innerText && e.target.innerText.indexOf("Send Order on WhatsApp") !== -1) {
+    var box = document.querySelector(".box");
+    var txt = box ? box.innerText : "";
+    var tid = (txt.match(/EM-\d+/) || ["EM-" + Math.floor(100000 + Math.random() * 900000)])[0];
+    var item = (txt.match(/Item:\s*(.+)/) || [0, "Express Mart Item"])[1].trim();
+    var det = (txt.match(/Details:\s*(.+)/) || [0, ""])[1].trim();
+    var cust = (txt.match(/Customer:\s*([^\n]+)/) || [0, "Customer"])[1].trim();
+    var addr = (txt.match(/Address:\s*([^\n]+)/) || [0, "Bansgaon, UP"])[1].trim();
+    var amt = (item.match(/Rs\.?\s*(\d+)/i) || [0, "299"])[1];
+    var mode = document.getElementById("paySel") ? document.getElementById("paySel").value : "COD";
+    var img = "";
+    if (typeof DATA !== "undefined" && Array.isArray(DATA)) {
+      var found = DATA.find(function(p) { return item.indexOf(p.n) !== -1; });
+      if (found && found.imgs && found.imgs[0]) img = found.imgs[0];
+    }
+    var list = JSON.parse(localStorage.getItem("em_orders") || "[]");
+    if (!list.some(function(o) { return o.trackingId === tid; })) {
+      list.unshift({ trackingId: tid, item: item + (det ? " (" + det + ")" : ""), customerName: cust, address: addr, total: amt, paymentMode: mode, img: img });
+      localStorage.setItem("em_orders", JSON.stringify(list));
+      localStorage.setItem("orders", JSON.stringify(list));
+    }
+  }
+}, true);
