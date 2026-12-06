@@ -122,3 +122,36 @@ setInterval(function() {
     m.insertBefore(wrap, m.firstChild);
   }
 }, 400);
+window.mkLbl = function(id) {
+  id = (id || "").trim().toUpperCase();
+  if (!id) return alert("Tracking ID daalein!");
+  var cleanId = id.replace(/[^A-Z0-9]/g, "");
+  var orders = JSON.parse(localStorage.getItem("em_orders") || "[]");
+  var o = orders.find(function(x) {
+    return (x.trackingId || "").toUpperCase().replace(/[^A-Z0-9]/g, "") === cleanId;
+  }) || { trackingId: id, customerName: "Customer", address: "Bansgaon, UP", item: "Express Mart Product", total: "299", paymentMode: "COD" };
+
+  var realId = o.trackingId || id;
+  var qrUrl = (typeof drawQR === "function") ? drawQR(realId) : "";
+  document.getElementById("lblOut").innerHTML =
+    '<div id="printAreaBox" style="border:2px solid #000;padding:12px;border-radius:6px;margin-top:10px;background:#fff">' +
+    '<div style="display:flex;justify-content:space-between;border-bottom:2px solid #000;padding-bottom:6px">' +
+    '<div><b style="font-size:16px">EXPRESS MART</b><br><small>E-Kart 24Hr Logistics</small></div>' +
+    '<div style="text-align:right"><b>' + (o.paymentMode || "COD") + ' • Rs.' + o.total + '</b><br><small>AWB: ' + realId + '</small></div></div>' +
+    '<div style="display:flex;justify-content:space-between;align-items:center;margin:10px 0">' +
+    '<div style="font-size:12px;line-height:1.5"><b>To:</b> ' + o.customerName + '<br>' + o.address + '<br><b>Item:</b> ' + o.item + '<br><b>Return:</b> Bansgaon, UP</div>' +
+    '<img src="' + qrUrl + '" style="width:85px;height:85px"></div>' +
+    '<button type="button" class="btn-green no-print" onclick="printSingleLabel()">🖨️ Print / Save PDF Label</button></div>';
+};
+
+window.printSingleLabel = function() {
+  var area = document.getElementById("printAreaBox");
+  if (!area) return;
+  var w = window.open("", "_blank");
+  if (w) {
+    w.document.write('<html><head><title>Express Mart Label</title><style>body{font-family:Arial,sans-serif;padding:20px}.no-print{display:none!important}</style></head><body>' + area.innerHTML + '<script>window.onload=function(){window.print();}<\/script></body></html>');
+    w.document.close();
+  } else {
+    window.print();
+  }
+};
