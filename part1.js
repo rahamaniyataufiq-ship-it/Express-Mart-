@@ -37,3 +37,4 @@ function verifyOtp(){
   localStorage.setItem("em_u7",JSON.stringify(USER));sync();closeLogin();
   if(PIDX!==null){var x=PIDX;PIDX=null;buy(x);}
 }
+setInterval(function(){document.querySelectorAll(".nav button").forEach(function(b){if(b.innerText.indexOf("Print Label")!==-1)b.style.display="none";});},300);
