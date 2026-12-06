@@ -41,3 +41,63 @@ document.addEventListener("click", function(e) {
     }
   }
 }, true);
+function reqReturn(tid, type) {
+  var reason = prompt(type + " ka karan likhein (jaise: Size chhota hai / Damage hai):");
+  if (!reason) return;
+  var list = JSON.parse(localStorage.getItem("em_orders") || "[]");
+  for (var i = 0; i < list.length; i++) {
+    if (list[i].trackingId === tid) { list[i].status = type + " Requested"; break; }
+  }
+  localStorage.setItem("em_orders", JSON.stringify(list));
+  openMyOrdersBox();
+  var msg = "Hello Express Mart,\nMujhe " + type + " chahiye.\nTracking ID: " + tid + "\nReason: " + reason;
+  window.location.href = "whatsapp://send?phone=919278189704&text=" + encodeURIComponent(msg);
+}
+
+function openMyOrdersBox() {
+  var o = JSON.parse(localStorage.getItem("em_orders") || "[]");
+  var prods = (typeof DATA !== "undefined" && Array.isArray(DATA)) ? DATA : [];
+  var html = o.length ? o.map(function(x) {
+    var img = x.img || "";
+    if (!img && prods.length) {
+      var found = prods.find(function(p) { return x.item && x.item.indexOf(p.n) !== -1; });
+      if (found && found.imgs && found.imgs[0]) img = found.imgs[0];
+    }
+    var imgTag = img ? '<img src="' + img + '" style="width:65px;height:65px;object-fit:cover;border-radius:6px;border:1px solid #ddd;flex-shrink:0">' : '';
+    var st = x.status ? '<span style="background:#fff3cd;color:#856404;padding:2px 6px;border-radius:4px;font-size:10px;font-weight:bold">' + x.status + '</span>' : '<span style="color:#2e7d32;font-weight:bold">Confirmed</span>';
+    return '<div style="border:1px solid #ddd;padding:10px;border-radius:8px;margin-top:10px;font-size:12px">' +
+      '<div style="display:flex;gap:10px;align-items:center">' + imgTag +
+      '<div style="flex:1"><b>' + x.trackingId + '</b> • ' + (x.paymentMode || "COD") + ' • ' + st + '<br>' +
+      '<b>Item:</b> ' + x.item + '<br><b>Price:</b> Rs.' + x.total + '<br><b>Address:</b> ' + x.address + '</div></div>' +
+      '<div style="display:flex;gap:8px;margin-top:8px;border-top:1px dashed #eee;padding-top:8px">' +
+      '<button onclick="reqReturn(\'' + x.trackingId + '\',\'Return\')" style="flex:1;background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5;padding:6px;border-radius:5px;font-size:11px;font-weight:bold;cursor:pointer">↩️ Return</button>' +
+      '<button onclick="reqReturn(\'' + x.trackingId + '\',\'Replacement\')" style="flex:1;background:#e0f2fe;color:#0369a1;border:1px solid #7dd3fc;padding:6px;border-radius:5px;font-size:11px;font-weight:bold;cursor:pointer">🔄 Replacement</button>' +
+      '</div></div>';
+  }).join("") : '<p style="color:#666;margin-top:8px">Abhi koi order nahi hai.</p>';
+  document.getElementById("main").innerHTML = '<div class="box"><h3 style="color:#2874f0">My Orders (' + o.length + ')</h3>' + html + '</div>';
+}
+
+document.addEventListener("click", function(e) {
+  if (e.target && e.target.innerText && e.target.innerText.indexOf("Send Order on WhatsApp") !== -1) {
+    var box = document.querySelector(".box");
+    var txt = box ? box.innerText : "";
+    var tid = (txt.match(/EM-\d+/) || ["EM-" + Math.floor(100000 + Math.random() * 900000)])[0];
+    var item = (txt.match(/Item:\s*(.+)/) || [0, "Express Mart Item"])[1].trim();
+    var det = (txt.match(/Details:\s*(.+)/) || [0, ""])[1].trim();
+    var cust = (txt.match(/Customer:\s*([^\n]+)/) || [0, "Customer"])[1].trim();
+    var addr = (txt.match(/Address:\s*([^\n]+)/) || [0, "Bansgaon, UP"])[1].trim();
+    var amt = (item.match(/Rs\.?\s*(\d+)/i) || [0, "299"])[1];
+    var mode = document.getElementById("paySel") ? document.getElementById("paySel").value : "COD";
+    var img = "";
+    if (typeof DATA !== "undefined" && Array.isArray(DATA)) {
+      var found = DATA.find(function(p) { return item.indexOf(p.n) !== -1; });
+      if (found && found.imgs && found.imgs[0]) img = found.imgs[0];
+    }
+    var list = JSON.parse(localStorage.getItem("em_orders") || "[]");
+    if (!list.some(function(o) { return o.trackingId === tid; })) {
+      list.unshift({ trackingId: tid, item: item + (det ? " (" + det + ")" : ""), customerName: cust, address: addr, total: amt, paymentMode: mode, img: img });
+      localStorage.setItem("em_orders", JSON.stringify(list));
+      localStorage.setItem("orders", JSON.stringify(list));
+    }
+  }
+}, true);
