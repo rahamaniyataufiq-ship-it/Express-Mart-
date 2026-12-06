@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Express Mart</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{background:#f1f3f6;padding-bottom:75px;color:#111}
+header{background:#2874f0;color:#fff;padding:10px 14px;position:sticky;top:0;z-index:100;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.top-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.search{width:100%;padding:8px 12px;border:none;border-radius:6px;font-size:13px;outline:none}
+.cats{display:flex;gap:8px;overflow-x:auto;background:#fff;padding:10px;border-bottom:1px solid #ddd}
+.cats button{background:#e7f6ff;color:#2874f0;border:1px solid #bfdbfe;padding:6px 14px;border-radius:20px;font-size:12px;font-weight:bold;white-space:nowrap}
+.cats button.act{background:#2874f0;color:#fff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px}
+.card{background:#fff;border-radius:8px;padding:8px;box-shadow:0 1px 4px rgba(0,0,0,.1);display:flex;flex-direction:column;justify-content:space-between;position:relative}
+.card img{width:100%;height:135px;object-fit:cover;border-radius:6px;background:#e2e8f0}
+select,input,textarea{width:100%;padding:8px;margin-top:6px;border:1px solid #ccc;border-radius:6px;font-size:13px}
+.btn{display:block;width:100%;background:#ffe500;color:#000;border:none;padding:10px;font-weight:bold;border-radius:6px;margin-top:8px;cursor:pointer}
+.btn-blue{display:block;width:100%;background:#2874f0;color:#fff;border:none;padding:10px;font-weight:bold;border-radius:6px;margin-top:8px;cursor:pointer}
+.btn-red{background:#ef4444;color:#fff;padding:5px 10px;border:none;border-radius:4px;font-size:11px;cursor:pointer}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #ddd;display:flex;justify-content:space-around;padding:10px 0;z-index:100;box-shadow:0 -2px 5px rgba(0,0,0,.05)}
+.nav button{background:none;border:none;font-weight:bold;font-size:13px;color:#2874f0;cursor:pointer}
+.box{background:#fff;margin:12px;padding:15px;border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,.1)}
+</style>
+</head>
+<body>
+<header>
+  <div class="top-row">
+    <div style="font-size:18px"><b>Express <span style="color:#ffe500">Mart</span></b></div>
+    <button onclick="openCustomerOrdersPage()" style="background:#ffe500;color:#111;border:none;padding:5px 10px;border-radius:5px;font-weight:bold;font-size:12px;margin-left:auto;margin-right:8px;cursor:pointer">📦 My Orders</button>
+    <div id="userArea" onclick="openLogin()" style="background:rgba(255,255,255,.2);padding:5px 10px;border-radius:5px;font-size:12px;cursor:pointer">Login</div>
+  </div>
+  <input class="search" id="q" oninput="showHome()" placeholder="Search products (Shirt, Kurti, Shoe...)">
+</header>
+<div class="cats" id="cats"></div>
+<div id="main"></div>
+<div class="nav">
+  <button onclick="CUR='All';document.getElementById('q').value='';showHome()">Home Store</button>
+  <button onclick="openScannerInvoice()">Print Label</button>
+  <button onclick="askPin()">Manage Panel</button>
+</div>
+
+<script src="part1.js?v=2"></script>
+<script src="part2.js?v=7"></script>
+<script src="part3.js?v=2"></script>
+<script src="fix.js?v=3"></script>
+
+<script>
+// ALL-IN-ONE SYSTEM: Custom Admin Discounts + Working Print Label + 7-Day Returns
+(function () {
+  function getDiscSettings() {
+    const def = { active: true, bannerTitle: "🎉 MEGA SALE: Heavy Discount!", offPercent: 40, couponCode: "EXPRESS50", couponAmount: 50 };
+    try {
+      const saved = JSON.parse(localStorage.getItem("em_disc_cfg") || "null");
+      return saved ? Object.assign({}, def, saved) : def;
+    } catch (e) { return def; }
+  }
+
+  function makeBarcode(text) {
+    let bars = "", x = 4;
+    for (let i = 0; i < text.length; i++) {
+      const w = (text.charCodeAt(i) % 3) + 1;
+      bars += '<rect x="' + x + '" y="2" width="' + w + '" height="140" fill="#000"/>';
+      x += w + 4;
+    }
+    return "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://w3.org" width="55" height="150" viewBox="0 0 ' + (x + 4) + ' 150"><rect width="100%" height="100%" fill="#fff"/>' + bars + '</svg>');
+  }
+
+  function makeQR(text) {
+    let cells = "", size = 21, seed = 0;
+    for (let i = 0; i < text.length; i++) seed += text.charCodeAt(i) * (i + 1);
+    for (let r = 0; r < size; r++) {
+      for (let c = 0; c < size; c++) {
+        const sq = (r < 7 && c < 7) || (r < 7 && c >= 14) || (r >= 14 && c < 7);
+        const fill = sq ? (r % 6 === 0 || c % 6 === 0 || (r >= 2 && r <= 4 && c >= 2 && c <= 4) || (r >= 16 && r <= 18 && c >= 2 && c <= 4) || (r >= 2 && r <= 4 && c >= 16 && c <= 18)) : ((r * 17 + c * 31 + seed) % 3 === 0);
+        if (fill) cells += '<rect x="' + (c * 5 + 5) + '" y="' + (r * 5 + 5) + '" width="5" height="5" fill="#000"/>';
+      }
+    }
+    return "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://w3.org" width="115" height="115" viewBox="0 0 115 115"><rect width="115" height="115" fill="#fff"/>' + cells + '</svg>');
+  }
+
+  function getOrdersList() {
+    let list = [];
+    ["orders", "em_orders", "allOrders", "expressOrders", "myOrders"].forEach(function (k) {
+      try {
+        const data = JSON.parse(localStorage.getItem(k) || "[]");
+        if (Array.isArray(data)) list = list.concat(data);
+      } catch (e) {}
+    });
+    const seen = {};
+    return list.filter(function (o) {
+      const id = o.trackingId || o.id || o.orderId;
+      if (!id || seen[id]) return false;
+      seen[id] = true;
+      return true;
+    });
+  }
+
+  // SELLER PRINT LABEL
+  window.openScannerInvoice = function () {
+    const main = document.getElementById("main");
+    if (!main) return;
+    const orders = getOrdersList();
+    let returns = {};
+    try { returns = JSON.parse(localStorage.getItem("em_returns") || "{}"); } catch (e) {}
+    const retKeys = Object.keys(returns);
+
+    let retHtml = retKeys.length ? '<div class="box" style="border:2px solid #ff9800; background:#fff8e1;"><h3 style="color:#e65100; margin:0 0 6px;">⚠️ Return Requests (' + retKeys.length + ')</h3>' + retKeys.map(k => '<div style="font-size:13px; padding:4px 0;"><b>' + k + '</b>: ' + returns[k].type + ' (' + returns[k].reason + ')</div>').join("") + '</div>' : '';
+
+    let listHtml = orders.length === 0 ? '<p style="color:#666;">Abhi koi order nahi hai. Home Store se ek order karke dekhein.</p>' : orders.map(function (o, idx) {
+      const tid = o.trackingId || o.id || o.orderId || ("EM-" + (100000 + idx));
+      const cname = o.customerName || o.name || "Customer";
+      const price = o.total || o.price || o.amount || "299";
+      return '<div style="border:1px solid #ddd; border-radius:8px; padding:10px; margin-top:10px; display:flex; justify-content:space-between; align-items:center; background:#fafafa;"><div><b style="color:#1565c0;">' + tid + '</b><div style="font-size:13px;">' + cname + ' • <b>Rs.' + price + '</b></div></div><button onclick="renderEkartSticker(\'' + tid + '\')" style="background:#2874f0; color:#fff; border:none; padding:9px 12px; border-radius:6px; font-weight:bold;">Print Label</button></div>';
+    }).join("");
+
+    main.innerHTML = retHtml + '<div class="box"><h3 style="margin:0 0 10px; color:#1565c0;">Shipping Label & Dispatch</h3><input id="manualTrackInp" placeholder="Enter Tracking ID (EM-XXXXXX)" /><button class="btn-blue" onclick="var t=document.getElementById(\'manualTrackInp\').value.trim().toUpperCase(); if(t) renderEkartSticker(t); else alert(\'Tracking ID dalein\');">Generate E-Kart Label</button></div><div class="box"><h3 style="margin:0 0 6px;">Ready to Ship (' + orders.length + ')</h3>' + listHtml + '</div>';
+  };
+
+  window.renderEkartSticker = function (tid) {
+    const main = document.getElementById("main");
+    const orders = getOrdersList();
+    const o = orders.find(x => (x.trackingId || x.id || x.orderId) === tid) || { trackingId: tid, customerName: "Customer", phone: "9876543210", address: "India", item: "Express Mart Item", total: "299", paymentMode: "COD" };
+    const cname = o.customerName || o.name || "Customer", mob = o.phone || o.mobile || o.mob || "9876543210", addr = o.address || o.addr || "India", item = o.item || o.productName || o.items || "Item", price = o.total || o.price || o.amount || "299";
+
