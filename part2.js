@@ -21,11 +21,7 @@ function showHome(){
 function buy(i){
   if(!USER){PIDX=i;openLogin();return;}
   var it=DATA[i],c=document.getElementById("c"+i).value,s=document.getElementById("s"+i).value,tid="EM-"+Math.floor(100000+Math.random()*900000);
-  document.getElementById("main").innerHTML="<div class='box' style='border:2px solid #2874f0'><h3 style='color:#2874f0'>Confirm Order</h3><p style='font-size:13px;margin:8px 0'><b>Tracking ID:</b> "+tid+"<br><b>Item:</b> "+it.n+" (Rs."+it.p+")<br><b>Details:</b> "+c+", "+s+"<br><b>Customer:</b> "+USER.n+" ("+USER.p+")<br><b>Address:</b> "+USER.a+"</p><button class='btn' onclick=\"doneOrd('"+tid+"',"+i+",'"+c+"','"+s+"')\">Confirm & WhatsApp</button><button onclick='showHome()' style='width:100%;border:none;background:none;margin-top:8px'>Cancel</button></div>";
-}
-function doneOrd(tid,i,c,s){
-  var it=DATA[i];ORDERS.unshift({id:tid,item:it.n,p:it.p});localStorage.setItem("em_o7",JSON.stringify(ORDERS));
   var msg="ORDER CONFIRMED\nTracking ID: "+tid+"\nName: "+USER.n+"\nMobile: "+USER.p+"\nAddress: "+USER.a+"\nProduct: "+it.n+" (Rs."+it.p+")\n"+c+" | "+s;
-  alert("Order Confirmed! ID: "+tid);showHome();
-  window.location.href="https://whatsapp.com"+encodeURIComponent(msg);
+  var waUrl="https://wa.me"+encodeURIComponent(msg);
+  document.getElementById("main").innerHTML="<div class='box' style='border:2px solid #2874f0'><h3 style='color:#2874f0'>Confirm Order</h3><p style='font-size:13px;margin:8px 0'><b>Tracking ID:</b> "+tid+"<br><b>Item:</b> "+it.n+" (Rs."+it.p+")<br><b>Details:</b> "+c+", "+s+"<br><b>Customer:</b> "+USER.n+" ("+USER.p+")<br><b>Address:</b> "+USER.a+"</p><a href='"+waUrl+"' style='display:block;text-align:center;text-decoration:none;background:#25D366;color:#fff;padding:12px;border-radius:6px;font-weight:bold;margin-top:10px'>Send Order on WhatsApp</a><button onclick='showHome()' style='width:100%;border:none;background:none;margin-top:10px;color:#666'>Cancel</button></div>";
 }
