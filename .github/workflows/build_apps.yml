@@ -62,9 +62,9 @@ jobs:
                 ..loadFlutterAsset('assets/web/delivery.html');
               if (ctrl.platform is AndroidWebViewController) {
                 (ctrl.platform as AndroidWebViewController).setOnShowFileSelector((params) async {
-                  final result = await FilePicker.pickFiles(type: FileType.image);
-                  if (result != null && result.files.single.path != null) {
-                    return [Uri.file(result.files.single.path!).toString()];
+                  final file = await FilePicker.pickFile(type: FileType.image);
+                  if (file != null && file.path != null) {
+                    return [Uri.file(file.path!).toString()];
                   }
                   return [];
                 });
