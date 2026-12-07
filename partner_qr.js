@@ -19,6 +19,9 @@
   }
 
   function openPartnerQrModal(partner) {
+    var old = document.getElementById("emQrModal");
+    if (old) old.remove();
+
     var refLink = DOWNLOAD_PAGE + "?ref=" + encodeURIComponent(partner.phone) + "&pname=" + encodeURIComponent(partner.name || "Partner");
     var qrImgUrl = "https://qrserver.com" + encodeURIComponent(refLink);
 
@@ -32,7 +35,7 @@
           '<h3 style="margin:0;font-size:20px;font-style:italic">Express <span style="color:#facc15">Mart</span></h3>' +
           '<small style="color:#dbeafe">Official Shopping App • ₹10 Per Customer</small>' +
         '</div>' +
-        '<div id="commStatsBox" style="background:#dcfce7;border:1px solid #86efac;color:#166534;padding:8px;border-radius:10px;margin-bottom:10px;font-weight:800;font-size:13px">Loading your ₹10 earnings...</div>' +
+        '<div id="commStatsBox" style="background:#dcfce7;border:1px solid #86efac;color:#166534;padding:8px;border-radius:10px;margin-bottom:10px;font-weight:800;font-size:13px">🎉 Total Joined: 0 Customers | Earned: ₹0</div>' +
         '<div style="padding:10px;background:#f8fafc;border:2px dashed #2874F0;border-radius:14px;display:inline-block">' +
           '<img src="' + qrImgUrl + '" style="width:190px;height:190px;display:block">' +
         '</div>' +
@@ -45,14 +48,16 @@
       '</div>';
     document.body.appendChild(m);
 
-    fetch(DB + "/referrals/" + partner.phone + ".json")
-      .then(function(r){ return r.json(); })
-      .then(function(data){
-        var count = data ? Object.keys(data).length : 0;
-        var earned = count * COMM_RATE;
-        var box = document.getElementById("commStatsBox");
-        if (box) box.innerHTML = "🎉 Total Joined: " + count + " Customers | Earned: ₹" + earned;
-      }).catch(function(){});
+    if (DB && DB !== "https://firebaseio.com") {
+      fetch(DB + "/referrals/" + partner.phone + ".json")
+        .then(function(r){ return r.json(); })
+        .then(function(data){
+          var count = data ? Object.keys(data).length : 0;
+          var earned = count * COMM_RATE;
+          var box = document.getElementById("commStatsBox");
+          if (box) box.innerHTML = "🎉 Total Joined: " + count + " Customers | Earned: ₹" + earned;
+        }).catch(function(){});
+    }
   }
 
   window.shareRefLink = function(link) {
