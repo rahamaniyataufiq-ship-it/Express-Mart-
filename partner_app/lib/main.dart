@@ -4,7 +4,9 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-void main() => runApp(const ExpressPartnerApp());
+void main() {
+  runApp(const ExpressPartnerApp());
+}
 
 const String dbUrl = "https://firebaseio.com";
 const String adminWa = "919278189704";
@@ -57,7 +59,9 @@ class _SplashCheckState extends State<SplashCheck> {
   }
 
   @override
-  Widget build(BuildContext context) => const Scaffold(body: Center(child: CircularProgressIndicator()));
+  Widget build(BuildContext context) {
+    return const Scaffold(body: Center(child: CircularProgressIndicator()));
+  }
 }
 
 class LoginScreen extends StatefulWidget {
@@ -87,9 +91,13 @@ class _LoginScreenState extends State<LoginScreen> {
       if (!mounted) return;
       Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => DashboardScreen(phone: p, name: n)));
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Error: $e")));
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Error: $e")));
+      }
     }
-    setState(() => _loading = false);
+    if (mounted) {
+      setState(() => _loading = false);
+    }
   }
 
   @override
@@ -121,7 +129,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     onPressed: _loading ? null : _login,
                     child: _loading ? const CircularProgressIndicator(color: Colors.white) : const Text("Login & Start Duty", style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
                   ),
-                )
+                ),
               ],
             ),
           ),
@@ -157,12 +165,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
       if (res.statusCode == 200 && res.body != "null") {
         final data = jsonDecode(res.body);
         final list = data is List ? data : (data as Map).values.toList();
-        setState(() {
-          _orders = list.where((o) => o != null && o['assignedTo'] == widget.phone).toList();
-        });
+        if (mounted) {
+          setState(() {
+            _orders = list.where((o) => o != null && o['assignedTo'] == widget.phone).toList();
+          });
+        }
       }
     } catch (_) {}
-    setState(() => _loading = false);
+    if (mounted) {
+      setState(() => _loading = false);
+    }
   }
 
   Future<void> _pickupOrder() async {
@@ -186,59 +198,59 @@ class _DashboardScreenState extends State<DashboardScreen> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setModalState) {
-          final upiData = Uri.encodeComponent("upi://pay?pa=$bizUpi&pn=Express%20Mart&am=$amt&cu=INR");
-          final qrUrl = "https://qrserver.com";
+      builder: (ctx) {
+        return StatefulBuilder(
+          builder: (ctx, setModalState) {
+            final upiData = Uri.encodeComponent("upi://pay?pa=$bizUpi&pn=Express%20Mart&am=$amt&cu=INR");
+            final qrUrl = "https://qrserver.com";
 
-          return Padding(
-            padding: EdgeInsets.fromLTRB(16, 16, 16, MediaQuery.of(ctx).viewInsets.bottom + 20),
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text("Deliver Order #$id", style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-                  const SizedBox(height: 8),
-                  Text("Amount: Rs.$amt ($mode)", style: const TextStyle(fontSize: 16, color: Colors.green, fontWeight: FontWeight.bold)),
-                  const SizedBox(height: 12),
-                  Row(children: [
-                    Expanded(child: TextField(controller: scanCtrl, decoration: const InputDecoration(labelText: "Verify AWB / Scan ID", border: OutlineInputBorder(), isDense: true))),
-                    const SizedBox(width: 8),
-                    ElevatedButton(
-                      onPressed: () {
-                        if (scanCtrl.text.trim().toUpperCase() == id.toUpperCase()) {
-                          setModalState(() => verifiedScan = true);
-                        } else {
-                          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("AWB Match nahi hua!")));
-                        }
-                      },
-                      child: Text(verifiedScan ? "✅ Verified" : "Verify"),
-                    ),
-                  ]),
-                  if (!isPrepaid) ...[
-                    const SizedBox(height: 10),
-                    ElevatedButton.icon(
-                      style: ElevatedButton.styleFrom(backgroundColor: Colors.indigo, foregroundColor: Colors.white),
-                      onPressed: () => setModalState(() => showQr = !showQr),
-                      icon: const Icon(Icons.qr_code),
-                      label: Text(showQr ? "Hide Company UPI QR" : "Show Company UPI QR"),
-                    ),
-                    if (showQr) Padding(padding: const EdgeInsets.all(8.0), child: Image.network(qrUrl, height: 160)),
-                  ],
-                  if (isPrepaid) ...[
+            return Padding(
+              padding: EdgeInsets.fromLTRB(16, 16, 16, MediaQuery.of(ctx).viewInsets.bottom + 20),
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text("Deliver Order #$id", style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                    const SizedBox(height: 8),
+                    Text("Amount: Rs.$amt ($mode)", style: const TextStyle(fontSize: 16, color: Colors.green, fontWeight: FontWeight.bold)),
                     const SizedBox(height: 12),
-                    TextField(
-                      controller: otpCtrl,
-                      keyboardType: TextInputType.number,
-                      maxLength: 4,
-                      decoration: const InputDecoration(labelText: "🔐 Enter Customer 4-Digit Delivery OTP", border: OutlineInputBorder()),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: TextField(
+                            controller: scanCtrl,
+                            decoration: const InputDecoration(labelText: "Verify AWB / Scan ID", border: OutlineInputBorder(), isDense: true),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        ElevatedButton(
+                          onPressed: () {
+                            if (scanCtrl.text.trim().toUpperCase() == id.toUpperCase()) {
+                              setModalState(() => verifiedScan = true);
+                            } else {
+                              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("AWB Match nahi hua!")));
+                            }
+                          },
+                          child: Text(verifiedScan ? "Verified" : "Verify"),
+                        ),
+                      ],
                     ),
-                  ],
-                  const SizedBox(height: 14),
-                  SizedBox(
-                    width: double.infinity,
-                    height: 48,
-                    child: ElevatedButton(
-                      style: ElevatedButton.styleFrom(backgroundColor: Colors.green, foregroundColor: Colors.white),
-                      onPressed: () async {
-                        if (!verifiedScan) {
+                    if (!isPrepaid) ...[
+                      const SizedBox(height: 10),
+                      ElevatedButton.icon(
+                        style: ElevatedButton.styleFrom(backgroundColor: Colors.indigo, foregroundColor: Colors.white),
+                        onPressed: () => setModalState(() => showQr = !showQr),
+                        icon: const Icon(Icons.qr_code),
+                        label: Text(showQr ? "Hide Company UPI QR" : "Show Company UPI QR"),
+                      ),
+                      if (showQr) Padding(padding: const EdgeInsets.all(8.0), child: Image.network(qrUrl, height: 160)),
+                    ],
+                    if (isPrepaid) ...[
+                      const SizedBox(height: 12),
+                      TextField(
+                        controller: otpCtrl,
+                        keyboardType: TextInputType.number,
+                        maxLength: 4,
+                        decoration: const InputDecoration(labelText: "Enter Customer 4-Digit Delivery OTP", border: OutlineInputBorder()),
+                      ),
+                    ],
