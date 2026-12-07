@@ -30,9 +30,9 @@ jobs:
           dependencies:
             flutter:
               sdk: flutter
-            webview_flutter: ^4.7.0
-            webview_flutter_android: ^3.16.0
-            file_picker: ^8.0.0
+            webview_flutter: any
+            webview_flutter_android: any
+            file_picker: any
           flutter:
             uses-material-design: true
             assets:
