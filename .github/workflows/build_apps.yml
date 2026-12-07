@@ -15,7 +15,7 @@ jobs:
         with:
           channel: 'stable'
 
-      - name: Build Partner App
+      - name: Build Partner App (Selfie Camera + Express Mart Rs.10 QR)
         run: |
           rm -rf partner_app
           mkdir -p partner_app/assets/web partner_app/lib
@@ -31,6 +31,8 @@ jobs:
             flutter:
               sdk: flutter
             webview_flutter: ^4.7.0
+            webview_flutter_android: ^3.16.0
+            file_picker: ^8.0.0
           flutter:
             uses-material-design: true
             assets:
@@ -39,12 +41,17 @@ jobs:
           cat << 'EOF' > partner_app/lib/main.dart
           import 'package:flutter/material.dart';
           import 'package:webview_flutter/webview_flutter.dart';
+          import 'package:webview_flutter_android/webview_flutter_android.dart';
+          import 'package:file_picker/file_picker.dart';
+
           void main() => runApp(const MaterialApp(debugShowCheckedModeBanner: false, home: PartnerWeb()));
+
           class PartnerWeb extends StatefulWidget {
             const PartnerWeb({super.key});
             @override
             State<PartnerWeb> createState() => _PartnerWebState();
           }
+
           class _PartnerWebState extends State<PartnerWeb> {
             late final WebViewController ctrl;
             @override
@@ -53,6 +60,15 @@ jobs:
               ctrl = WebViewController()
                 ..setJavaScriptMode(JavaScriptMode.unrestricted)
                 ..loadFlutterAsset('assets/web/delivery.html');
+              if (ctrl.platform is AndroidWebViewController) {
+                (ctrl.platform as AndroidWebViewController).setOnShowFileSelector((params) async {
+                  final result = await FilePicker.platform.pickFiles(type: FileType.image);
+                  if (result != null && result.files.single.path != null) {
+                    return [Uri.file(result.files.single.path!).toString()];
+                  }
+                  return [];
+                });
+              }
             }
             @override
             Widget build(BuildContext context) => Scaffold(body: SafeArea(child: WebViewWidget(controller: ctrl)));
@@ -60,69 +76,16 @@ jobs:
           EOF
           cd partner_app
           flutter create . --org com.expressmart --project-name express_partner
-          sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET"/>\n    <application|' android/app/src/main/AndroidManifest.xml
+          sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET"/>\n    <uses-permission android:name="android.permission.CAMERA"/>\n    <application|' android/app/src/main/AndroidManifest.xml
           sed -i 's|minSdk = flutter.minSdkVersion|minSdk = 21|' android/app/build.gradle.kts || true
           printf "\nandroid {\n    lint {\n        checkReleaseBuilds = false\n        abortOnError = false\n    }\n}\n" >> android/app/build.gradle.kts || true
           flutter build apk --release
           flutter build appbundle --release
 
-      - name: Build Customer App
-        run: |
-          rm -rf customer_app
-          mkdir -p customer_app/assets/web customer_app/lib
-          cp *.html *.js *.json customer_app/assets/web/ 2>/dev/null || true
-          cat << 'EOF' > customer_app/pubspec.yaml
-          name: express_customer
-          description: Express Mart App
-          publish_to: 'none'
-          version: 1.0.0+1
-          environment:
-            sdk: '>=3.0.0 <4.0.0'
-          dependencies:
-            flutter:
-              sdk: flutter
-            webview_flutter: ^4.7.0
-          flutter:
-            uses-material-design: true
-            assets:
-              - assets/web/
-          EOF
-          cat << 'EOF' > customer_app/lib/main.dart
-          import 'package:flutter/material.dart';
-          import 'package:webview_flutter/webview_flutter.dart';
-          void main() => runApp(const MaterialApp(debugShowCheckedModeBanner: false, home: CustomerWeb()));
-          class CustomerWeb extends StatefulWidget {
-            const CustomerWeb({super.key});
-            @override
-            State<CustomerWeb> createState() => _CustomerWebState();
-          }
-          class _CustomerWebState extends State<CustomerWeb> {
-            late final WebViewController ctrl;
-            @override
-            void initState() {
-              super.initState();
-              ctrl = WebViewController()
-                ..setJavaScriptMode(JavaScriptMode.unrestricted)
-                ..loadFlutterAsset('assets/web/index.html');
-            }
-            @override
-            Widget build(BuildContext context) => Scaffold(body: SafeArea(child: WebViewWidget(controller: ctrl)));
-          }
-          EOF
-          cd customer_app
-          flutter create . --org com.expressmart --project-name express_customer
-          sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET"/>\n    <application|' android/app/src/main/AndroidManifest.xml
-          sed -i 's|minSdk = flutter.minSdkVersion|minSdk = 21|' android/app/build.gradle.kts || true
-          printf "\nandroid {\n    lint {\n        checkReleaseBuilds = false\n        abortOnError = false\n    }\n}\n" >> android/app/build.gradle.kts || true
-          flutter build apk --release
-          flutter build appbundle --release
-
-      - name: Upload Both Apps
+      - name: Upload Partner App With Selfie & QR
         uses: actions/upload-artifact@v4
         with:
-          name: Express-Mart-Real-Apps
+          name: Express-Partner-Pro-Final
           path: |
             partner_app/build/app/outputs/flutter-apk/app-release.apk
             partner_app/build/app/outputs/bundle/release/app-release.aab
-            customer_app/build/app/outputs/flutter-apk/app-release.apk
-            customer_app/build/app/outputs/bundle/release/app-release.aab
