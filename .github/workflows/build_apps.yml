@@ -15,11 +15,10 @@ jobs:
         with:
           channel: 'stable'
 
-      - name: Build Partner App (Selfie Camera + Express Mart Rs 10 QR)
+      - name: Build Partner App (Live Network + Camera + Express Mart Rs 10 QR)
         run: |
           rm -rf partner_app
-          mkdir -p partner_app/assets/web partner_app/lib
-          cp *.html *.js *.json partner_app/assets/web/ 2>/dev/null || true
+          mkdir -p partner_app/lib
           cat << 'EOF' > partner_app/pubspec.yaml
           name: express_partner
           description: Express Partner App
@@ -35,8 +34,6 @@ jobs:
             file_picker: any
           flutter:
             uses-material-design: true
-            assets:
-              - assets/web/
           EOF
           cat << 'EOF' > partner_app/lib/main.dart
           import 'package:flutter/material.dart';
@@ -59,15 +56,19 @@ jobs:
               super.initState();
               ctrl = WebViewController()
                 ..setJavaScriptMode(JavaScriptMode.unrestricted)
-                ..loadFlutterAsset('assets/web/delivery.html');
+                ..loadRequest(Uri.parse('https://github.io'));
               if (ctrl.platform is AndroidWebViewController) {
-                (ctrl.platform as AndroidWebViewController).setOnShowFileSelector((params) async {
-                  final file = await FilePicker.pickFile(type: FileType.image);
-                  if (file != null && file.path != null) {
-                    return [Uri.file(file.path!).toString()];
-                  }
-                  return [];
-                });
+                (ctrl.platform as AndroidWebViewController)
+                  ..setOnShowFileSelector((params) async {
+                    final file = await FilePicker.pickFile(type: FileType.image);
+                    if (file != null && file.path != null) {
+                      return [Uri.file(file.path!).toString()];
+                    }
+                    return [];
+                  })
+                  ..setOnPlatformPermissionRequest((request) {
+                    request.grant();
+                  });
               }
             }
 
@@ -77,7 +78,7 @@ jobs:
           EOF
           cd partner_app
           flutter create . --org com.expressmart --project-name express_partner
-          sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET"/>\n    <application|' android/app/src/main/AndroidManifest.xml
+          sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET"/>\n    <uses-permission android:name="android.permission.CAMERA"/>\n    <application|' android/app/src/main/AndroidManifest.xml
           sed -i 's|minSdk = flutter.minSdkVersion|minSdk = 21|' android/app/build.gradle.kts || true
           printf "\nandroid {\n    lint {\n        checkReleaseBuilds = false\n        abortOnError = false\n    }\n}\n" >> android/app/build.gradle.kts
           flutter build apk --release
