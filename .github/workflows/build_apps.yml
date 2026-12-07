@@ -15,10 +15,11 @@ jobs:
         with:
           channel: 'stable'
 
-      - name: Build Partner App (Live Network + Camera + Express Mart Rs 10 QR)
+      - name: Build Partner App (Selfie Camera + Express Mart Rs 10 QR)
         run: |
           rm -rf partner_app
-          mkdir -p partner_app/lib
+          mkdir -p partner_app/assets/web partner_app/lib
+          cp *.html *.js *.json *.png *.jpg *.jpeg partner_app/assets/web/ 2>/dev/null || true
           cat << 'EOF' > partner_app/pubspec.yaml
           name: express_partner
           description: Express Partner App
@@ -34,6 +35,8 @@ jobs:
             file_picker: any
           flutter:
             uses-material-design: true
+            assets:
+              - assets/web/
           EOF
           cat << 'EOF' > partner_app/lib/main.dart
           import 'package:flutter/material.dart';
@@ -56,7 +59,7 @@ jobs:
               super.initState();
               ctrl = WebViewController()
                 ..setJavaScriptMode(JavaScriptMode.unrestricted)
-                ..loadRequest(Uri.parse('https://github.io'));
+                ..loadFlutterAsset('assets/web/delivery.html');
               if (ctrl.platform is AndroidWebViewController) {
                 (ctrl.platform as AndroidWebViewController)
                   ..setOnShowFileSelector((params) async {
