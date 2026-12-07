@@ -1,0 +1,59 @@
+name: Build Play Store Ready Apps
+on:
+  workflow_dispatch:
+
+jobs:
+  build_playstore_apps:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+
+      - name: Generate Official Play Store Signing Key
+        run: |
+          keytool -genkey -v -keystore ~/express_key.jks -keyalg RSA -keysize 2048 -validity 10000 -alias expresskey -storepass Express@2026 -keypass Express@2026 -dname "CN=Express Mart, OU=Logistics, O=ExpressMart, L=Gorakhpur, S=UP, C=IN"
+          cp ~/express_key.jks ./express_key.jks
+
+      - name: Build Signed Partner App (APK + Play Store AAB)
+        if: hashFiles('partner_app/pubspec.yaml') != ''
+        run: |
+          cd partner_app
+          flutter create . --org com.expressmart --project-name express_partner
+          sed -i 's/<application/<uses-permission android:name="android.permission.INTERNET"\/>\n    <application/' android/app/src/main/AndroidManifest.xml
+          cat << 'EOF' > android/key.properties
+          storePassword=Express@2026
+          keyPassword=Express@2026
+          keyAlias=expresskey
+          storeFile=/home/runner/express_key.jks
+          EOF
+          sed -i 's/signingConfig = signingConfigs.getByName("debug")/signingConfig = signingConfigs.create("release") { keyAlias = "expresskey"; keyPassword = "Express@2026"; storeFile = file("\/home\/runner\/express_key.jks"); storePassword = "Express@2026" }/' android/app/build.gradle.kts || true
+          flutter build apk --release
+          flutter build appbundle --release
+
+      - name: Build Signed Customer App (APK + Play Store AAB)
+        if: hashFiles('customer_app/pubspec.yaml') != ''
+        run: |
+          cd customer_app
+          flutter create . --org com.expressmart --project-name express_customer
+          sed -i 's/<application/<uses-permission android:name="android.permission.INTERNET"\/>\n    <application/' android/app/src/main/AndroidManifest.xml
+          sed -i 's/signingConfig = signingConfigs.getByName("debug")/signingConfig = signingConfigs.create("release") { keyAlias = "expresskey"; keyPassword = "Express@2026"; storeFile = file("\/home\/runner\/express_key.jks"); storePassword = "Express@2026" }/' android/app/build.gradle.kts || true
+          flutter build apk --release
+          flutter build appbundle --release
+
+      - name: Upload Play Store Bundles, APKs & Keystore Backup
+        uses: actions/upload-artifact@v4
+        with:
+          name: PlayStore-Ready-ExpressMart
+          path: |
+            express_key.jks
+            partner_app/build/app/outputs/flutter-apk/app-release.apk
+            partner_app/build/app/outputs/bundle/release/app-release.aab
+            customer_app/build/app/outputs/flutter-apk/app-release.apk
+            customer_app/build/app/outputs/bundle/release/app-release.aab
+          if-no-files-found: ignore
