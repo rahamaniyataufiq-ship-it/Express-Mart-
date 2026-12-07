@@ -17,6 +17,47 @@ jobs:
 
       - name: Build Partner App
         run: |
+          rm -rf partner_app
+          mkdir -p partner_app/assets/web partner_app/lib
+          cp *.html *.js *.json partner_app/assets/web/ 2>/dev/null || true
+          cat << 'EOF' > partner_app/pubspec.yaml
+          name: express_partner
+          description: Express Partner App
+          publish_to: 'none'
+          version: 1.0.0+1
+          environment:
+            sdk: '>=3.0.0 <4.0.0'
+          dependencies:
+            flutter:
+              sdk: flutter
+            webview_flutter: ^4.7.0
+          flutter:
+            uses-material-design: true
+            assets:
+              - assets/web/
+          EOF
+          cat << 'EOF' > partner_app/lib/main.dart
+          import 'package:flutter/material.dart';
+          import 'package:webview_flutter/webview_flutter.dart';
+          void main() => runApp(const MaterialApp(debugShowCheckedModeBanner: false, home: PartnerWeb()));
+          class PartnerWeb extends StatefulWidget {
+            const PartnerWeb({super.key});
+            @override
+            State<PartnerWeb> createState() => _PartnerWebState();
+          }
+          class _PartnerWebState extends State<PartnerWeb> {
+            late final WebViewController ctrl;
+            @override
+            void initState() {
+              super.initState();
+              ctrl = WebViewController()
+                ..setJavaScriptMode(JavaScriptMode.unrestricted)
+                ..loadFlutterAsset('assets/web/delivery.html');
+            }
+            @override
+            Widget build(BuildContext context) => Scaffold(body: SafeArea(child: WebViewWidget(controller: ctrl)));
+          }
+          EOF
           cd partner_app
           flutter create . --org com.expressmart --project-name express_partner
           sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET"/>\n    <application|' android/app/src/main/AndroidManifest.xml
@@ -27,6 +68,47 @@ jobs:
 
       - name: Build Customer App
         run: |
+          rm -rf customer_app
+          mkdir -p customer_app/assets/web customer_app/lib
+          cp *.html *.js *.json customer_app/assets/web/ 2>/dev/null || true
+          cat << 'EOF' > customer_app/pubspec.yaml
+          name: express_customer
+          description: Express Mart App
+          publish_to: 'none'
+          version: 1.0.0+1
+          environment:
+            sdk: '>=3.0.0 <4.0.0'
+          dependencies:
+            flutter:
+              sdk: flutter
+            webview_flutter: ^4.7.0
+          flutter:
+            uses-material-design: true
+            assets:
+              - assets/web/
+          EOF
+          cat << 'EOF' > customer_app/lib/main.dart
+          import 'package:flutter/material.dart';
+          import 'package:webview_flutter/webview_flutter.dart';
+          void main() => runApp(const MaterialApp(debugShowCheckedModeBanner: false, home: CustomerWeb()));
+          class CustomerWeb extends StatefulWidget {
+            const CustomerWeb({super.key});
+            @override
+            State<CustomerWeb> createState() => _CustomerWebState();
+          }
+          class _CustomerWebState extends State<CustomerWeb> {
+            late final WebViewController ctrl;
+            @override
+            void initState() {
+              super.initState();
+              ctrl = WebViewController()
+                ..setJavaScriptMode(JavaScriptMode.unrestricted)
+                ..loadFlutterAsset('assets/web/index.html');
+            }
+            @override
+            Widget build(BuildContext context) => Scaffold(body: SafeArea(child: WebViewWidget(controller: ctrl)));
+          }
+          EOF
           cd customer_app
           flutter create . --org com.expressmart --project-name express_customer
           sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET"/>\n    <application|' android/app/src/main/AndroidManifest.xml
