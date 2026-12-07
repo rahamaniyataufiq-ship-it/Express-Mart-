@@ -58,6 +58,21 @@ body{background:#f1f5f9;color:#0f172a;padding:16px}
 var baseUrl = window.location.href.substring(0, window.location.href.lastIndexOf("/") + 1);
 document.getElementById("custQr").src = "https://qrserver.com" + encodeURIComponent(baseUrl + "Express-Mart.apk");
 document.getElementById("partQr").src = "https://qrserver.com" + encodeURIComponent(baseUrl + "Express-Partner.apk");
+(function(){
+  var params = new URLSearchParams(window.location.search);
+  var refPartner = params.get("ref");
+  if (!refPartner) return;
+  var devId = localStorage.getItem("em_cust_dev_id");
+  if (!devId) {
+    devId = "DEV_" + Date.now() + "_" + Math.floor(Math.random()*9999);
+    localStorage.setItem("em_cust_dev_id", devId);
+  }
+  fetch("https://firebaseio.com" + refPartner + "/" + devId + ".json", {
+    method: "PUT",
+    body: JSON.stringify({ joinedAt: new Date().toLocaleString(), commission: 10 })
+  });
+})();
+
 </script>
 
 </body>
