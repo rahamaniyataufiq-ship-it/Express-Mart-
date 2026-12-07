@@ -13,6 +13,7 @@ jobs:
           java-version: '17'
       - uses: subosito/flutter-action@v2
         with:
+          flutter-version: '3.24.5'
           channel: 'stable'
 
       - name: Build Partner App (Selfie Camera + Express Mart Rs 10 QR)
@@ -24,15 +25,16 @@ jobs:
           name: express_partner
           description: Express Partner App
           publish_to: 'none'
-          version: 1.0.0+1
+          version: 1.0.1+2
           environment:
             sdk: '>=3.0.0 <4.0.0'
           dependencies:
             flutter:
               sdk: flutter
-            webview_flutter: any
-            webview_flutter_android: any
-            file_picker: any
+            webview_flutter: 4.8.0
+            webview_flutter_android: 3.16.7
+            file_picker: 8.1.2
+            permission_handler: 11.3.1
           flutter:
             uses-material-design: true
             assets:
@@ -43,6 +45,7 @@ jobs:
           import 'package:webview_flutter/webview_flutter.dart';
           import 'package:webview_flutter_android/webview_flutter_android.dart';
           import 'package:file_picker/file_picker.dart';
+          import 'package:permission_handler/permission_handler.dart';
 
           void main() => runApp(const MaterialApp(debugShowCheckedModeBanner: false, home: PartnerWeb()));
 
@@ -57,15 +60,17 @@ jobs:
             @override
             void initState() {
               super.initState();
+              _requestPermissions();
               ctrl = WebViewController()
                 ..setJavaScriptMode(JavaScriptMode.unrestricted)
                 ..loadFlutterAsset('assets/web/delivery.html');
               if (ctrl.platform is AndroidWebViewController) {
                 (ctrl.platform as AndroidWebViewController)
+                  ..setMediaPlaybackRequiresUserGesture(false)
                   ..setOnShowFileSelector((params) async {
-                    final file = await FilePicker.pickFile(type: FileType.image);
-                    if (file != null && file.path != null) {
-                      return [Uri.file(file.path!).toString()];
+                    final result = await FilePicker.platform.pickFiles(type: FileType.image);
+                    if (result != null && result.files.single.path != null) {
+                      return [Uri.file(result.files.single.path!).toString()];
                     }
                     return [];
                   })
@@ -73,6 +78,10 @@ jobs:
                     request.grant();
                   });
               }
+            }
+
+            Future<void> _requestPermissions() async {
+              await [Permission.camera].request();
             }
 
             @override
