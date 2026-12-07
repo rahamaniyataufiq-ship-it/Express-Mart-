@@ -1,117 +1,93 @@
-<!DOCTYPE html>
-<html lang="hi">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>Express Logistics - Pro Partner</title>
-<style>
-*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,Arial,sans-serif}
-body{background:#eef2f6;color:#0f172a;padding-bottom:70px}
-header{background:linear-gradient(135deg,#0f172a,#1e3a8a);color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:100;box-shadow:0 4px 12px rgba(0,0,0,0.15)}
-.box{background:#fff;margin:12px;padding:16px;border-radius:14px;box-shadow:0 2px 10px rgba(15,23,42,.06);border:1px solid #e2e8f0}
-input{width:100%;padding:11px 12px;margin-top:8px;border:1.5px solid #cbd5e1;border-radius:8px;font-size:14px;outline:none}
-input:focus{border-color:#2563eb}
-.btn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;border:none;padding:11px;border-radius:8px;font-weight:700;font-size:14px;cursor:pointer;margin-top:10px;text-decoration:none}
-.btn-blue{background:#2563eb;color:#fff}
-.btn-green{background:#16a34a;color:#fff}
-.btn-orange{background:#f59e0b;color:#000}
-.btn-red{background:#ef4444;color:#fff}
-.btn-dark{background:#0f172a;color:#fff}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
-.stat{background:#f8fafc;border:1px solid #e2e8f0;padding:12px;border-radius:10px;text-align:center}
-.row-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
-.pill{padding:3px 8px;border-radius:20px;font-size:11px;font-weight:700}
-.bulk-tag{background:#fef08a;color:#854d0e;padding:4px 8px;border-radius:6px;font-size:12px;font-weight:700;display:inline-block;margin-top:6px}
-.scan-item{display:flex;justify-content:space-between;background:#f1f5f9;padding:8px 10px;border-radius:6px;margin-top:6px;font-size:13px;font-weight:700;border-left:4px solid #16a34a}
-</style>
-</head>
-<body>
-<header>
-<div><b style="font-size:18px;letter-spacing:.3px">Express <span style="color:#facc15">Logistics</span></b><br><small id="sub" style="color:#cbd5e1">Pro Partner</small></div>
-<div style="display:flex;gap:8px">
-<button onclick="openHubPin()" style="background:#facc15;color:#000;border:none;padding:6px 11px;border-radius:7px;font-weight:700;font-size:12px;cursor:pointer">Hub Pin</button>
-<button id="outBtn" onclick="localStorage.removeItem('em_p_cur');showLogin()" style="display:none;background:#ef4444;color:#fff;border:none;padding:6px 11px;border-radius:7px;font-weight:700;font-size:12px;cursor:pointer">Logout</button>
-</div>
-</header>
-<div id="app"></div>
+name: Build Play Store Ready Apps
+on:
+  workflow_dispatch:
 
-<script>
-var DB_URL="https://firebaseio.com",ADMIN_WA="919278189704",HUB_PIN="9278189704",CUR=null,GEN_OTP="";
+jobs:
+  build_playstore_apps:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
 
-function cGet(p,cb){if(!DB_URL||DB_URL==="https://firebaseio.com")return cb(null);fetch(DB_URL.replace(/\/$/,"")+"/"+p+".json").then(function(r){return r.json()}).then(cb).catch(function(){cb(null)});}
-function cPut(p,d,cb){if(!DB_URL||DB_URL==="https://firebaseio.com")return cb&&cb();fetch(DB_URL.replace(/\/$/,"")+"/"+p+".json",{method:"PUT",body:JSON.stringify(d)}).then(function(){cb&&cb()}).catch(function(){cb&&cb()});}
+      - name: Build Partner App (Live Network + Camera + Express Mart Rs 10 QR)
+        run: |
+          rm -rf partner_app
+          mkdir -p partner_app/lib
+          cat << 'EOF' > partner_app/pubspec.yaml
+          name: express_partner
+          description: Express Partner App
+          publish_to: 'none'
+          version: 1.0.0+1
+          environment:
+            sdk: '>=3.0.0 <4.0.0'
+          dependencies:
+            flutter:
+              sdk: flutter
+            webview_flutter: any
+            webview_flutter_android: any
+            file_picker: any
+          flutter:
+            uses-material-design: true
+          EOF
+          cat << 'EOF' > partner_app/lib/main.dart
+          import 'package:flutter/material.dart';
+          import 'package:webview_flutter/webview_flutter.dart';
+          import 'package:webview_flutter_android/webview_flutter_android.dart';
+          import 'package:file_picker/file_picker.dart';
 
-function sendOtp(ph,otp){
-  if("Notification"in window&&Notification.permission==="granted")try{new Notification("OTP: "+otp,{body:"Code: "+otp})}catch(e){}
-  alert("OTP Sent to "+ph+": "+otp);
-}
+          void main() => runApp(const MaterialApp(debugShowCheckedModeBanner: false, home: PartnerWeb()));
 
-function syncCloud(){
-  cGet("orders",function(d){
-    if(d){var arr=Array.isArray(d)?d:Object.values(d);localStorage.setItem("em_orders",JSON.stringify(arr.filter(Boolean)));}
-    cGet("partners",function(pt){
-      if(pt)localStorage.setItem("em_partners",JSON.stringify(pt));
-      loadDash();alert("✅ Cloud Data Synced!");
-    });
-  });
-}
+          class PartnerWeb extends StatefulWidget {
+            const PartnerWeb({super.key});
+            @override
+            State<PartnerWeb> createState() => _PartnerWebState();
+          }
 
-function showLogin(){
-  document.getElementById("outBtn").style.display="none";
-  document.getElementById("app").innerHTML='<div class="box" style="margin-top:24px"><h2 style="text-align:center;margin-bottom:12px">Partner Login</h2><input id="lp" type="tel" maxlength="10" placeholder="10-digit Mobile Number"><button class="btn btn-blue" onclick="reqLOtp()">Get OTP</button><div id="lo" style="display:none"><input id="loIn" type="number" placeholder="Enter 6-digit OTP"><button class="btn btn-green" onclick="verLOtp()">Verify & Login</button></div><button class="btn btn-dark" onclick="showReg()">New Partner Registration</button></div>';
-}
+          class _PartnerWebState extends State<PartnerWeb> {
+            late final WebViewController ctrl;
+            @override
+            void initState() {
+              super.initState();
+              ctrl = WebViewController()
+                ..setJavaScriptMode(JavaScriptMode.unrestricted)
+                ..loadRequest(Uri.parse('https://github.io'));
+              if (ctrl.platform is AndroidWebViewController) {
+                (ctrl.platform as AndroidWebViewController)
+                  ..setOnShowFileSelector((params) async {
+                    final file = await FilePicker.pickFile(type: FileType.image);
+                    if (file != null && file.path != null) {
+                      return [Uri.file(file.path!).toString()];
+                    }
+                    return [];
+                  })
+                  ..setOnPlatformPermissionRequest((request) {
+                    request.grant();
+                  });
+              }
+            }
 
-function reqLOtp(){
-  var p=document.getElementById("lp").value.trim();if(p.length!==10)return alert("10-ank mobile dalein!");
-  var u=JSON.parse(localStorage.getItem("em_partners")||"{}")[p];if(!u)return alert("Pehle Register karein!");
-  GEN_OTP=String(Math.floor(100000+Math.random()*900000));document.getElementById("lo").style.display="block";sendOtp(p,GEN_OTP);
-}
+            @override
+            Widget build(BuildContext context) => Scaffold(body: SafeArea(child: WebViewWidget(controller: ctrl)));
+          }
+          EOF
+          cd partner_app
+          flutter create . --org com.expressmart --project-name express_partner
+          sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET"/>\n    <uses-permission android:name="android.permission.CAMERA"/>\n    <application|' android/app/src/main/AndroidManifest.xml
+          sed -i 's|minSdk = flutter.minSdkVersion|minSdk = 21|' android/app/build.gradle.kts || true
+          printf "\nandroid {\n    lint {\n        checkReleaseBuilds = false\n        abortOnError = false\n    }\n}\n" >> android/app/build.gradle.kts
+          flutter build apk --release
+          flutter build appbundle --release
 
-function verLOtp(){
-  var p=document.getElementById("lp").value.trim();if(document.getElementById("loIn").value.trim()!==GEN_OTP)return alert("Galat OTP!");
-  CUR=JSON.parse(localStorage.getItem("em_partners")||"{}")[p];localStorage.setItem("em_p_cur",JSON.stringify(CUR));loadDash();
-}
-
-function showReg(){
-  window._s="";window._d="";
-  document.getElementById("app").innerHTML='<div class="box"><h2 style="text-align:center">Partner KYC & Selfie</h2><input id="rn" placeholder="Full Name"><input id="rp" type="tel" maxlength="10" placeholder="Mobile Number"><input id="ra" type="number" placeholder="12-digit Aadhaar Number"><label style="display:block;margin-top:10px;font-size:13px;font-weight:700">Live Selfie:</label><input type="file" accept="image/*" capture="user" onchange="capImg(this,\'_s\')"><button class="btn btn-blue" onclick="reqROtp()">Send OTP</button><div id="roBox" style="display:none"><input id="ro" type="number" placeholder="Enter OTP"><button class="btn btn-green" onclick="doReg()">Complete Registration</button></div><button class="btn btn-dark" onclick="showLogin()">Back to Login</button></div>';
-}
-
-function capImg(el,k){
-  var f=el.files[0];if(!f)return;var r=new FileReader();r.onload=function(e){var im=new Image();im.onload=function(){var c=document.createElement("canvas");c.width=240;c.height=240;c.getContext("2d").drawImage(im,0,0,240,240);window[k]=c.toDataURL("image/jpeg",0.6);};im.src=e.target.result;};r.readAsDataURL(f);
-}
-
-function reqROtp(){
-  var n=document.getElementById("rn").value.trim(),p=document.getElementById("rp").value.trim(),a=document.getElementById("ra").value.trim();
-  if(!n||p.length!==10||a.length!==12||!window._s)return alert("Naam, Mobile, Aadhaar aur Selfie sab zaroori hai!");
-  GEN_OTP=String(Math.floor(100000+Math.random()*900000));document.getElementById("roBox").style.display="block";sendOtp(p,GEN_OTP);
-}
-
-function doReg(){
-  if(document.getElementById("ro").value.trim()!==GEN_OTP)return alert("Galat OTP!");
-  var n=document.getElementById("rn").value.trim(),p=document.getElementById("rp").value.trim(),a=document.getElementById("ra").value.trim();
-  var u={name:n,phone:p,aadhaar:a,selfie:window._s,doc:window._d};
-  var all=JSON.parse(localStorage.getItem("em_partners")||"{}");all[p]=u;localStorage.setItem("em_partners",JSON.stringify(all));
-  cPut("partners/"+p,u);CUR=u;localStorage.setItem("em_p_cur",JSON.stringify(u));loadDash();
-}
-
-function loadDash(){
-  document.getElementById("outBtn").style.display="block";
-  document.getElementById("sub").innerText=CUR.name+" ("+CUR.phone+")";
-  var orders=JSON.parse(localStorage.getItem("em_orders")||"[]");
-  var mine=orders.filter(function(o){return o.assignedTo===CUR.phone;});
-  var active=mine.filter(function(o){return o.status!=="Delivered"&&o.status!=="Cancelled";});
-  var done=mine.filter(function(o){return o.status==="Delivered";});
-  var cash=0;done.forEach(function(o){if((o.paymentMode||"COD")==="COD")cash+=(Number(o.total)||0);});
-
-  var h='<div class="box" style="border-top:4px solid #2563eb"><div style="display:flex;justify-content:space-between;align-items:center"><div style="display:flex;gap:12px;align-items:center"><img src="'+(CUR.selfie||"")+'" style="width:50px;height:50px;border-radius:50%;object-fit:cover;border:2px solid #2563eb"><div><b>'+CUR.name+'</b><br><small style="color:#64748b">ID: '+CUR.phone+'</small></div></div><button onclick="syncCloud()" style="background:#eff6ff;color:#1d4ed8;border:1px solid #93c5fd;padding:7px 10px;border-radius:8px;font-weight:700;font-size:12px;cursor:pointer">🔄 Sync</button></div><div class="grid"><div class="stat"><b style="font-size:18px;color:#2563eb">'+active.length+'</b><br><small style="color:#64748b">Active Parcels</small></div><div class="stat"><b style="font-size:18px;color:#16a34a">Rs.'+cash+'</b><br><small style="color:#64748b">COD Cash</small></div></div><input id="scanId" placeholder="Pickup ke liye Tracking ID Scan/Type karein"><div class="row-btns"><button class="btn btn-dark" onclick="openCamScan(\'scanId\',false)">📷 Scan</button><button class="btn btn-blue" onclick="assignPacket()">+ Pickup</button></div><video id="camVid" autoplay playsinline style="display:none;width:100%;max-height:240px;object-fit:cover;border-radius:10px;margin-top:10px;border:2px solid #2563eb"></video><button class="btn btn-green" onclick="sendCOD()">📊 Send Today\'s Cash Report</button></div>';
-
-  h+='<div class="box" style="background:#eff6ff;border:1px solid #93c5fd"><h3 style="color:#1e40af;font-size:15px">📦 Active Deliveries ('+active.length+')</h3><input id="searchBox" onkeyup="filterCards()" placeholder="🔍 Name, Phone ya AWB se search karein..." style="background:#fff"></div>';
-
-  var groups={},orderKeys=[];
-  active.forEach(function(o){
-    var ph=(o.customerName.match(/\d{10}/)||[""])[0];
-    var key=ph||(o.customerName||"Customer").trim().toLowerCase();
-    if(!groups[key]){groups[key]={items:[],totalCash:0,customerName:o.customerName||"Customer",address:o.address||"Local Address",phone:ph,hasRet:false,retImg:""};orderKeys.push(key);}
-    groups[key].items.push(o);
-    if((o.paymentMode||"COD")==="COD")groups[key].totalCash+=(Number(o.total)||0);
+      - name: Upload Partner App With Selfie & QR
+        uses: actions/upload-artifact@v4
+        with:
+          name: Express-Partner-App
+          path: |
+            partner_app/build/app/outputs/flutter-apk/app-release.apk
+            partner_app/build/app/outputs/bundle/release/app-release.aab
