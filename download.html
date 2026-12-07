@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Download Express Mart Apps</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,Arial,sans-serif}
+body{background:#f1f5f9;color:#0f172a;padding:16px}
+.header{background:linear-gradient(135deg,#1e3a8a,#2563eb);color:#fff;padding:22px 16px;border-radius:16px;text-align:center;box-shadow:0 4px 15px rgba(37,99,235,0.25)}
+.card{background:#fff;margin-top:16px;padding:18px;border-radius:16px;box-shadow:0 2px 10px rgba(0,0,0,0.06);text-align:center;border:1px solid #e2e8f0}
+.btn{display:block;width:100%;padding:14px;border-radius:10px;font-weight:800;font-size:16px;text-decoration:none;margin-top:12px;box-shadow:0 4px 10px rgba(0,0,0,0.1)}
+.btn-cust{background:#ff9f00;color:#000}
+.btn-part{background:#0f172a;color:#facc15}
+.qr-box{margin-top:14px;padding:10px;background:#f8fafc;border:1.5px dashed #cbd5e1;border-radius:12px;display:inline-block}
+.guide{background:#eff6ff;border:1px solid #bfdbfe;padding:14px;border-radius:12px;margin-top:16px;text-align:left;font-size:13px;line-height:1.6}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1 style="font-size:24px">Express <span style="color:#facc15">Mart</span></h1>
+  <p style="font-size:13px;margin-top:4px;color:#dbeafe">Apna Asli Android App Download Karein (100% Free & Safe)</p>
+</div>
+
+<div class="card">
+  <span style="background:#dcfce7;color:#166534;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:700">FOR CUSTOMERS</span>
+  <h2 style="margin-top:8px;font-size:19px">🛍️ Express Mart Shopping App</h2>
+  <p style="font-size:13px;color:#64748b;margin-top:4px">Ghar baithe grocery aur saman mangayein • Fast Delivery</p>
+  <a href="Express-Mart.apk" download class="btn btn-cust">⬇️ Download Customer App (APK)</a>
+  <div class="qr-box">
+    <img id="custQr" src="" alt="Customer QR" style="width:140px;height:140px;display:block">
+    <small style="color:#475569;font-weight:700;display:block;margin-top:4px">📷 Scan to Install</small>
+  </div>
+</div>
+
+<div class="card">
+  <span style="background:#fef3c7;color:#92400e;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:700">FOR DELIVERY TEAM</span>
+  <h2 style="margin-top:8px;font-size:19px">🚚 Express Partner App</h2>
+  <p style="font-size:13px;color:#64748b;margin-top:4px">Barcode Scan, Live COD & Instant Delivery App</p>
+  <a href="Express-Partner.apk" download class="btn btn-part">⬇️ Download Partner App (APK)</a>
+  <div class="qr-box">
+    <img id="partQr" src="" alt="Partner QR" style="width:140px;height:140px;display:block">
+    <small style="color:#475569;font-weight:700;display:block;margin-top:4px">📷 Scan to Install</small>
+  </div>
+</div>
+
+<div class="guide">
+  <b style="color:#1e40af;font-size:14px">📲 App Install Kaise Karein? (Sirf 3 Step):</b>
+  <ol style="margin-left:18px;margin-top:6px;color:#334155">
+    <li>Upar <b>Download</b> button dabayein (ya QR code scan karein).</li>
+    <li>File download hone par us par click karein.</li>
+    <li>Agar phone puche to <b>"Allow from this source" (Settings)</b> ko ON karke <b>Install</b> daba dein.</li>
+  </ol>
+</div>
+
+<script>
+var baseUrl = window.location.href.substring(0, window.location.href.lastIndexOf("/") + 1);
+document.getElementById("custQr").src = "https://qrserver.com" + encodeURIComponent(baseUrl + "Express-Mart.apk");
+document.getElementById("partQr").src = "https://qrserver.com" + encodeURIComponent(baseUrl + "Express-Partner.apk");
+</script>
+
+</body>
+</html>
