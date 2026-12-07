@@ -18,10 +18,9 @@ jobs:
       - name: Build Partner App
         run: |
           cd partner_app
-          sed -i 's/delivery.html/delivery.html?live=1/' lib/main.dart
           flutter create . --org com.expressmart --project-name express_partner
-          sed -i 's/<manifest xmlns:android="http:\/\/https://android.com\/apk\/res\/android">/<manifest xmlns:android="http:\/\/https://android.com\/apk\/res\/android">\n    <uses-permission android:name="android.permission.INTERNET"\/>/' android/app/src/main/AndroidManifest.xml
-          sed -i 's/minSdk = flutter.minSdkVersion/minSdk = 21/' android/app/build.gradle.kts || true
+          sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET"/>\n    <application|' android/app/src/main/AndroidManifest.xml
+          sed -i 's|minSdk = flutter.minSdkVersion|minSdk = 21|' android/app/build.gradle.kts || true
           printf "\nandroid {\n    lint {\n        checkReleaseBuilds = false\n        abortOnError = false\n    }\n}\n" >> android/app/build.gradle.kts || true
           flutter build apk --release
           flutter build appbundle --release
@@ -29,10 +28,9 @@ jobs:
       - name: Build Customer App
         run: |
           cd customer_app
-          sed -i 's/index.html/index.html?live=1/' lib/main.dart
           flutter create . --org com.expressmart --project-name express_customer
-          sed -i 's/<manifest xmlns:android="http:\/\/https://android.com\/apk\/res\/android">/<manifest xmlns:android="http:\/\/https://android.com\/apk\/res\/android">\n    <uses-permission android:name="android.permission.INTERNET"\/>/' android/app/src/main/AndroidManifest.xml
-          sed -i 's/minSdk = flutter.minSdkVersion/minSdk = 21/' android/app/build.gradle.kts || true
+          sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET"/>\n    <application|' android/app/src/main/AndroidManifest.xml
+          sed -i 's|minSdk = flutter.minSdkVersion|minSdk = 21|' android/app/build.gradle.kts || true
           printf "\nandroid {\n    lint {\n        checkReleaseBuilds = false\n        abortOnError = false\n    }\n}\n" >> android/app/build.gradle.kts || true
           flutter build apk --release
           flutter build appbundle --release
