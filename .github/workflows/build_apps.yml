@@ -20,6 +20,9 @@ jobs:
           cd partner_app
           flutter create . --org com.expressmart --project-name express_partner
           sed -i 's/<application/<uses-permission android:name="android.permission.INTERNET"\/>\n    <application/' android/app/src/main/AndroidManifest.xml
+          sed -i 's/minSdk = flutter.minSdkVersion/minSdk = 21/' android/app/build.gradle.kts || true
+          sed -i 's/minSdkVersion flutter.minSdkVersion/minSdkVersion 21/' android/app/build.gradle || true
+          echo "android.enableR8.fullMode=false" >> android/gradle.properties
           flutter build apk --release
           flutter build appbundle --release
 
@@ -28,6 +31,9 @@ jobs:
           cd customer_app
           flutter create . --org com.expressmart --project-name express_customer
           sed -i 's/<application/<uses-permission android:name="android.permission.INTERNET"\/>\n    <application/' android/app/src/main/AndroidManifest.xml
+          sed -i 's/minSdk = flutter.minSdkVersion/minSdk = 21/' android/app/build.gradle.kts || true
+          sed -i 's/minSdkVersion flutter.minSdkVersion/minSdkVersion 21/' android/app/build.gradle || true
+          echo "android.enableR8.fullMode=false" >> android/gradle.properties
           flutter build apk --release
           flutter build appbundle --release
 
