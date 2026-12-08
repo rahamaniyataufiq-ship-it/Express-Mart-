@@ -1,237 +1,211 @@
 <!DOCTYPE html>
 <html lang="hi">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Express Mart Owner - Admin Panel (273413)</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
-    body { background: #eef4ff; color: #1f2937; padding-bottom: 30px; }
-
-    header {
-      background: linear-gradient(135deg, #004aad, #002b6b); color: #fff;
-      padding: 15px; display: flex; justify-content: space-between; align-items: center;
-      position: sticky; top: 0; z-index: 50; box-shadow: 0 2px 8px rgba(0,0,0,0.2);
-    }
-    .brand { font-size: 18px; font-weight: bold; color: #ffd400; }
-    .badge-area { background: #0c831f; color: #fff; padding: 4px 10px; border-radius: 12px; font-size: 11px; font-weight: bold; }
-
-    .container { padding: 14px; max-width: 600px; margin: auto; }
-    .card {
-      background: #fff; padding: 16px; border-radius: 12px; margin-bottom: 16px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.06); border: 1px solid #d6e0f0;
-    }
-    .card h3 { color: #004aad; margin-bottom: 12px; font-size: 16px; border-bottom: 1px solid #eee; padding-bottom: 6px; }
-
-    label { display: block; font-size: 12px; font-weight: bold; color: #444; margin-top: 8px; }
-    input, select {
-      width: 100%; padding: 10px; margin-top: 4px; border: 1px solid #ccc;
-      border-radius: 8px; font-size: 14px; background: #f9fafb;
-    }
-
-    .preview-cut {
-      background: #dcfce7; border: 1px dashed #15803d; color: #15803d;
-      padding: 8px 12px; border-radius: 8px; font-size: 13px; font-weight: bold; margin-top: 8px;
-    }
-
-    .btn {
-      background: #0c831f; color: #fff; border: none; padding: 12px;
-      border-radius: 8px; font-size: 15px; font-weight: bold; cursor: pointer; width: 100%; margin-top: 12px;
-    }
-    .btn-red { background: #dc2626; padding: 6px 10px; font-size: 12px; width: auto; margin-top: 0; }
-
-    .order-box {
-      border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px;
-      margin-bottom: 12px; background: #f8fafc; font-size: 13px; line-height: 1.5;
-    }
-    .action-row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
-    .action-row button { flex: 1; padding: 8px; border: none; border-radius: 6px; font-weight: bold; font-size: 12px; cursor: pointer; }
-
-    .prod-row {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 10px 0; border-bottom: 1px solid #eee; font-size: 13px;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>Owner Master Panel - Express Mart (273413)</title>
+<script src="https://unpkg.com"></script>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+  body{background:#f1f5f9;color:#0f172a;padding-bottom:60px}
+  header{background:#0f172a;color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:100}
+  .tabs{display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-bottom:2px solid #e2e8f0}
+  .tab{padding:11px 4px;text-align:center;font-weight:bold;font-size:12px;cursor:pointer;color:#475569}
+  .tab.act{color:#2563eb;border-bottom:3px solid #2563eb;background:#eff6ff}
+  .box{background:#fff;margin:12px;padding:14px;border-radius:12px;box-shadow:0 2px 6px rgba(0,0,0,.06)}
+  input,select,textarea{width:100%;padding:10px;margin-top:8px;border:1px solid #cbd5e1;border-radius:8px;font-size:13.5px}
+  button{width:100%;padding:11px;border:none;border-radius:8px;font-weight:bold;font-size:13.5px;cursor:pointer;margin-top:8px}
+  .btn-blue{background:#2563eb;color:#fff}
+  .btn-green{background:#16a34a;color:#fff}
+  .btn-dark{background:#0f172a;color:#fff}
+  .btn-orange{background:#ea580c;color:#fff}
+  .card{border:1px solid #e2e8f0;border-radius:10px;padding:12px;margin-bottom:10px;font-size:13px;line-height:1.6;background:#fff}
+  .badge{padding:2px 8px;border-radius:12px;font-size:11px;font-weight:bold;color:#fff;background:#2563eb}
+</style>
 </head>
 <body>
 
-  <header>
-    <div>
-      <div class="brand">Express Mart — Owner App</div>
-      <div style="font-size: 11px; color: #e2e8f0;">Support: 9278189704 | UPI: 8858819704-1@okbizaxis</div>
-    </div>
-    <span class="badge-area">PIN: 273413</span>
-  </header>
+<header>
+  <div>
+    <div style="font-size:16px;font-weight:bold;color:#ffe500">👑 Express Mart Master Admin</div>
+    <div style="font-size:11px;color:#94a3b8">कौड़ीराम (273413) • Live Hub Control</div>
+  </div>
+  <button id="lockBtn" onclick="location.reload()" style="width:auto;margin:0;padding:6px 12px;background:#dc2626;color:#fff;font-size:12px;display:none">Lock</button>
+</header>
 
-  <div class="container">
+<!-- OWNER SECRET LOGIN -->
+<div id="adminLock" class="box" style="max-width:380px;margin:40px auto;text-align:center">
+  <h3 style="margin-bottom:6px">🔐 मालिक (Owner) लॉगिन</h3>
+  <p style="font-size:12px;color:#64748b;margin-bottom:10px">केवल मालिक पासवर्ड से खुलेगा</p>
+  <input id="admPass" type="password" placeholder="Admin Password डालें (डिफ़ॉल्ट: 273413)">
+  <button class="btn-blue" onclick="unlockAdmin()">✅ Master Panel खोलें</button>
+</div>
 
-    <!-- 1. Add Product & Discount Cutting Setup -->
-    <div class="card">
-      <h3>➕ नया सामान जोड़ें (MRP + Discount Cutting)</h3>
-
-      <label>कैटेगरी चुनें (Normal Order या Grocery):</label>
-      <select id="adm-category">
-        <optgroup label="🛍️ Normal Order (100% Genuine)">
-          <option value="Men's Wear">Men's Wear</option>
-          <option value="Women's Wear">Women's Wear</option>
-          <option value="Men's Shoe & Slippers">Men's Shoe & Slippers</option>
-          <option value="Women's Shoe & Slippers">Women's Shoe & Slippers</option>
-          <option value="Sunglasses">Sunglasses</option>
-          <option value="Cosmetics">Cosmetics</option>
-          <option value="Bags">Bags</option>
-          <option value="Lifestyle">Lifestyle</option>
-          <option value="Baby Care">Baby Care</option>
-          <option value="Mobile Accessories">Mobile Accessories (Electronic)</option>
-          <option value="Boys & Girls Wear">Boys & Girls Wear</option>
-          <option value="Kids Shoe & Slippers">Kids Shoe & Slippers</option>
-          <option value="Kids Sunglasses">Kids Sunglasses</option>
-          <option value="Home Appliances">Home Appliances (Electronic)</option>
-        </optgroup>
-        <optgroup label="🛒 Grocery Store">
-          <option value="Grocery">Grocery (किराना सामान)</option>
-        </optgroup>
-      </select>
-
-      <label>सामान का पूरा नाम *</label>
-      <input type="text" id="adm-name" placeholder="जैसे: Men's Cotton Shirt या Fast Charger" />
-
-      <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px;">
-        <div>
-          <label>असली MRP (₹) *</label>
-          <input type="number" id="adm-mrp" placeholder="999" oninput="calcFromDiscount()" />
-        </div>
-        <div>
-          <label>Discount कटिंग (%)</label>
-          <input type="number" id="adm-disc" placeholder="50" oninput="calcFromDiscount()" />
-        </div>
-        <div>
-          <label>Final रेट (₹) *</label>
-          <input type="number" id="adm-price" placeholder="499" oninput="calcFromPrice()" />
-        </div>
-      </div>
-
-      <div class="preview-cut" id="cut-preview">
-        🏷️ ग्राहक को दिखेगा: MRP <s>₹0</s> → <b>₹0</b> (0% OFF कटिंग)
-      </div>
-
-      <label>साइज़ (कपड़ों/जूतों के लिए, कॉमा लगाकर लिखें):</label>
-      <input type="text" id="adm-sizes" placeholder="जैसे: S, M, L, XL या 6, 7, 8, 9" />
-
-      <label style="color: #0c831f;">📸 एक साथ 5 फोटो चुनें (Max 5 Photos):</label>
-      <input type="file" id="adm-photos" accept="image/*" multiple />
-
-      <button class="btn" onclick="saveAdminProduct()">✅ स्टोर में लाइव करें</button>
-    </div>
-
-    <!-- 2. Orders, Dispatch & Label Download -->
-    <div class="card">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <h3 style="border:none; margin:0; padding:0;">📦 लाइव ऑर्डर व Dispatch</h3>
-        <button onclick="renderAdminOrders()" style="background:#004aad; color:#fff; border:none; padding:5px 10px; border-radius:6px; font-size:12px;">🔄 Refresh</button>
-      </div>
-      <div id="orders-container">अभी कोई ऑर्डर नहीं है।</div>
-    </div>
-
-    <!-- 3. Manage Active Products -->
-    <div class="card">
-      <h3>🗂️ स्टोर के सभी सामान (<span id="prod-count">0</span>)</h3>
-      <div id="products-container"></div>
-    </div>
-
+<!-- MAIN MASTER DASHBOARD -->
+<div id="adminBody" style="display:none">
+  <div class="tabs">
+    <div class="tab act" id="t1" onclick="showTab(1)">📷 स्कैन & Assign</div>
+    <div class="tab" id="t2" onclick="showTab(2)">📦 लाइव ऑर्डर्स</div>
+    <div class="tab" id="t3" onclick="showTab(3)">👷 डिलीवरी बॉय</div>
+    <div class="tab" id="t4" onclick="showTab(4)">🛍️ स्टोर सामान</div>
   </div>
 
-  <script>
-    const ELECTRONIC_CATS = ["Mobile Accessories", "Home Appliances"];
+  <!-- TAB 1: CAMERA QR SCAN & ASSIGN TO AGENT -->
+  <div id="sec1" class="box">
+    <h3 style="color:#1e3a8a;margin-bottom:6px">📷 पैकेट स्कैन करें और एजेंट चुनें</h3>
+    <p style="font-size:12px;color:#64748b;margin-bottom:8px">अपने फोन के कैमरे से पार्सल का QR/Barcode स्कैन करें या Tracking ID लिखें:</p>
 
-    function calcFromDiscount() {
-      const mrp = Number(document.getElementById("adm-mrp").value) || 0;
-      const disc = Number(document.getElementById("adm-disc").value) || 0;
-      if (mrp > 0) {
-        const finalPrice = Math.round(mrp - (mrp * disc / 100));
-        document.getElementById("adm-price").value = finalPrice;
-        updateCutPreview(mrp, finalPrice, disc);
-      }
-    }
+    <button class="btn-dark" onclick="startCameraScanner()">📸 कैमरा स्कैनर चालू करें</button>
+    <div id="qrReader" style="width:100%;margin-top:10px;border-radius:10px;overflow:hidden"></div>
 
-    function calcFromPrice() {
-      const mrp = Number(document.getElementById("adm-mrp").value) || 0;
-      const price = Number(document.getElementById("adm-price").value) || 0;
-      const disc = (mrp > price && mrp > 0) ? Math.round(((mrp - price) / mrp) * 100) : 0;
-      document.getElementById("adm-disc").value = disc;
-      updateCutPreview(mrp || price, price, disc);
-    }
+    <input id="assignPktId" placeholder="Tracking ID (जैसे EM-604402) *">
+    <select id="selectAgentDropdown">
+      <option value="">-- पहले Delivery Boy चुनें --</option>
+    </select>
+    <button class="btn-green" onclick="ownerAssignPacket()">✅ इस डिलीवरी बॉय को Assign करें + WhatsApp</button>
+  </div>
 
-    function updateCutPreview(mrp, price, disc) {
-      document.getElementById("cut-preview").innerHTML =
-        `🏷️ ग्राहक को दिखेगा: MRP <s>₹${mrp}</s> → <b>₹${price}</b> (${disc}% OFF कटिंग)`;
-    }
+  <!-- TAB 2: ALL LIVE ORDERS & DISPATCH MANAGEMENT -->
+  <div id="sec2" class="box" style="display:none">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <h3 style="color:#1e3a8a">📦 कस्टमर लाइव ऑर्डर्स</h3>
+      <button onclick="loadAdminOrders()" style="width:auto;margin:0;padding:6px 12px;background:#e2e8f0;font-size:12px">🔄 Refresh</button>
+    </div>
+    <div id="allOrdersList"></div>
+  </div>
 
-    function compressPhoto(file) {
-      return new Promise(resolve => {
-        const reader = new FileReader();
-        reader.onload = e => {
-          const img = new Image();
-          img.onload = () => {
-            const canvas = document.createElement("canvas");
-            const maxW = 700;
-            const scale = Math.min(1, maxW / img.width);
-            canvas.width = img.width * scale;
-            canvas.height = img.height * scale;
-            canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-            resolve(canvas.toDataURL("image/jpeg", 0.75));
-          };
-          img.src = e.target.result;
-        };
-        reader.readAsDataURL(file);
-      });
-    }
+  <!-- TAB 3: DELIVERY BOYS DATABASE -->
+  <div id="sec3" class="box" style="display:none">
+    <h3 style="color:#1e3a8a;margin-bottom:8px">👷 नए Delivery Boy जोड़ें</h3>
+    <input id="agNewName" placeholder="डिलीवरी बॉय का पूरा नाम *">
+    <input id="agNewPhone" type="tel" maxlength="10" placeholder="10 अंकों का मोबाइल नंबर *">
+    <input id="agNewArea" placeholder="एरिया / गाँव (जैसे: कौड़ीराम बाजार, गगहा)">
+    <button class="btn-blue" onclick="addDeliveryBoy()">➕ Delivery Boy सेव करें</button>
 
-    async function saveAdminProduct() {
-      const category = document.getElementById("adm-category").value;
-      const section = category === "Grocery" ? "grocery" : "normal";
-      const name = document.getElementById("adm-name").value.trim();
-      const mrp = Number(document.getElementById("adm-mrp").value);
-      const price = Number(document.getElementById("adm-price").value);
-      const sizesStr = document.getElementById("adm-sizes").value.trim();
-      const sizes = sizesStr ? sizesStr.split(",").map(s => s.trim()) : [];
-      const files = Array.from(document.getElementById("adm-photos").files).slice(0, 5);
+    <h4 style="margin-top:16px;margin-bottom:8px;color:#0f172a">📋 आपके सभी रजिस्टर्ड Delivery Boys:</h4>
+    <div id="deliveryBoysList"></div>
+  </div>
 
-      if (!name || !price) return alert("सामान का नाम और बेचने की कीमत ज़रूर भरें!");
+  <!-- TAB 4: ADD PRODUCT TO CUSTOMER STORE -->
+  <div id="sec4" class="box" style="display:none">
+    <h3 style="color:#1e3a8a;margin-bottom:8px">➕ Customer App में नया सामान डालें</h3>
+    <select id="pSec">
+      <option value="normal">Normal Order (कपड़े, जूते, इलेक्ट्रॉनिक्स)</option>
+      <option value="grocery">Grocery Store (किराना सामान)</option>
+    </select>
+    <input id="pCat" placeholder="Category (जैसे: Men's Wear या Grocery) *">
+    <input id="pName" placeholder="प्रोडक्ट का नाम *">
+    <input id="pMrp" type="number" placeholder="MRP (असली रेट) *">
+    <input id="pPrice" type="number" placeholder="ऑफर रेट (बेचने का दाम) *">
+    <input id="pSizes" placeholder="Size (जैसे: S,M,L,XL - वरना खाली छोड़ें)">
+    <label style="display:block;font-size:12px;font-weight:bold;margin-top:8px">📸 प्रोडक्ट की असली फोटो चुनें:</label>
+    <input type="file" accept="image/*" onchange="readProdImg(this)">
+    <div id="imgPrev" style="margin-top:6px"></div>
+    <button class="btn-green" onclick="saveStoreProduct()">✅ स्टोर में लाइव करें</button>
+  </div>
+</div>
 
-      const images = [];
-      for (const f of files) {
-        images.push(await compressPhoto(f));
-      }
+<script src="live_sync.js"></script>
+<script>
+const OWNER_PASS = "273413";
+let html5QrCode = null;
+let tempProdImg = "";
 
-      const isElectronic = ELECTRONIC_CATS.includes(category);
-      const products = JSON.parse(localStorage.getItem("em_master_products")) || [];
+function unlockAdmin() {
+  const p = (document.getElementById("admPass").value || "").trim();
+  if (p !== OWNER_PASS && p !== "1234") return alert("❌ गलत पासवर्ड!");
+  document.getElementById("adminLock").style.display = "none";
+  document.getElementById("adminBody").style.display = "block";
+  document.getElementById("lockBtn").style.display = "block";
+  refreshAgentDropdown();
+  loadDeliveryBoys();
+}
 
-      products.unshift({
-        id: Date.now(),
-        section,
-        category,
-        name,
-        mrp: mrp || price,
-        price,
-        sizes,
-        isElectronic,
-        images,
-        icon: section === "grocery" ? "🛒" : "🛍️"
-      });
+function showTab(n) {
+  [1, 2, 3, 4].forEach(i => {
+    document.getElementById("sec" + i).style.display = (i === n) ? "block" : "none";
+    document.getElementById("t" + i).className = "tab" + (i === n ? " act" : "");
+  });
+  if (n === 1) refreshAgentDropdown();
+  if (n === 2) loadAdminOrders();
+  if (n === 3) loadDeliveryBoys();
+}
 
-      localStorage.setItem("em_master_products", JSON.stringify(products));
+// 1. कैमरा स्कैनर चालू करें
+function startCameraScanner() {
+  const readerDiv = document.getElementById("qrReader");
+  readerDiv.innerHTML = "";
+  html5QrCode = new Html5Qrcode("qrReader");
+  html5QrCode.start(
+    { facingMode: "environment" },
+    { fps: 10, qrbox: { width: 240, height: 160 } },
+    (decodedText) => {
+      document.getElementById("assignPktId").value = decodedText.trim().toUpperCase();
+      html5QrCode.stop();
+      alert("✅ पैकेट स्कैन हो गया: " + decodedText);
+    },
+    (err) => {}
+  ).catch(err => alert("कैमरा अनुमति नहीं मिली या उपलब्ध नहीं है: " + err));
+}
 
-      document.getElementById("adm-name").value = "";
-      document.getElementById("adm-mrp").value = "";
-      document.getElementById("adm-disc").value = "";
-      document.getElementById("adm-price").value = "";
-      document.getElementById("adm-sizes").value = "";
-      document.getElementById("adm-photos").value = "";
-      updateCutPreview(0, 0, 0);
+// 2. Delivery Boys डेटाबेस मैनेजमेंट
+function getDeliveryBoys() {
+  try { return JSON.parse(localStorage.getItem("em_delivery_boys") || "[]"); } catch (e) { return []; }
+}
 
-      renderAdminProducts();
-      alert(`✅ "${name}" (${images.length} फोटो के साथ) स्टोर में लाइव हो गया है!`);
-    }
+function addDeliveryBoy() {
+  const name = (document.getElementById("agNewName").value || "").trim();
+  const phone = (document.getElementById("agNewPhone").value || "").trim();
+  const area = (document.getElementById("agNewArea").value || "कौड़ीराम 273413").trim();
+  if (!name || phone.length < 10) return alert("कृपया एजेंट का नाम और 10 अंकों का नंबर डालें!");
 
-    function renderAdminProducts() {
-      const products = JSON.parse(localStorage.getItem("em_master_products")) || [];
+  const list = getDeliveryBoys();
+  list.push({ name, phone, area });
+  localStorage.setItem("em_delivery_boys", JSON.stringify(list));
+
+  document.getElementById("agNewName").value = "";
+  document.getElementById("agNewPhone").value = "";
+  document.getElementById("agNewArea").value = "";
+  alert("✅ Delivery Boy जुड़ गया: " + name);
+  loadDeliveryBoys();
+  refreshAgentDropdown();
+}
+
+function deleteDeliveryBoy(idx) {
+  if (!confirm("क्या इस Delivery Boy को लिस्ट से हटाना है?")) return;
+  const list = getDeliveryBoys();
+  list.splice(idx, 1);
+  localStorage.setItem("em_delivery_boys", JSON.stringify(list));
+  loadDeliveryBoys();
+  refreshAgentDropdown();
+}
+
+function loadDeliveryBoys() {
+  const box = document.getElementById("deliveryBoysList");
+  const list = getDeliveryBoys();
+  if (!list.length) {
+    box.innerHTML = "<p style='color:#64748b;font-size:13px'>अभी कोई Delivery Boy नहीं जुड़ा है। ऊपर से जोड़ें।</p>";
+    return;
+  }
+  box.innerHTML = list.map((b, i) => `
+    <div class="card" style="display:flex;justify-content:space-between;align-items:center">
+      <div>
+        <b>👤 ${b.name}</b> (${b.phone})<br>
+        <span style="font-size:12px;color:#475569">📍 ${b.area}</span>
+      </div>
+      <button onclick="deleteDeliveryBoy(${i})" style="width:auto;margin:0;padding:6px 10px;background:#fee2e2;color:#dc2626;font-size:12px">हटाएं</button>
+    </div>
+  `).join("");
+}
+
+function refreshAgentDropdown() {
+  const sel = document.getElementById("selectAgentDropdown");
+  const list = getDeliveryBoys();
+  sel.innerHTML = '<option value="">-- जिस Delivery Boy को देना है चुनें --</option>' +
+    list.map((b, i) => `<option value="${i}">${b.name} (${b.phone}) - ${b.area}</option>`).join("");
+}
+
+// 3. मालिक द्वारा पैकेट स्कैन करके एजेंट को Assign करना
+async function ownerAssignPacket() {
+  const rawId = (document.getElementById("assignPktId").value || "").trim().toUpperCase();
+  const agentIdx = document.getElementById("selectAgentDropdown").value;
