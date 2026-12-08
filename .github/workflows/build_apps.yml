@@ -16,6 +16,8 @@ jobs:
           channel: 'stable'
       - name: Build 3 Android APKs
         run: |
+          BASE="https://rahamaniyataufiq-ship-it"
+          SITE="${BASE}.github.io/Express-Mart-"
           mkapp() {
             rm -rf $1 && mkdir -p $1/lib
             printf "name: $2\ndescription: $3\npublish_to: 'none'\nversion: 1.0.0+1\nenvironment:\n  sdk: '>=3.0.0 <4.0.0'\ndependencies:\n  flutter:\n    sdk: flutter\n  webview_flutter: any\n  webview_flutter_android: any\n  file_picker: any\nflutter:\n  uses-material-design: true\n" > $1/pubspec.yaml
@@ -26,9 +28,9 @@ jobs:
             printf "\nandroid {\n    lint {\n        checkReleaseBuilds = false\n        abortOnError = false\n    }\n}\n" >> android/app/build.gradle.kts || true
             flutter build apk --release --target-platform android-arm64 && cd ..
           }
-          mkapp "c_app" "express_customer" "Express Mart" "https://github.io"
-          mkapp "a_app" "express_admin" "Express Mart Admin" "https://github.io"
-          mkapp "d_app" "express_delivery" "Express Partner" "https://github.io"
+          mkapp "c_app" "express_customer" "Express Mart" "${SITE}/index.html"
+          mkapp "a_app" "express_admin" "Express Mart Admin" "${SITE}/admin.html"
+          mkapp "d_app" "express_delivery" "Express Partner" "${SITE}/delivery.html"
       - uses: actions/upload-artifact@v4
         with:
           name: Express-Mart-All-3-APKs
