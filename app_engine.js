@@ -5,7 +5,7 @@ var EM_PRODS = [
   {id:"3",section:"normal",category:"Shoes",name:"Sports Running Shoes",mrp:1299,price:649,sizes:["7","8","9"],colors:["Black","White","Red"],icon:"👟"},
   {id:"4",section:"normal",category:"Sunglasses",name:"UV Aviator Sunglasses",mrp:699,price:299,sizes:[],colors:["Black","Gold"],icon:"🕶️"},
   {id:"5",section:"normal",category:"Mobile Accessories",name:"Fast Charger & Cable",mrp:799,price:349,sizes:[],colors:["White","Black"],icon:"🔌"},
-  {id:"6",section:"normal",category:"Home Appliances",name:"Electric Kettle 1.5L",mrp:1199,price:699,sizes:[],colors:["Silver","Black"],icon:"⚡"},
+  {id:"6",section:"normal",category:"Home Appliances",name:"Electric Kettle 1.5L",mrp:1199,g:699,sizes:[],colors:["Silver","Black"],icon:"⚡"},
   {id:"11",section:"grocery",category:"Grocery",name:"Aashirvaad Atta 5kg",mrp:260,price:235,sizes:[],colors:[],icon:"🌾"},
   {id:"12",section:"grocery",category:"Grocery",name:"Mustard Oil 1L",mrp:175,price:145,sizes:[],colors:[],icon:"🫗"},
   {id:"13",section:"grocery",category:"Grocery",name:"Arhar Dal 1kg",mrp:180,price:160,sizes:[],colors:[],icon:"🍲"}
@@ -53,3 +53,49 @@ function emShowCatalog(){
     return '<div class="card">'+(off>0?'<div class="off-tag">'+off+'% OFF</div>':'')+(out?'<div class="oos-tag">OUT OF STOCK</div>':'')+img+thumbs+'<div style="margin-top:6px"><b>'+p.name+'</b><br><b style="color:#16a34a">Rs.'+p.price+'</b> <del style="color:#94a3b8">Rs.'+p.mrp+'</del>'+cl+sz+'</div>'+(out?'<button class="btn" disabled>Out of Stock</button>':'<button type="button" class="btn" onclick="addProductToSmartCart(\''+pid+'\',\''+p.name.replace(/'/g,"\\'")+'\','+p.price+',(document.getElementById(\'cl_'+pid+'\')?document.getElementById(\'cl_'+pid+'\').value+\' \':\'\')+(document.getElementById(\'sz_'+pid+'\')?document.getElementById(\'sz_'+pid+'\').value:\'\'))">+ Add to Cart</button>')+'</div>';
   }).join("")+'</div>';
 }
+function addProductToSmartCart(id,name,price,opt,rep,isChini){
+  var reg=smartCart.filter(function(i){return !i.isChini;}).reduce(function(s,i){return s+i.qty;},0);
+  if(isChini){if(smartCart.some(function(i){return i.isChini;}))return alert("Rs.9 Chini sirf 1 pack mil sakti hai!");if(reg<3)return alert("Rs.9 Chini ke liye kam se kam 3 saman jodein! Abhi "+reg+" hain.");}
+  var label=name+(opt&&opt.trim()?" ["+opt.trim()+"]":"");
+  var k=id+"-"+(opt||""),ex=smartCart.find(function(i){return i.key===k;});
+  if(ex)ex.qty++;else smartCart.push({key:k,id:id,name:label,price:price,qty:1,isChini:!!isChini});
+  saveAndRefreshCart();alert(label+" cart me jud gaya!");
+}
+function saveAndRefreshCart(){
+  var reg=smartCart.filter(function(i){return !i.isChini;}).reduce(function(s,i){return s+i.qty;},0);
+  if(reg<3)smartCart=smartCart.filter(function(i){return !i.isChini;});
+  localStorage.setItem("em_smart_cart",JSON.stringify(smartCart));
+  var qty=smartCart.reduce(function(s,i){return s+i.qty;},0),sub=smartCart.reduce(function(s,i){return s+(i.price*i.qty);},0);
+  var cfg=JSON.parse(localStorage.getItem("em_offer_cfg")||'{"firstPct":30}'),first=!localStorage.getItem("em_first_order_done");
+  var fin=first?Math.round(sub*(1-(Number(cfg.firstPct||30)/100))):sub;
+  var el=document.getElementById("cart-summary");if(el)el.innerText=qty+" | Rs."+fin;
+}
+function openSmartCartModal(){
+  if(!smartCart.length)return alert("Cart khali hai!");
+  var sub=smartCart.reduce(function(s,i){return s+(i.price*i.qty);},0),cfg=JSON.parse(localStorage.getItem("em_offer_cfg")||'{"firstPct":30}'),pct=Number(cfg.firstPct||30),first=!localStorage.getItem("em_first_order_done"),disc=first?Math.round(sub*(pct/100)):0,fin=sub-disc;
+  document.getElementById("main").innerHTML='<div class="box"><h3>🛒 Smart Cart</h3>'+smartCart.map(function(i){return '<div style="padding:6px 0;border-bottom:1px solid #eee">'+i.name+' x'+i.qty+' = <b>Rs.'+(i.price*i.qty)+'</b></div>';}).join("")+'<div style="background:#f0fdf4;padding:8px;margin:8px 0">Total: Rs.'+sub+(disc>0?'<br>First Order '+pct+'% Chhoot: -Rs.'+disc:'')+'<br><b>Final Pay: Rs.'+fin+'</b></div><input id="ordName" placeholder="Pura Naam"><input id="ordPhone" type="tel" maxlength="10" placeholder="10-digit Mobile Number"><input id="ordAddr" placeholder="Kauriram Pata (273413)"><select id="ordPay"><option value="COD">Cash on Delivery (Bina OTP)</option><option value="Prepaid">Prepaid UPI (Screen OTP ke sath)</option></select><button type="button" class="btn-blue" onclick="placeFinalOrder('+fin+')">Order Confirm Karein (Rs.'+fin+')</button></div>';
+}
+function placeFinalOrder(fin){
+  var n=document.getElementById("ordName").value.trim(),p=document.getElementById("ordPhone").value.trim(),a=document.getElementById("ordAddr").value.trim(),pm=document.getElementById("ordPay").value;
+  if(!n||p.length<10||!a)return alert("Naam, mobile number aur pata bharein!");
+  var tid="EM-"+Math.floor(100000+Math.random()*900000),otp=(pm==="Prepaid")?String(Math.floor(1000+Math.random()*9000)):"",items=smartCart.map(function(i){return i.name+" x"+i.qty;}).join(", ");
+  var ord={id:tid,trackingId:tid,customer:n,customerName:n,phone:p,address:a+" (273413)",item:items,total:fin,amount:fin,paymentMode:pm,payMode:pm,otp:otp,status:"Packed"};
+  var l=JSON.parse(localStorage.getItem("em_orders")||"[]");l.unshift(ord);localStorage.setItem("em_orders",JSON.stringify(l));
+  var pk=JSON.parse(localStorage.getItem("em_logistics_packets")||"[]");pk.unshift(ord);localStorage.setItem("em_logistics_packets",JSON.stringify(pk));
+  localStorage.setItem("em_first_order_done","1");smartCart=[];saveAndRefreshCart();
+  var waMsg="NEW ORDER - EXPRESS MART\nID: "+tid+"\nCustomer: "+n+" ("+p+")\nAddress: "+a+" (273413)\nItems (Color/Size): "+items+"\nFinal Total: Rs."+fin+" ("+pm+")"+(otp?"\nPrepaid OTP: "+otp:"");
+  window.open("https://wa.me"+encodeURIComponent(waMsg),"_blank");
+  alert("Order Confirm! ID: "+tid+(otp?"\nPrepaid Screen OTP: "+otp:""));openMyOrdersBox();
+}
+function openMyOrdersBox(){
+  var orders=JSON.parse(localStorage.getItem("em_orders")||"[]");
+  document.getElementById("main").innerHTML='<div class="box"><h3>📦 Mere Orders ('+orders.length+')</h3>'+(orders.length?orders.map(function(o){var ret=(o.status==="Delivered")?'<button type="button" onclick="submitCustomerReturn(\''+o.trackingId+'\')" style="width:100%;margin-top:6px;padding:7px;background:#ea580c;color:#fff;border:none;border-radius:6px">Return Request</button>':'';return '<div style="border:1px solid #cbd5e1;padding:8px;border-radius:6px;margin-top:8px"><b>'+o.trackingId+'</b> - '+(o.status||"Packed")+'<br>'+o.item+'<br>Rs.'+o.total+' ('+o.paymentMode+')'+(o.otp?'<br><b>Prepaid OTP: '+o.otp+'</b>':'')+ret+'</div>';}).join(""):"<p>Abhi koi order nahi hai.</p>")+'</div>';
+}
+function submitCustomerReturn(tid){
+  var r=prompt("Return karne ka karan likhein:","Size / Quality Issue");if(!r)return;
+  var orders=JSON.parse(localStorage.getItem("em_orders")||"[]"),ord=orders.find(function(x){return x.trackingId===tid;});
+  if(ord){ord.status="Return Requested";localStorage.setItem("em_orders",JSON.stringify(orders));}
+  var rets=JSON.parse(localStorage.getItem("em_return_requests")||"[]");rets.unshift({id:tid,customer:ord?ord.customerName:"Customer",phone:ord?ord.phone:"",reason:r,status:"Pending Owner Approval"});localStorage.setItem("em_return_requests",JSON.stringify(rets));
+  alert("Return Request Admin ko bhej di gayi hai!");openMyOrdersBox();
+}
+setTimeout(function(){var m=localStorage.getItem("em_cust_phone");if(m&&document.getElementById("userArea"))document.getElementById("userArea").innerText=m;saveAndRefreshCart();emSetSection("normal");},150);
