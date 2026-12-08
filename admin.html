@@ -5,43 +5,32 @@
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
 <title>Owner Master Control - Express Mart (273413)</title>
 <style>
-  *{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
-  body{background:#f1f5f9;color:#0f172a;padding-bottom:60px}
-  header{background:#0f172a;color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:100}
-  .tabs{display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-bottom:2px solid #e2e8f0}
-  .tab{padding:11px 2px;text-align:center;font-weight:bold;font-size:11.5px;cursor:pointer;color:#475569}
-  .tab.act{color:#2563eb;border-bottom:3px solid #2563eb;background:#eff6ff}
-  .box{background:#fff;margin:12px;padding:14px;border-radius:12px;box-shadow:0 2px 6px rgba(0,0,0,.06)}
-  input,select{width:100%;padding:10px;margin-top:8px;border:1px solid #cbd5e1;border-radius:8px;font-size:13.5px}
-  button{width:100%;padding:11px;border:none;border-radius:8px;font-weight:bold;font-size:13.5px;cursor:pointer;margin-top:8px}
-  .btn-blue{background:#2563eb;color:#fff}
-  .btn-green{background:#16a34a;color:#fff}
-  .btn-dark{background:#0f172a;color:#fff}
-  .card{border:1px solid #e2e8f0;border-radius:10px;padding:12px;margin-bottom:10px;font-size:13px;line-height:1.6;background:#fff}
-  .badge{padding:2px 8px;border-radius:12px;font-size:11px;font-weight:bold;color:#fff;background:#2563eb}
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{background:#f1f5f9;color:#0f172a;padding-bottom:60px}
+header{background:#0f172a;color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:100}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-bottom:2px solid #e2e8f0}
+.tab{padding:11px 2px;text-align:center;font-weight:bold;font-size:11.5px;cursor:pointer;color:#475569}
+.tab.act{color:#2563eb;border-bottom:3px solid #2563eb;background:#eff6ff}
+.box{background:#fff;margin:12px;padding:14px;border-radius:12px;box-shadow:0 2px 6px rgba(0,0,0,.06)}
+input,select{width:100%;padding:10px;margin-top:8px;border:1px solid #cbd5e1;border-radius:8px;font-size:13.5px}
+button{width:100%;padding:11px;border:none;border-radius:8px;font-weight:bold;font-size:13.5px;cursor:pointer;margin-top:8px}
+.btn-blue{background:#2563eb;color:#fff}.btn-green{background:#16a34a;color:#fff}.btn-dark{background:#0f172a;color:#fff}
+.card{border:1px solid #e2e8f0;border-radius:10px;padding:12px;margin-bottom:10px;font-size:13px;line-height:1.6;background:#fff}
+.badge{padding:2px 8px;border-radius:12px;font-size:11px;font-weight:bold;color:#fff;background:#2563eb}
 </style>
 </head>
 <body>
-
 <header>
-  <div>
-    <div style="font-size:16px;font-weight:bold;color:#ffe500">👑 Express Mart Master Admin</div>
-    <div style="font-size:11px;color:#94a3b8">कौड़ीराम (273413) • Full Store & Dispatch Control</div>
-  </div>
+  <div><div style="font-size:16px;font-weight:bold;color:#ffe500">👑 Express Mart Master Admin</div><div style="font-size:11px;color:#94a3b8">कौड़ीराम (273413)</div></div>
   <button id="lockBtn" onclick="location.reload()" style="width:auto;margin:0;padding:6px 12px;background:#dc2626;color:#fff;font-size:12px;display:none">Lock</button>
 </header>
-
 <div id="adminLock" class="box" style="max-width:380px;margin:30px auto;text-align:center">
-  <h3 style="margin-bottom:4px">🔐 मालिक (Owner) लॉगिन</h3>
-  <p style="font-size:12px;color:#64748b;margin-bottom:8px">Password: 273413 + Screen OTP</p>
-  <input id="admPass" type="password" placeholder="Admin Password डालें (273413) *">
-  <div style="background:#fef9c3;border:1px dashed #ca8a04;padding:8px;border-radius:6px;margin-top:8px;font-weight:bold;color:#854d0e;">
-    Owner Screen OTP: <span id="ownerScreenOtp" style="font-size:18px;color:#000;">2734</span>
-  </div>
-  <input id="admOtpIn" type="number" placeholder="ऊपर दिख रहा 4 अंकों का OTP डालें *">
+  <h3>🔐 मालिक (Owner) लॉगिन</h3>
+  <input id="admPass" type="password" placeholder="Admin Password (273413) *">
+  <div style="background:#fef9c3;border:1px dashed #ca8a04;padding:8px;border-radius:6px;margin-top:8px;font-weight:bold">Owner Screen OTP: <span id="ownerScreenOtp" style="font-size:18px"></span></div>
+  <input id="admOtpIn" type="number" placeholder="ऊपर दिख रहा OTP डालें *">
   <button type="button" class="btn-blue" onclick="unlockAdmin()">✅ Master Panel खोलें</button>
 </div>
-
 <div id="adminBody" style="display:none">
   <div class="tabs">
     <div class="tab act" id="t1" onclick="showTab(1)">📷 स्कैन & Assign</div>
@@ -49,136 +38,45 @@
     <div class="tab" id="t3" onclick="showTab(3)">🛍️ सामान & Live</div>
     <div class="tab" id="t4" onclick="showTab(4)">🎁 ऑफर & एजेंट</div>
   </div>
-
   <div id="sec1" class="box">
-    <h3 style="color:#1e3a8a;margin-bottom:6px">📷 पैकेट स्कैन करें और एजेंट चुनें</h3>
+    <h3>📷 पैकेट स्कैन & Assign</h3>
     <button type="button" class="btn-dark" onclick="startCameraScanner()">📸 कैमरा स्कैनर चालू करें</button>
-    <div id="qrReader" style="width:100%;margin-top:10px;border-radius:10px;overflow:hidden"></div>
+    <div id="qrReader" style="width:100%;margin-top:10px"></div>
     <input id="assignPktId" placeholder="Tracking ID (जैसे EM-604402) *">
-    <select id="selectAgentDropdown"><option value="">-- पहले Delivery Boy चुनें --</option></select>
-    <button type="button" class="btn-green" onclick="ownerAssignPacket()">✅ डिलीवरी बॉय को Assign करें + WhatsApp</button>
+    <select id="selectAgentDropdown"><option value="">-- Delivery Boy चुनें --</option></select>
+    <button type="button" class="btn-green" onclick="ownerAssignPacket()">✅ Assign करें + WhatsApp</button>
   </div>
-
   <div id="sec2" class="box" style="display:none">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-      <h3 style="color:#1e3a8a">📦 कस्टमर लाइव ऑर्डर्स</h3>
-      <button type="button" onclick="loadAdminOrders()" style="width:auto;margin:0;padding:6px 12px;background:#e2e8f0;font-size:12px">🔄 Refresh</button>
-    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h3>📦 लाइव ऑर्डर्स</h3><button type="button" onclick="loadAdminOrders()" style="width:auto;margin:0;padding:6px 12px;background:#e2e8f0;font-size:12px">🔄 Refresh</button></div>
     <div id="allOrdersList"></div>
   </div>
-
   <div id="sec3" class="box" style="display:none">
-    <h3 style="color:#1e3a8a;margin-bottom:6px">➕ नया सामान जोड़ें (Price Cutting + Photo)</h3>
-    <select id="pSec">
-      <option value="normal">Normal Order (कपड़े, जूते, इलेक्ट्रॉनिक्स)</option>
-      <option value="grocery">Grocery Store (किराना सामान)</option>
-    </select>
-    <input id="pCat" placeholder="Category (जैसे: Men's Wear, Shoes, Grocery) *">
+    <h3>➕ नया सामान (Photo + Rate Cutting)</h3>
+    <select id="pSec"><option value="normal">Normal Order</option><option value="grocery">Grocery Store</option></select>
+    <input id="pCat" placeholder="Category (जैसे: Men's Wear, Grocery) *">
     <input id="pName" placeholder="प्रोडक्ट का नाम *">
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-      <input id="pMrp" type="number" placeholder="असली MRP (कटा हुआ रेट) *">
-      <input id="pPrice" type="number" placeholder="आपका ऑफर रेट *">
-    </div>
-    <input id="pSizes" placeholder="Size (जैसे: S,M,L,XL - वरना खाली छोड़ें)">
-    <label style="display:block;font-size:12px;font-weight:bold;margin-top:8px">📸 असली फोटो चुनें:</label>
-    <input type="file" accept="image/*" onchange="readProdImg(this)">
-    <div id="imgPrev" style="margin-top:6px"></div>
-    <button type="button" class="btn-green" onclick="saveStoreProduct()">✅ Customer App में लाइव करें</button>
-    <h3 style="margin-top:20px;margin-bottom:8px;color:#0f172a;border-top:2px solid #e2e8f0;padding-top:12px;">🎛️ सभी सामान कंट्रोल (🟢 Live / 🔴 Unlive)</h3>
+    <input id="pMrp" type="number" placeholder="असली MRP (कटा हुआ रेट) *">
+    <input id="pPrice" type="number" placeholder="ऑफर रेट *">
+    <input id="pSizes" placeholder="Size (S,M,L - वरना खाली छोड़ें)">
+    <input type="file" accept="image/*" onchange="readProdImg(this)"><div id="imgPrev"></div>
+    <button type="button" class="btn-green" onclick="saveStoreProduct()">✅ स्टोर में लाइव करें</button>
+    <h3 style="margin-top:16px">🎛️ सामान कंट्रोल (Live / Unlive)</h3>
     <div id="adminProductList"></div>
   </div>
-
   <div id="sec4" class="box" style="display:none">
-    <h3 style="color:#15803d;margin-bottom:6px">🎁 Customer App ऑफर व डिस्काउंट कंट्रोल</h3>
-    <label style="font-size:12px;font-weight:bold;">First Order डिस्काउंट (%):</label>
-    <input id="cfgFirstPct" type="number" value="30">
-    <label style="font-size:12px;font-weight:bold;margin-top:8px;display:block;">ऊपर चलने वाली ऑफर पट्टी (Banner Text):</label>
+    <h3>🎁 डिस्काउंट व ऑफर बैनर</h3>
+    <input id="cfgFirstPct" type="number" value="30" placeholder="First Order Discount %">
     <input id="cfgBannerTxt" value="🎉 धमाका ऑफर: पहले ऑर्डर पर सीधे 30% की असली छूट + 3 सामान पर ₹9 चीनी!">
-    <button type="button" class="btn-green" onclick="saveStoreOfferConfig()">💾 डिस्काउंट व बैनर लाइव सेव करें</button>
-
-    <h3 style="color:#1e3a8a;margin-top:20px;margin-bottom:8px;border-top:2px solid #e2e8f0;padding-top:12px;">👷 नए Delivery Boy जोड़ें</h3>
-    <input id="agNewName" placeholder="डिलीवरी बॉय का पूरा नाम *">
-    <input id="agNewPhone" type="tel" maxlength="10" placeholder="10 अंकों का मोबाइल नंबर *">
-    <input id="agNewArea" placeholder="एरिया / गाँव (जैसे: कौड़ीराम बाजार)">
-    <button type="button" class="btn-blue" onclick="addDeliveryBoy()">➕ Delivery Boy सेव करें</button>
-    <div id="deliveryBoysList" style="margin-top:10px;"></div>
+    <button type="button" class="btn-green" onclick="saveStoreOfferConfig()">💾 सेव करें</button>
+    <h3 style="margin-top:16px">👷 Delivery Boy जोड़ें</h3>
+    <input id="agNewName" placeholder="नाम *"><input id="agNewPhone" type="tel" maxlength="10" placeholder="मोबाइल नंबर *"><input id="agNewArea" placeholder="एरिया">
+    <button type="button" class="btn-blue" onclick="addDeliveryBoy()">➕ जोड़ें</button>
+    <div id="deliveryBoysList" style="margin-top:10px"></div>
   </div>
 </div>
-
-<script>
-const OWNER_PASS = "273413";
-const STORE_CLOUD_URL = "https://kvdb.io";
-let generatedOwnerOtp = String(Math.floor(1000 + Math.random() * 9000));
-document.getElementById("ownerScreenOtp").innerText = generatedOwnerOtp;
-let html5QrCode = null;
-let tempProdImg = "";
-
-function unlockAdmin() {
-  const p = (document.getElementById("admPass").value || "").trim();
-  const otp = (document.getElementById("admOtpIn").value || "").trim();
-  if (p !== OWNER_PASS) return alert("❌ गलत पासवर्ड! 273413 डालें।");
-  if (otp !== generatedOwnerOtp) return alert("❌ गलत Screen OTP! पीले बॉक्स में दिख रहा " + generatedOwnerOtp + " डालें।");
-  document.getElementById("adminLock").style.display = "none";
-  document.getElementById("adminBody").style.display = "block";
-  document.getElementById("lockBtn").style.display = "block";
-  pullStoreCloudData();
-  refreshAgentDropdown();
-}
-
-function showTab(n) {
-  [1, 2, 3, 4].forEach(i => {
-    document.getElementById("sec" + i).style.display = (i === n) ? "block" : "none";
-    document.getElementById("t" + i).className = "tab" + (i === n ? " act" : "");
-  });
-  if (n === 1) refreshAgentDropdown();
-  if (n === 2) loadAdminOrders();
-  if (n === 3) renderAdminProductManager();
-  if (n === 4) { loadOfferConfig(); loadDeliveryBoys(); }
-}
-
-async function pullStoreCloudData() {
-  try {
-    const res = await fetch(STORE_CLOUD_URL + "?t=" + Date.now());
-    if (res.ok) {
-      const data = await res.json();
-      if (data && typeof data === "object") {
-        if (data.customProducts) localStorage.setItem("em_custom_products", JSON.stringify(data.customProducts));
-        if (data.stockMap) localStorage.setItem("em_stock_map", JSON.stringify(data.stockMap));
-        if (data.offerCfg) localStorage.setItem("em_offer_cfg", JSON.stringify(data.offerCfg));
-      }
-    }
-  } catch (e) {}
-}
-
-async function pushStoreCloudData() {
-  const payload = {
-    customProducts: JSON.parse(localStorage.getItem("em_custom_products") || "[]"),
-    stockMap: JSON.parse(localStorage.getItem("em_stock_map") || "{}"),
-    offerCfg: JSON.parse(localStorage.getItem("em_offer_cfg") || '{"firstPct":30,"banner":"🎉 धमाका ऑफर: पहले ऑर्डर पर सीधे 30% की असली छूट + 3 सामान पर ₹9 चीनी!"}')
-  };
-  try {
-    await fetch(STORE_CLOUD_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
-  } catch (e) {}
-}
-
-function readProdImg(input) {
-  if (!input.files || !input.files[0]) return;
-  const reader = new FileReader();
-  reader.onload = (e) => {
-    const img = new Image();
-    img.onload = () => {
-      const cv = document.createElement("canvas");
-      cv.width = 400; cv.height = 400;
-      cv.getContext("2d").drawImage(img, 0, 0, 400, 400);
-      tempProdImg = cv.toDataURL("image/jpeg", 0.7);
-      document.getElementById("imgPrev").innerHTML = `<img src="${tempProdImg}" style="max-height:90px;border-radius:8px">`;
-    };
-    img.src = e.target.result;
-  };
-  reader.readAsDataURL(input.files[0]);
-}
-
-async function saveStoreProduct() {
-  const sec = document.getElementById("pSec").value;
-  const cat = (document.getElementById("pCat").value || "").trim();
-  const name = (document.getElementById("pName").value || "").trim();
+<script src="https://unpkg.com"></script>
+<script src="live_sync.js"></script>
+<script src="part1.js"></script>
+<script src="admin_engine.js"></script>
+</body>
+</html>
