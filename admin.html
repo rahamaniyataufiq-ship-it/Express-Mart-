@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Express Mart Owner - Admin Panel (273413)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
+    body { background: #eef4ff; color: #1f2937; padding-bottom: 30px; }
+
+    header {
+      background: linear-gradient(135deg, #004aad, #002b6b); color: #fff;
+      padding: 15px; display: flex; justify-content: space-between; align-items: center;
+      position: sticky; top: 0; z-index: 50; box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+    .brand { font-size: 18px; font-weight: bold; color: #ffd400; }
+    .badge-area { background: #0c831f; color: #fff; padding: 4px 10px; border-radius: 12px; font-size: 11px; font-weight: bold; }
+
+    .container { padding: 14px; max-width: 600px; margin: auto; }
+    .card {
+      background: #fff; padding: 16px; border-radius: 12px; margin-bottom: 16px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06); border: 1px solid #d6e0f0;
+    }
+    .card h3 { color: #004aad; margin-bottom: 12px; font-size: 16px; border-bottom: 1px solid #eee; padding-bottom: 6px; }
+
+    label { display: block; font-size: 12px; font-weight: bold; color: #444; margin-top: 8px; }
+    input, select {
+      width: 100%; padding: 10px; margin-top: 4px; border: 1px solid #ccc;
+      border-radius: 8px; font-size: 14px; background: #f9fafb;
+    }
+
+    .preview-cut {
+      background: #dcfce7; border: 1px dashed #15803d; color: #15803d;
+      padding: 8px 12px; border-radius: 8px; font-size: 13px; font-weight: bold; margin-top: 8px;
+    }
+
+    .btn {
+      background: #0c831f; color: #fff; border: none; padding: 12px;
+      border-radius: 8px; font-size: 15px; font-weight: bold; cursor: pointer; width: 100%; margin-top: 12px;
+    }
+    .btn-red { background: #dc2626; padding: 6px 10px; font-size: 12px; width: auto; margin-top: 0; }
+
+    .order-box {
+      border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px;
+      margin-bottom: 12px; background: #f8fafc; font-size: 13px; line-height: 1.5;
+    }
+    .action-row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+    .action-row button { flex: 1; padding: 8px; border: none; border-radius: 6px; font-weight: bold; font-size: 12px; cursor: pointer; }
+
+    .prod-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 0; border-bottom: 1px solid #eee; font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div>
+      <div class="brand">Express Mart — Owner App</div>
+      <div style="font-size: 11px; color: #e2e8f0;">Support: 9278189704 | UPI: 8858819704-1@okbizaxis</div>
+    </div>
+    <span class="badge-area">PIN: 273413</span>
+  </header>
+
+  <div class="container">
+
+    <!-- 1. Add Product & Discount Cutting Setup -->
+    <div class="card">
+      <h3>➕ नया सामान जोड़ें (MRP + Discount Cutting)</h3>
+
+      <label>कैटेगरी चुनें (Normal Order या Grocery):</label>
+      <select id="adm-category">
+        <optgroup label="🛍️ Normal Order (100% Genuine)">
+          <option value="Men's Wear">Men's Wear</option>
+          <option value="Women's Wear">Women's Wear</option>
+          <option value="Men's Shoe & Slippers">Men's Shoe & Slippers</option>
+          <option value="Women's Shoe & Slippers">Women's Shoe & Slippers</option>
+          <option value="Sunglasses">Sunglasses</option>
+          <option value="Cosmetics">Cosmetics</option>
+          <option value="Bags">Bags</option>
+          <option value="Lifestyle">Lifestyle</option>
+          <option value="Baby Care">Baby Care</option>
+          <option value="Mobile Accessories">Mobile Accessories (Electronic)</option>
+          <option value="Boys & Girls Wear">Boys & Girls Wear</option>
+          <option value="Kids Shoe & Slippers">Kids Shoe & Slippers</option>
+          <option value="Kids Sunglasses">Kids Sunglasses</option>
+          <option value="Home Appliances">Home Appliances (Electronic)</option>
+        </optgroup>
+        <optgroup label="🛒 Grocery Store">
+          <option value="Grocery">Grocery (किराना सामान)</option>
+        </optgroup>
+      </select>
+
+      <label>सामान का पूरा नाम *</label>
+      <input type="text" id="adm-name" placeholder="जैसे: Men's Cotton Shirt या Fast Charger" />
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px;">
+        <div>
+          <label>असली MRP (₹) *</label>
+          <input type="number" id="adm-mrp" placeholder="999" oninput="calcFromDiscount()" />
+        </div>
+        <div>
+          <label>Discount कटिंग (%)</label>
+          <input type="number" id="adm-disc" placeholder="50" oninput="calcFromDiscount()" />
+        </div>
+        <div>
+          <label>Final रेट (₹) *</label>
+          <input type="number" id="adm-price" placeholder="499" oninput="calcFromPrice()" />
+        </div>
+      </div>
+
+      <div class="preview-cut" id="cut-preview">
+        🏷️ ग्राहक को दिखेगा: MRP <s>₹0</s> → <b>₹0</b> (0% OFF कटिंग)
+      </div>
+
+      <label>साइज़ (कपड़ों/जूतों के लिए, कॉमा लगाकर लिखें):</label>
+      <input type="text" id="adm-sizes" placeholder="जैसे: S, M, L, XL या 6, 7, 8, 9" />
+
+      <label style="color: #0c831f;">📸 एक साथ 5 फोटो चुनें (Max 5 Photos):</label>
+      <input type="file" id="adm-photos" accept="image/*" multiple />
+
+      <button class="btn" onclick="saveAdminProduct()">✅ स्टोर में लाइव करें</button>
+    </div>
+
+    <!-- 2. Orders, Dispatch & Label Download -->
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 style="border:none; margin:0; padding:0;">📦 लाइव ऑर्डर व Dispatch</h3>
+        <button onclick="renderAdminOrders()" style="background:#004aad; color:#fff; border:none; padding:5px 10px; border-radius:6px; font-size:12px;">🔄 Refresh</button>
+      </div>
+      <div id="orders-container">अभी कोई ऑर्डर नहीं है।</div>
+    </div>
+
+    <!-- 3. Manage Active Products -->
+    <div class="card">
+      <h3>🗂️ स्टोर के सभी सामान (<span id="prod-count">0</span>)</h3>
+      <div id="products-container"></div>
+    </div>
+
+  </div>
+
+  <script>
+    const ELECTRONIC_CATS = ["Mobile Accessories", "Home Appliances"];
+
+    function calcFromDiscount() {
+      const mrp = Number(document.getElementById("adm-mrp").value) || 0;
+      const disc = Number(document.getElementById("adm-disc").value) || 0;
+      if (mrp > 0) {
+        const finalPrice = Math.round(mrp - (mrp * disc / 100));
+        document.getElementById("adm-price").value = finalPrice;
+        updateCutPreview(mrp, finalPrice, disc);
+      }
+    }
+
+    function calcFromPrice() {
+      const mrp = Number(document.getElementById("adm-mrp").value) || 0;
+      const price = Number(document.getElementById("adm-price").value) || 0;
+      const disc = (mrp > price && mrp > 0) ? Math.round(((mrp - price) / mrp) * 100) : 0;
+      document.getElementById("adm-disc").value = disc;
+      updateCutPreview(mrp || price, price, disc);
+    }
+
+    function updateCutPreview(mrp, price, disc) {
+      document.getElementById("cut-preview").innerHTML =
+        `🏷️ ग्राहक को दिखेगा: MRP <s>₹${mrp}</s> → <b>₹${price}</b> (${disc}% OFF कटिंग)`;
+    }
+
+    function compressPhoto(file) {
+      return new Promise(resolve => {
+        const reader = new FileReader();
+        reader.onload = e => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement("canvas");
+            const maxW = 700;
+            const scale = Math.min(1, maxW / img.width);
+            canvas.width = img.width * scale;
+            canvas.height = img.height * scale;
+            canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", 0.75));
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function saveAdminProduct() {
+      const category = document.getElementById("adm-category").value;
+      const section = category === "Grocery" ? "grocery" : "normal";
+      const name = document.getElementById("adm-name").value.trim();
+      const mrp = Number(document.getElementById("adm-mrp").value);
+      const price = Number(document.getElementById("adm-price").value);
+      const sizesStr = document.getElementById("adm-sizes").value.trim();
+      const sizes = sizesStr ? sizesStr.split(",").map(s => s.trim()) : [];
+      const files = Array.from(document.getElementById("adm-photos").files).slice(0, 5);
+
+      if (!name || !price) return alert("सामान का नाम और बेचने की कीमत ज़रूर भरें!");
+
+      const images = [];
+      for (const f of files) {
+        images.push(await compressPhoto(f));
+      }
+
+      const isElectronic = ELECTRONIC_CATS.includes(category);
+      const products = JSON.parse(localStorage.getItem("em_master_products")) || [];
+
+      products.unshift({
+        id: Date.now(),
+        section,
+        category,
+        name,
+        mrp: mrp || price,
+        price,
+        sizes,
+        isElectronic,
+        images,
+        icon: section === "grocery" ? "🛒" : "🛍️"
+      });
+
+      localStorage.setItem("em_master_products", JSON.stringify(products));
+
+      document.getElementById("adm-name").value = "";
+      document.getElementById("adm-mrp").value = "";
+      document.getElementById("adm-disc").value = "";
+      document.getElementById("adm-price").value = "";
+      document.getElementById("adm-sizes").value = "";
+      document.getElementById("adm-photos").value = "";
+      updateCutPreview(0, 0, 0);
+
+      renderAdminProducts();
+      alert(`✅ "${name}" (${images.length} फोटो के साथ) स्टोर में लाइव हो गया है!`);
+    }
+
+    function renderAdminProducts() {
+      const products = JSON.parse(localStorage.getItem("em_master_products")) || [];
