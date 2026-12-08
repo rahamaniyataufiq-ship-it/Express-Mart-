@@ -255,5 +255,203 @@ function emConfirmOrder(itemName, totalAmt) {
   var tid = "EM-" + Math.floor(100000 + Math.random() * 900000);
   var otp = Math.floor(1000 + Math.random() * 9000);
 
+  var order = {
+    id: tid,
+    item: itemName,
+    amount: totalAmt,
+    payMode: mode,
+    customer: cname,
+    phone: cphone,
+    address: caddr,
+    otp: otp,
+    status: "Order Placed",
+    date: new Date().toLocaleString("hi-IN")
+  };
+
   var list = [];
   try { list = JSON.parse(localStorage.getItem("em_orders") || "[]"); } catch (e) {}
+  list.unshift(order);
+  localStorage.setItem("em_orders", JSON.stringify(list));
+
+  // FieldX Delivery सिस्टम में भी यह ऑर्डर अपने आप भेज दें
+  var fxList = [];
+  try { fxList = JSON.parse(localStorage.getItem("fxLiveOrders") || "[]"); } catch (e) {}
+  fxList.unshift({
+    id: tid,
+    customer: cname,
+    phone: cphone,
+    address: caddr,
+    amount: mode === "COD" ? totalAmt : 0,
+    payMode: mode,
+    otp: String(otp),
+    status: "Pending Pickup"
+  });
+  localStorage.setItem("fxLiveOrders", JSON.stringify(fxList));
+
+  alert("🎉 ऑर्डर कन्फर्म हो गया!\nTracking ID: " + tid + "\nDelivery OTP: " + otp);
+  openMyOrdersBox();
+}
+
+// 1. My Orders बॉक्स
+function openMyOrdersBox() {
+  document.getElementById("stepBoxes").style.display = "none";
+  var list = [];
+  try { list = JSON.parse(localStorage.getItem("em_orders") || "[]"); } catch (e) {}
+
+  var html = '<div class="box"><h3 style="color:#2874f0;margin-bottom:10px">📦 मेरे ऑर्डर्स (My Orders)</h3>';
+  if (!list.length) {
+    html += '<p style="color:#666;font-size:13px">अभी तक कोई ऑर्डर नहीं किया गया है।</p>';
+  } else {
+    html += list.map(function(o) {
+      return '<div style="border:1px solid #ddd;border-radius:8px;padding:10px;margin-bottom:10px;font-size:13px">' +
+        '<b>ID: ' + o.id + '</b> <span style="float:right;color:#2e7d32;font-weight:bold">' + o.status + '</span><br>' +
+        'सामान: ' + o.item + '<br>' +
+        'राशि: <b>₹' + o.amount + '</b> (' + o.payMode + ')<br>' +
+        '🔐 Delivery OTP: <b style="color:#d32f2f">' + o.otp + '</b><br>' +
+        '<span style="font-size:11px;color:#666">' + o.date + '</span>' +
+      '</div>';
+    }).join("");
+  }
+  html += '<button class="btn" onclick="emGoHome()">← वापस स्टोर पर जाएं</button></div>';
+  document.getElementById("main").innerHTML = html;
+}
+
+// 2. Customer / Partner Login
+function openLogin() {
+  document.getElementById("stepBoxes").style.display = "none";
+  var savedUser = localStorage.getItem("em_user_name") || "";
+  var savedPhone = localStorage.getItem("em_user_phone") || "";
+
+  document.getElementById("main").innerHTML =
+    '<div class="box">' +
+      '<h3 style="color:#2874f0;margin-bottom:8px">👤 Login (कस्टमर / डिलीवरी पार्टनर)</h3>' +
+      '<input id="lgName" value="' + savedUser + '" placeholder="आपका नाम लिखें *">' +
+      '<input id="lgPhone" type="tel" value="' + savedPhone + '" placeholder="10 अंकों का मोबाइल नंबर *">' +
+      '<button class="btn-blue" onclick="saveUserLogin()">✅ Login करें</button>' +
+      '<button class="btn" onclick="emGoHome()">वापस स्टोर पर जाएं</button>' +
+    '</div>';
+}
+
+function saveUserLogin() {
+  var n = (document.getElementById("lgName").value || "").trim();
+  var p = (document.getElementById("lgPhone").value || "").trim();
+  if (!n || p.length < 10) return alert("कृपया सही नाम और 10 अंकों का नंबर डालें!");
+
+  localStorage.setItem("em_user_name", n);
+  localStorage.setItem("em_user_phone", p);
+  localStorage.setItem("fxCurrentPartner", JSON.stringify({ name: n, phone: p }));
+  document.getElementById("userArea").innerText = "👤 " + n;
+  alert("✅ स्वागत है " + n + " जी! आप सफलतापूर्वक Login हो गए हैं।");
+  emGoHome();
+}
+
+// 3. Print Label (आखिरी ऑर्डर की पर्ची प्रिंट करें)
+function openMyLabel() {
+  document.getElementById("stepBoxes").style.display = "none";
+  var list = [];
+  try { list = JSON.parse(localStorage.getItem("em_orders") || "[]"); } catch (e) {}
+
+  if (!list.length) {
+    document.getElementById("main").innerHTML = '<div class="box"><p>प्रिंट करने के लिए कोई ऑर्डर उपलब्ध नहीं है।</p><button class="btn" onclick="emGoHome()">वापस जाएं</button></div>';
+    return;
+  }
+
+  var o = list[0];
+  document.getElementById("main").innerHTML =
+    '<div class="box" style="border:2px dashed #000">' +
+      '<h2 style="text-align:center">EXPRESS MART (273413)</h2>' +
+      '<hr style="margin:8px 0">' +
+      '<p><b>Tracking ID:</b> ' + o.id + '</p>' +
+      '<p><b>Customer:</b> ' + o.customer + ' (' + o.phone + ')</p>' +
+      '<p><b>Address:</b> ' + o.address + '</p>' +
+      '<p><b>Product:</b> ' + o.item + '</p>' +
+      '<p><b>Collect Amount:</b> ₹' + o.amount + ' (' + o.payMode + ')</p>' +
+      '<p><b>OTP:</b> ' + o.otp + '</p>' +
+      '<hr style="margin:8px 0">' +
+      '<button class="btn-blue no-print" onclick="window.print()">🖨️ Label Print करें</button>' +
+      '<button class="btn no-print" onclick="emGoHome()">वापस जाएं</button>' +
+    '</div>';
+}
+
+// 4. Manage Panel (नया सामान जोड़ें + Delivery Partner Panel खोलें)
+function emOpenManagePanel() {
+  var pass = prompt("Admin / Manage Panel पासवर्ड डालें (डिफ़ॉल्ट: 1234):", "");
+  if (pass !== "1234" && pass !== "273413") return alert("❌ गलत पासवर्ड!");
+
+  document.getElementById("stepBoxes").style.display = "none";
+  document.getElementById("main").innerHTML =
+    '<div class="box">' +
+      '<h3 style="color:#2874f0;margin-bottom:10px">⚙️ Express Mart Manage Panel</h3>' +
+      '<div style="background:#eff6ff;padding:12px;border-radius:8px;margin-bottom:14px;border:1px solid #bfdbfe">' +
+        '<b>🚚 FieldX Delivery Partner सिस्टम</b>' +
+        '<p style="font-size:12px;color:#475569;margin:4px 0 8px">यहाँ से डिलीवरी बॉय पैकेट स्कैन, कॉल, OTP डिलीवरी और रिटर्न पिकअप कर सकते हैं।</p>' +
+        '<button class="btn-green" onclick="openDeliveryDashboard()">🚚 Delivery Panel खोलें</button>' +
+      '</div>' +
+
+      '<h4>➕ स्टोर में नया प्रोडक्ट जोड़ें</h4>' +
+      '<select id="mpSec"><option value="normal">Normal Order</option><option value="grocery">Grocery Store</option></select>' +
+      '<input id="mpCat" placeholder="Category (जैसे: Men\'s Wear या Grocery)">' +
+      '<input id="mpName" placeholder="प्रोडक्ट का नाम *">' +
+      '<input id="mpMrp" type="number" placeholder="MRP (असली दाम) *">' +
+      '<input id="mpPrice" type="number" placeholder="ऑफर रेट (बेचने का दाम) *">' +
+      '<button class="btn-blue" onclick="emAddNewProduct()">✅ प्रोडक्ट सेव करें</button>' +
+      '<button class="btn" onclick="emGoHome()">वापस स्टोर पर जाएं</button>' +
+    '</div>';
+}
+
+function emAddNewProduct() {
+  var sec = document.getElementById("mpSec").value;
+  var cat = (document.getElementById("mpCat").value || "All").trim();
+  var name = (document.getElementById("mpName").value || "").trim();
+  var mrp = Number(document.getElementById("mpMrp").value || 0);
+  var price = Number(document.getElementById("mpPrice").value || 0);
+  if (!name || !price) return alert("कृपया प्रोडक्ट का नाम और दाम जरूर भरें!");
+
+  var items = emGetItems();
+  items.unshift({
+    id: Date.now(),
+    section: sec,
+    category: cat,
+    name: name,
+    mrp: mrp || price,
+    price: price,
+    sizes: [],
+    images: []
+  });
+  localStorage.setItem("em_master_products", JSON.stringify(items));
+  alert("✅ नया प्रोडक्ट स्टोर में जुड़ गया है!");
+  emGoHome();
+}
+
+// 5. Delivery Dashboard खोलने का फंक्शन (fieldx.js से जुड़ा हुआ)
+function openDeliveryDashboard() {
+  document.getElementById("stepBoxes").style.display = "none";
+  document.getElementById("main").innerHTML =
+    '<div class="box">' +
+      '<h3 style="color:#1e3a8a;margin-bottom:8px">🚚 FieldX Delivery Panel</h3>' +
+      '<div style="display:flex;gap:6px;margin-bottom:12px">' +
+        '<input id="scanPktId" placeholder="Tracking ID डालें (जैसे EM-123456)" style="margin:0">' +
+        '<button class="btn-blue" style="width:auto;margin:0;white-space:nowrap" onclick="fxAssignPacketToAgent(document.getElementById(\'scanPktId\').value)">+ Assign</button>' +
+      '</div>' +
+      '<div id="partnerCodStats"></div>' +
+      '<div id="partnerPacketList"></div>' +
+      '<button class="btn" onclick="emGoHome()">← वापस स्टोर पर जाएं</button>' +
+    '</div>';
+  if (typeof renderPartnerPackets === "function") renderPartnerPackets();
+}
+
+// पेज खुलते ही सब कुछ अपने आप चालू करें
+window.onload = function() {
+  if (sessionStorage.getItem("em_w_ok") === "1") {
+    var wm = document.getElementById("welcomeModal");
+    if (wm) wm.style.display = "none";
+  }
+  var u = localStorage.getItem("em_user_name");
+  if (u) document.getElementById("userArea").innerText = "👤 " + u;
+  emSetSection("normal");
+};
+</script>
+<script src="fieldx.js"></script>
+</body>
+</html>
+
