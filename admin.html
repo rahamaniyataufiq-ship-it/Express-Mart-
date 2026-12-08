@@ -131,7 +131,6 @@ function showTab(n) {
   if (n === 3) loadDeliveryBoys();
 }
 
-// 1. कैमरा स्कैनर चालू करें
 function startCameraScanner() {
   const readerDiv = document.getElementById("qrReader");
   readerDiv.innerHTML = "";
@@ -148,7 +147,6 @@ function startCameraScanner() {
   ).catch(err => alert("कैमरा अनुमति नहीं मिली या उपलब्ध नहीं है: " + err));
 }
 
-// 2. Delivery Boys डेटाबेस मैनेजमेंट
 function getDeliveryBoys() {
   try { return JSON.parse(localStorage.getItem("em_delivery_boys") || "[]"); } catch (e) { return []; }
 }
@@ -166,9 +164,9 @@ function addDeliveryBoy() {
   document.getElementById("agNewName").value = "";
   document.getElementById("agNewPhone").value = "";
   document.getElementById("agNewArea").value = "";
-  alert("✅ Delivery Boy जुड़ गया: " + name);
   loadDeliveryBoys();
   refreshAgentDropdown();
+  alert("✅ Delivery Boy जुड़ गया: " + name);
 }
 
 function deleteDeliveryBoy(idx) {
@@ -184,16 +182,16 @@ function loadDeliveryBoys() {
   const box = document.getElementById("deliveryBoysList");
   const list = getDeliveryBoys();
   if (!list.length) {
-    box.innerHTML = "<p style='color:#64748b;font-size:13px'>अभी कोई Delivery Boy नहीं जुड़ा है। ऊपर से जोड़ें।</p>";
+    box.innerHTML = "<p style='color:#64748b;font-size:13px'>अभी कोई Delivery Boy नहीं जुड़ा है।</p>";
     return;
   }
   box.innerHTML = list.map((b, i) => `
     <div class="card" style="display:flex;justify-content:space-between;align-items:center">
       <div>
-        <b>👤 ${b.name}</b> (${b.phone})<br>
+        <b>👷 ${b.name}</b> (${b.phone})<br>
         <span style="font-size:12px;color:#475569">📍 ${b.area}</span>
       </div>
-      <button onclick="deleteDeliveryBoy(${i})" style="width:auto;margin:0;padding:6px 10px;background:#fee2e2;color:#dc2626;font-size:12px">हटाएं</button>
+      <button onclick="deleteDeliveryBoy(${i})" style="width:auto;margin:0;padding:6px 10px;background:#fee2e2;color:#dc2626;font-size:12px">🗑️ हटाएं</button>
     </div>
   `).join("");
 }
@@ -201,11 +199,14 @@ function loadDeliveryBoys() {
 function refreshAgentDropdown() {
   const sel = document.getElementById("selectAgentDropdown");
   const list = getDeliveryBoys();
-  sel.innerHTML = '<option value="">-- जिस Delivery Boy को देना है चुनें --</option>' +
+  sel.innerHTML = `<option value="">-- जिस Delivery Boy को देना है चुनें --</option>` +
     list.map((b, i) => `<option value="${i}">${b.name} (${b.phone}) - ${b.area}</option>`).join("");
 }
 
-// 3. मालिक द्वारा पैकेट स्कैन करके एजेंट को Assign करना
-async function ownerAssignPacket() {
+function ownerAssignPacket() {
   const rawId = (document.getElementById("assignPktId").value || "").trim().toUpperCase();
   const agentIdx = document.getElementById("selectAgentDropdown").value;
+  if (!rawId) return alert("कृपया पहले पैकेट स्कैन करें या Tracking ID लिखें!");
+  if (agentIdx === "") return alert("कृपया Delivery Boy चुनें!");
+
+  const agent = getDeliveryBoys()[agentIdx];
