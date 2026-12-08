@@ -25,12 +25,15 @@ header{width:100%;background:#2874f0;color:#fff;padding:10px 14px;position:stick
 .cats button.act{background:#2874f0;color:#fff}
 
 .chini-bar{background:linear-gradient(90deg,#ff512f,#dd2476);color:#fff;margin:10px;padding:12px;border-radius:8px;display:flex;justify-content:space-between;align-items:center}
-.offer-strip{background:#dcfce7;color:#166534;border:1px solid #86efac;margin:8px 10px 0;padding:8px 12px;border-radius:8px;font-size:12px;font-weight:bold;text-align:center}
+.offer-strip{background:linear-gradient(90deg,#15803d,#16a34a);color:#fff;margin:8px 10px 0;padding:9px 12px;border-radius:8px;font-size:12.5px;font-weight:bold;text-align:center;box-shadow:0 2px 6px rgba(22,163,74,.25)}
 .grid{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px}
-.card{background:#fff;border-radius:8px;padding:8px;box-shadow:0 1px 4px rgba(0,0,0,.1);display:flex;flex-direction:column;justify-content:space-between;position:relative}
+.card{background:#fff;border-radius:8px;padding:8px;box-shadow:0 1px 4px rgba(0,0,0,.1);display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
 .card img,.card .p-icon{width:100%;height:130px;object-fit:cover;border-radius:6px;background:#f8fafc;display:flex;align-items:center;justify-content:center;font-size:52px}
+.off-tag{position:absolute;top:8px;left:8px;background:#16a34a;color:#fff;font-size:10px;font-weight:bold;padding:3px 6px;border-radius:4px;z-index:5}
+.oos-tag{position:absolute;top:8px;right:8px;background:#dc2626;color:#fff;font-size:10px;font-weight:bold;padding:3px 7px;border-radius:4px;z-index:5}
 select,input{width:100%;padding:8px;margin-top:6px;border:1px solid #ccc;border-radius:6px;font-size:13px}
 .btn{display:block;width:100%;background:#ffe500;color:#000;border:none;padding:9px;font-weight:bold;border-radius:6px;margin-top:8px;cursor:pointer;font-size:13px}
+.btn:disabled{background:#cbd5e1;color:#64748b;cursor:not-allowed}
 .btn-blue{display:block;width:100%;background:#2874f0;color:#fff;border:none;padding:10px;font-weight:bold;border-radius:6px;margin-top:8px;cursor:pointer}
 .nav{position:fixed;bottom:0;left:0;right:0;width:100%;background:#fff;border-top:1px solid #ddd;display:flex;justify-content:space-around;align-items:center;padding:10px 0;z-index:100;box-shadow:0 -2px 5px rgba(0,0,0,.08)}
 .nav button{background:none;border:none;font-weight:bold;font-size:13px;color:#2874f0;cursor:pointer}
@@ -56,7 +59,7 @@ select,input{width:100%;padding:8px;margin-top:6px;border:1px solid #ccc;border-
   <input class="search" id="q" oninput="emShowCatalog()" placeholder="Search Shirt, Shoes, Sunglasses, Charger, Atta...">
 </header>
 
-<div class="offer-strip" id="firstOrderBanner">🎉 First Order Special: पहले ऑर्डर पर सीधे 30% की असली छूट (Cart में अपने आप घटेगी)!</div>
+<div class="offer-strip" id="firstOrderBanner">🎉 धमाका ऑफर: पहले ऑर्डर पर सीधे 30% की असली छूट (Cart में अपने आप घटेगी)!</div>
 
 <div class="step-boxes" id="stepBoxes">
   <div class="step-box act-normal" id="boxNormal" onclick="emSetSection('normal')">
@@ -76,7 +79,7 @@ select,input{width:100%;padding:8px;margin-top:6px;border:1px solid #ccc;border-
 <div class="chini-bar" id="chiniBar">
   <div>
     <b style="font-size:14px">🔥 ₹9 चीनी धमाका ऑफर!</b>
-    <div style="font-size:11px">1Kg चीनी सिर्फ ₹9 में (3 या अधिक सामान लेने पर)</div>
+    <div style="font-size:11px" id="chiniStatusTxt">1Kg चीनी सिर्फ ₹9 में (कम से कम 3 सामान लेने पर)</div>
   </div>
   <button onclick="addProductToSmartCart(999, '1Kg चीनी (₹9 स्पेशल ऑफर)', 9, '', false, true)" style="background:#fff;color:#dd2476;border:none;padding:8px 12px;border-radius:6px;font-weight:bold;font-size:12px;cursor:pointer">+ ₹9 जोड़ें</button>
 </div>
@@ -93,9 +96,44 @@ select,input{width:100%;padding:8px;margin-top:6px;border:1px solid #ccc;border-
 <script src="part1.js"></script>
 <script src="part2.js"></script>
 <script>
+const STORE_CLOUD_URL = "https://kvdb.io";
 var EM_SEC = "normal";
 var EM_CUR = "All";
 var genCustOtp = "";
+
+// Admin Panel से लाइव सामान, स्टॉक स्टेटस और डिस्काउंट सिंक करना
+async function syncLiveStoreFromAdmin() {
+  try {
+    const res = await fetch(STORE_CLOUD_URL + "?t=" + Date.now());
+    if (res.ok) {
+      const data = await res.json();
+      if (data && typeof data === "object") {
+        if (data.customProducts) localStorage.setItem("em_custom_products", JSON.stringify(data.customProducts));
+        if (data.stockMap) localStorage.setItem("em_stock_map", JSON.stringify(data.stockMap));
+        if (data.offerCfg) {
+          localStorage.setItem("em_offer_cfg", JSON.stringify(data.offerCfg));
+          if (data.offerCfg.banner) document.getElementById("firstOrderBanner").innerText = data.offerCfg.banner;
+        }
+      }
+    }
+  } catch (e) {}
+  emShowCatalog();
+}
+
+// अगर Admin Panel से डिस्काउंट % बदला गया हो तो वही लागू हो
+if (typeof calculateBillDetails === "function") {
+  const origCalc = calculateBillDetails;
+  calculateBillDetails = function() {
+    const res = origCalc();
+    const cfg = JSON.parse(localStorage.getItem("em_offer_cfg") || '{"firstPct":30}');
+    const pct = Number(cfg.firstPct ?? 30);
+    if (res.isFirstOrder) {
+      res.firstOrderDiscount = Math.round(res.subtotal * (pct / 100));
+      res.finalTotal = Math.max(0, res.subtotal - res.firstOrderDiscount - res.promoDiscount);
+    }
+    return res;
+  };
+}
 
 function checkKauriram() {
   var p = (document.getElementById("pinBox").value || "").trim();
@@ -127,53 +165,10 @@ function verifyCustomerOtp() {
   const mob = (document.getElementById("custMobIn").value || "").trim();
   const otp = (document.getElementById("custOtpIn").value || "").trim();
   if (mob.length < 10) return alert("कृपया 10 अंकों का मोबाइल नंबर डालें!");
-  if (otp !== genCustOtp) return alert("❌ गलत Screen OTP! स्क्रीन पर दिख रहा OTP डालें।");
+  if (otp !== genCustOtp) return alert("❌ गलत Screen OTP!");
   localStorage.setItem("em_cust_phone", mob);
   document.getElementById("userArea").innerText = "👤 " + mob;
   alert("✅ लॉगिन सफल!");
   emGoHome();
 }
 
-function emGoHome() {
-  EM_CUR = "All";
-  document.getElementById("q").value = "";
-  document.getElementById("stepBoxes").style.display = "grid";
-  emSetSection(EM_SEC);
-}
-
-function emSetSection(sec) {
-  EM_SEC = sec;
-  EM_CUR = "All";
-  document.getElementById("stepBoxes").style.display = "grid";
-  document.getElementById("boxNormal").className = "step-box" + (sec === "normal" ? " act-normal" : "");
-  document.getElementById("boxGrocery").className = "step-box" + (sec === "grocery" ? " act-grocery" : "");
-
-  const catsBox = document.getElementById("cats");
-  if (sec === "normal") {
-    catsBox.style.display = "flex";
-    catsBox.innerHTML = NORMAL_CATEGORIES.map(c =>
-      `<button class="${EM_CUR === c ? 'act' : ''}" onclick="EM_CUR='${c.replace(/'/g, "\\'")}';emSetSectionRenderCats();emShowCatalog()">${c}</button>`
-    ).join("");
-  } else {
-    catsBox.style.display = "none";
-  }
-  emShowCatalog();
-}
-
-function emSetSectionRenderCats() {
-  document.getElementById("cats").innerHTML = NORMAL_CATEGORIES.map(c =>
-    `<button class="${EM_CUR === c ? 'act' : ''}" onclick="EM_CUR='${c.replace(/'/g, "\\'")}';emSetSectionRenderCats();emShowCatalog()">${c}</button>`
-  ).join("");
-}
-
-function emShowCatalog() {
-  const q = (document.getElementById("q").value || "").toLowerCase();
-  const customProds = JSON.parse(localStorage.getItem("em_custom_products") || "[]").map(cp => ({
-    id: cp.id, section: cp.sec || "normal", category: cp.cat, name: cp.name,
-    mrp: cp.mrp || cp.price, price: cp.price, sizes: cp.sizes ? cp.sizes.split(",") : [],
-    images: cp.img ? [cp.img] : [], icon: "📦"
-  }));
-  const all = [...customProds, ...storeProducts];
-  const filtered = all.filter(p => {
-    if (p.section !== EM_SEC) return false;
-    if (EM_SEC === "normal" && EM_CUR !== "All" && p.category !== EM_CUR) return false;
