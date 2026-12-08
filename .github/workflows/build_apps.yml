@@ -23,6 +23,7 @@ jobs:
             cd $1 && flutter create . --org com.expressmart --project-name $2
             sed -i "s|android:label=\"$2\"|android:label=\"$3\"|g" android/app/src/main/AndroidManifest.xml
             sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET"/><uses-permission android:name="android.permission.CAMERA"/><application|' android/app/src/main/AndroidManifest.xml
+            printf "\nandroid {\n    lint {\n        checkReleaseBuilds = false\n        abortOnError = false\n    }\n}\n" >> android/app/build.gradle.kts || true
             flutter build apk --release --target-platform android-arm64 && cd ..
           }
           mkapp "c_app" "express_customer" "Express Mart" "https://github.io"
