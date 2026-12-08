@@ -20,12 +20,12 @@ jobs:
           SITE="${BASE}.github.io/Express-Mart-"
           mkapp() {
             rm -rf $1 && mkdir -p $1/lib
-            printf "name: $2\ndescription: $3\npublish_to: 'none'\nversion: 1.0.0+1\nenvironment:\n  sdk: '>=3.0.0 <4.0.0'\ndependencies:\n  flutter:\n    sdk: flutter\n  webview_flutter: ^4.9.0\n  webview_flutter_android: ^3.16.7\n  file_picker: ^8.1.2\nflutter:\n  uses-material-design: true\n" > $1/pubspec.yaml
+            printf "name: $2\ndescription: $3\npublish_to: 'none'\nversion: 1.0.0+1\nenvironment:\n  sdk: '>=3.0.0 <4.0.0'\ndependencies:\n  flutter:\n    sdk: flutter\n  webview_flutter: ^4.10.0\n  webview_flutter_android: ^4.3.0\n  file_picker: ^10.1.0\nflutter:\n  uses-material-design: true\n" > $1/pubspec.yaml
             printf "import 'package:flutter/material.dart';\nimport 'package:webview_flutter/webview_flutter.dart';\nimport 'package:webview_flutter_android/webview_flutter_android.dart';\nimport 'package:file_picker/file_picker.dart';\nvoid main()=>runApp(const MaterialApp(debugShowCheckedModeBanner:false,home:W()));\nclass W extends StatefulWidget{const W({super.key});@override State<W> createState()=>_S();}\nclass _S extends State<W>{late final WebViewController c;@override void initState(){super.initState();c=WebViewController()..setJavaScriptMode(JavaScriptMode.unrestricted)..loadRequest(Uri.parse('$4'));if(c.platform is AndroidWebViewController){(c.platform as AndroidWebViewController)..setOnShowFileSelector((p)async{final f=await FilePicker.platform.pickFiles(type:FileType.image);return(f!=null&&f.files.single.path!=null)?[Uri.file(f.files.single.path!).toString()]:[];})..setOnPlatformPermissionRequest((r)=>r.grant());}}@override Widget build(BuildContext x)=>Scaffold(body:SafeArea(child:WebViewWidget(controller:c)));}\n" > $1/lib/main.dart
             cd $1 && flutter create . --org com.expressmart --project-name $2
             sed -i "s|android:label=\"$2\"|android:label=\"$3\"|g" android/app/src/main/AndroidManifest.xml
             sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET"/><uses-permission android:name="android.permission.CAMERA"/><application|' android/app/src/main/AndroidManifest.xml
-            printf "\nandroid {\n    lint {\n        checkReleaseBuilds = false\n        abortOnError = false\n    }\n}\n" >> android/app/build.gradle.kts || true
+            printf "\nandroid {\n    compileSdk = 36\n    lint {\n        checkReleaseBuilds = false\n        abortOnError = false\n    }\n}\n" >> android/app/build.gradle.kts || true
             flutter build apk --release --target-platform android-arm64 && cd ..
           }
           mkapp "c_app" "express_customer" "Express Mart" "${SITE}/index.html"
