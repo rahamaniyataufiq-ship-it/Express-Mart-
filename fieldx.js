@@ -209,4 +209,167 @@ async function fxConfirmReturnPickup(pktId) {
   alert(`✅ पैकेट ${pktId} का Smart Check व फोटो सेव हो गया! रिटर्न पिकअप सफल।`);
   fxSendCustomerWhatsApp(pkt, "RETURN_PICKED");
 }
+// =========================================================================
+// Express Mart & Logistics | Part 3: Smart Return Finish, OTP & Partner UI
+// =========================================================================
+
+// (Part 2 का बाकी हिस्सा) Return फोटो को कंप्रेस करके प्रीव्यू दिखाएं
+function fxCaptureReturnPhoto(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement("canvas");
+      const maxW = 450;
+      const scale = maxW / img.width;
+      canvas.width = maxW;
+      canvas.height = img.height * scale;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      fxTempReturnPhoto = canvas.toDataURL("image/jpeg", 0.65);
+
+      document.getElementById("fxPhotoPreview").innerHTML = `
+        <img src="${fxTempReturnPhoto}" style="max-height:140px;border-radius:8px;border:2px solid #16a34a;">
+        <div style="font-size:11px;color:#16a34a;font-weight:bold;margin-top:4px;">✅ फोटो कैप्चर हो गई है</div>
+      `;
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+// 5. Return Pickup कन्फर्म करें (3 चेकबॉक्स + लाइव फोटो अनिवार्य)
+async function fxConfirmReturnPickup(pktId) {
+  const c1 = document.getElementById("chk1")?.checked;
+  const c2 = document.getElementById("chk2")?.checked;
+  const c3 = document.getElementById("chk3")?.checked;
+
+  if (!c1 || !c2 || !c3) {
+    return alert("⚠️ कृपया पहले तीनों क्वालिटी चेक (Checkboxes) पर टिक करें!");
+  }
+  if (!fxTempReturnPhoto) {
+    return alert("📸 कृपया सामान की लाइव फोटो जरूर खींचें!");
+  }
+
+  let pkts = await fxPullLiveOrders();
+  let pkt = pkts.find(p => p.id === pktId);
+  if (!pkt) return;
+
+  pkt.status = "Return Picked Up";
+  pkt.returnPhoto = fxTempReturnPhoto;
+  pkt.pickedAt = new Date().toLocaleTimeString("hi-IN");
+  pkt.updatedAt = new Date().toLocaleString("hi-IN");
+
+  await fxPushLiveOrders(pkts);
+  document.getElementById("fxReturnModal").style.display = "none";
+  if (typeof renderPartnerPackets === "function") renderPartnerPackets();
+
+  alert(`✅ पैकेट ${pktId} का Return Pickup सफल रहा!`);
+  fxSendCustomerWhatsApp(pkt, "RETURN_PICKED");
+}
+
+// 6. OTP या POD (Proof of Delivery) वेरिफिकेशन पॉपअप
+function fxVerifyAndDeliver(pktId, expectedOtp) {
+  const entered = prompt(`पैकेट ${pktId} डिलीवर करने के लिए ग्राहक से 4-अंकों का OTP पूछें:\n(या बिना OTP डिलीवर करने के लिए OK दबाएं)`, "");
+  if (entered === null) return; // Cancel दबाया
+
+  if (entered.trim() === String(expectedOtp)) {
+    fxCompleteDelivery(pktId, "OTP Verified");
+  } else if (entered.trim() === "") {
+    if (confirm("बिना OTP के 'Direct / Call Verified' के रूप में डिलीवर मार्क करें?")) {
+      fxCompleteDelivery(pktId, "Direct Verified");
+    }
+  } else {
+    alert("❌ गलत OTP! कृपया ग्राहक के WhatsApp मैसेज में आया सही OTP डालें।");
+  }
+}
+
+// 7. Partner Dashboard UI: एजेंट के सभी पैकेट्स और COD कैश हिसाब रेंडर करें
+async function renderPartnerPackets() {
+  const container = document.getElementById("partnerPacketList");
+  const statsBox = document.getElementById("partnerCodStats");
+  const partner = JSON.parse(localStorage.getItem("fxCurrentPartner") || "null");
+
+  if (!container || !partner) return;
+
+  const allPkts = await fxPullLiveOrders();
+  const myPkts = allPkts.filter(p => p.assignedTo === partner.phone);
+
+  // COD कैश और पैकेट गिनती का हिसाब
+  let deliveredCount = 0;
+  let pendingCount = 0;
+  let totalCodCollected = 0;
+
+  myPkts.forEach(p => {
+    if (p.status === "Delivered") {
+      deliveredCount++;
+      if (p.payMode === "COD") totalCodCollected += Number(p.amount || 0);
+    } else if (p.status !== "Return Picked Up") {
+      pendingCount++;
+    }
+  });
+
+  if (statsBox) {
+    statsBox.innerHTML = `
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;text-align:center;">
+        <div style="background:#eff6ff;padding:10px;border-radius:10px;border:1px solid #bfdbfe;">
+          <div style="font-size:11px;color:#1e40af;">बाकी (Pending)</div>
+          <div style="font-size:18px;font-weight:bold;color:#1d4ed8;">${pendingCount}</div>
+        </div>
+        <div style="background:#f0fdf4;padding:10px;border-radius:10px;border:1px solid #bbf7d0;">
+          <div style="font-size:11px;color:#166534;">डिलीवर (Done)</div>
+          <div style="font-size:18px;font-weight:bold;color:#15803d;">${deliveredCount}</div>
+        </div>
+        <div style="background:#fefce8;padding:10px;border-radius:10px;border:1px solid #fef08a;">
+          <div style="font-size:11px;color:#854d0e;">COD कैश जमा</div>
+          <div style="font-size:18px;font-weight:bold;color:#ca8a04;">₹${totalCodCollected}</div>
+        </div>
+      </div>
+    `;
+  }
+
+  if (myPkts.length === 0) {
+    container.innerHTML = `<p style="text-align:center;color:#64748b;padding:20px;">अभी आपके पास कोई पैकेट Assign नहीं है। ऊपर Tracking ID डालकर पैकेट जोड़ें।</p>`;
+    return;
+  }
+
+  container.innerHTML = myPkts.map(pkt => {
+    const isDone = pkt.status === "Delivered" || pkt.status === "Return Picked Up";
+    const isReturn = String(pkt.id).startsWith("RET") || pkt.type === "RETURN";
+    const badgeColor = isDone ? "#16a34a" : (pkt.status.includes("Rescheduled") ? "#dc2626" : "#2563eb");
+
+    return `
+      <div style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:14px;margin-bottom:12px;box-shadow:0 2px 6px rgba(0,0,0,0.04);">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <span style="font-weight:bold;font-size:15px;color:#0f172a;">📦 ${pkt.id}</span>
+          <span style="background:${badgeColor};color:#fff;font-size:11px;padding:3px 8px;border-radius:20px;font-weight:bold;">${pkt.status}</span>
+        </div>
+
+        <div style="font-size:13px;color:#334155;line-height:1.6;margin-bottom:10px;">
+          <div>👤 <b>${pkt.customer}</b> (${pkt.phone || "No Number"})</div>
+          <div>📍 ${pkt.address || "Kauriram (273413)"}</div>
+          <div>💰 पेमेंट: <b style="color:${pkt.payMode === 'COD' ? '#dc2626' : '#16a34a'};">${pkt.payMode} ${pkt.amount > 0 ? '₹' + pkt.amount : ''}</b></div>
+          ${pkt.failReason ? `<div style="color:#dc2626;font-size:12px;">⚠️ कारण: ${pkt.failReason}</div>` : ""}
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+          <a href="tel:${pkt.phone}" style="text-align:center;background:#0f172a;color:#fff;text-decoration:none;padding:9px;border-radius:8px;font-size:13px;font-weight:bold;">📞 Call Customer</a>
+          <button onclick="fxSendCustomerWhatsApp(${JSON.stringify(pkt).replace(/"/g, '&quot;')}, 'OFD')" style="background:#25D366;color:#fff;border:none;padding:9px;border-radius:8px;font-size:13px;font-weight:bold;cursor:pointer;">💬 WhatsApp</button>
+        </div>
+
+        ${!isDone ? `
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            ${isReturn 
+              ? `<button onclick="fxOpenSmartReturnModal('${pkt.id}')" style="background:#7c3aed;color:#fff;border:none;padding:10px;border-radius:8px;font-weight:bold;cursor:pointer;">🔄 Return Pickup</button>`
+              : `<button onclick="fxVerifyAndDeliver('${pkt.id}', '${pkt.otp}')" style="background:#16a34a;color:#fff;border:none;padding:10px;border-radius:8px;font-weight:bold;cursor:pointer;">✅ Deliver (OTP)</button>`
+            }
+            <button onclick="fxOpenFailModal('${pkt.id}')" style="background:#fee2e2;color:#dc2626;border:1px solid #fecaca;padding:10px;border-radius:8px;font-weight:bold;cursor:pointer;">⚠️ No Response</button>
+          </div>
+        ` : `<div style="text-align:center;font-size:12px;color:#16a34a;font-weight:bold;padding-top:4px;">✔️ कम्प्लीट समय: ${pkt.deliveredAt || pkt.pickedAt || pkt.updatedAt}</div>`}
+      </div>
+    `;
+  }).join("");
+}
 
