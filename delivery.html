@@ -1,93 +1,180 @@
-name: Build Play Store Ready Apps
-on:
-  workflow_dispatch:
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>Express Mart Delivery Partner (273413)</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+  body{background:#f1f5f9;color:#0f172a;padding-bottom:60px}
+  header{background:#1e3a8a;color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:100}
+  .box{background:#fff;margin:12px;padding:14px;border-radius:12px;box-shadow:0 2px 6px rgba(0,0,0,.06)}
+  input,select{width:100%;padding:10px;margin-top:8px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px}
+  button{width:100%;padding:11px;border:none;border-radius:8px;font-weight:bold;font-size:13.5px;cursor:pointer;margin-top:8px}
+  .btn-blue{background:#2563eb;color:#fff}
+  .btn-green{background:#16a34a;color:#fff}
+  .btn-orange{background:#ea580c;color:#fff}
+  .btn-red{background:#dc2626;color:#fff}
+  .card{border:1px solid #cbd5e1;border-radius:10px;padding:12px;margin-bottom:10px;font-size:13px;line-height:1.6;background:#fff}
+</style>
+</head>
+<body>
 
-jobs:
-  build_playstore_apps:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with:
-          distribution: 'temurin'
-          java-version: '17'
-      - uses: subosito/flutter-action@v2
-        with:
-          channel: 'stable'
+<header>
+  <div>
+    <div style="font-size:16px;font-weight:bold;color:#ffe500">🚚 Express Delivery Partner</div>
+    <div style="font-size:11px;color:#cbd5e1" id="agentHeaderSub">कौड़ीराम हब (273413)</div>
+  </div>
+  <button id="logoutBtn" onclick="logoutPartner()" style="width:auto;margin:0;padding:6px 12px;background:#dc2626;color:#fff;font-size:12px;display:none">Logout</button>
+</header>
 
-      - name: Build Partner App (Live Network + Camera + Express Mart Rs 10 QR)
-        run: |
-          rm -rf partner_app
-          mkdir -p partner_app/lib
-          cat << 'EOF' > partner_app/pubspec.yaml
-          name: express_partner
-          description: Express Partner App
-          publish_to: 'none'
-          version: 1.0.0+1
-          environment:
-            sdk: '>=3.0.0 <4.0.0'
-          dependencies:
-            flutter:
-              sdk: flutter
-            webview_flutter: any
-            webview_flutter_android: any
-            file_picker: any
-          flutter:
-            uses-material-design: true
-          EOF
-          cat << 'EOF' > partner_app/lib/main.dart
-          import 'package:flutter/material.dart';
-          import 'package:webview_flutter/webview_flutter.dart';
-          import 'package:webview_flutter_android/webview_flutter_android.dart';
-          import 'package:file_picker/file_picker.dart';
+<!-- DELIVERY PARTNER LOGIN WITH SCREEN OTP -->
+<div id="partnerLoginBox" class="box" style="max-width:380px;margin:30px auto;">
+  <h3 style="color:#1e3a8a;margin-bottom:4px;">🔐 Delivery Partner लॉगिन</h3>
+  <p style="font-size:12px;color:#64748b;margin-bottom:8px;">PIN: 2734 और Screen OTP से लॉगिन करें</p>
+  <input id="agNameIn" placeholder="आपका नाम *">
+  <input id="agPhoneIn" type="tel" maxlength="10" placeholder="10 अंकों का मोबाइल नंबर *">
+  <input id="agPinIn" type="password" placeholder="Partner PIN (2734) *">
+  <div style="background:#fef9c3;border:1px dashed #ca8a04;padding:8px;border-radius:6px;margin-top:8px;text-align:center;font-weight:bold;color:#854d0e;">
+    Screen Login OTP: <span id="partnerScreenOtp" style="font-size:18px;color:#000;"></span>
+  </div>
+  <input id="agOtpIn" type="number" placeholder="ऊपर दिख रहा 4 अंकों का OTP डालें *">
+  <button class="btn-blue" onclick="loginPartner()">✅ ड्यूटी शुरू करें (Login)</button>
+</div>
 
-          void main() => runApp(const MaterialApp(debugShowCheckedModeBanner: false, home: PartnerWeb()));
+<!-- PARTNER LIVE DASHBOARD -->
+<div id="partnerDash" style="display:none">
+  <div class="box">
+    <h4 style="color:#1e3a8a;margin-bottom:6px;">📦 नया पैकेट Pickup / Assign करें</h4>
+    <div style="display:flex;gap:6px;">
+      <input id="scanPktIn" placeholder="Tracking ID (जैसे EM-123456)" style="margin:0;">
+      <button class="btn-blue" onclick="pickupNewPacket()" style="width:auto;margin:0;padding:0 14px;">Pickup</button>
+    </div>
+  </div>
 
-          class PartnerWeb extends StatefulWidget {
-            const PartnerWeb({super.key});
-            @override
-            State<PartnerWeb> createState() => _PartnerWebState();
-          }
+  <div class="box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <h3 style="color:#1e3a8a;">📋 मेरे लाइव पैकेट्स</h3>
+      <button onclick="renderPartnerPackets()" style="width:auto;margin:0;padding:6px 12px;background:#e2e8f0;font-size:12px;">🔄 Refresh</button>
+    </div>
+    <div id="partnerPacketsList"></div>
+  </div>
+</div>
 
-          class _PartnerWebState extends State<PartnerWeb> {
-            late final WebViewController ctrl;
-            @override
-            void initState() {
-              super.initState();
-              ctrl = WebViewController()
-                ..setJavaScriptMode(JavaScriptMode.unrestricted)
-                ..loadRequest(Uri.parse('https://github.io'));
-              if (ctrl.platform is AndroidWebViewController) {
-                (ctrl.platform as AndroidWebViewController)
-                  ..setOnShowFileSelector((params) async {
-                    final file = await FilePicker.pickFile(type: FileType.image);
-                    if (file != null && file.path != null) {
-                      return [Uri.file(file.path!).toString()];
-                    }
-                    return [];
-                  })
-                  ..setOnPlatformPermissionRequest((request) {
-                    request.grant();
-                  });
-              }
-            }
+<script src="live_sync.js"></script>
+<script src="fieldx.js"></script>
+<script>
+let currentPartner = JSON.parse(localStorage.getItem("em_active_partner") || "null");
+let generatedPartnerOtp = String(Math.floor(1000 + Math.random() * 9000));
+document.getElementById("partnerScreenOtp").innerText = generatedPartnerOtp;
 
-            @override
-            Widget build(BuildContext context) => Scaffold(body: SafeArea(child: WebViewWidget(controller: ctrl)));
-          }
-          EOF
-          cd partner_app
-          flutter create . --org com.expressmart --project-name express_partner
-          sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET"/>\n    <uses-permission android:name="android.permission.CAMERA"/>\n    <application|' android/app/src/main/AndroidManifest.xml
-          sed -i 's|minSdk = flutter.minSdkVersion|minSdk = 21|' android/app/build.gradle.kts || true
-          printf "\nandroid {\n    lint {\n        checkReleaseBuilds = false\n        abortOnError = false\n    }\n}\n" >> android/app/build.gradle.kts
-          flutter build apk --release
-          flutter build appbundle --release
+function loginPartner() {
+  const name = (document.getElementById("agNameIn").value || "").trim();
+  const phone = (document.getElementById("agPhoneIn").value || "").trim();
+  const pin = (document.getElementById("agPinIn").value || "").trim();
+  const otp = (document.getElementById("agOtpIn").value || "").trim();
 
-      - name: Upload Partner App With Selfie & QR
-        uses: actions/upload-artifact@v4
-        with:
-          name: Express-Partner-App
-          path: |
-            partner_app/build/app/outputs/flutter-apk/app-release.apk
-            partner_app/build/app/outputs/bundle/release/app-release.aab
+  if (!name || phone.length < 10) return alert("कृपया अपना नाम और 10 अंकों का मोबाइल नंबर डालें!");
+  if (pin !== "2734") return alert("❌ गलत Partner PIN! सही PIN 2734 डालें।");
+  if (otp !== generatedPartnerOtp) return alert("❌ गलत Screen OTP! स्क्रीन पर दिख रहा OTP डालें।");
+
+  currentPartner = { name, phone };
+  localStorage.setItem("em_active_partner", JSON.stringify(currentPartner));
+  initPartnerDash();
+}
+
+function logoutPartner() {
+  localStorage.removeItem("em_active_partner");
+  location.reload();
+}
+
+function initPartnerDash() {
+  document.getElementById("partnerLoginBox").style.display = "none";
+  document.getElementById("partnerDash").style.display = "block";
+  document.getElementById("logoutBtn").style.display = "block";
+  document.getElementById("agentHeaderSub").innerText = `👷 ${currentPartner.name} (${currentPartner.phone})`;
+  renderPartnerPackets();
+}
+
+function pickupNewPacket() {
+  const id = document.getElementById("scanPktIn").value;
+  fxAssignPacketToAgent(id, currentPartner);
+  document.getElementById("scanPktIn").value = "";
+}
+
+async function renderPartnerPackets() {
+  const pkts = await fxPullLiveOrders();
+  const box = document.getElementById("partnerPacketsList");
+  const myPkts = pkts.filter(p => !p.assignedTo || p.assignedTo === currentPartner.phone);
+
+  if (!myPkts.length) {
+    box.innerHTML = "<p style='color:#64748b;font-size:13px;'>अभी कोई पैकेट उपलब्ध नहीं है।</p>";
+    return;
+  }
+
+  box.innerHTML = myPkts.map(p => {
+    const isPrepaid = String(p.payMode || "").toUpperCase() === "PREPAID" || String(p.payMode || "").toUpperCase() === "UPI";
+    const isDone = p.status === "Delivered" || p.status === "Returned";
+    return `
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <b>🆔 ${p.id}</b>
+          <span style="background:${isPrepaid ? '#dbeafe' : '#fef3c7'};color:${isPrepaid ? '#1e40af' : '#92400e'};padding:2px 8px;border-radius:10px;font-weight:bold;font-size:11px;">
+            ${isPrepaid ? 'PREPAID (OTP अनिवार्य)' : 'COD ₹' + p.amount + ' (बिना OTP)'}
+          </span>
+        </div>
+        <div>👤 <b>${p.customer}</b> • <a href="tel:${p.phone}" style="color:#2563eb;font-weight:bold;">📞 ${p.phone}</a></div>
+        <div>📍 ${p.address}</div>
+        <div>📦 स्टेटस: <b>${p.status}</b></div>
+
+        ${!isDone ? `
+          <div style="margin-top:8px;border-top:1px dashed #cbd5e1;padding-top:8px;">
+            ${isPrepaid ? `
+              <input id="otpIn_${p.id}" type="number" placeholder="ग्राहक का 4-अंकों का Prepaid OTP डालें *">
+              <button class="btn-green" onclick="verifyAndDeliver('${p.id}', '${p.otp}', true)">✅ OTP Verify & Deliver</button>
+            ` : `
+              <button class="btn-green" onclick="verifyAndDeliver('${p.id}', '', false)">💵 ₹${p.amount} Cash लिया & Deliver (No OTP)</button>
+            `}
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+              <button class="btn-red" onclick="fxOpenFailModal('${p.id}')">📵 No Response</button>
+              <button class="btn-orange" onclick="fxOpenSmartReturnModal('${p.id}')">🔄 Smart Return</button>
+            </div>
+          </div>
+        ` : ""}
+      </div>`;
+  }).join("");
+}
+
+function verifyAndDeliver(pktId, actualOtp, isPrepaid) {
+  if (isPrepaid) {
+    const entered = (document.getElementById("otpIn_" + pktId)?.value || "").trim();
+    if (!entered || entered !== String(actualOtp)) {
+      return alert("❌ गलत OTP! Prepaid ऑर्डर के लिए ग्राहक की स्क्रीन/WhatsApp पर आया सही 4-अंकों का OTP डालें।");
+    }
+    fxCompleteDelivery(pktId, "Prepaid OTP Verified");
+  } else {
+    if (!confirm("क्या आपने ग्राहक से पूरा COD कैश प्राप्त कर लिया है?")) return;
+    fxCompleteDelivery(pktId, "COD Cash Collected (No OTP)");
+  }
+}
+
+async function fxConfirmReturnPickup(pktId) {
+  if (!document.getElementById("chk1")?.checked || !document.getElementById("chk2")?.checked || !document.getElementById("chk3")?.checked) {
+    return alert("⚠️ कृपया तीनों Smart Return चेकबॉक्स पर टिक करें!");
+  }
+  let pkts = await fxPullLiveOrders();
+  let pkt = pkts.find(p => p.id === pktId);
+  if (pkt) {
+    pkt.status = "Returned";
+    pkt.updatedAt = new Date().toLocaleString("hi-IN");
+    await fxPushLiveOrders(pkts);
+  }
+  document.getElementById("fxReturnModal").style.display = "none";
+  renderPartnerPackets();
+  if (pkt) fxSendCustomerWhatsApp(pkt, "RETURN_PICKED");
+}
+
+if (currentPartner) initPartnerDash();
+</script>
+</body>
+</html>
