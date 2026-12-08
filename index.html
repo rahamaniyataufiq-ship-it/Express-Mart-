@@ -7,35 +7,31 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
 html,body{width:100%;max-width:100%;overflow-x:hidden;background:#f1f3f6;padding-bottom:80px;color:#111}
-header{width:100%;background:#2874f0;color:#fff;padding:10px 14px;position:sticky;top:0;z-index:100;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+header{width:100%;background:#2874f0;color:#fff;padding:10px 14px;position:sticky;top:0;z-index:100}
 .top-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
 .pin-strip{display:flex;gap:6px;align-items:center;background:rgba(0,0,0,.18);padding:5px 8px;border-radius:6px;margin-bottom:6px;font-size:12px}
 .pin-strip input{width:68px;padding:4px 6px;margin:0;border:none;border-radius:4px;font-weight:bold;font-size:12px;color:#000}
 .pin-strip button{background:#ffe500;color:#000;border:none;padding:4px 10px;border-radius:4px;font-weight:bold;font-size:11px;cursor:pointer}
 .search{width:100%;padding:9px 12px;border:none;border-radius:6px;font-size:13px;outline:none;margin:0}
-
 .step-boxes{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px;background:#fff}
 .step-box{padding:11px 8px;border-radius:10px;text-align:center;border:2px solid #d1d5db;cursor:pointer}
-.step-box.act-normal{background:#2874f0;color:#fff;border-color:#ffe500;box-shadow:0 2px 8px rgba(40,116,240,.3)}
-.step-box.act-grocery{background:#2e7d32;color:#fff;border-color:#ffe500;box-shadow:0 2px 8px rgba(46,125,50,.3)}
-
-.cats{width:100%;display:flex;gap:8px;overflow-x:auto;background:#fff;padding:10px;border-bottom:1px solid #ddd;scrollbar-width:none}
-.cats::-webkit-scrollbar{display:none}
+.step-box.act-normal{background:#2874f0;color:#fff;border-color:#ffe500}
+.step-box.act-grocery{background:#2e7d32;color:#fff;border-color:#ffe500}
+.cats{width:100%;display:flex;gap:8px;overflow-x:auto;background:#fff;padding:10px;border-bottom:1px solid #ddd}
 .cats button{background:#e7f6ff;color:#2874f0;border:1px solid #bfdbfe;padding:6px 14px;border-radius:20px;font-size:12px;font-weight:bold;white-space:nowrap;cursor:pointer}
 .cats button.act{background:#2874f0;color:#fff}
-
 .chini-bar{background:linear-gradient(90deg,#ff512f,#dd2476);color:#fff;margin:10px;padding:12px;border-radius:8px;display:flex;justify-content:space-between;align-items:center}
-.offer-strip{background:linear-gradient(90deg,#15803d,#16a34a);color:#fff;margin:8px 10px 0;padding:9px 12px;border-radius:8px;font-size:12.5px;font-weight:bold;text-align:center;box-shadow:0 2px 6px rgba(22,163,74,.25)}
+.offer-strip{background:#16a34a;color:#fff;margin:8px 10px 0;padding:8px 12px;border-radius:8px;font-size:12px;font-weight:bold;text-align:center}
 .grid{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px}
-.card{background:#fff;border-radius:8px;padding:8px;box-shadow:0 1px 4px rgba(0,0,0,.1);display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
-.card img,.card .p-icon{width:100%;height:130px;object-fit:cover;border-radius:6px;background:#f8fafc;display:flex;align-items:center;justify-content:center;font-size:52px}
-.off-tag{position:absolute;top:8px;left:8px;background:#16a34a;color:#fff;font-size:10px;font-weight:bold;padding:3px 6px;border-radius:4px;z-index:5}
-.oos-tag{position:absolute;top:8px;right:8px;background:#dc2626;color:#fff;font-size:10px;font-weight:bold;padding:3px 7px;border-radius:4px;z-index:5}
+.card{background:#fff;border-radius:8px;padding:8px;box-shadow:0 1px 4px rgba(0,0,0,.1);display:flex;flex-direction:column;justify-content:space-between;position:relative}
+.card img,.card .p-icon{width:100%;height:125px;object-fit:cover;border-radius:6px;background:#f8fafc;display:flex;align-items:center;justify-content:center;font-size:48px}
+.off-tag{position:absolute;top:8px;left:8px;background:#16a34a;color:#fff;font-size:10px;font-weight:bold;padding:3px 6px;border-radius:4px}
+.oos-tag{position:absolute;top:8px;right:8px;background:#dc2626;color:#fff;font-size:10px;font-weight:bold;padding:3px 6px;border-radius:4px}
 select,input{width:100%;padding:8px;margin-top:6px;border:1px solid #ccc;border-radius:6px;font-size:13px}
 .btn{display:block;width:100%;background:#ffe500;color:#000;border:none;padding:9px;font-weight:bold;border-radius:6px;margin-top:8px;cursor:pointer;font-size:13px}
-.btn:disabled{background:#cbd5e1;color:#64748b;cursor:not-allowed}
+.btn:disabled{background:#cbd5e1;color:#64748b}
 .btn-blue{display:block;width:100%;background:#2874f0;color:#fff;border:none;padding:10px;font-weight:bold;border-radius:6px;margin-top:8px;cursor:pointer}
-.nav{position:fixed;bottom:0;left:0;right:0;width:100%;background:#fff;border-top:1px solid #ddd;display:flex;justify-content:space-around;align-items:center;padding:10px 0;z-index:100;box-shadow:0 -2px 5px rgba(0,0,0,.08)}
+.nav{position:fixed;bottom:0;left:0;right:0;width:100%;background:#fff;border-top:1px solid #ddd;display:flex;justify-content:space-around;align-items:center;padding:10px 0;z-index:100}
 .nav button{background:none;border:none;font-weight:bold;font-size:13px;color:#2874f0;cursor:pointer}
 .box{background:#fff;margin:12px;padding:15px;border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,.1)}
 </style>
@@ -46,14 +42,14 @@ select,input{width:100%;padding:8px;margin-top:6px;border:1px solid #ccc;border-
   <div class="top-row">
     <div style="font-size:17px"><b>Express <span style="color:#ffe500">Mart</span></b> <span style="font-size:10px;background:#2e7d32;padding:2px 6px;border-radius:4px">⚡ 24Hr Delivery</span></div>
     <div style="display:flex;gap:6px;align-items:center">
-      <button onclick="openMyOrdersBox()" style="background:#ffe500;color:#000;border:none;padding:5px 8px;border-radius:5px;font-size:11px;font-weight:bold">My Orders</button>
-      <div id="userArea" onclick="openCustomerOtpLogin()" style="background:rgba(255,255,255,.2);padding:5px 10px;border-radius:5px;font-size:12px;cursor:pointer">Login</div>
+      <button type="button" onclick="openMyOrdersBox()" style="background:#ffe500;color:#000;border:none;padding:5px 8px;border-radius:5px;font-size:11px;font-weight:bold">My Orders</button>
+      <div id="userArea" onclick="openCustomerOtpLogin()" style="background:rgba(255,255,255,.25);padding:5px 10px;border-radius:5px;font-size:12px;cursor:pointer">Login</div>
     </div>
   </div>
   <div class="pin-strip">
     <span>📍 PIN:</span>
     <input id="pinBox" value="273413" maxlength="6">
-    <button onclick="checkKauriram()">Check</button>
+    <button type="button" onclick="checkKauriram()">Check</button>
     <span id="pinMsg" style="margin-left:auto;color:#ffe500;font-weight:bold">कौड़ीराम 273413 ✅</span>
   </div>
   <input class="search" id="q" oninput="emShowCatalog()" placeholder="Search Shirt, Shoes, Sunglasses, Charger, Atta...">
@@ -65,31 +61,31 @@ select,input{width:100%;padding:8px;margin-top:6px;border:1px solid #ccc;border-
   <div class="step-box act-normal" id="boxNormal" onclick="emSetSection('normal')">
     <div style="font-size:20px">🛍️</div>
     <div style="font-weight:bold;font-size:14px">Normal Order</div>
-    <div style="font-size:10px;opacity:.85">Fashion, Shoes, Electronics</div>
+    <div style="font-size:10px">Fashion, Shoes, Electronics</div>
   </div>
   <div class="step-box" id="boxGrocery" onclick="emSetSection('grocery')">
     <div style="font-size:20px">🛒</div>
     <div style="font-weight:bold;font-size:14px">Grocery Store</div>
-    <div style="font-size:10px;opacity:.85">किराना + ₹9 चीनी ऑफर</div>
+    <div style="font-size:10px">किराना + ₹9 चीनी ऑफर</div>
   </div>
 </div>
 
 <div class="cats" id="cats"></div>
 
-<div class="chini-bar" id="chiniBar">
+<div class="chini-bar">
   <div>
     <b style="font-size:14px">🔥 ₹9 चीनी धमाका ऑफर!</b>
-    <div style="font-size:11px" id="chiniStatusTxt">1Kg चीनी सिर्फ ₹9 में (कम से कम 3 सामान लेने पर)</div>
+    <div style="font-size:11px">1Kg चीनी सिर्फ ₹9 में (कम से कम 3 सामान लेने पर)</div>
   </div>
-  <button onclick="addProductToSmartCart(999, '1Kg चीनी (₹9 स्पेशल ऑफर)', 9, '', false, true)" style="background:#fff;color:#dd2476;border:none;padding:8px 12px;border-radius:6px;font-weight:bold;font-size:12px;cursor:pointer">+ ₹9 जोड़ें</button>
+  <button type="button" onclick="addProductToSmartCart(999,'1Kg चीनी (₹9 स्पेशल ऑफर)',9,'',false,true)" style="background:#fff;color:#dd2476;border:none;padding:8px 12px;border-radius:6px;font-weight:bold;font-size:12px">+ ₹9 जोड़ें</button>
 </div>
 
 <div id="main"></div>
 
 <div class="nav">
-  <button onclick="emGoHome()">🏠 Home Store</button>
-  <button onclick="openSmartCartModal()" style="background:#2874f0;color:#fff;padding:7px 14px;border-radius:20px">🛒 Cart (<span id="cart-summary">0 सामान | ₹0</span>)</button>
-  <button onclick="openMyOrdersBox()">📦 My Orders</button>
+  <button type="button" onclick="emGoHome()">🏠 Home Store</button>
+  <button type="button" onclick="openSmartCartModal()" style="background:#2874f0;color:#fff;padding:7px 14px;border-radius:20px">🛒 Cart (<span id="cart-summary">0 सामान | ₹0</span>)</button>
+  <button type="button" onclick="openMyOrdersBox()">📦 My Orders</button>
 </div>
 
 <script src="live_sync.js"></script>
@@ -97,78 +93,54 @@ select,input{width:100%;padding:8px;margin-top:6px;border:1px solid #ccc;border-
 <script src="part2.js"></script>
 <script>
 const STORE_CLOUD_URL = "https://kvdb.io";
-var EM_SEC = "normal";
-var EM_CUR = "All";
-var genCustOtp = "";
+var EM_SEC = "normal", EM_CUR = "All", genCustOtp = "";
 
-// Admin Panel से लाइव सामान, स्टॉक स्टेटस और डिस्काउंट सिंक करना
-async function syncLiveStoreFromAdmin() {
-  try {
-    const res = await fetch(STORE_CLOUD_URL + "?t=" + Date.now());
-    if (res.ok) {
-      const data = await res.json();
-      if (data && typeof data === "object") {
-        if (data.customProducts) localStorage.setItem("em_custom_products", JSON.stringify(data.customProducts));
-        if (data.stockMap) localStorage.setItem("em_stock_map", JSON.stringify(data.stockMap));
-        if (data.offerCfg) {
-          localStorage.setItem("em_offer_cfg", JSON.stringify(data.offerCfg));
-          if (data.offerCfg.banner) document.getElementById("firstOrderBanner").innerText = data.offerCfg.banner;
-        }
-      }
-    }
-  } catch (e) {}
+function checkKauriram(){
+  var p = (document.getElementById("pinBox").value||"").trim(), m = document.getElementById("pinMsg");
+  m.innerText = (p === "273413") ? "कौड़ीराम 273413 ✅" : "केवल 273413 उपलब्ध ❌";
+}
+
+function openCustomerOtpLogin(){
+  genCustOtp = String(Math.floor(1000 + Math.random()*9000));
+  document.getElementById("main").innerHTML = `<div class="box" style="max-width:380px;margin:20px auto;"><h3 style="color:#2874f0;">🔐 Customer Screen OTP Login</h3><input id="custMobIn" type="tel" maxlength="10" placeholder="10 अंकों का मोबाइल नंबर *"><div style="background:#fef9c3;border:1px dashed #ca8a04;padding:8px;border-radius:6px;margin-top:8px;text-align:center;font-weight:bold;">Screen OTP: <span style="font-size:18px;color:#000;">${genCustOtp}</span></div><input id="custOtpIn" type="number" placeholder="ऊपर दिख रहा OTP डालें *"><button type="button" class="btn-blue" onclick="verifyCustomerOtp()">✅ Verify & Login</button></div>`;
+}
+
+function verifyCustomerOtp(){
+  const mob = (document.getElementById("custMobIn").value||"").trim();
+  const otp = (document.getElementById("custOtpIn").value||"").trim();
+  if(mob.length < 10) return alert("10 अंकों का मोबाइल नंबर डालें!");
+  if(otp !== genCustOtp) return alert("❌ गलत Screen OTP!");
+  localStorage.setItem("em_cust_phone", mob);
+  document.getElementById("userArea").innerText = "👤 " + mob;
+  alert("✅ लॉगिन सफल!"); emGoHome();
+}
+
+function emGoHome(){ EM_CUR = "All"; document.getElementById("q").value = ""; emSetSection(EM_SEC); }
+
+function emSetSection(sec){
+  EM_SEC = sec; EM_CUR = "All";
+  document.getElementById("boxNormal").className = "step-box" + (sec==="normal"?" act-normal":"");
+  document.getElementById("boxGrocery").className = "step-box" + (sec==="grocery"?" act-grocery":"");
+  const catsBox = document.getElementById("cats");
+  if(sec === "normal"){
+    catsBox.style.display = "flex";
+    const cats = typeof NORMAL_CATEGORIES !== "undefined" ? NORMAL_CATEGORIES : ["All"];
+    catsBox.innerHTML = cats.map(c => `<button type="button" class="${EM_CUR===c?'act':''}" onclick="EM_CUR='${c.replace(/'/g,"\\'")}';emShowCatalog()">${c}</button>`).join("");
+  } else { catsBox.style.display = "none"; }
   emShowCatalog();
 }
 
-// अगर Admin Panel से डिस्काउंट % बदला गया हो तो वही लागू हो
-if (typeof calculateBillDetails === "function") {
-  const origCalc = calculateBillDetails;
-  calculateBillDetails = function() {
-    const res = origCalc();
-    const cfg = JSON.parse(localStorage.getItem("em_offer_cfg") || '{"firstPct":30}');
-    const pct = Number(cfg.firstPct ?? 30);
-    if (res.isFirstOrder) {
-      res.firstOrderDiscount = Math.round(res.subtotal * (pct / 100));
-      res.finalTotal = Math.max(0, res.subtotal - res.firstOrderDiscount - res.promoDiscount);
-    }
-    return res;
-  };
-}
+function emShowCatalog(){
+  const q = (document.getElementById("q").value||"").toLowerCase();
+  const stockMap = JSON.parse(localStorage.getItem("em_stock_map")||"{}");
+  const customProds = JSON.parse(localStorage.getItem("em_custom_products")||"[]").map(cp => ({
+    id: cp.id, section: cp.sec||"normal", category: cp.cat, name: cp.name,
+    mrp: cp.mrp||cp.price, price: cp.price, sizes: cp.sizes?cp.sizes.split(","):[],
+    images: cp.img?[cp.img]:[], icon: "📦"
+  }));
+  const base = typeof storeProducts !== "undefined" ? storeProducts : [];
+  const filtered = [...customProds, ...base].filter(p => p.section === EM_SEC && (EM_SEC!=="normal" || EM_CUR==="All" || p.category===EM_CUR) && (!q || p.name.toLowerCase().includes(q)));
 
-function checkKauriram() {
-  var p = (document.getElementById("pinBox").value || "").trim();
-  var m = document.getElementById("pinMsg");
-  if (p === "273413") {
-    m.innerText = "कौड़ीराम 273413 ✅";
-    m.style.color = "#ffe500";
-  } else {
-    m.innerText = "केवल 273413 उपलब्ध ❌";
-    m.style.color = "#ffcccc";
-  }
-}
-
-function openCustomerOtpLogin() {
-  genCustOtp = String(Math.floor(1000 + Math.random() * 9000));
-  document.getElementById("main").innerHTML = `
-    <div class="box" style="max-width:380px;margin:20px auto;">
-      <h3 style="color:#2874f0;margin-bottom:6px;">🔐 Customer Screen OTP Login</h3>
-      <input id="custMobIn" type="tel" maxlength="10" placeholder="10 अंकों का मोबाइल नंबर डालें *">
-      <div style="background:#fef9c3;border:1px dashed #ca8a04;padding:8px;border-radius:6px;margin-top:8px;text-align:center;font-weight:bold;color:#854d0e;">
-        आपका Screen OTP: <span style="font-size:18px;color:#000;">${genCustOtp}</span>
-      </div>
-      <input id="custOtpIn" type="number" placeholder="ऊपर दिख रहा 4 अंकों का OTP डालें *">
-      <button class="btn-blue" onclick="verifyCustomerOtp()">✅ Verify & Login</button>
-    </div>`;
-}
-
-function verifyCustomerOtp() {
-  const mob = (document.getElementById("custMobIn").value || "").trim();
-  const otp = (document.getElementById("custOtpIn").value || "").trim();
-  if (mob.length < 10) return alert("कृपया 10 अंकों का मोबाइल नंबर डालें!");
-  if (otp !== genCustOtp) return alert("❌ गलत Screen OTP!");
-  localStorage.setItem("em_cust_phone", mob);
-  document.getElementById("userArea").innerText = "👤 " + mob;
-  alert("✅ लॉगिन सफल!");
-  emGoHome();
-}
-
+  document.getElementById("main").innerHTML = `<div class="grid">` + filtered.map(p => {
+    const pid = String(p.id), isOut = stockMap[pid] === false;
+    const offPct = p.mrp > p.price ? Math.round(((p.mrp - p.price)/p.mrp)*100) : 0;
