@@ -175,6 +175,52 @@ async function fxConfirmReturnPickup(pktId) {
 }
 
 if (currentPartner) initPartnerDash();
+<script>
+setInterval(function(){
+  var hdr = document.querySelector("header");
+  if(!hdr || document.getElementById("emRefBox")) return;
+  var p = JSON.parse(localStorage.getItem("fx_partner") || "null");
+  if(!p || !p.phone) return;
+  var code = "EM-" + String(p.phone).slice(-4);
+  var link = "https://github.io" + code;
+  var qr = "https://qrserver.com" + encodeURIComponent(link);
+
+  var orders = JSON.parse(localStorage.getItem("em_orders") || "[]");
+  var pkts = JSON.parse(localStorage.getItem("em_logistics_packets") || "[]");
+
+  // 1. Unique New Customers via Referral (@ ₹10 per new customer)
+  var uniquePhones = {};
+  orders.forEach(function(o){
+    if(String(o.refCode||"").toUpperCase() === code && o.phone) uniquePhones[o.phone] = true;
+  });
+  var newCustCount = Object.keys(uniquePhones).length;
+  var refEarn = newCustCount * 10;
+
+  // 2. Delivered Packets (@ ₹18 per packet, Rate Card ₹17-₹20)
+  var delCount = pkts.filter(function(x){
+    return (!x.assignedTo || x.assignedTo === p.phone) && x.status === "Delivered";
+  }).length;
+  var delEarn = delCount * 18;
+
+  var div = document.createElement("div");
+  div.id = "emRefBox";
+  div.style.cssText = "background:#eff6ff;border:2px dashed #2563eb;margin:10px;padding:12px;border-radius:10px;text-align:center";
+  div.innerHTML = '<div style="font-size:12px;color:#1e40af;font-weight:bold">🎁 Customer Referral QR & Rate Card</div>' +
+    '<img src="' + qr + '" style="width:130px;height:130px;margin:8px auto;display:block;border:4px solid #fff;border-radius:8px;box-shadow:0 2px 5px rgba(0,0,0,.1)">' +
+    '<div style="font-size:18px;font-weight:bold;color:#0f172a">' + code + '</div>' +
+    '<div style="background:#fff;border:1px solid #cbd5e1;border-radius:8px;padding:8px;margin-top:8px;font-size:12px;text-align:left;line-height:1.6">' +
+    '🚚 <b>डिलीवरी कमाई (₹17-₹20 रेट कार्ड):</b> ' + delCount + ' पैकेट × ₹18 = <b>₹' + delEarn + '</b><br>' +
+    '👤 <b>नया कस्टमर रेफरल बोनस (₹10/नया ग्राहक):</b> ' + newCustCount + ' ग्राहक × ₹10 = <b>₹' + refEarn + '</b><br>' +
+    '<div style="border-top:1px dashed #94a3b8;margin-top:4px;padding-top:4px;color:#15803d;font-size:13px">💰 <b>कुल कमाई: ₹' + (delEarn + refEarn) + '</b></div></div>' +
+    '<button type="button" onclick="sharePartnerRef(\'' + code + '\')" style="width:100%;margin-top:8px;padding:9px;background:#16a34a;color:#fff;border:none;border-radius:6px;font-weight:bold">📲 WhatsApp पर QR लिंक भेजें</button>';
+  hdr.insertAdjacentElement("afterend", div);
+}, 1000);
+
+function sharePartnerRef(code){
+  var link = "https://github.io" + code;
+  var msg = "🛍️ *Express Mart (कौड़ीराम 273413)* से घर बैठे किराना, कपड़े और जूते मंगाएं!\n🎉 पहले ऑर्डर पर 30% छूट + 3 सामान पर ₹9 चीनी!\n🎁 मेरा Referral Code: *" + code + "*\n👉 लिंक: " + link;
+  window.open("https://wa.me" + encodeURIComponent(msg), "_blank");
+}
 </script>
 </body>
-</html>
+
