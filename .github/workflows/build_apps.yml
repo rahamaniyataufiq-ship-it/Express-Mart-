@@ -1,159 +1,37 @@
-name: Auto Fix All Web Files & Build 3 APKs
+name: Build 3 Express Mart APKs
 on:
   workflow_dispatch:
 
-permissions:
-  contents: write
-
 jobs:
-  setup_and_build:
+  build_apks:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
-      - name: Generate 100% Clean Web Apps (Zero Cut Guarantee)
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+      - name: Build 3 Android APKs
         run: |
-          python3 - << 'PYEOF'
-          import os
-
-          # 1. Clean live_sync.js
-          live_sync = """const FX_CONFIG = {
-            ownerWa: "919278189704",
-            ownerPhone: "9278189704",
-            areaPin: "273413",
-            cloudUrl: "https://kvdb.io"
-          };
-          function fxCleanWaPhone(phone) {
-            let d = String(phone || "").replace(/\\D/g, "");
-            if (d.length === 10) return "91" + d;
-            if (d.length === 12 && d.startsWith("91")) return d;
-            return FX_CONFIG.ownerWa;
+          mkapp() {
+            rm -rf $1 && mkdir -p $1/lib
+            printf "name: $2\ndescription: $3\npublish_to: 'none'\nversion: 1.0.0+1\nenvironment:\n  sdk: '>=3.0.0 <4.0.0'\ndependencies:\n  flutter:\n    sdk: flutter\n  webview_flutter: any\n  webview_flutter_android: any\n  file_picker: any\nflutter:\n  uses-material-design: true\n" > $1/pubspec.yaml
+            printf "import 'package:flutter/material.dart';\nimport 'package:webview_flutter/webview_flutter.dart';\nimport 'package:webview_flutter_android/webview_flutter_android.dart';\nimport 'package:file_picker/file_picker.dart';\nvoid main()=>runApp(const MaterialApp(debugShowCheckedModeBanner:false,home:W()));\nclass W extends StatefulWidget{const W({super.key});@override State<W> createState()=>_S();}\nclass _S extends State<W>{late final WebViewController c;@override void initState(){super.initState();c=WebViewController()..setJavaScriptMode(JavaScriptMode.unrestricted)..loadRequest(Uri.parse('$4'));if(c.platform is AndroidWebViewController){(c.platform as AndroidWebViewController)..setOnShowFileSelector((p)async{final f=await FilePicker.pickFile(type:FileType.image);return(f!=null&&f.path!=null)?[Uri.file(f.path!).toString()]:[];})..setOnPlatformPermissionRequest((r)=>r.grant());}}@override Widget build(BuildContext x)=>Scaffold(body:SafeArea(child:WebViewWidget(controller:c)));}\n" > $1/lib/main.dart
+            cd $1 && flutter create . --org com.expressmart --project-name $2
+            sed -i "s|android:label=\"$2\"|android:label=\"$3\"|g" android/app/src/main/AndroidManifest.xml
+            sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET"/><uses-permission android:name="android.permission.CAMERA"/><application|' android/app/src/main/AndroidManifest.xml
+            flutter build apk --release --target-platform android-arm64 && cd ..
           }
-          async function fxPullLiveOrders() {
-            let localList = [];
-            try { localList = JSON.parse(localStorage.getItem("em_logistics_packets") || "[]"); } catch (e) {}
-            try {
-              const res = await fetch(FX_CONFIG.cloudUrl + "?t=" + Date.now());
-              if (res.ok) {
-                const cloudList = await res.json();
-                if (Array.isArray(cloudList)) {
-                  const map = {};
-                  localList.forEach(p => { if (p && p.id) map[p.id] = p; });
-                  cloudList.forEach(p => { if (p && p.id) map[p.id] = Object.assign(map[p.id] || {}, p); });
-                  const merged = Object.values(map);
-                  localStorage.setItem("em_logistics_packets", JSON.stringify(merged));
-                  fxSyncToCustomerApp(merged);
-                  return merged;
-                }
-              }
-            } catch (err) {}
-            return localList;
-          }
-          async function fxPushLiveOrders(packets) {
-            localStorage.setItem("em_logistics_packets", JSON.stringify(packets));
-            fxSyncToCustomerApp(packets);
-            try {
-              await fetch(FX_CONFIG.cloudUrl, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(packets)
-              });
-            } catch (err) {}
-          }
-          function fxSyncToCustomerApp(packets) {
-            ["em_orders", "orders", "em_master_orders"].forEach(key => {
-              try {
-                let arr = JSON.parse(localStorage.getItem(key) || "[]");
-                if (!Array.isArray(arr) || !arr.length) return;
-                let changed = false;
-                arr.forEach(ord => {
-                  let oid = ord.trackingId || ord.invoiceId || ord.id;
-                  let match = packets.find(p => p.id === oid);
-                  if (match && (ord.status !== match.status || ord.agentName !== match.agentName)) {
-                    ord.status = match.status;
-                    ord.agentName = match.agentName || "";
-                    ord.agentPhone = match.agentPhone || "";
-                    if (match.otp) ord.otp = match.otp;
-                    changed = true;
-                  }
-                });
-                if (changed) localStorage.setItem(key, JSON.stringify(arr));
-              } catch (e) {}
-            });
-          }
-          function fxSendCustomerWhatsApp(pkt, type) {
-            const custWa = fxCleanWaPhone(pkt.phone);
-            const isPrepaid = String(pkt.payMode || "").toUpperCase() === "PREPAID" || String(pkt.payMode || "").toUpperCase() === "UPI";
-            const codText = isPrepaid ? "Prepaid (₹0 देना है)" : "₹" + pkt.amount + " (COD)";
-            const otpLine = isPrepaid ? "\\n🔐 *Prepaid Delivery OTP:* " + (pkt.otp || "4589") : "\\n💵 *COD ऑर्डर:* बिना OTP कैश देकर लें।";
-            let msg = "";
-            if (type === "OFD") {
-              msg = "🚚 *Express Mart - Out for Delivery*\\nनमस्ते *" + pkt.customer + "* जी,\\nआपका पैकेट (*" + pkt.id + "*) आज डिलीवरी के लिए निकल चुका है!\\n💰 *पेमेंट:* " + codText + "\\n👤 *एजेंट:* " + pkt.agentName + " (" + pkt.agentPhone + ")" + otpLine;
-            } else if (type === "NORESPONSE") {
-              msg = "⚠️ *Express Mart - Delivery Attempt Failed*\\nनमस्ते *" + pkt.customer + "* जी,\\nएजेंट (*" + pkt.agentName + "*) ने कॉल किया लेकिन *" + (pkt.failReason || "No Response") + "* रहा। डिलीवरी कल के लिए Reschedule कर दी गई है।";
-            } else if (type === "DELIVERED") {
-              msg = "✅ *Express Mart - Packet Delivered*\\nनमस्ते *" + pkt.customer + "* जी,\\nआपका ऑर्डर (*" + pkt.id + "*) सफलतापूर्वक *Delivered* हो गया है! धन्यवाद 🙏";
-            } else if (type === "RETURN_PICKED") {
-              msg = "🔄 *Express Mart - Return Picked Up*\\nआपका रिटर्न पैकेट (*" + pkt.id + "*) पिकअप कर लिया गया है।";
-            }
-            if (msg) window.open("https://wa.me" + custWa + "?text=" + encodeURIComponent(msg), "_blank");
-          }
-          """
-          open("live_sync.js", "w", encoding="utf-8").write(live_sync)
-
-          # 2. Clean index.html
-          index_html = """<!DOCTYPE html>
-          <html lang="hi">
-          <head>
-          <meta charset="UTF-8">
-          <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
-          <title>Express Mart - Kauriram 273413</title>
-          <style>
-          *{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
-          body{background:#f1f3f6;padding-bottom:80px;color:#111}
-          header{background:#2874f0;color:#fff;padding:10px 14px;position:sticky;top:0;z-index:100}
-          .top-row,.pin-strip,.chini-bar,.nav{display:flex;justify-content:space-between;align-items:center}
-          .pin-strip{background:rgba(0,0,0,.2);padding:5px 8px;border-radius:6px;margin:6px 0;font-size:12px;gap:6px}
-          .pin-strip input{width:65px;padding:4px;border:none;border-radius:4px;font-weight:bold}
-          .pin-strip button{background:#ffe500;border:none;padding:4px 10px;border-radius:4px;font-weight:bold}
-          .search{width:100%;padding:9px;border:none;border-radius:6px;font-size:13px}
-          .step-boxes,.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px}
-          .step-box{background:#fff;padding:10px;border-radius:10px;text-align:center;border:2px solid #cbd5e1;cursor:pointer}
-          .step-box.act-normal{background:#2874f0;color:#fff;border-color:#ffe500}
-          .step-box.act-grocery{background:#2e7d32;color:#fff;border-color:#ffe500}
-          .cats{display:flex;gap:8px;overflow-x:auto;background:#fff;padding:10px}
-          .cats button{background:#e7f6ff;color:#2874f0;border:1px solid #bfdbfe;padding:6px 12px;border-radius:20px;font-size:12px;font-weight:bold;white-space:nowrap}
-          .cats button.act{background:#2874f0;color:#fff}
-          .chini-bar{background:linear-gradient(90deg,#ff512f,#dd2476);color:#fff;margin:10px;padding:12px;border-radius:8px}
-          .offer-strip{background:#16a34a;color:#fff;margin:8px 10px 0;padding:8px;border-radius:8px;font-size:12px;font-weight:bold;text-align:center}
-          .card{background:#fff;border-radius:8px;padding:8px;box-shadow:0 1px 4px rgba(0,0,0,.1);display:flex;flex-direction:column;justify-content:space-between;position:relative}
-          .card img,.p-icon{width:100%;height:120px;object-fit:cover;border-radius:6px;background:#f8fafc;display:flex;align-items:center;justify-content:center;font-size:46px}
-          .off-tag{position:absolute;top:6px;left:6px;background:#16a34a;color:#fff;font-size:10px;font-weight:bold;padding:2px 6px;border-radius:4px}
-          .oos-tag{position:absolute;top:6px;right:6px;background:#dc2626;color:#fff;font-size:10px;font-weight:bold;padding:2px 6px;border-radius:4px}
-          select,input{width:100%;padding:8px;margin-top:6px;border:1px solid #ccc;border-radius:6px}
-          .btn{width:100%;background:#ffe500;border:none;padding:9px;font-weight:bold;border-radius:6px;margin-top:8px}
-          .btn-blue{width:100%;background:#2874f0;color:#fff;border:none;padding:10px;font-weight:bold;border-radius:6px;margin-top:8px}
-          .nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #ddd;padding:10px;z-index:100}
-          .nav button{background:none;border:none;font-weight:bold;font-size:13px;color:#2874f0}
-          .box{background:#fff;margin:12px;padding:15px;border-radius:8px}
-          </style>
-          </head>
-          <body>
-          <header>
-            <div class="top-row">
-              <div style="font-size:17px"><b>Express <span style="color:#ffe500">Mart</span></b></div>
-              <div style="display:flex;gap:6px">
-                <button type="button" onclick="openMyOrdersBox()" style="background:#ffe500;border:none;padding:5px 8px;border-radius:5px;font-size:11px;font-weight:bold">My Orders</button>
-                <div id="userArea" onclick="openCustomerOtpLogin()" style="background:rgba(255,255,255,.25);padding:5px 10px;border-radius:5px;font-size:12px">Login</div>
-              </div>
-            </div>
-            <div class="pin-strip">
-              <span>📍 PIN:</span><input id="pinBox" value="273413" maxlength="6"><button type="button" onclick="checkKauriram()">Check</button>
-              <span id="pinMsg" style="margin-left:auto;color:#ffe500;font-weight:bold">कौड़ीराम 273413 ✅</span>
-            </div>
-            <input class="search" id="q" oninput="emShowCatalog()" placeholder="Search Shirt, Shoes, Atta...">
-          </header>
-          <div class="offer-strip" id="firstOrderBanner">🎉 धमाका ऑफर: पहले ऑर्डर पर सीधे 30% की असली छूट!</div>
-          <div class="step-boxes">
-            <div class="step-box act-normal" id="boxNormal" onclick="emSetSection('normal')"><b>🛍️ Normal Order</b><br><small>Fashion, Shoes, Electronics</small></div>
-            <div class="step-box" id="boxGrocery" onclick="emSetSection('grocery')"><b>🛒 Grocery Store</b><br><small>किराना + ₹9 चीनी ऑफर</small></div>
+          mkapp "c_app" "express_customer" "Express Mart" "https://github.io"
+          mkapp "a_app" "express_admin" "Express Mart Admin" "https://github.io"
+          mkapp "d_app" "express_delivery" "Express Partner" "https://github.io"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Express-Mart-All-3-APKs
+          path: |
+            c_app/build/app/outputs/flutter-apk/app-release.apk
+            a_app/build/app/outputs/flutter-apk/app-release.apk
+            d_app/build/app/outputs/flutter-apk/app-release.apk
