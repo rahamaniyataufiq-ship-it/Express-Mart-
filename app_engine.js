@@ -1,33 +1,33 @@
 var EM_CATS = ["All","Men's Wear","Women's Wear","Shoes","Sunglasses","Mobile Accessories","Home Appliances"];
 var EM_PRODS = [
-  {id:"1",section:"normal",category:"Men's Wear",name:"Men's Cotton Shirt",mrp:899,price:449,sizes:["M","L","XL"],icon:"👕"},
-  {id:"2",section:"normal",category:"Women's Wear",name:"Women's Kurti Set",mrp:1199,price:599,sizes:["S","M","L"],icon:"👗"},
-  {id:"3",section:"normal",category:"Shoes",name:"Sports Running Shoes",mrp:1299,price:649,sizes:["7","8","9"],icon:"👟"},
-  {id:"4",section:"normal",category:"Sunglasses",name:"UV Aviator Sunglasses",mrp:699,price:299,sizes:[],icon:"🕶️"},
-  {id:"5",section:"normal",category:"Mobile Accessories",name:"Fast Charger & Cable",mrp:799,price:349,sizes:[],icon:"🔌"},
-  {id:"6",section:"normal",category:"Home Appliances",name:"Electric Kettle 1.5L",mrp:1199,price:699,sizes:[],icon:"⚡"},
-  {id:"11",section:"grocery",category:"Grocery",name:"Aashirvaad Atta 5kg",mrp:260,price:235,sizes:[],icon:"🌾"},
-  {id:"12",section:"grocery",category:"Grocery",name:"Mustard Oil 1L",mrp:175,price:145,sizes:[],icon:"🫗"},
-  {id:"13",section:"grocery",category:"Grocery",name:"Arhar Dal 1kg",mrp:180,price:160,sizes:[],icon:"🍲"}
+  {id:"1",section:"normal",category:"Men's Wear",name:"Men's Cotton Shirt",mrp:899,price:449,sizes:["M","L","XL"],colors:["Navy","White","Black"],icon:"👕"},
+  {id:"2",section:"normal",category:"Women's Wear",name:"Women's Kurti Set",mrp:1199,price:599,sizes:["S","M","L"],colors:["Pink","Yellow","Blue"],icon:"👗"},
+  {id:"3",section:"normal",category:"Shoes",name:"Sports Running Shoes",mrp:1299,price:649,sizes:["7","8","9"],colors:["Black","White","Red"],icon:"👟"},
+  {id:"4",section:"normal",category:"Sunglasses",name:"UV Aviator Sunglasses",mrp:699,price:299,sizes:[],colors:["Black","Gold"],icon:"🕶️"},
+  {id:"5",section:"normal",category:"Mobile Accessories",name:"Fast Charger & Cable",mrp:799,price:349,sizes:[],colors:["White","Black"],icon:"🔌"},
+  {id:"6",section:"normal",category:"Home Appliances",name:"Electric Kettle 1.5L",mrp:1199,price:699,sizes:[],colors:["Silver","Black"],icon:"⚡"},
+  {id:"11",section:"grocery",category:"Grocery",name:"Aashirvaad Atta 5kg",mrp:260,price:235,sizes:[],colors:[],icon:"🌾"},
+  {id:"12",section:"grocery",category:"Grocery",name:"Mustard Oil 1L",mrp:175,price:145,sizes:[],colors:[],icon:"🫗"},
+  {id:"13",section:"grocery",category:"Grocery",name:"Arhar Dal 1kg",mrp:180,price:160,sizes:[],colors:[],icon:"🍲"}
 ];
 var EM_SEC = "normal", EM_CUR = "All", genCustOtp = "";
 var smartCart = JSON.parse(localStorage.getItem("em_smart_cart")||"[]");
 
 function checkKauriram(){
-  var p = (document.getElementById("pinBox").value||"").trim();
-  document.getElementById("pinMsg").innerText = (p === "273413") ? "Kauriram 273413 ✅" : "Sirf 273413 ❌";
+  var p=(document.getElementById("pinBox").value||"").trim();
+  document.getElementById("pinMsg").innerText=(p==="273413")?"Kauriram 273413 ✅":"Sirf 273413 ❌";
 }
 function openCustomerOtpLogin(){
-  genCustOtp = String(Math.floor(1000 + Math.random()*9000));
-  document.getElementById("main").innerHTML = '<div class="box"><h3>🔐 Customer Screen OTP Login</h3><input id="custMobIn" type="tel" maxlength="10" placeholder="10-digit Mobile Number"><div style="background:#fef9c3;padding:8px;margin-top:8px;text-align:center;font-weight:bold">Screen OTP: '+genCustOtp+'</div><input id="custOtpIn" type="number" placeholder="Upar dikh raha OTP dalein"><button type="button" class="btn-blue" onclick="verifyCustomerOtp()">Verify & Login</button></div>';
+  genCustOtp=String(Math.floor(1000+Math.random()*9000));
+  document.getElementById("main").innerHTML='<div class="box"><h3>🔐 Customer Screen OTP Login</h3><input id="custMobIn" type="tel" maxlength="10" placeholder="10-digit Mobile Number"><div style="background:#fef9c3;padding:8px;margin-top:8px;text-align:center;font-weight:bold">Screen OTP: '+genCustOtp+'</div><input id="custOtpIn" type="number" placeholder="Upar dikh raha OTP dalein"><button type="button" class="btn-blue" onclick="verifyCustomerOtp()">Verify & Login</button></div>';
 }
 function verifyCustomerOtp(){
-  var mob = (document.getElementById("custMobIn").value||"").trim(), otp = (document.getElementById("custOtpIn").value||"").trim();
-  if(mob.length < 10) return alert("10-digit mobile number dalein!");
-  if(otp !== genCustOtp) return alert("Galat Screen OTP!");
-  localStorage.setItem("em_cust_phone", mob); document.getElementById("userArea").innerText = mob; emGoHome();
+  var mob=(document.getElementById("custMobIn").value||"").trim(),otp=(document.getElementById("custOtpIn").value||"").trim();
+  if(mob.length<10)return alert("10-digit mobile number dalein!");
+  if(otp!==genCustOtp)return alert("Galat Screen OTP!");
+  localStorage.setItem("em_cust_phone",mob);document.getElementById("userArea").innerText=mob;emGoHome();
 }
-function emGoHome(){ EM_CUR = "All"; document.getElementById("q").value = ""; emSetSection(EM_SEC); }
+function emGoHome(){EM_CUR="All";document.getElementById("q").value="";emSetSection(EM_SEC);}
 function emSetSection(sec){
   EM_SEC=sec;EM_CUR="All";
   document.getElementById("boxNormal").className="step-box"+(sec==="normal"?" act-normal":"");
@@ -39,21 +39,28 @@ function emSetSection(sec){
 }
 function emShowCatalog(){
   var q=(document.getElementById("q").value||"").toLowerCase(),stk=JSON.parse(localStorage.getItem("em_stock_map")||"{}");
-  var cust=JSON.parse(localStorage.getItem("em_custom_products")||"[]").map(function(cp){return{id:cp.id,section:cp.sec||"normal",category:cp.cat,name:cp.name,mrp:cp.mrp||cp.price,price:cp.price,sizes:cp.sizes?cp.sizes.split(","):[],img:cp.img||"",icon:"📦"};});
+  var cust=JSON.parse(localStorage.getItem("em_custom_products")||"[]").map(function(cp){
+    var arr=(cp.imgs&&cp.imgs.length)?cp.imgs:(cp.img?[cp.img]:[]);
+    return{id:cp.id,section:cp.sec||"normal",category:cp.cat,name:cp.name,mrp:cp.mrp||cp.price,price:cp.price,sizes:cp.sizes?cp.sizes.split(","):[],colors:cp.colors?cp.colors.split(","):[],imgs:arr,icon:"📦"};
+  });
   var all=cust.concat(EM_PRODS).filter(function(p){return p.section===EM_SEC&&(EM_SEC!=="normal"||EM_CUR==="All"||p.category===EM_CUR)&&(!q||p.name.toLowerCase().indexOf(q)!==-1);});
   document.getElementById("main").innerHTML='<div class="grid">'+all.map(function(p){
     var pid=String(p.id),out=stk[pid]===false,off=p.mrp>p.price?Math.round(((p.mrp-p.price)/p.mrp)*100):0;
-    var img=p.img?'<img src="'+p.img+'">':'<div class="p-icon">'+(p.icon||"🛍️")+'</div>';
-    var sz=(p.sizes&&p.sizes.length&&!out)?'<select id="sz_'+pid+'">'+p.sizes.map(function(s){return '<option value="'+s+'">'+s+'</option>';}).join("")+'</select>':"";
-    return '<div class="card">'+(off>0?'<div class="off-tag">'+off+'% OFF</div>':'')+(out?'<div class="oos-tag">OUT OF STOCK</div>':'')+img+'<div style="margin-top:6px"><b>'+p.name+'</b><br><b style="color:#16a34a">Rs.'+p.price+'</b> <del style="color:#94a3b8">Rs.'+p.mrp+'</del>'+sz+'</div>'+(out?'<button class="btn" disabled>Out of Stock</button>':'<button type="button" class="btn" onclick="addProductToSmartCart(\''+pid+'\',\''+p.name.replace(/'/g,"\\'")+'\','+p.price+',document.getElementById(\'sz_'+pid+'\')?document.getElementById(\'sz_'+pid+'\').value:\'\')">+ Add to Cart</button>')+'</div>';
+    var imgs=p.imgs||[];
+    var img=imgs.length?'<img id="mimg_'+pid+'" src="'+imgs[0]+'">':'<div class="p-icon">'+(p.icon||"🛍️")+'</div>';
+    var thumbs=imgs.length>1?'<div style="display:flex;gap:4px;margin-top:4px;overflow-x:auto">'+imgs.map(function(u){return '<img src="'+u+'" onclick="document.getElementById(\'mimg_'+pid+'\').src=\''+u+'\'" style="width:28px;height:28px;object-fit:cover;border-radius:4px;border:1px solid #2874f0">';}).join("")+'</div>':'';
+    var sz=(p.sizes&&p.sizes.length&&!out)?'<select id="sz_'+pid+'">'+p.sizes.map(function(s){return '<option value="'+s.trim()+'">Size: '+s.trim()+'</option>';}).join("")+'</select>':'';
+    var cl=(p.colors&&p.colors.length&&!out)?'<select id="cl_'+pid+'">'+p.colors.map(function(c){return '<option value="'+c.trim()+'">Color: '+c.trim()+'</option>';}).join("")+'</select>':'';
+    return '<div class="card">'+(off>0?'<div class="off-tag">'+off+'% OFF</div>':'')+(out?'<div class="oos-tag">OUT OF STOCK</div>':'')+img+thumbs+'<div style="margin-top:6px"><b>'+p.name+'</b><br><b style="color:#16a34a">Rs.'+p.price+'</b> <del style="color:#94a3b8">Rs.'+p.mrp+'</del>'+cl+sz+'</div>'+(out?'<button class="btn" disabled>Out of Stock</button>':'<button type="button" class="btn" onclick="addProductToSmartCart(\''+pid+'\',\''+p.name.replace(/'/g,"\\'")+'\','+p.price+',(document.getElementById(\'cl_'+pid+'\')?document.getElementById(\'cl_'+pid+'\').value+\' \':\'\')+(document.getElementById(\'sz_'+pid+'\')?document.getElementById(\'sz_'+pid+'\').value:\'\'))">+ Add to Cart</button>')+'</div>';
   }).join("")+'</div>';
 }
-function addProductToSmartCart(id,name,price,size,rep,isChini){
+function addProductToSmartCart(id,name,price,opt,rep,isChini){
   var reg=smartCart.filter(function(i){return !i.isChini;}).reduce(function(s,i){return s+i.qty;},0);
   if(isChini){if(smartCart.some(function(i){return i.isChini;}))return alert("Rs.9 Chini sirf 1 pack mil sakti hai!");if(reg<3)return alert("Rs.9 Chini ke liye kam se kam 3 saman jodein! Abhi "+reg+" hain.");}
-  var k=id+"-"+(size||""),ex=smartCart.find(function(i){return i.key===k;});
-  if(ex)ex.qty++;else smartCart.push({key:k,id:id,name:name,price:price,size:size||"",qty:1,isChini:!!isChini});
-  saveAndRefreshCart();alert(name+" cart me jud gaya!");
+  var label=name+(opt&&opt.trim()?" ("+opt.trim()+")":"");
+  var k=id+"-"+(opt||""),ex=smartCart.find(function(i){return i.key===k;});
+  if(ex)ex.qty++;else smartCart.push({key:k,id:id,name:label,price:price,qty:1,isChini:!!isChini});
+  saveAndRefreshCart();alert(label+" cart me jud gaya!");
 }
 function saveAndRefreshCart(){
   var reg=smartCart.filter(function(i){return !i.isChini;}).reduce(function(s,i){return s+i.qty;},0);
@@ -80,13 +87,3 @@ function placeFinalOrder(fin){
 }
 function openMyOrdersBox(){
   var orders=JSON.parse(localStorage.getItem("em_orders")||"[]");
-  document.getElementById("main").innerHTML='<div class="box"><h3>📦 Mere Orders ('+orders.length+')</h3>'+(orders.length?orders.map(function(o){var ret=(o.status==="Delivered")?'<button type="button" onclick="submitCustomerReturn(\''+o.trackingId+'\')" style="width:100%;margin-top:6px;padding:7px;background:#ea580c;color:#fff;border:none;border-radius:6px">Return Request</button>':'';return '<div style="border:1px solid #cbd5e1;padding:8px;border-radius:6px;margin-top:8px"><b>'+o.trackingId+'</b> - '+(o.status||"Packed")+'<br>'+o.item+'<br>Rs.'+o.total+' ('+o.paymentMode+')'+(o.otp?'<br><b>Prepaid OTP: '+o.otp+'</b>':'')+ret+'</div>';}).join(""):"<p>Abhi koi order nahi hai.</p>")+'</div>';
-}
-function submitCustomerReturn(tid){
-  var r=prompt("Return karne ka karan likhein:","Size / Quality Issue");if(!r)return;
-  var orders=JSON.parse(localStorage.getItem("em_orders")||"[]"),ord=orders.find(function(x){return x.trackingId===tid;});
-  if(ord){ord.status="Return Requested";localStorage.setItem("em_orders",JSON.stringify(orders));}
-  var rets=JSON.parse(localStorage.getItem("em_return_requests")||"[]");rets.unshift({id:tid,customer:ord?ord.customerName:"Customer",phone:ord?ord.phone:"",reason:r,status:"Pending Owner Approval"});localStorage.setItem("em_return_requests",JSON.stringify(rets));
-  alert("Return Request Admin ko bhej di gayi hai!");openMyOrdersBox();
-}
-setTimeout(function(){var m=localStorage.getItem("em_cust_phone");if(m&&document.getElementById("userArea"))document.getElementById("userArea").innerText=m;saveAndRefreshCart();emSetSection("normal");},150);
