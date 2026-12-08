@@ -6,7 +6,7 @@
 <title>Express Mart - Genuine Store (Kauriram 273413)</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
-html,body{width:100%;max-width:100%;overflow-x:hidden;background:#f1f3f6;padding-bottom:75px;color:#111}
+html,body{width:100%;max-width:100%;overflow-x:hidden;background:#f1f3f6;padding-bottom:80px;color:#111}
 header{width:100%;background:#2874f0;color:#fff;padding:10px 14px;position:sticky;top:0;z-index:100;box-shadow:0 2px 6px rgba(0,0,0,.2)}
 .top-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
 .pin-strip{display:flex;gap:6px;align-items:center;background:rgba(0,0,0,.18);padding:5px 8px;border-radius:6px;margin-bottom:6px;font-size:12px}
@@ -14,7 +14,6 @@ header{width:100%;background:#2874f0;color:#fff;padding:10px 14px;position:stick
 .pin-strip button{background:#ffe500;color:#000;border:none;padding:4px 10px;border-radius:4px;font-weight:bold;font-size:11px;cursor:pointer}
 .search{width:100%;padding:9px 12px;border:none;border-radius:6px;font-size:13px;outline:none;margin:0}
 
-/* 2-Step Boxes: Normal Order vs Grocery */
 .step-boxes{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px;background:#fff}
 .step-box{padding:11px 8px;border-radius:10px;text-align:center;border:2px solid #d1d5db;cursor:pointer}
 .step-box.act-normal{background:#2874f0;color:#fff;border-color:#ffe500;box-shadow:0 2px 8px rgba(40,116,240,.3)}
@@ -25,38 +24,27 @@ header{width:100%;background:#2874f0;color:#fff;padding:10px 14px;position:stick
 .cats button{background:#e7f6ff;color:#2874f0;border:1px solid #bfdbfe;padding:6px 14px;border-radius:20px;font-size:12px;font-weight:bold;white-space:nowrap;cursor:pointer}
 .cats button.act{background:#2874f0;color:#fff}
 
-.chini-bar{background:linear-gradient(90deg,#ff512f,#dd2476);color:#fff;margin:10px;padding:12px;border-radius:8px;display:none;justify-content:space-between;align-items:center}
+.chini-bar{background:linear-gradient(90deg,#ff512f,#dd2476);color:#fff;margin:10px;padding:12px;border-radius:8px;display:flex;justify-content:space-between;align-items:center}
+.offer-strip{background:#dcfce7;color:#166534;border:1px solid #86efac;margin:8px 10px 0;padding:8px 12px;border-radius:8px;font-size:12px;font-weight:bold;text-align:center}
 .grid{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px}
 .card{background:#fff;border-radius:8px;padding:8px;box-shadow:0 1px 4px rgba(0,0,0,.1);display:flex;flex-direction:column;justify-content:space-between;position:relative}
-.card img{width:100%;height:135px;object-fit:cover;border-radius:6px;background:#e2e8f0}
-select,input,textarea{width:100%;padding:8px;margin-top:6px;border:1px solid #ccc;border-radius:6px;font-size:13px}
-.btn{display:block;width:100%;background:#ffe500;color:#000;border:none;padding:10px;font-weight:bold;border-radius:6px;margin-top:8px;cursor:pointer}
+.card img,.card .p-icon{width:100%;height:130px;object-fit:cover;border-radius:6px;background:#f8fafc;display:flex;align-items:center;justify-content:center;font-size:52px}
+select,input{width:100%;padding:8px;margin-top:6px;border:1px solid #ccc;border-radius:6px;font-size:13px}
+.btn{display:block;width:100%;background:#ffe500;color:#000;border:none;padding:9px;font-weight:bold;border-radius:6px;margin-top:8px;cursor:pointer;font-size:13px}
 .btn-blue{display:block;width:100%;background:#2874f0;color:#fff;border:none;padding:10px;font-weight:bold;border-radius:6px;margin-top:8px;cursor:pointer}
-.btn-green{display:block;width:100%;background:#2e7d32;color:#fff;border:none;padding:10px;font-weight:bold;border-radius:6px;margin-top:8px;cursor:pointer}
-.nav{position:fixed;bottom:0;left:0;right:0;width:100%;background:#fff;border-top:1px solid #ddd;display:flex;justify-content:space-around;padding:11px 0;z-index:100;box-shadow:0 -2px 5px rgba(0,0,0,.08)}
+.nav{position:fixed;bottom:0;left:0;right:0;width:100%;background:#fff;border-top:1px solid #ddd;display:flex;justify-content:space-around;align-items:center;padding:10px 0;z-index:100;box-shadow:0 -2px 5px rgba(0,0,0,.08)}
 .nav button{background:none;border:none;font-weight:bold;font-size:13px;color:#2874f0;cursor:pointer}
 .box{background:#fff;margin:12px;padding:15px;border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,.1)}
-@media print{header,.step-boxes,.cats,.chini-bar,.nav,button,.no-print,#welcomeModal{display:none!important}body{background:#fff!important;padding:0!important}}
 </style>
 </head>
 <body>
-
-<!-- FULL DISPLAY WELCOME.PNG (100% Full Screen + Royal Blue Background) -->
-<div id="welcomeModal" onclick="this.style.display='none';sessionStorage.setItem('em_w_ok','1');" style="position:fixed;inset:0;width:100vw;height:100vh;background:#004aad;z-index:999999;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;">
-  <img src="welcome.png" alt="Express Mart Welcome" style="width:100vw;height:100vh;object-fit:contain;background:#004aad;display:block;">
-  <div style="position:absolute;bottom:20px;left:16px;right:16px;text-align:center;">
-    <button type="button" onclick="event.stopPropagation();document.getElementById('welcomeModal').style.display='none';sessionStorage.setItem('em_w_ok','1');" style="width:100%;max-width:400px;background:#ffe500;color:#000;border:2px solid #fff;padding:14px;border-radius:12px;font-size:17px;font-weight:900;box-shadow:0 6px 20px rgba(0,0,0,0.5);cursor:pointer;">
-      खरीदारी शुरू करें 🛍️
-    </button>
-  </div>
-</div>
 
 <header>
   <div class="top-row">
     <div style="font-size:17px"><b>Express <span style="color:#ffe500">Mart</span></b> <span style="font-size:10px;background:#2e7d32;padding:2px 6px;border-radius:4px">⚡ 24Hr Delivery</span></div>
     <div style="display:flex;gap:6px;align-items:center">
       <button onclick="openMyOrdersBox()" style="background:#ffe500;color:#000;border:none;padding:5px 8px;border-radius:5px;font-size:11px;font-weight:bold">My Orders</button>
-      <div id="userArea" onclick="openLogin()" style="background:rgba(255,255,255,.2);padding:5px 10px;border-radius:5px;font-size:12px">Login</div>
+      <div id="userArea" onclick="openCustomerOtpLogin()" style="background:rgba(255,255,255,.2);padding:5px 10px;border-radius:5px;font-size:12px;cursor:pointer">Login</div>
     </div>
   </div>
   <div class="pin-strip">
@@ -67,6 +55,8 @@ select,input,textarea{width:100%;padding:8px;margin-top:6px;border:1px solid #cc
   </div>
   <input class="search" id="q" oninput="emShowCatalog()" placeholder="Search Shirt, Shoes, Sunglasses, Charger, Atta...">
 </header>
+
+<div class="offer-strip" id="firstOrderBanner">🎉 First Order Special: पहले ऑर्डर पर सीधे 30% की असली छूट (Cart में अपने आप घटेगी)!</div>
 
 <div class="step-boxes" id="stepBoxes">
   <div class="step-box act-normal" id="boxNormal" onclick="emSetSection('normal')">
@@ -85,33 +75,27 @@ select,input,textarea{width:100%;padding:8px;margin-top:6px;border:1px solid #cc
 
 <div class="chini-bar" id="chiniBar">
   <div>
-    <b style="font-size:15px">🔥 ₹9 चीनी धमाका!</b>
-    <div style="font-size:11px">1Kg चीनी सिर्फ ₹9 में (प्रति ऑर्डर 1 पैक)</div>
+    <b style="font-size:14px">🔥 ₹9 चीनी धमाका ऑफर!</b>
+    <div style="font-size:11px">1Kg चीनी सिर्फ ₹9 में (3 या अधिक सामान लेने पर)</div>
   </div>
-  <button onclick="emAddChini()" style="background:#fff;color:#dd2476;border:none;padding:8px 12px;border-radius:6px;font-weight:bold;font-size:12px">+ ₹9 जोड़ें</button>
+  <button onclick="addProductToSmartCart(999, '1Kg चीनी (₹9 स्पेशल ऑफर)', 9, '', false, true)" style="background:#fff;color:#dd2476;border:none;padding:8px 12px;border-radius:6px;font-weight:bold;font-size:12px;cursor:pointer">+ ₹9 जोड़ें</button>
 </div>
 
 <div id="main"></div>
 
 <div class="nav">
-  <button onclick="emGoHome()">Home Store</button>
-  <button onclick="openMyLabel()">Print Label</button>
-  <button onclick="emOpenManagePanel()">Manage Panel</button>
+  <button onclick="emGoHome()">🏠 Home Store</button>
+  <button onclick="openSmartCartModal()" style="background:#2874f0;color:#fff;padding:7px 14px;border-radius:20px">🛒 Cart (<span id="cart-summary">0 सामान | ₹0</span>)</button>
+  <button onclick="openMyOrdersBox()">📦 My Orders</button>
 </div>
 
-<script src="part1.js?v=5"></script>
+<script src="live_sync.js"></script>
+<script src="part1.js"></script>
+<script src="part2.js"></script>
 <script>
-const BIZ_UPI = "8858819704-1@okbizaxis";
-const BIZ_MC = "BCR2DN4T2CF6JM25";
-
-const EM_NORMAL_CATS = [
-  "All", "Men's Wear", "Women's Wear", "Men's Shoe & Slippers", "Women's Shoe & Slippers",
-  "Sunglasses", "Cosmetics", "Bags", "Lifestyle", "Baby Care", "Mobile Accessories",
-  "Boys & Girls Wear", "Kids Shoe & Slippers", "Kids Sunglasses", "Home Appliances"
-];
-
 var EM_SEC = "normal";
 var EM_CUR = "All";
+var genCustOtp = "";
 
 function checkKauriram() {
   var p = (document.getElementById("pinBox").value || "").trim();
@@ -123,6 +107,31 @@ function checkKauriram() {
     m.innerText = "केवल 273413 उपलब्ध ❌";
     m.style.color = "#ffcccc";
   }
+}
+
+function openCustomerOtpLogin() {
+  genCustOtp = String(Math.floor(1000 + Math.random() * 9000));
+  document.getElementById("main").innerHTML = `
+    <div class="box" style="max-width:380px;margin:20px auto;">
+      <h3 style="color:#2874f0;margin-bottom:6px;">🔐 Customer Screen OTP Login</h3>
+      <input id="custMobIn" type="tel" maxlength="10" placeholder="10 अंकों का मोबाइल नंबर डालें *">
+      <div style="background:#fef9c3;border:1px dashed #ca8a04;padding:8px;border-radius:6px;margin-top:8px;text-align:center;font-weight:bold;color:#854d0e;">
+        आपका Screen OTP: <span style="font-size:18px;color:#000;">${genCustOtp}</span>
+      </div>
+      <input id="custOtpIn" type="number" placeholder="ऊपर दिख रहा 4 अंकों का OTP डालें *">
+      <button class="btn-blue" onclick="verifyCustomerOtp()">✅ Verify & Login</button>
+    </div>`;
+}
+
+function verifyCustomerOtp() {
+  const mob = (document.getElementById("custMobIn").value || "").trim();
+  const otp = (document.getElementById("custOtpIn").value || "").trim();
+  if (mob.length < 10) return alert("कृपया 10 अंकों का मोबाइल नंबर डालें!");
+  if (otp !== genCustOtp) return alert("❌ गलत Screen OTP! स्क्रीन पर दिख रहा OTP डालें।");
+  localStorage.setItem("em_cust_phone", mob);
+  document.getElementById("userArea").innerText = "👤 " + mob;
+  alert("✅ लॉगिन सफल!");
+  emGoHome();
 }
 
 function emGoHome() {
@@ -138,320 +147,33 @@ function emSetSection(sec) {
   document.getElementById("stepBoxes").style.display = "grid";
   document.getElementById("boxNormal").className = "step-box" + (sec === "normal" ? " act-normal" : "");
   document.getElementById("boxGrocery").className = "step-box" + (sec === "grocery" ? " act-grocery" : "");
-  document.getElementById("cats").style.display = sec === "normal" ? "flex" : "none";
-  document.getElementById("chiniBar").style.display = sec === "grocery" ? "flex" : "none";
-  emRenderCats();
+
+  const catsBox = document.getElementById("cats");
+  if (sec === "normal") {
+    catsBox.style.display = "flex";
+    catsBox.innerHTML = NORMAL_CATEGORIES.map(c =>
+      `<button class="${EM_CUR === c ? 'act' : ''}" onclick="EM_CUR='${c.replace(/'/g, "\\'")}';emSetSectionRenderCats();emShowCatalog()">${c}</button>`
+    ).join("");
+  } else {
+    catsBox.style.display = "none";
+  }
   emShowCatalog();
 }
 
-function emRenderCats() {
-  var cBox = document.getElementById("cats");
-  if (!cBox) return;
-  cBox.innerHTML = EM_NORMAL_CATS.map(function(c) {
-    var cls = (EM_CUR === c) ? "act" : "";
-    return '<button class="' + cls + '" onclick="EM_CUR=\'' + c.replace(/'/g, "\\'") + '\';emRenderCats();emShowCatalog()">' + c + '</button>';
-  }).join("");
-}
-
-function emGetItems() {
-  var saved = null;
-  try { saved = JSON.parse(localStorage.getItem("em_master_products")); } catch (e) {}
-  if (saved && Array.isArray(saved) && saved.length > 0) return saved;
-  return [
-    { id: 1, section: "normal", category: "Men's Wear", name: "Men's कॉटन कैजुअल शर्ट", mrp: 899, price: 449, sizes: ["M","L","XL"], images: [], icon: "👕" },
-    { id: 2, section: "normal", category: "Women's Wear", name: "Women's जयपुरी कुर्ती सेट", mrp: 1199, price: 599, sizes: ["S","M","L","XL"], images: [], icon: "👗" },
-    { id: 3, section: "normal", category: "Men's Shoe & Slippers", name: "Men's स्पोर्ट्स शूज व स्लिपर्स", mrp: 1299, price: 649, sizes: ["6","7","8","9"], images: [], icon: "👟" },
-    { id: 4, section: "normal", category: "Women's Shoe & Slippers", name: "Women's सैंडल व स्लिपर्स", mrp: 999, price: 499, sizes: ["5","6","7","8"], images: [], icon: "👡" },
-    { id: 5, section: "normal", category: "Sunglasses", name: "UV प्रोटेक्टेड एविएटर चश्मा", mrp: 699, price: 299, sizes: [], images: [], icon: "🕶️" },
-    { id: 6, section: "normal", category: "Cosmetics", name: "हर्बल फेस केयर व कॉस्मेटिक किट", mrp: 450, price: 249, sizes: [], images: [], icon: "💄" },
-    { id: 7, section: "normal", category: "Bags", name: "वाटरप्रूफ ऑफिस व कॉलेज बैग", mrp: 999, price: 499, sizes: [], images: [], icon: "🎒" },
-    { id: 8, section: "normal", category: "Lifestyle", name: "स्टील थर्मस बोतल सेट", mrp: 599, price: 299, sizes: [], images: [], icon: "🧴" },
-    { id: 9, section: "normal", category: "Baby Care", name: "बेबी सॉफ्ट डायपर पैक (30 पीस)", mrp: 499, price: 349, sizes: ["S","M","L"], images: [], icon: "👶" },
-    { id: 10, section: "normal", category: "Mobile Accessories", name: "फास्ट चार्जर व डेटा केबल", mrp: 799, price: 349, isElectronic: true, sizes: [], images: [], icon: "🔌" },
-    { id: 11, section: "normal", category: "Boys & Girls Wear", name: "किड्स पार्टी वियर ड्रेस", mrp: 799, price: 399, sizes: ["2-4 Yrs","5-7 Yrs"], images: [], icon: "🧒" },
-    { id: 12, section: "normal", category: "Kids Shoe & Slippers", name: "किड्स लाइट वाले शूज", mrp: 699, price: 349, sizes: ["1","2","3","4"], images: [], icon: "👟" },
-    { id: 13, section: "normal", category: "Kids Sunglasses", name: "किड्स फ्लेक्सिबल सनग्लासेस", mrp: 399, price: 149, sizes: [], images: [], icon: "🕶️" },
-    { id: 14, section: "normal", category: "Home Appliances", name: "इलेक्ट्रिक केतली (1.5 लीटर)", mrp: 1199, price: 699, isElectronic: true, sizes: [], images: [], icon: "⚡" },
-    { id: 15, section: "grocery", category: "Grocery", name: "आशीर्वाद आटा 5kg", mrp: 260, price: 235, sizes: [], images: [], icon: "🌾" },
-    { id: 16, section: "grocery", category: "Grocery", name: "फॉर्च्यून सरसों तेल 1L", mrp: 175, price: 145, sizes: [], images: [], icon: "🫗" },
-    { id: 17, section: "grocery", category: "Grocery", name: "अरहर (तूर) दाल 1kg", mrp: 180, price: 160, sizes: [], images: [], icon: "🍲" }
-  ];
+function emSetSectionRenderCats() {
+  document.getElementById("cats").innerHTML = NORMAL_CATEGORIES.map(c =>
+    `<button class="${EM_CUR === c ? 'act' : ''}" onclick="EM_CUR='${c.replace(/'/g, "\\'")}';emSetSectionRenderCats();emShowCatalog()">${c}</button>`
+  ).join("");
 }
 
 function emShowCatalog() {
-  var q = (document.getElementById("q").value || "").toLowerCase().trim();
-  var items = emGetItems().filter(function(p) {
-    var secMatch = (p.section || "normal") === EM_SEC;
-    var catMatch = (EM_SEC === "grocery" || EM_CUR === "All" || p.category === EM_CUR);
-    var qMatch = !q || p.name.toLowerCase().indexOf(q) !== -1 || p.category.toLowerCase().indexOf(q) !== -1;
-    return q ? qMatch : (secMatch && catMatch);
-  });
-
-  var html = items.map(function(p) {
-    var mrp = p.mrp || p.price;
-    var off = mrp > p.price ? Math.round(((mrp - p.price) / mrp) * 100) : 0;
-    var isElec = p.isElectronic || p.category === "Mobile Accessories" || p.category === "Home Appliances";
-    var hasImg = p.images && p.images.length > 0;
-    var imgTag = hasImg
-      ? '<div style="position:relative;cursor:zoom-in" onclick="if(window.openLockedZoomViewer)openLockedZoomViewer(' + p.id + ')"><img src="' + p.images[0] + '"><span style="position:absolute;bottom:5px;right:5px;background:rgba(0,0,0,.75);color:#fff;font-size:10px;padding:2px 6px;border-radius:8px">🔍 ' + p.images.length + ' फोटो</span></div>'
-      : '<div style="height:135px;background:#e2e8f0;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:38px">' + (p.icon || "🛍️") + '</div>';
-
-    var sizeBox = (p.sizes && p.sizes.length)
-      ? '<select id="sz_' + p.id + '" style="padding:4px;font-size:12px;margin-top:4px">' + p.sizes.map(function(s){ return '<option value="' + s + '">Size: ' + s + '</option>'; }).join("") + '</select>'
-      : '';
-
-    var warBox = isElec
-      ? '<div style="background:#fff7ed;border:1px solid #fdba74;color:#9a3412;font-size:10px;padding:5px;border-radius:5px;margin-top:5px;line-height:1.3">🛡️ <b>6M हाथों-हाथ Replacement (₹49)</b><br>टूटा न हो • Invoice रखें • Call: <b>9278189704</b><br><label style="color:#2e7d32;font-weight:bold"><input type="checkbox" id="rep_' + p.id + '" style="width:auto;margin:2px 4px 0 0">+ ₹49 Plan जोड़ें</label></div>'
-      : '';
-
-    return '<div class="card">' +
-      '<div>' + imgTag +
-      '<div style="font-size:10px;color:#2e7d32;font-weight:bold;margin-top:5px">✔ 100% Genuine Guarantee</div>' +
-      '<div style="font-size:10px;color:#666">' + p.category + '</div>' +
-      '<div style="font-size:13px;font-weight:bold;margin:2px 0">' + p.name + '</div>' + sizeBox + '</div>' +
-      '<div>' + warBox +
-      '<div style="margin-top:6px"><b style="font-size:15px;color:#2874f0">₹' + p.price + '</b> <s style="color:#888;font-size:11px">₹' + mrp + '</s> ' + (off > 0 ? '<span style="color:#2e7d32;font-size:11px;font-weight:bold">' + off + '% OFF</span>' : '') + '</div>' +
-      '<button class="btn" onclick="emBuyItem(' + p.id + ')">Buy Now / कार्ट</button></div></div>';
-  }).join("");
-
-  document.getElementById("main").innerHTML = '<div class="grid">' + (html || '<p style="grid-column:span 2;text-align:center;padding:20px">कोई सामान नहीं मिला</p>') + '</div>';
-}
-
-function emAddChini() {
-  emOpenOrderForm("चीनी (Sugar) 1Kg - ₹9 ऑफर", 9);
-}
-
-function emBuyItem(id) {
-  var p = emGetItems().find(function(x) { return x.id === id; });
-  if (!p) return;
-  var szEl = document.getElementById("sz_" + id);
-  var sz = szEl ? (" [" + szEl.value + "]") : "";
-  var repEl = document.getElementById("rep_" + id);
-  var extra = (repEl && repEl.checked) ? 49 : 0;
-  var fullTitle = p.name + sz + (extra ? " (+6M Replacement ₹49 | Call: 9278189704)" : "");
-  emOpenOrderForm(fullTitle, Number(p.price) + extra);
-}
-
-function emOpenOrderForm(itemName, totalAmt) {
-  document.getElementById("main").innerHTML =
-    '<div class="box">' +
-    '<h3 style="color:#2874f0">ऑर्डर कन्फर्म करें (कौड़ीराम 273413)</h3>' +
-    '<p style="font-size:13px;margin:8px 0"><b>सामान:</b> ' + itemName + '<br><b>कुल राशि:</b> ₹' + totalAmt + '</p>' +
-    '<input id="cName" placeholder="आपका पूरा नाम *">' +
-    '<input id="cPhone" type="tel" placeholder="मोबाइल नंबर *">' +
-    '<textarea id="cAddr" placeholder="गाँव / मोहल्ला / लैंडमार्क (कौड़ीराम 273413) *"></textarea>' +
-    '<select id="paySel"><option value="COD">💵 Cash on Delivery (COD)</option><option value="UPI">📱 UPI Pay (' + BIZ_UPI + ')</option></select>' +
-    '<button class="btn-green" onclick="emConfirmOrder(\'' + itemName.replace(/'/g, "\\'") + '\',' + totalAmt + ')">✅ ऑर्डर प्लेस करें</button>' +
-    '<button class="btn" onclick="emShowCatalog()">वापस स्टोर पर जाएं</button></div>';
-}
-
-function emConfirmOrder(itemName, totalAmt) {
-  var cname = (document.getElementById("cName").value || "").trim();
-  var cphone = (document.getElementById("cPhone").value || "").trim();
-  var caddr = (document.getElementById("cAddr").value || "").trim();
-  var mode = document.getElementById("paySel").value;
-  if (!cname || !cphone || !caddr) return alert("कृपया नाम, मोबाइल नंबर और पता ज़रूर भरें!");
-
-  var tid = "EM-" + Math.floor(100000 + Math.random() * 900000);
-  var otp = Math.floor(1000 + Math.random() * 9000);
-
-  var order = {
-    id: tid,
-    item: itemName,
-    amount: totalAmt,
-    payMode: mode,
-    customer: cname,
-    phone: cphone,
-    address: caddr,
-    otp: otp,
-    status: "Order Placed",
-    date: new Date().toLocaleString("hi-IN")
-  };
-
-  var list = [];
-  try { list = JSON.parse(localStorage.getItem("em_orders") || "[]"); } catch (e) {}
-  list.unshift(order);
-  localStorage.setItem("em_orders", JSON.stringify(list));
-
-  // FieldX Delivery सिस्टम में भी यह ऑर्डर अपने आप भेज दें
-  var fxList = [];
-  try { fxList = JSON.parse(localStorage.getItem("fxLiveOrders") || "[]"); } catch (e) {}
-  fxList.unshift({
-    id: tid,
-    customer: cname,
-    phone: cphone,
-    address: caddr,
-    amount: mode === "COD" ? totalAmt : 0,
-    payMode: mode,
-    otp: String(otp),
-    status: "Pending Pickup"
-  });
-  localStorage.setItem("fxLiveOrders", JSON.stringify(fxList));
-
-  alert("🎉 ऑर्डर कन्फर्म हो गया!\nTracking ID: " + tid + "\nDelivery OTP: " + otp);
-  openMyOrdersBox();
-}
-
-// 1. My Orders बॉक्स
-function openMyOrdersBox() {
-  document.getElementById("stepBoxes").style.display = "none";
-  var list = [];
-  try { list = JSON.parse(localStorage.getItem("em_orders") || "[]"); } catch (e) {}
-
-  var html = '<div class="box"><h3 style="color:#2874f0;margin-bottom:10px">📦 मेरे ऑर्डर्स (My Orders)</h3>';
-  if (!list.length) {
-    html += '<p style="color:#666;font-size:13px">अभी तक कोई ऑर्डर नहीं किया गया है।</p>';
-  } else {
-    html += list.map(function(o) {
-      return '<div style="border:1px solid #ddd;border-radius:8px;padding:10px;margin-bottom:10px;font-size:13px">' +
-        '<b>ID: ' + o.id + '</b> <span style="float:right;color:#2e7d32;font-weight:bold">' + o.status + '</span><br>' +
-        'सामान: ' + o.item + '<br>' +
-        'राशि: <b>₹' + o.amount + '</b> (' + o.payMode + ')<br>' +
-        '🔐 Delivery OTP: <b style="color:#d32f2f">' + o.otp + '</b><br>' +
-        '<span style="font-size:11px;color:#666">' + o.date + '</span>' +
-      '</div>';
-    }).join("");
-  }
-  html += '<button class="btn" onclick="emGoHome()">← वापस स्टोर पर जाएं</button></div>';
-  document.getElementById("main").innerHTML = html;
-}
-
-// 2. Customer / Partner Login
-function openLogin() {
-  document.getElementById("stepBoxes").style.display = "none";
-  var savedUser = localStorage.getItem("em_user_name") || "";
-  var savedPhone = localStorage.getItem("em_user_phone") || "";
-
-  document.getElementById("main").innerHTML =
-    '<div class="box">' +
-      '<h3 style="color:#2874f0;margin-bottom:8px">👤 Login (कस्टमर / डिलीवरी पार्टनर)</h3>' +
-      '<input id="lgName" value="' + savedUser + '" placeholder="आपका नाम लिखें *">' +
-      '<input id="lgPhone" type="tel" value="' + savedPhone + '" placeholder="10 अंकों का मोबाइल नंबर *">' +
-      '<button class="btn-blue" onclick="saveUserLogin()">✅ Login करें</button>' +
-      '<button class="btn" onclick="emGoHome()">वापस स्टोर पर जाएं</button>' +
-    '</div>';
-}
-
-function saveUserLogin() {
-  var n = (document.getElementById("lgName").value || "").trim();
-  var p = (document.getElementById("lgPhone").value || "").trim();
-  if (!n || p.length < 10) return alert("कृपया सही नाम और 10 अंकों का नंबर डालें!");
-
-  localStorage.setItem("em_user_name", n);
-  localStorage.setItem("em_user_phone", p);
-  localStorage.setItem("fxCurrentPartner", JSON.stringify({ name: n, phone: p }));
-  document.getElementById("userArea").innerText = "👤 " + n;
-  alert("✅ स्वागत है " + n + " जी! आप सफलतापूर्वक Login हो गए हैं।");
-  emGoHome();
-}
-
-// 3. Print Label (आखिरी ऑर्डर की पर्ची प्रिंट करें)
-function openMyLabel() {
-  document.getElementById("stepBoxes").style.display = "none";
-  var list = [];
-  try { list = JSON.parse(localStorage.getItem("em_orders") || "[]"); } catch (e) {}
-
-  if (!list.length) {
-    document.getElementById("main").innerHTML = '<div class="box"><p>प्रिंट करने के लिए कोई ऑर्डर उपलब्ध नहीं है।</p><button class="btn" onclick="emGoHome()">वापस जाएं</button></div>';
-    return;
-  }
-
-  var o = list[0];
-  document.getElementById("main").innerHTML =
-    '<div class="box" style="border:2px dashed #000">' +
-      '<h2 style="text-align:center">EXPRESS MART (273413)</h2>' +
-      '<hr style="margin:8px 0">' +
-      '<p><b>Tracking ID:</b> ' + o.id + '</p>' +
-      '<p><b>Customer:</b> ' + o.customer + ' (' + o.phone + ')</p>' +
-      '<p><b>Address:</b> ' + o.address + '</p>' +
-      '<p><b>Product:</b> ' + o.item + '</p>' +
-      '<p><b>Collect Amount:</b> ₹' + o.amount + ' (' + o.payMode + ')</p>' +
-      '<p><b>OTP:</b> ' + o.otp + '</p>' +
-      '<hr style="margin:8px 0">' +
-      '<button class="btn-blue no-print" onclick="window.print()">🖨️ Label Print करें</button>' +
-      '<button class="btn no-print" onclick="emGoHome()">वापस जाएं</button>' +
-    '</div>';
-}
-
-// 4. Manage Panel (नया सामान जोड़ें + Delivery Partner Panel खोलें)
-function emOpenManagePanel() {
-  var pass = prompt("Admin / Manage Panel पासवर्ड डालें (डिफ़ॉल्ट: 1234):", "");
-  if (pass !== "1234" && pass !== "273413") return alert("❌ गलत पासवर्ड!");
-
-  document.getElementById("stepBoxes").style.display = "none";
-  document.getElementById("main").innerHTML =
-    '<div class="box">' +
-      '<h3 style="color:#2874f0;margin-bottom:10px">⚙️ Express Mart Manage Panel</h3>' +
-      '<div style="background:#eff6ff;padding:12px;border-radius:8px;margin-bottom:14px;border:1px solid #bfdbfe">' +
-        '<b>🚚 FieldX Delivery Partner सिस्टम</b>' +
-        '<p style="font-size:12px;color:#475569;margin:4px 0 8px">यहाँ से डिलीवरी बॉय पैकेट स्कैन, कॉल, OTP डिलीवरी और रिटर्न पिकअप कर सकते हैं।</p>' +
-        '<button class="btn-green" onclick="openDeliveryDashboard()">🚚 Delivery Panel खोलें</button>' +
-      '</div>' +
-
-      '<h4>➕ स्टोर में नया प्रोडक्ट जोड़ें</h4>' +
-      '<select id="mpSec"><option value="normal">Normal Order</option><option value="grocery">Grocery Store</option></select>' +
-      '<input id="mpCat" placeholder="Category (जैसे: Men\'s Wear या Grocery)">' +
-      '<input id="mpName" placeholder="प्रोडक्ट का नाम *">' +
-      '<input id="mpMrp" type="number" placeholder="MRP (असली दाम) *">' +
-      '<input id="mpPrice" type="number" placeholder="ऑफर रेट (बेचने का दाम) *">' +
-      '<button class="btn-blue" onclick="emAddNewProduct()">✅ प्रोडक्ट सेव करें</button>' +
-      '<button class="btn" onclick="emGoHome()">वापस स्टोर पर जाएं</button>' +
-    '</div>';
-}
-
-function emAddNewProduct() {
-  var sec = document.getElementById("mpSec").value;
-  var cat = (document.getElementById("mpCat").value || "All").trim();
-  var name = (document.getElementById("mpName").value || "").trim();
-  var mrp = Number(document.getElementById("mpMrp").value || 0);
-  var price = Number(document.getElementById("mpPrice").value || 0);
-  if (!name || !price) return alert("कृपया प्रोडक्ट का नाम और दाम जरूर भरें!");
-
-  var items = emGetItems();
-  items.unshift({
-    id: Date.now(),
-    section: sec,
-    category: cat,
-    name: name,
-    mrp: mrp || price,
-    price: price,
-    sizes: [],
-    images: []
-  });
-  localStorage.setItem("em_master_products", JSON.stringify(items));
-  alert("✅ नया प्रोडक्ट स्टोर में जुड़ गया है!");
-  emGoHome();
-}
-
-// 5. Delivery Dashboard खोलने का फंक्शन (fieldx.js से जुड़ा हुआ)
-function openDeliveryDashboard() {
-  document.getElementById("stepBoxes").style.display = "none";
-  document.getElementById("main").innerHTML =
-    '<div class="box">' +
-      '<h3 style="color:#1e3a8a;margin-bottom:8px">🚚 FieldX Delivery Panel</h3>' +
-      '<div style="display:flex;gap:6px;margin-bottom:12px">' +
-        '<input id="scanPktId" placeholder="Tracking ID डालें (जैसे EM-123456)" style="margin:0">' +
-        '<button class="btn-blue" style="width:auto;margin:0;white-space:nowrap" onclick="fxAssignPacketToAgent(document.getElementById(\'scanPktId\').value)">+ Assign</button>' +
-      '</div>' +
-      '<div id="partnerCodStats"></div>' +
-      '<div id="partnerPacketList"></div>' +
-      '<button class="btn" onclick="emGoHome()">← वापस स्टोर पर जाएं</button>' +
-    '</div>';
-  if (typeof renderPartnerPackets === "function") renderPartnerPackets();
-}
-
-// पेज खुलते ही सब कुछ अपने आप चालू करें
-window.onload = function() {
-  if (sessionStorage.getItem("em_w_ok") === "1") {
-    var wm = document.getElementById("welcomeModal");
-    if (wm) wm.style.display = "none";
-  }
-  var u = localStorage.getItem("em_user_name");
-  if (u) document.getElementById("userArea").innerText = "👤 " + u;
-  emSetSection("normal");
-};
-</script>
-<script src="fieldx.js"></script>
-</body>
-</html>
-
+  const q = (document.getElementById("q").value || "").toLowerCase();
+  const customProds = JSON.parse(localStorage.getItem("em_custom_products") || "[]").map(cp => ({
+    id: cp.id, section: cp.sec || "normal", category: cp.cat, name: cp.name,
+    mrp: cp.mrp || cp.price, price: cp.price, sizes: cp.sizes ? cp.sizes.split(",") : [],
+    images: cp.img ? [cp.img] : [], icon: "📦"
+  }));
+  const all = [...customProds, ...storeProducts];
+  const filtered = all.filter(p => {
+    if (p.section !== EM_SEC) return false;
+    if (EM_SEC === "normal" && EM_CUR !== "All" && p.category !== EM_CUR) return false;
