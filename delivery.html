@@ -63,7 +63,7 @@
 
 <script src="live_sync.js"></script>
 <script src="fieldx.js"></script>
-</script>
+<script>
 let currentPartner = JSON.parse(localStorage.getItem("em_active_partner") || "null");
 let generatedPartnerOtp = String(Math.floor(1000 + Math.random() * 9000));
 document.getElementById("partnerScreenOtp").innerText = generatedPartnerOtp;
