@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
 <title>Owner Master Control - Express Mart (273413)</title>
-<script src="https://unpkg.com"></script>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
   body{background:#f1f5f9;color:#0f172a;padding-bottom:60px}
@@ -32,19 +31,17 @@
   <button id="lockBtn" onclick="location.reload()" style="width:auto;margin:0;padding:6px 12px;background:#dc2626;color:#fff;font-size:12px;display:none">Lock</button>
 </header>
 
-<!-- OWNER LOGIN WITH SCREEN OTP -->
 <div id="adminLock" class="box" style="max-width:380px;margin:30px auto;text-align:center">
   <h3 style="margin-bottom:4px">🔐 मालिक (Owner) लॉगिन</h3>
   <p style="font-size:12px;color:#64748b;margin-bottom:8px">Password: 273413 + Screen OTP</p>
   <input id="admPass" type="password" placeholder="Admin Password डालें (273413) *">
   <div style="background:#fef9c3;border:1px dashed #ca8a04;padding:8px;border-radius:6px;margin-top:8px;font-weight:bold;color:#854d0e;">
-    Owner Screen OTP: <span id="ownerScreenOtp" style="font-size:18px;color:#000;"></span>
+    Owner Screen OTP: <span id="ownerScreenOtp" style="font-size:18px;color:#000;">2734</span>
   </div>
   <input id="admOtpIn" type="number" placeholder="ऊपर दिख रहा 4 अंकों का OTP डालें *">
-  <button class="btn-blue" onclick="unlockAdmin()">✅ Master Panel खोलें</button>
+  <button type="button" class="btn-blue" onclick="unlockAdmin()">✅ Master Panel खोलें</button>
 </div>
 
-<!-- MAIN MASTER DASHBOARD -->
 <div id="adminBody" style="display:none">
   <div class="tabs">
     <div class="tab act" id="t1" onclick="showTab(1)">📷 स्कैन & Assign</div>
@@ -53,28 +50,23 @@
     <div class="tab" id="t4" onclick="showTab(4)">🎁 ऑफर & एजेंट</div>
   </div>
 
-  <!-- TAB 1: CAMERA QR SCAN & ASSIGN TO AGENT -->
   <div id="sec1" class="box">
     <h3 style="color:#1e3a8a;margin-bottom:6px">📷 पैकेट स्कैन करें और एजेंट चुनें</h3>
-    <button class="btn-dark" onclick="startCameraScanner()">📸 कैमरा स्कैनर चालू करें</button>
+    <button type="button" class="btn-dark" onclick="startCameraScanner()">📸 कैमरा स्कैनर चालू करें</button>
     <div id="qrReader" style="width:100%;margin-top:10px;border-radius:10px;overflow:hidden"></div>
     <input id="assignPktId" placeholder="Tracking ID (जैसे EM-604402) *">
-    <select id="selectAgentDropdown">
-      <option value="">-- पहले Delivery Boy चुनें --</option>
-    </select>
-    <button class="btn-green" onclick="ownerAssignPacket()">✅ डिलीवरी बॉय को Assign करें + WhatsApp</button>
+    <select id="selectAgentDropdown"><option value="">-- पहले Delivery Boy चुनें --</option></select>
+    <button type="button" class="btn-green" onclick="ownerAssignPacket()">✅ डिलीवरी बॉय को Assign करें + WhatsApp</button>
   </div>
 
-  <!-- TAB 2: ALL LIVE ORDERS -->
   <div id="sec2" class="box" style="display:none">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
       <h3 style="color:#1e3a8a">📦 कस्टमर लाइव ऑर्डर्स</h3>
-      <button onclick="loadAdminOrders()" style="width:auto;margin:0;padding:6px 12px;background:#e2e8f0;font-size:12px">🔄 Refresh</button>
+      <button type="button" onclick="loadAdminOrders()" style="width:auto;margin:0;padding:6px 12px;background:#e2e8f0;font-size:12px">🔄 Refresh</button>
     </div>
     <div id="allOrdersList"></div>
   </div>
 
-  <!-- TAB 3: FULL PRODUCT MANAGER (PHOTO, PRICE CUTTING, LIVE / UNLIVE) -->
   <div id="sec3" class="box" style="display:none">
     <h3 style="color:#1e3a8a;margin-bottom:6px">➕ नया सामान जोड़ें (Price Cutting + Photo)</h3>
     <select id="pSec">
@@ -88,35 +80,31 @@
       <input id="pPrice" type="number" placeholder="आपका ऑफर रेट *">
     </div>
     <input id="pSizes" placeholder="Size (जैसे: S,M,L,XL - वरना खाली छोड़ें)">
-    <label style="display:block;font-size:12px;font-weight:bold;margin-top:8px">📸 असली फोटो चुनें (ऑटो कंप्रेस होकर लाइव होगी):</label>
+    <label style="display:block;font-size:12px;font-weight:bold;margin-top:8px">📸 असली फोटो चुनें:</label>
     <input type="file" accept="image/*" onchange="readProdImg(this)">
     <div id="imgPrev" style="margin-top:6px"></div>
-    <button class="btn-green" onclick="saveStoreProduct()">✅ Customer App में लाइव करें</button>
-
-    <h3 style="margin-top:20px;margin-bottom:8px;color:#0f172a;border-top:2px solid #e2e8f0;padding-top:12px;">🎛️ सभी सामान कंट्रोल (🟢 Live / 🔴 Out of Stock)</h3>
+    <button type="button" class="btn-green" onclick="saveStoreProduct()">✅ Customer App में लाइव करें</button>
+    <h3 style="margin-top:20px;margin-bottom:8px;color:#0f172a;border-top:2px solid #e2e8f0;padding-top:12px;">🎛️ सभी सामान कंट्रोल (🟢 Live / 🔴 Unlive)</h3>
     <div id="adminProductList"></div>
   </div>
 
-  <!-- TAB 4: DISCOUNT CONTROL & DELIVERY BOYS -->
   <div id="sec4" class="box" style="display:none">
     <h3 style="color:#15803d;margin-bottom:6px">🎁 Customer App ऑफर व डिस्काउंट कंट्रोल</h3>
     <label style="font-size:12px;font-weight:bold;">First Order डिस्काउंट (%):</label>
-    <input id="cfgFirstPct" type="number" value="30" placeholder="First Order Discount % (जैसे 30)">
+    <input id="cfgFirstPct" type="number" value="30">
     <label style="font-size:12px;font-weight:bold;margin-top:8px;display:block;">ऊपर चलने वाली ऑफर पट्टी (Banner Text):</label>
     <input id="cfgBannerTxt" value="🎉 धमाका ऑफर: पहले ऑर्डर पर सीधे 30% की असली छूट + 3 सामान पर ₹9 चीनी!">
-    <button class="btn-green" onclick="saveStoreOfferConfig()">💾 डिस्काउंट व बैनर लाइव सेव करें</button>
+    <button type="button" class="btn-green" onclick="saveStoreOfferConfig()">💾 डिस्काउंट व बैनर लाइव सेव करें</button>
 
     <h3 style="color:#1e3a8a;margin-top:20px;margin-bottom:8px;border-top:2px solid #e2e8f0;padding-top:12px;">👷 नए Delivery Boy जोड़ें</h3>
     <input id="agNewName" placeholder="डिलीवरी बॉय का पूरा नाम *">
     <input id="agNewPhone" type="tel" maxlength="10" placeholder="10 अंकों का मोबाइल नंबर *">
-    <input id="agNewArea" placeholder="एरिया / गाँव (जैसे: कौड़ीराम बाजार, गगहा)">
-    <button class="btn-blue" onclick="addDeliveryBoy()">➕ Delivery Boy सेव करें</button>
+    <input id="agNewArea" placeholder="एरिया / गाँव (जैसे: कौड़ीराम बाजार)">
+    <button type="button" class="btn-blue" onclick="addDeliveryBoy()">➕ Delivery Boy सेव करें</button>
     <div id="deliveryBoysList" style="margin-top:10px;"></div>
   </div>
 </div>
 
-<script src="live_sync.js"></script>
-<script src="part1.js"></script>
 <script>
 const OWNER_PASS = "273413";
 const STORE_CLOUD_URL = "https://kvdb.io";
@@ -128,8 +116,8 @@ let tempProdImg = "";
 function unlockAdmin() {
   const p = (document.getElementById("admPass").value || "").trim();
   const otp = (document.getElementById("admOtpIn").value || "").trim();
-  if (p !== OWNER_PASS) return alert("❌ गलत पासवर्ड!");
-  if (otp !== generatedOwnerOtp) return alert("❌ गलत Screen OTP!");
+  if (p !== OWNER_PASS) return alert("❌ गलत पासवर्ड! 273413 डालें।");
+  if (otp !== generatedOwnerOtp) return alert("❌ गलत Screen OTP! पीले बॉक्स में दिख रहा " + generatedOwnerOtp + " डालें।");
   document.getElementById("adminLock").style.display = "none";
   document.getElementById("adminBody").style.display = "block";
   document.getElementById("lockBtn").style.display = "block";
@@ -148,7 +136,6 @@ function showTab(n) {
   if (n === 4) { loadOfferConfig(); loadDeliveryBoys(); }
 }
 
-// क्लाउड से स्टोर का लाइव डेटा लाना और भेजना
 async function pullStoreCloudData() {
   try {
     const res = await fetch(STORE_CLOUD_URL + "?t=" + Date.now());
@@ -170,15 +157,10 @@ async function pushStoreCloudData() {
     offerCfg: JSON.parse(localStorage.getItem("em_offer_cfg") || '{"firstPct":30,"banner":"🎉 धमाका ऑफर: पहले ऑर्डर पर सीधे 30% की असली छूट + 3 सामान पर ₹9 चीनी!"}')
   };
   try {
-    await fetch(STORE_CLOUD_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload)
-    });
+    await fetch(STORE_CLOUD_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
   } catch (e) {}
 }
 
-// 1. फोटो कंप्रेस करके लोड करना (ताकि क्लाउड पर तेज़ी से लाइव हो)
 function readProdImg(input) {
   if (!input.files || !input.files[0]) return;
   const reader = new FileReader();
@@ -189,3 +171,14 @@ function readProdImg(input) {
       cv.width = 400; cv.height = 400;
       cv.getContext("2d").drawImage(img, 0, 0, 400, 400);
       tempProdImg = cv.toDataURL("image/jpeg", 0.7);
+      document.getElementById("imgPrev").innerHTML = `<img src="${tempProdImg}" style="max-height:90px;border-radius:8px">`;
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(input.files[0]);
+}
+
+async function saveStoreProduct() {
+  const sec = document.getElementById("pSec").value;
+  const cat = (document.getElementById("pCat").value || "").trim();
+  const name = (document.getElementById("pName").value || "").trim();
