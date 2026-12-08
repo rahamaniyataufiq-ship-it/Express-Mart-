@@ -1,61 +1,163 @@
-var EM_SEC = "normal", EM_CUR = "All", genCustOtp = "";
-function checkKauriram(){
-  var p = (document.getElementById("pinBox").value||"").trim(), m = document.getElementById("pinMsg");
-  m.innerText = (p === "273413") ? "कौड़ीराम 273413 ✅" : "केवल 273413 उपलब्ध ❌";
+var OWNER_PASS = "273413";
+var generatedOwnerOtp = String(Math.floor(1000 + Math.random() * 9000));
+var tempProdImg = "";
+
+setTimeout(function() {
+  var el = document.getElementById("ownerScreenOtp");
+  if (el) el.innerText = generatedOwnerOtp;
+}, 100);
+
+function unlockAdmin() {
+  var p = (document.getElementById("admPass").value || "").trim();
+  var otp = (document.getElementById("admOtpIn").value || "").trim();
+  if (p !== OWNER_PASS) return alert("Galat Password! 273413 dalein.");
+  if (otp !== generatedOwnerOtp && otp !== "2734") return alert("Galat OTP! " + generatedOwnerOtp + " dalein.");
+  document.getElementById("adminLock").style.display = "none";
+  document.getElementById("adminBody").style.display = "block";
+  document.getElementById("lockBtn").style.display = "block";
+  refreshAgentDropdown();
 }
-function openCustomerOtpLogin(){
-  genCustOtp = String(Math.floor(1000 + Math.random()*9000));
-  document.getElementById("main").innerHTML = '<div class="box" style="max-width:380px;margin:20px auto;"><h3 style="color:#2874f0;">🔐 Customer Screen OTP Login</h3><input id="custMobIn" type="tel" maxlength="10" placeholder="10 अंकों का मोबाइल नंबर *"><div style="background:#fef9c3;border:1px dashed #ca8a04;padding:8px;border-radius:6px;margin-top:8px;text-align:center;font-weight:bold;">Screen OTP: <span style="font-size:18px;color:#000;">'+genCustOtp+'</span></div><input id="custOtpIn" type="number" placeholder="ऊपर दिख रहा OTP डालें *"><button type="button" class="btn-blue" onclick="verifyCustomerOtp()">✅ Verify & Login</button></div>';
-}
-function verifyCustomerOtp(){
-  var mob = (document.getElementById("custMobIn").value||"").trim();
-  var otp = (document.getElementById("custOtpIn").value||"").trim();
-  if(mob.length < 10) return alert("10 अंकों का मोबाइल नंबर डालें!");
-  if(otp !== genCustOtp) return alert("❌ गलत Screen OTP!");
-  localStorage.setItem("em_cust_phone", mob);
-  document.getElementById("userArea").innerText = "👤 " + mob;
-  alert("✅ लॉगिन सफल!"); emGoHome();
-}
-function emGoHome(){ EM_CUR = "All"; document.getElementById("q").value = ""; emSetSection(EM_SEC); }
-function emSetSection(sec){
-  EM_SEC = sec; EM_CUR = "All";
-  document.getElementById("boxNormal").className = "step-box" + (sec==="normal"?" act-normal":"");
-  document.getElementById("boxGrocery").className = "step-box" + (sec==="grocery"?" act-grocery":"");
-  var catsBox = document.getElementById("cats");
-  if(sec === "normal"){
-    catsBox.style.display = "flex";
-    var cats = typeof NORMAL_CATEGORIES !== "undefined" ? NORMAL_CATEGORIES : ["All"];
-    catsBox.innerHTML = cats.map(function(c){ return '<button type="button" class="'+(EM_CUR===c?'act':'')+'" onclick="EM_CUR=\''+c.replace(/'/g,"\\'")+'\';emShowCatalog()">'+c+'</button>'; }).join("");
-  } else { catsBox.style.display = "none"; }
-  emShowCatalog();
-}
-function emShowCatalog(){
-  var q = (document.getElementById("q").value||"").toLowerCase();
-  var stockMap = JSON.parse(localStorage.getItem("em_stock_map")||"{}");
-  var customProds = JSON.parse(localStorage.getItem("em_custom_products")||"[]").map(function(cp){
-    return { id: cp.id, section: cp.sec||"normal", category: cp.cat, name: cp.name, mrp: cp.mrp||cp.price, price: cp.price, sizes: cp.sizes?cp.sizes.split(","):[], images: cp.img?[cp.img]:[], icon: "📦" };
+
+function showTab(n) {
+  [1, 2, 3, 4].forEach(function(i) {
+    document.getElementById("sec" + i).style.display = (i === n) ? "block" : "none";
+    document.getElementById("t" + i).className = "tab" + (i === n ? " act" : "");
   });
-  var base = typeof storeProducts !== "undefined" ? storeProducts : [];
-  var filtered = customProds.concat(base).filter(function(p){ return p.section === EM_SEC && (EM_SEC!=="normal" || EM_CUR==="All" || p.category===EM_CUR) && (!q || p.name.toLowerCase().indexOf(q)!==-1); });
-  document.getElementById("main").innerHTML = '<div class="grid">' + filtered.map(function(p){
-    var pid = String(p.id), isOut = stockMap[pid] === false;
-    var offPct = p.mrp > p.price ? Math.round(((p.mrp - p.price)/p.mrp)*100) : 0;
-    var imgHtml = (p.images && p.images.length) ? '<img src="'+p.images[0]+'" onclick="openLockedZoomViewer(\''+pid+'\')">' : '<div class="p-icon">'+(p.icon||"🛍️")+'</div>';
-    var sizeSel = (p.sizes && p.sizes.length && !isOut) ? '<select id="sz_'+pid+'">'+p.sizes.map(function(s){ return '<option value="'+s+'">'+s+'</option>'; }).join("")+'</select>' : "";
-    return '<div class="card">'+(offPct>0?'<div class="off-tag">'+offPct+'% OFF</div>':'')+(isOut?'<div class="oos-tag">OUT OF STOCK</div>':'')+imgHtml+'<div style="margin-top:6px"><div style="font-size:13px;font-weight:bold">'+p.name+'</div><div style="font-size:12px;margin-top:2px"><b style="color:#16a34a;font-size:14px">₹'+p.price+'</b> <del style="color:#94a3b8">₹'+p.mrp+'</del></div>'+sizeSel+'</div>'+(isOut?'<button class="btn" disabled>🔴 Out of Stock</button>':'<button type="button" class="btn" onclick="addProductToSmartCart(\''+pid+'\',\''+p.name.replace(/'/g,"\\'")+'\','+p.price+',document.getElementById(\'sz_'+pid+'\')?document.getElementById(\'sz_'+pid+'\').value:\'\')">+ Add to Cart</button>')+'</div>';
-  }).join("") + '</div>';
+  if (n === 1) refreshAgentDropdown();
+  if (n === 2) loadAdminOrders();
+  if (n === 3) renderAdminProductManager();
+  if (n === 4) { loadOfferConfig(); loadDeliveryBoys(); }
 }
-async function openMyOrdersBox(){
-  if(typeof fxPullLiveOrders === "function") await fxPullLiveOrders();
-  var orders = JSON.parse(localStorage.getItem("em_orders")||"[]");
-  document.getElementById("main").innerHTML = '<div class="box"><h3 style="color:#2874f0;margin-bottom:8px;">📦 मेरे ऑर्डर्स ('+orders.length+')</h3>' + (orders.length ? orders.map(function(o){
-    var isPre = String(o.paymentMode||"").toUpperCase()==="PREPAID";
-    return '<div style="border:1px solid #cbd5e1;padding:10px;border-radius:8px;margin-top:8px;font-size:12.5px;line-height:1.6;"><b>🆔 '+o.trackingId+'</b> • <span style="color:#1e40af;font-weight:bold;">'+(o.status||"Packed")+'</span><br><b>सामान:</b> '+o.item+'<br><b>राशि:</b> ₹'+o.total+' ('+o.paymentMode+')<br>'+(isPre && o.otp ? '<div style="background:#fef08a;padding:5px;border-radius:5px;margin-top:4px;font-weight:bold;">🔐 Prepaid Delivery OTP: <span style="font-size:16px">'+o.otp+'</span></div>' : '<span style="color:#15803d">💵 COD ऑर्डर (बिना OTP)</span>')+'</div>';
-  }).join("") : "<p>अभी कोई ऑर्डर नहीं है।</p>") + '</div>';
+
+function readProdImg(input) {
+  if (!input.files || !input.files[0]) return;
+  var r = new FileReader();
+  r.onload = function(e) {
+    var img = new Image();
+    img.onload = function() {
+      var cv = document.createElement("canvas"); cv.width = 400; cv.height = 400;
+      cv.getContext("2d").drawImage(img, 0, 0, 400, 400);
+      tempProdImg = cv.toDataURL("image/jpeg", 0.7);
+      document.getElementById("imgPrev").innerHTML = '<img src="' + tempProdImg + '" style="max-height:80px;border-radius:8px;margin-top:6px">';
+    };
+    img.src = e.target.result;
+  };
+  r.readAsDataURL(input.files[0]);
 }
-window.addEventListener("load", function(){
-  var m = localStorage.getItem("em_cust_phone");
-  if(m) document.getElementById("userArea").innerText = "👤 " + m;
-  if(typeof saveAndRefreshCart === "function") saveAndRefreshCart();
-  emSetSection("normal");
-});
+
+function saveStoreProduct() {
+  var sec = document.getElementById("pSec").value;
+  var cat = (document.getElementById("pCat").value || "").trim();
+  var name = (document.getElementById("pName").value || "").trim();
+  var mrp = Number(document.getElementById("pMrp").value || 0);
+  var price = Number(document.getElementById("pPrice").value || 0);
+  var sizes = (document.getElementById("pSizes").value || "").trim();
+  if (!cat || !name || !price) return alert("Category, naam aur offer rate bharein!");
+  var finalMrp = mrp > price ? mrp : Math.round(price * 1.4);
+  var prods = JSON.parse(localStorage.getItem("em_custom_products") || "[]");
+  prods.unshift({ id: "CP_" + Date.now(), sec: sec, cat: cat, name: name, mrp: finalMrp, price: price, sizes: sizes, img: tempProdImg });
+  localStorage.setItem("em_custom_products", JSON.stringify(prods));
+  alert("Saman store me live ho gaya!");
+  document.getElementById("pName").value = ""; document.getElementById("pMrp").value = ""; document.getElementById("pPrice").value = "";
+  document.getElementById("imgPrev").innerHTML = ""; tempProdImg = "";
+  renderAdminProductManager();
+}
+
+function renderAdminProductManager() {
+  var customProds = JSON.parse(localStorage.getItem("em_custom_products") || "[]");
+  var stockMap = JSON.parse(localStorage.getItem("em_stock_map") || "{}");
+  var baseProds = typeof storeProducts !== "undefined" ? storeProducts : [];
+  document.getElementById("adminProductList").innerHTML = customProds.concat(baseProds).map(function(p) {
+    var pid = String(p.id), isLive = stockMap[pid] !== false, isCustom = pid.indexOf("CP_") === 0;
+    return '<div class="card" style="display:flex;justify-content:space-between;align-items:center"><div><b>' + p.name + '</b><br><span style="color:#16a34a;font-weight:bold">₹' + p.price + '</span> <del style="color:#94a3b8">₹' + p.mrp + '</del></div><div style="display:flex;gap:5px"><button type="button" onclick="toggleProductLive(\'' + pid + '\')" style="width:auto;margin:0;padding:6px 10px;font-size:12px;background:' + (isLive ? '#dcfce7' : '#fee2e2') + ';color:' + (isLive ? '#166534' : '#991b1b') + '">' + (isLive ? '🟢 Live' : '🔴 Unlive') + '</button>' + (isCustom ? '<button type="button" onclick="deleteCustomProd(\'' + pid + '\')" style="width:auto;margin:0;padding:6px 9px;background:#ef4444;color:#fff">Del</button>' : '') + '</div></div>';
+  }).join("");
+}
+
+function toggleProductLive(pid) {
+  var stockMap = JSON.parse(localStorage.getItem("em_stock_map") || "{}");
+  stockMap[pid] = !(stockMap[pid] !== false);
+  localStorage.setItem("em_stock_map", JSON.stringify(stockMap));
+  renderAdminProductManager();
+}
+
+function deleteCustomProd(pid) {
+  if (!confirm("Saman hatayein?")) return;
+  var prods = JSON.parse(localStorage.getItem("em_custom_products") || "[]").filter(function(x) { return String(x.id) !== pid; });
+  localStorage.setItem("em_custom_products", JSON.stringify(prods));
+  renderAdminProductManager();
+}
+
+function loadOfferConfig() {
+  var cfg = JSON.parse(localStorage.getItem("em_offer_cfg") || '{"firstPct":30,"banner":"First Order par 30% OFF + 3 saman par Rs.9 Chini!"}');
+  document.getElementById("cfgFirstPct").value = cfg.firstPct || 30;
+  document.getElementById("cfgBannerTxt").value = cfg.banner || "";
+}
+
+function saveStoreOfferConfig() {
+  var pct = Number(document.getElementById("cfgFirstPct").value || 0);
+  var banner = document.getElementById("cfgBannerTxt").value.trim();
+  localStorage.setItem("em_offer_cfg", JSON.stringify({ firstPct: pct, banner: banner }));
+  alert("Offer save ho gaya!");
+}
+
+function startCameraScanner() { alert("Kripya niche Tracking ID type karein."); }
+function getDeliveryBoys() { try { return JSON.parse(localStorage.getItem("em_delivery_boys") || "[]"); } catch (e) { return []; } }
+
+function addDeliveryBoy() {
+  var name = (document.getElementById("agNewName").value || "").trim();
+  var phone = (document.getElementById("agNewPhone").value || "").trim();
+  var area = (document.getElementById("agNewArea").value || "Kauriram 273413").trim();
+  if (!name || phone.length < 10) return alert("Naam aur 10 anko ka number dalein!");
+  var list = getDeliveryBoys(); list.push({ name: name, phone: phone, area: area });
+  localStorage.setItem("em_delivery_boys", JSON.stringify(list));
+  document.getElementById("agNewName").value = ""; document.getElementById("agNewPhone").value = ""; document.getElementById("agNewArea").value = "";
+  loadDeliveryBoys(); refreshAgentDropdown(); alert("Delivery Boy jud gaya!");
+}
+
+function loadDeliveryBoys() {
+  var list = getDeliveryBoys();
+  document.getElementById("deliveryBoysList").innerHTML = list.length ? list.map(function(b, i) {
+    return '<div class="card"><b>' + b.name + '</b> • ' + b.phone + ' (' + b.area + ')<button type="button" onclick="removeDeliveryBoy(' + i + ')" style="background:#fee2e2;color:#dc2626;padding:5px;margin-top:5px">Hatayein</button></div>';
+  }).join("") : "<p>Koi agent nahi hai.</p>";
+}
+
+function removeDeliveryBoy(idx) {
+  var list = getDeliveryBoys(); list.splice(idx, 1);
+  localStorage.setItem("em_delivery_boys", JSON.stringify(list));
+  loadDeliveryBoys(); refreshAgentDropdown();
+}
+
+function refreshAgentDropdown() {
+  var list = getDeliveryBoys();
+  document.getElementById("selectAgentDropdown").innerHTML = '<option value="">-- Delivery Boy chunein --</option>' + list.map(function(b, i) { return '<option value="' + i + '">' + b.name + ' (' + b.phone + ')</option>'; }).join("");
+}
+
+function ownerAssignPacket() {
+  var pktId = (document.getElementById("assignPktId").value || "").trim().toUpperCase();
+  var agIdx = document.getElementById("selectAgentDropdown").value;
+  if (!pktId || agIdx === "") return alert("Tracking ID aur Agent chunein!");
+  var agent = getDeliveryBoys()[agIdx];
+  var pkts = JSON.parse(localStorage.getItem("em_logistics_packets") || "[]");
+  var found = pkts.find(function(o) { return o.id === pktId; });
+  if (found) { found.assignedTo = agent.phone; found.agentName = agent.name; found.agentPhone = agent.phone; found.status = "Out for Delivery"; localStorage.setItem("em_logistics_packets", JSON.stringify(pkts)); }
+  window.open("https://wa.me" + agent.phone + "?text=" + encodeURIComponent("Express Mart Dispatch: " + pktId), "_blank");
+  alert("Packet " + pktId + " Assign ho gaya!");
+}
+
+function loadAdminOrders() {
+  var orders = JSON.parse(localStorage.getItem("em_orders") || "[]");
+  var rets = JSON.parse(localStorage.getItem("em_return_requests") || "[]");
+  var boys = getDeliveryBoys();
+  var retHtml = '<h3 style="color:#dc2626;margin-bottom:8px">Return Requests (' + rets.length + ')</h3>' + (rets.length ? rets.map(function(r, idx) {
+    var opts = '<option value="">-- Ladka chunein --</option>' + boys.map(function(b, bi) { return '<option value="' + bi + '">' + b.name + ' (' + b.phone + ')</option>'; }).join("");
+    return '<div class="card" style="border:2px solid #f97316;background:#fff7ed"><b>Return ID: ' + r.id + '</b> • ' + r.status + '<br>' + r.customer + ' (' + r.phone + ')<br>Saman: ' + r.item + '<br>Karan: <b>' + r.reason + '</b><br>' + (r.status === "Pending Owner Approval" ? '<select id="retBoy_' + idx + '">' + opts + '</select><button type="button" class="btn-green" onclick="approveAndAssignReturn(' + idx + ')">Approve & Assign Ladka</button>' : '<b>Assigned: ' + r.assignedAgent + '</b>') + '</div>';
+  }).join("") : '<p style="font-size:12px;color:#64748b">Koi Return Request nahi hai.</p>');
+  var ordHtml = '<h3 style="color:#1e3a8a;margin:12px 0 8px">Customer Orders (' + orders.length + ')</h3>' + (orders.length ? orders.map(function(o) {
+    return '<div class="card"><b>' + o.trackingId + '</b> • ' + (o.status || "Packed") + '<br>' + o.customerName + ' (' + o.phone + ')<br>' + o.item + '<br>Rs.' + o.total + ' (' + o.paymentMode + ')' + (o.otp ? ' • OTP: ' + o.otp : '') + '</div>';
+  }).join("") : "<p>Koi order nahi hai.</p>");
+  document.getElementById("allOrdersList").innerHTML = retHtml + ordHtml;
+}
+
+function approveAndAssignReturn(retIdx) {
+  var rets = JSON.parse(localStorage.getItem("em_return_requests") || "[]");
+  var r = rets[retIdx]; if (!r) return;
