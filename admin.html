@@ -1,4 +1,4 @@
-6<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="hi">
 <head>
 <meta charset="UTF-8">
@@ -16,7 +16,6 @@ input,select{width:100%;padding:10px;margin-top:8px;border:1px solid #cbd5e1;bor
 button{width:100%;padding:11px;border:none;border-radius:8px;font-weight:bold;font-size:13.5px;cursor:pointer;margin-top:8px}
 .btn-blue{background:#2563eb;color:#fff}.btn-green{background:#16a34a;color:#fff}.btn-dark{background:#0f172a;color:#fff}
 .card{border:1px solid #e2e8f0;border-radius:10px;padding:12px;margin-bottom:10px;font-size:13px;line-height:1.6;background:#fff}
-.badge{padding:2px 8px;border-radius:12px;font-size:11px;font-weight:bold;color:#fff;background:#2563eb}
 </style>
 </head>
 <body>
@@ -51,16 +50,17 @@ button{width:100%;padding:11px;border:none;border-radius:8px;font-weight:bold;fo
     <div id="allOrdersList"></div>
   </div>
   <div id="sec3" class="box" style="display:none">
-    <h3>➕ नया सामान (Photo + Rate Cutting)</h3>
+    <h3>➕ नया सामान (Multiple Photo + Color + Rate)</h3>
     <select id="pSec"><option value="normal">Normal Order</option><option value="grocery">Grocery Store</option></select>
     <input id="pCat" placeholder="Category (जैसे: Men's Wear, Grocery) *">
     <input id="pName" placeholder="प्रोडक्ट का नाम *">
     <input id="pMrp" type="number" placeholder="असली MRP (कटा हुआ रेट) *">
     <input id="pPrice" type="number" placeholder="ऑफर रेट *">
     <input id="pSizes" placeholder="Size (S,M,L - वरना खाली छोड़ें)">
-    <input type="file" accept="image/*" onchange="readProdImg(this)"><div id="imgPrev"></div>
+    <input id="pColors" placeholder="Color (Black, Blue, Red - वरना खाली छोड़ें)">
+    <input type="file" accept="image/*" multiple onchange="readProdImg(this)"><div id="imgPrev"></div>
     <button type="button" class="btn-green" onclick="saveStoreProduct()">✅ स्टोर में लाइव करें</button>
-    <h3 style="margin-top:16px">🎛️ सामान कंट्रोल (Live / Unlive)</h3>
+    <h3 style="margin-top:16px">🎛️ सामान कंट्रोल (Live / Unlive / Color)</h3>
     <div id="adminProductList"></div>
   </div>
   <div id="sec4" class="box" style="display:none">
