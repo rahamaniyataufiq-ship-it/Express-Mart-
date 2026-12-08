@@ -1,4 +1,4 @@
-// Express Mart - Kauriram (273413) | Master Plan Step 1: part1.js
+// Express Mart - Kauriram (273413) | Master Plan Step 1: part1.js (Clean & Fixed)
 const STORE_CONFIG = {
   area: "Kauriram",
   pincode: "273413",
@@ -52,112 +52,67 @@ let currentSection = "normal";
 let currentSubCategory = "All";
 let lockedZoomScale = 1.3;
 
-// 1. Welcome Popup (welcome.png)
-function initWelcomePopup() {
-  if (sessionStorage.getItem("em_welcome_seen")) return;
-  const popup = document.createElement("div");
-  popup.id = "em-welcome-overlay";
-  popup.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;";
-  popup.innerHTML = `
-    <div style="background:#fff;border-radius:16px;padding:20px;max-width:340px;width:100%;text-align:center;border:3px solid #ffd400;">
-      <img src="welcome.png" alt="Express Mart Welcome" style="width:100%;max-height:240px;object-fit:cover;border-radius:10px;margin-bottom:14px;" onerror="this.style.display='none'" />
-      <h3 style="color:#004aad;margin-bottom:6px;">Express Mart में स्वागत है!</h3>
-      <p style="font-size:13px;color:#444;margin-bottom:14px;">कौड़ीराम (273413) — 100% Genuine सामान व First Order पर 1Kg चीनी ₹9 में (Code: <b>EXPRESS50</b>)</p>
-      <button onclick="closeWelcomePopup()" style="background:#0c831f;color:#fff;border:none;padding:12px 22px;border-radius:8px;font-weight:bold;width:100%;font-size:15px;">खरीदारी शुरू करें 🛍️</button>
-    </div>
-  `;
-  document.body.appendChild(popup);
-}
-
-function closeWelcomePopup() {
-  sessionStorage.setItem("em_welcome_seen", "1");
-  const el = document.getElementById("em-welcome-overlay");
-  if (el) el.remove();
-}
-
-// 2. Top 2-Step Boxes (Normal Order vs Grocery)
-function renderTwoStepBoxes() {
-  const container = document.getElementById("two-step-boxes");
-  if (!container) return;
-
-  const isNormal = currentSection === "normal";
-  container.innerHTML = `
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px 14px 6px;">
-      <div onclick="switchStoreSection('normal')" style="cursor:pointer;padding:12px;border-radius:12px;text-align:center;border:2px solid ${isNormal ? '#ffd400' : '#d1d5db'};background:${isNormal ? 'linear-gradient(135deg,#004aad,#002b6b)' : '#fff'};color:${isNormal ? '#fff' : '#1f2937'};box-shadow:0 3px 8px rgba(0,0,0,0.08);">
-        <div style="font-size:22px;margin-bottom:4px;">🛍️</div>
-        <div style="font-weight:800;font-size:14px;">Normal Order</div>
-        <div style="font-size:10.5px;opacity:0.85;margin-top:2px;">Fashion, Shoes, Electronics</div>
-      </div>
-      <div onclick="switchStoreSection('grocery')" style="cursor:pointer;padding:12px;border-radius:12px;text-align:center;border:2px solid ${!isNormal ? '#ffd400' : '#d1d5db'};background:${!isNormal ? 'linear-gradient(135deg,#0c831f,#065f14)' : '#fff'};color:${!isNormal ? '#fff' : '#1f2937'};box-shadow:0 3px 8px rgba(0,0,0,0.08);">
-        <div style="font-size:22px;margin-bottom:4px;">🛒</div>
-        <div style="font-weight:800;font-size:14px;">Grocery Store</div>
-        <div style="font-size:10.5px;opacity:0.85;margin-top:2px;">किराना + ₹9 चीनी ऑफर</div>
-      </div>
-    </div>
-  `;
-}
-
-// 3. Switch Between Normal Order & Grocery
-function switchStoreSection(section) {
-  currentSection = section;
-  currentSubCategory = "All";
-  renderTwoStepBoxes();
-
-  const subBar = document.getElementById("sub-cats-bar");
-  const chiniBanner = document.getElementById("chini-offer-banner");
-  if (subBar) subBar.style.display = section === "normal" ? "flex" : "none";
-  if (chiniBanner) chiniBanner.style.display = section === "grocery" ? "flex" : "none";
-
-  renderSubCategoryChips();
-  renderStoreCatalog();
-}
-
-function renderSubCategoryChips() {
-  const bar = document.getElementById("sub-cats-bar");
-  if (!bar) return;
-  bar.innerHTML = NORMAL_CATEGORIES.map(cat => `
-    <button class="chip ${currentSubCategory === cat ? "active" : ""}" onclick="selectNormalCategory('${cat.replace(/'/g, "\\'")}')">${cat}</button>
-  `).join("");
-}
-
-function selectNormalCategory(cat) {
-  currentSubCategory = cat;
-  renderSubCategoryChips();
-  renderStoreCatalog();
-}
-
-// 4. Render Genuine Products + ₹49 6-Month Replacement Warranty
-function renderStoreCatalog(searchQuery = "") {
-  const grid = document.getElementById("product-grid");
-  if (!grid) return;
-
-  let list = storeProducts.filter(p => p.section === currentSection);
-  if (currentSection === "normal" && currentSubCategory !== "All") {
-    list = list.filter(p => p.category === currentSubCategory);
-  }
-  if (searchQuery.trim()) {
-    const q = searchQuery.toLowerCase();
-    list = storeProducts.filter(p => p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q));
+// Locked Zoom Viewer + Download All 5 Photos (ज़ूम कभी नहीं हटेगा)
+function openLockedZoomViewer(productId) {
+  const allItems = JSON.parse(localStorage.getItem("em_master_products")) || storeProducts;
+  const p = allItems.find(item => item.id === productId);
+  if (!p || !p.images || p.images.length === 0) {
+    return alert("इस सामान की असली फोटो अभी अपलोड नहीं है। Admin Panel से 5 फोटो अपलोड करें।");
   }
 
-  grid.innerHTML = list.map(p => {
-    const discount = p.mrp > p.price ? Math.round(((p.mrp - p.price) / p.mrp) * 100) : 0;
-    const isElec = p.isElectronic || p.category === "Mobile Accessories" || p.category === "Home Appliances";
+  lockedZoomScale = 1.3;
+  let viewer = document.getElementById("em-locked-zoom");
+  if (!viewer) {
+    viewer = document.createElement("div");
+    viewer.id = "em-locked-zoom";
+    viewer.style.cssText = "position:fixed;inset:0;background:#000;z-index:1000000;display:flex;flex-direction:column;justify-content:space-between;";
+    document.body.appendChild(viewer);
+  }
 
-    const sizeSelect = (p.sizes && p.sizes.length)
-      ? `<select id="size-select-${p.id}" style="width:100%;padding:5px;margin-bottom:6px;border-radius:6px;border:1px solid #ccc;font-size:12px;">${p.sizes.map(s => `<option value="${s}">Size: ${s}</option>`).join("")}</select>`
-      : "";
+  viewer.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:12px;background:#111;color:#fff;">
+      <span style="font-size:13px;font-weight:bold;">${p.name}</span>
+      <div style="display:flex;gap:6px;">
+        <button onclick="downloadAllProductPhotos(${p.id})" style="background:#0c831f;color:#fff;border:none;padding:6px 10px;border-radius:6px;font-size:12px;font-weight:bold;">📥 5 फोटो डाउनलोड</button>
+        <button onclick="changeLockedZoom(-0.4)" style="background:#ffd400;border:none;padding:6px 10px;border-radius:6px;font-weight:bold;">➖</button>
+        <button onclick="changeLockedZoom(0.4)" style="background:#ffd400;border:none;padding:6px 10px;border-radius:6px;font-weight:bold;">➕</button>
+        <button onclick="document.getElementById('em-locked-zoom').style.display='none'" style="background:#ef4444;color:#fff;border:none;padding:6px 10px;border-radius:6px;font-weight:bold;">✕</button>
+      </div>
+    </div>
+    <div style="flex:1;overflow:auto;display:flex;align-items:center;justify-content:center;touch-action:pan-x pan-y pinch-zoom;">
+      <img id="em-zoom-img" src="${p.images[0]}" style="max-width:95%;max-height:75vh;transform:scale(${lockedZoomScale});transition:transform 0.2s;" />
+    </div>
+    <div style="display:flex;gap:8px;justify-content:center;padding:10px;background:#111;overflow-x:auto;">
+      ${p.images.map(src => `<img src="${src}" onclick="switchZoomSlide('${src}')" style="width:52px;height:52px;object-fit:cover;border-radius:6px;border:2px solid #ffd400;cursor:pointer;" />`).join("")}
+    </div>
+  `;
+  viewer.style.display = "flex";
+}
 
-    const warrantyHtml = isElec
-      ? `<div style="background:#fff7ed;border:1px solid #fdba74;color:#9a3412;font-size:10px;padding:6px;border-radius:6px;margin-bottom:6px;line-height:1.35;">
-           🛡️ <b>6 महीने के अंदर हाथों-हाथ Replacement (केवल ₹${STORE_CONFIG.replacementPlanCost})</b><br/>
-           • सामान टूटा-फूटा न हो।<br/>
-           • Customer Care जाने की ज़रूरत नहीं—केवल <b>Invoice डाउनलोड</b> रखें और <a href="tel:${STORE_CONFIG.supportPhone}" style="color:#004aad;font-weight:bold;">${STORE_CONFIG.supportPhone}</a> पर कॉल करके क्लेम क्लियर करवाएं।
-           <label style="display:flex;align-items:center;gap:4px;margin-top:5px;font-weight:bold;color:#0c831f;cursor:pointer;font-size:11px;">
-             <input type="checkbox" id="rep-plan-${p.id}" /> + ₹${STORE_CONFIG.replacementPlanCost} Replacement जोड़ें
-           </label>
-         </div>`
-      : "";
+function switchZoomSlide(src) {
+  const img = document.getElementById("em-zoom-img");
+  if (img) {
+    img.src = src;
+    img.style.transform = `scale(${lockedZoomScale})`;
+  }
+}
 
-    const hasPhotos = p.images && p.images.length > 0;
-    const mediaHtml = hasPhotos
+function changeLockedZoom(delta) {
+  lockedZoomScale = Math.min(3.5, Math.max(1, lockedZoomScale + delta));
+  const img = document.getElementById("em-zoom-img");
+  if (img) img.style.transform = `scale(${lockedZoomScale})`;
+}
+
+function downloadAllProductPhotos(productId) {
+  const allItems = JSON.parse(localStorage.getItem("em_master_products")) || storeProducts;
+  const p = allItems.find(item => item.id === productId);
+  if (!p || !p.images) return;
+  p.images.slice(0, 5).forEach((dataUrl, index) => {
+    const a = document.createElement("a");
+    a.href = dataUrl;
+    a.download = `ExpressMart_${p.name.replace(/\s+/g, "_")}_${index + 1}.jpg`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  });
+}
