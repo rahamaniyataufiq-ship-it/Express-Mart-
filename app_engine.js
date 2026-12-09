@@ -124,29 +124,31 @@ emSetSection = function(sec){
 };
 setTimeout(function(){ var cb = document.querySelector(".chini-bar"); if(cb) cb.style.display = "none"; }, 250);
 window.placeFinalOrder = function(fin){
-  if(!smartCart || !smartCart.length) return alert("❌ Cart khali hai! Naya saman jodein.");
+  if(!smartCart || !smartCart.length) return alert("Cart khali hai! Naya saman jodein.");
   var n=(document.getElementById("ordName")||{}).value||"", p=(document.getElementById("ordPhone")||{}).value||"", a=(document.getElementById("ordAddr")||{}).value||"", pm=(document.getElementById("ordPay")||{}).value||"COD";
   n=n.trim(); p=p.replace(/\D/g,""); a=a.trim();
   if(!n || p.length<10 || !a) return alert("Naam, 10-digit mobile number aur pata bharein!");
+  var m = location.search.match(/[?&]ref=([^&]+)/i);
+  if(m && m[1]) localStorage.setItem("em_active_ref", decodeURIComponent(m[1]).trim().toUpperCase());
   var rc = localStorage.getItem("em_active_ref") || "";
   var tid="EM-"+Math.floor(100000+Math.random()*900000), otp=(pm==="Prepaid")?String(Math.floor(1000+Math.random()*9000)):"";
   var items=smartCart.map(function(i){return i.name+" x"+i.qty;}).join(", ");
-  var ord={id:tid,trackingId:tid,customer:n,customerName:n,phone:p,address:a+" (273413)",item:items,total:fin,amount:fin,paymentMode:pm,payMode:pm,otp:otp,refCode:rc,status:"Packed"};
+  var ord={id:tid, trackingId:tid, customer:n, customerName:n, phone:p, address:a+" (273413)", item:items, items:items, total:fin, amount:fin, payMode:pm, otp:otp, status:"Packed", refCode:rc, date:new Date().toLocaleDateString()};
   var l=JSON.parse(localStorage.getItem("em_orders")||"[]"); l.unshift(ord); localStorage.setItem("em_orders",JSON.stringify(l));
-  var pk=JSON.parse(localStorage.getItem("em_logistics_packets")||"[]"); pk.unshift(ord); localStorage.setItem("em_logistics_packets",JSON.stringify(pk));
   localStorage.setItem("em_first_order_done","1"); smartCart=[]; saveAndRefreshCart();
-  var waMsg="NEW ORDER - EXPRESS MART\nID: "+tid+"\nCustomer: "+n+" ("+p+")\nAddress: "+a+" (273413)\nItems: "+items+"\nTotal: Rs."+fin+" ("+pm+")"+(rc?"\nRef: "+rc:"")+(otp?"\nOTP: "+otp:"");
-  window.open("https:" + "https://whatsapp.com" + encodeURIComponent(waMsg), "_blank");
-  alert("✅ Order Confirm! ID: "+tid+(otp?"\n🔐 Prepaid OTP: "+otp:"")); openMyOrdersBox();
+  var waMsg="NEW ORDER - EXPRESS MART\nID: "+tid+"\nCustomer: "+n+" ("+p+")\nAddress: "+a+" (273413)\nItems: "+items+"\nPay: "+pm+" Rs."+fin+(rc?"\nRef: "+rc:"");
+  window.open("https:" + "https://wa.me" + encodeURIComponent(waMsg), "_blank");
+  alert("Order Confirm! ID: "+tid+(otp?"\nPrepaid Screen OTP: "+otp:"")); openMyOrdersBox();
 };
-
 window.openMyOrdersBox = function(){
   var orders=JSON.parse(localStorage.getItem("em_orders")||"[]");
   document.getElementById("main").innerHTML='<div class="box"><h3>📦 Mere Orders ('+orders.length+')</h3>'+(orders.length?orders.map(function(o){
     var days = o.deliveredAt ? (Date.now() - o.deliveredAt) / 86400000 : 0;
-    var btns = (o.status==="Delivered" && days <= 7) ? '<div style="display:flex;gap:6px;margin-top:8px"><button type="button" onclick="submitCustomerReturn(\''+o.trackingId+'\',\'Return\')" style="flex:1;padding:7px;background:#dc2626;color:#fff;border:none;border-radius:6px;font-weight:bold">↩️ Return (7 Days)</button><button type="button" onclick="submitCustomerReturn(\''+o.trackingId+'\',\'Replacement\')" style="flex:1;padding:7px;background:#2563eb;color:#fff;border:none;border-radius:6px;font-weight:bold">🔄 Replace (7 Days)</button></div>' : '';
-    return '<div style="border:1px solid #cbd5e1;padding:8px;border-radius:6px;margin-top:8px"><b>'+o.trackingId+'</b> - '+(o.status||"Packed")+'<br>'+o.item+'<br>Rs.'+o.total+' ('+o.paymentMode+')'+(o.otp?'<br><b>Prepaid OTP: '+o.otp+'</b>':'')+btns+'</div>';
-  }).join(""):"<p>Abhi koi order nahi hai.</p>")+'</div>';
+    var btns = (o.status==="Delivered" && days <= 7) ? '<div style="display:flex;gap:6px;margin-top:6px"><button type="button" onclick="submitCustomerReturn(\''+o.trackingId+'\',\'Return\')" style="flex:1;padding:6px;background:#fee2e2;color:#dc2626">↩️ Return</button><button type="button" onclick="submitCustomerReturn(\''+o.trackingId+'\',\'Replacement\')" style="flex:1;padding:6px;background:#dbeafe;color:#1e40af">🔄 Replace</button></div>' : '';
+    var boyInfo = o.deliveryBoy ? ('<br><small style="color:#1e40af">🚚 Partner: <b>'+o.deliveryBoy+'</b> ('+(o.deliveryPhone||'')+')</small>') : '';
+    var recInfo = o.receiverInfo ? ('<br><small style="color:#166534">🤝 Received by: <b>'+o.receiverInfo+'</b> ('+(o.receiverTime||'')+')</small>') : '';
+    return '<div style="border:1px solid #cbd5e1;padding:8px;border-radius:6px;margin-top:8px"><b>'+o.trackingId+'</b> • <span style="color:#16a34a;font-weight:bold">'+(o.status||"Packed")+'</span><br><small>'+(o.items||o.item||"")+'</small><br><b>Rs.'+o.total+'</b> ('+(o.payMode||"COD")+')'+(o.otp?' | OTP: <b>'+o.otp+'</b>':'')+boyInfo+recInfo+btns+'</div>';
+  }).join(""):'<p>Abhi koi order nahi hai.</p>')+'</div>';
 };
 
 window.submitCustomerReturn = function(tid, type){
@@ -155,7 +157,7 @@ window.submitCustomerReturn = function(tid, type){
   var orders=JSON.parse(localStorage.getItem("em_orders")||"[]"), ord=orders.find(function(x){return x.trackingId===tid;});
   if(ord){ord.status = t + " Requested"; localStorage.setItem("em_orders",JSON.stringify(orders));}
   var rets=JSON.parse(localStorage.getItem("em_return_requests")||"[]");
-  rets.unshift({id:tid, customer:ord?ord.customerName:"Customer", phone:ord?ord.phone:"", reason:t+": "+r, status:"Pending Owner Approval"});
+  rets.unshift({id:tid, customer:ord?ord.customerName:"Customer", phone:ord?ord.phone:"", reason:t+": "+r});
   localStorage.setItem("em_return_requests",JSON.stringify(rets));
   alert("✅ " + t + " Request Admin ko bhej di gayi hai!"); openMyOrdersBox();
 };
