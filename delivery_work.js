@@ -146,10 +146,32 @@ function makeQr(txt){
 }
 
 function openQrModal(){
-  var p = JSON.parse(localStorage.getItem("fx_partner")||"null"); if(!p) return;
-  var code = "EM-" + String(p.phone).slice(-4); window._rCode = code;
+  var p = JSON.parse(localStorage.getItem("fx_partner")||"null");
+  if(!p) return alert("Pahle Login karein!");
+  var code = "EM-" + String(p.phone).slice(-4);
+  window._rCode = code;
   window._rLink = location.origin + "/Express-Mart-/index.html?ref=" + code;
   var orders = JSON.parse(localStorage.getItem("em_orders")||"[]"), uPh = {};
-  orders.forEach(function(o){ if(String(o.refCode||"").toUpperCase()===code && o.phone) uPh[o.phone]=true; });
+  orders.forEach(function(o){
+    if(String(o.refCode||"").toUpperCase()===code && o.phone) uPh[o.phone]=true;
+  });
   var cnt = Object.keys(uPh).length;
   var m = document.getElementById("qrModal");
+  var html = '<div style="background:#fff;border-radius:16px;padding:16px;width:100%;max-width:340px;text-align:center">';
+  html += '<div style="background:#2563eb;color:#fff;padding:12px;border-radius:10px"><b>Express Mart</b><br><small>Official Shopping App • ₹10 Per Customer</small></div>';
+  html += '<div style="background:#dcfce7;color:#166534;padding:8px;border-radius:8px;margin-top:10px;font-weight:bold;font-size:13px">कुल नए ग्राहक: '+cnt+' | आपकी ₹10 कमाई: ₹'+(cnt*10)+'</div>';
+  html += '<div style="border:2px dashed #3b82f6;border-radius:12px;padding:10px;margin:12px auto;width:190px">'+makeQr(window._rLink)+'<b style="color:#1e3a8a">'+code+'</b></div>';
+  html += '<div style="font-size:13px"><b>Partner: '+p.name+' ('+(p.partnerId||code)+')</b><br><small style="color:#64748b">Customer ke phone se Express Mart QR scan karwayein</small></div>';
+  html += '<div style="display:flex;gap:8px;margin-top:12px"><button onclick="shareRef()" class="b-green" style="margin:0;flex:1">💬 WhatsApp Link</button>';
+  html += '<button onclick="document.getElementById(\'qrModal\').style.display=\'none\'" style="margin:0;flex:1;background:#ef4444;color:#fff">Close</button></div></div>';
+  m.innerHTML = html;
+  m.style.display = "flex";
+}
+
+function shareRef(){
+  var msg = "Express Mart (273413) se ghar baithe saman mangayein! Pehle order par 30% chhoot + 3 saman par Rs.9 chini! Code: " + window._rCode + " Link: " + window._rLink;
+  window.open("https:" + "//" + "wa.me/?text=" + encodeURIComponent(msg), "_blank");
+}
+
+initPartner();
+
