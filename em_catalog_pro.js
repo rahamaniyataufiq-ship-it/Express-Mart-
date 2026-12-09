@@ -179,3 +179,7 @@ function showEmWelcome(){
   d.innerHTML = h;
   document.body.appendChild(d);
 }
+sessionStorage.removeItem("em_wel_seen");
+setTimeout(function(){
+  if(!document.getElementById("emWelPop") && typeof showEmWelcome==="function") showEmWelcome();
+}, 300);
