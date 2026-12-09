@@ -116,3 +116,10 @@ window.placeFinalOrder = function(fin){
   window.open("https://wa.me"+encodeURIComponent(waMsg),"_blank");
   alert("✅ Order Confirm! ID: "+tid+(otp?"\n🔐 Prepaid OTP: "+otp:"")); if(typeof openMyOrdersBox==="function") openMyOrdersBox();
 };
+var _origSetSec = emSetSection;
+emSetSection = function(sec){
+  _origSetSec(sec);
+  var cb = document.querySelector(".chini-bar");
+  if(cb) cb.style.display = (sec === "grocery") ? "flex" : "none";
+};
+setTimeout(function(){ var cb = document.querySelector(".chini-bar"); if(cb) cb.style.display = "none"; }, 250);
