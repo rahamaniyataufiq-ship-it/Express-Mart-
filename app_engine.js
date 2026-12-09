@@ -99,3 +99,20 @@ function submitCustomerReturn(tid){
   alert("Return Request Admin ko bhej di gayi hai!");openMyOrdersBox();
 }
 setTimeout(function(){var m=localStorage.getItem("em_cust_phone");if(m&&document.getElementById("userArea"))document.getElementById("userArea").innerText=m;saveAndRefreshCart();emSetSection("normal");},150);
+window.placeFinalOrder = function(fin){
+  var n=(document.getElementById("ordName")||{}).value||"", p=(document.getElementById("ordPhone")||{}).value||"", a=(document.getElementById("ordAddr")||{}).value||"", pm=(document.getElementById("ordPay")||{}).value||"COD";
+  n=n.trim(); p=p.replace(/\D/g,""); a=a.trim();
+  if(!n || p.length<10 || !a) return alert("Naam, 10-digit mobile number aur pata bharein!");
+  var m = location.search.match(/ref=([A-Za-z0-9-]+)/);
+  if(m && m[1]) localStorage.setItem("em_active_ref", m[1].toUpperCase());
+  var rc = localStorage.getItem("em_active_ref") || "";
+  var tid="EM-"+Math.floor(100000+Math.random()*900000), otp=(pm==="Prepaid")?String(Math.floor(1000+Math.random()*9000)):"";
+  var items=(typeof smartCart!=="undefined"?smartCart:[]).map(function(i){return i.name+" x"+i.qty;}).join(", ");
+  var ord={id:tid,trackingId:tid,customer:n,customerName:n,phone:p,address:a+" (273413)",item:items,total:fin,amount:fin,paymentMode:pm,payMode:pm,otp:otp,refCode:rc,status:"Packed"};
+  var l=JSON.parse(localStorage.getItem("em_orders")||"[]"); l.unshift(ord); localStorage.setItem("em_orders",JSON.stringify(l));
+  var pk=JSON.parse(localStorage.getItem("em_logistics_packets")||"[]"); pk.unshift(ord); localStorage.setItem("em_logistics_packets",JSON.stringify(pk));
+  localStorage.setItem("em_first_order_done","1"); smartCart=[]; if(typeof saveAndRefreshCart==="function") saveAndRefreshCart();
+  var waMsg="NEW ORDER - EXPRESS MART\nID: "+tid+"\nCustomer: "+n+" ("+p+")\nAddress: "+a+" (273413)\nItems (Color/Size): "+items+"\nFinal Total: Rs."+fin+" ("+pm+")"+(rc?"\nReferral: "+rc:"")+(otp?"\nPrepaid OTP: "+otp:"");
+  window.open("https://wa.me"+encodeURIComponent(waMsg),"_blank");
+  alert("✅ Order Confirm! ID: "+tid+(otp?"\n🔐 Prepaid OTP: "+otp:"")); if(typeof openMyOrdersBox==="function") openMyOrdersBox();
+};
