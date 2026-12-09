@@ -67,3 +67,43 @@ window.renderAdminProductManager = function() {
     return '<div class="card"><b>' + p.name + '</b> • <b style="color:#16a34a">Rs.' + p.price + '</b> <del style="color:#94a3b8">Rs.' + p.mrp + '</del><br><small>Color: ' + (p.colors || "Default") + '</small><button type="button" onclick="togStk(\'' + pid + '\')" style="margin-top:6px;padding:6px;background:' + (live ? '#dcfce7' : '#fee2e2') + ';color:' + (live ? '#166534' : '#991b1b') + '">' + (live ? '🟢 Live' : '🔴 Unlive (Out of Stock)') + '</button></div>';
   }).join("");
 };
+function emSvgQR(txt) {
+  var c = "", s = 21, seed = 0;
+  for (var i = 0; i < txt.length; i++) seed += txt.charCodeAt(i) * (i + 1);
+  for (var r = 0; r < s; r++) for (var j = 0; j < s; j++) {
+    var sq = (r < 7 && j < 7) || (r < 7 && j >= 14) || (r >= 14 && j < 7);
+    var fill = sq ? (r % 6 === 0 || j % 6 === 0 || (r >= 2 && r <= 4 && j >= 2 && j <= 4) || (r >= 16 && r <= 18 && j >= 2 && j <= 4) || (r >= 2 && r <= 4 && j >= 16 && j <= 18)) : ((r * 17 + j * 31 + seed) % 3 === 0);
+    if (fill) c += '<rect x="' + (j * 5 + 5) + '" y="' + (r * 5 + 5) + '" width="5" height="5" fill="#000"/>';
+  }
+  return '<svg xmlns="http://w3.org" width="110" height="110" viewBox="0 0 115 115"><rect width="115" height="115" fill="#fff"/>' + c + '</svg>';
+}
+
+function emSvgBar(txt) {
+  var b = "", x = 6;
+  for (var i = 0; i < txt.length; i++) {
+    var w = (txt.charCodeAt(i) % 3) + 2;
+    b += '<rect x="' + x + '" y="2" width="' + w + '" height="48" fill="#000"/>';
+    x += w + 3;
+    b += '<rect x="' + x + '" y="2" width="1.5" height="48" fill="#000"/>';
+    x += 4;
+  }
+  return '<svg xmlns="http://w3.org" width="100%" height="55" viewBox="0 0 ' + (x + 6) + ' 55"><rect width="100%" height="55" fill="#fff"/>' + b + '</svg>';
+}
+
+window.printOrderLabel = function(idx) {
+  var o = JSON.parse(localStorage.getItem("em_orders") || "[]").filter(function(x){ return x && x.trackingId; })[idx];
+  if (!o) return;
+  var isPre = String(o.paymentMode || "").toUpperCase() === "PREPAID";
+  var w = window.open("", "_blank");
+  w.document.write('<html><head><title>Sticker ' + o.trackingId + '</title><style>*{box-sizing:border-box;font-family:Arial,sans-serif;color:#000}body{padding:10px;background:#fff}.stk{border:3px solid #000;max-width:380px;margin:auto;padding:12px}.row{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:8px}.big{font-size:22px;font-weight:900;letter-spacing:1px}.amt{border:2px solid #000;padding:6px;text-align:center;font-size:18px;font-weight:900;margin:8px 0;background:#f8fafc}.sec{border-bottom:2px dashed #000;padding:8px 0;font-size:14px;line-height:1.5;font-weight:bold}button{width:100%;padding:14px;background:#000;color:#fff;border:none;font-weight:900;font-size:16px;margin-top:12px;cursor:pointer}@media print{button{display:none}}</style></head><body>' +
+    '<div class="stk">' +
+      '<div class="row"><div><div style="font-size:20px;font-weight:900">EXPRESS MART</div><div style="font-size:12px;font-weight:bold">KAURIRAM HUB - 273413</div></div><div style="font-size:14px;font-weight:900;border:2px solid #000;padding:4px 8px">' + (isPre ? 'PREPAID' : 'COD') + '</div></div>' +
+      '<div style="text-align:center;border-bottom:2px solid #000;padding-bottom:6px">' + emSvgBar(o.trackingId) + '<div class="big">' + o.trackingId + '</div></div>' +
+      '<div class="row" style="margin-top:8px"><div style="flex:1;padding-right:8px;font-size:14px;line-height:1.5"><b>DELIVER TO:</b><br><span style="font-size:16px;font-weight:900">' + o.customerName + '</span><br><b>Ph: ' + (o.phone || "") + '</b><br><b>' + (o.address || "Kauriram 273413") + '</b></div><div>' + emSvgQR(o.trackingId) + '</div></div>' +
+      '<div class="amt">' + (isPre ? 'PREPAID - COLLECT Rs. 0' : 'COLLECT CASH: Rs. ' + o.total) + '</div>' +
+      '<div class="sec">ITEM / COLOR / SIZE:<br><span style="font-size:15px">' + (o.item || "Express Mart Product") + '</span></div>' +
+      '<div style="font-size:11px;font-weight:bold;padding-top:6px;display:flex;justify-content:space-between"><span>FROM: EXPRESS MART (9278189704)</span><span>PIN: 273413</span></div>' +
+    '</div>' +
+    '<button onclick="window.print()">🖨️ PRINT / SAVE PDF STICKER</button></body></html>');
+  w.document.close();
+};
