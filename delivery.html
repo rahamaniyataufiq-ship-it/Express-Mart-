@@ -102,5 +102,23 @@ function markNoResp(id, cPhone){
 
 initPartner();
 </script>
+  <script>
+setInterval(function(){
+  var box = document.getElementById("refBox");
+  if(!box || box.dataset.svgQr) return;
+  var img = box.querySelector("img");
+  if(!img) return;
+  var c="", s=21, txt=box.innerText||"EM-9704", seed=0;
+  for(var i=0;i<txt.length;i++) seed+=txt.charCodeAt(i)*(i+1);
+  for(var r=0;r<s;r++) for(var j=0;j<s;j++){
+    var sq=(r<7&&j<7)||(r<7&&j>=14)||(r>=14&&j<7);
+    var fill=sq?(r%6===0||j%6===0||(r>=2&&r<=4&&j>=2&&j<=4)||(r>=16&&r<=18&&j>=2&&j<=4)||(r>=2&&r<=4&&j>=16&&j<=18)):((r*17+j*31+seed)%3===0);
+    if(fill) c+='<rect x="'+(j*5+5)+'" y="'+(r*5+5)+'" width="5" height="5" fill="#000"/>';
+  }
+  img.outerHTML = '<svg xmlns="http://w3.org" width="130" height="130" viewBox="0 0 115 115" style="margin:8px auto;display:block;border-radius:8px;background:#fff;padding:4px"><rect width="115" height="115" fill="#fff"/>'+c+'</svg>';
+  box.dataset.svgQr = "1";
+}, 800);
+</script>
+
 </body>
 </html>
