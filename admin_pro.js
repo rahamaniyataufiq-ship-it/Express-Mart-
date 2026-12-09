@@ -177,3 +177,62 @@ function appRet(i){
   window.open("https:" + "//" + "wa.me/" + ph + "?text=" + encodeURIComponent("Return Pickup: " + ret.id + "\nLink: " + appUrl), "_blank");
   loadAdminOrders(); alert("Return Approved & Assigned!");
 }
+var DEF_PRODS = [
+  {id:"1",name:"Men's Cotton Shirt",mrp:899,price:449,colors:"Navy,White,Black"},
+  {id:"2",name:"Women's Kurti Set",mrp:1199,price:599,colors:"Pink,Yellow,Blue"},
+  {id:"3",name:"Sports Running Shoes",mrp:1299,price:649,colors:"Black,White,Red"},
+  {id:"4",name:"UV Aviator Sunglasses",mrp:699,price:299,colors:"Black,Gold"},
+  {id:"5",name:"Fast Charger & Cable",mrp:799,price:349,colors:"White,Black"},
+  {id:"6",name:"Electric Kettle 1.5L",mrp:1199,price:699,colors:"Silver,Black"},
+  {id:"11",name:"Aashirvaad Atta 5kg",mrp:260,price:235,colors:"Grocery"},
+  {id:"12",name:"Mustard Oil 1L",mrp:175,price:145,colors:"Grocery"},
+  {id:"13",name:"Arhar Dal 1kg",mrp:180,price:160,colors:"Grocery"}
+];
+
+function renderAdminProductManager(qStr){
+  var q = (qStr!==undefined ? qStr : (document.getElementById("admProdQ")?document.getElementById("admProdQ").value:"")).toLowerCase().trim();
+  var cust = JSON.parse(localStorage.getItem("em_custom_products")||"[]");
+  var stk = JSON.parse(localStorage.getItem("em_stock_map")||"{}");
+  var imgMap = JSON.parse(localStorage.getItem("em_prod_imgs")||"{}");
+  var all = cust.map(function(p,i){ return {id:String(p.id),name:p.name,mrp:p.mrp||p.price,price:p.price,colors:p.colors||"None",photos:(p.imgs?p.imgs.length:(p.img?1:0)),isCust:true,cIdx:i}; }).concat(DEF_PRODS.map(function(p){ var m=imgMap[p.id]; return {id:String(p.id),name:p.name,mrp:p.mrp,price:p.price,colors:p.colors,photos:m?m.length:0,isCust:false}; }));
+  var liveCnt = all.filter(function(p){ return stk[p.id]!==false; }).length;
+  var filt = all.filter(function(p){ return !q || p.name.toLowerCase().indexOf(q)!==-1; });
+  var topBar = '<div style="background:#f8fafc;border:1px solid #cbd5e1;padding:8px;border-radius:8px;margin-bottom:8px;font-size:12px">📊 कुल सामान: <b>'+all.length+'</b> | 🟢 Live: <b style="color:#16a34a">'+liveCnt+'</b> | 🔴 Unlive: <b style="color:#dc2626">'+(all.length-liveCnt)+'</b><input id="admProdQ" value="'+q+'" oninput="renderAdminProductManager(this.value)" placeholder="🔍 सामान का नाम खोजें..." style="margin-top:6px;padding:7px;width:100%"></div>';
+  document.getElementById("adminProductList").innerHTML = topBar + filt.map(function(p){
+    var live = stk[p.id]!==false;
+    var photoBtn = '<label style="flex:1;margin:0;padding:6px;background:#fef3c7;color:#92400e;border-radius:6px;text-align:center;font-weight:bold;cursor:pointer;font-size:12px">📷 Photo ('+p.photos+')<input type="file" accept="image/*" multiple style="display:none" onchange="saveItemPhotos(\''+p.id+'\','+p.isCust+','+(p.cIdx||0)+',this)"></label>';
+    var editBtns = p.isCust ? ('<button type="button" onclick="editProdColor('+p.cIdx+')" style="flex:1;margin:0;padding:6px;background:#dbeafe;color:#1e40af">🎨 Rate</button><button type="button" onclick="delProd('+p.cIdx+')" style="width:auto;margin:0;padding:6px 10px;background:#ef4444;color:#fff">Del</button>') : '';
+    return '<div class="card"><b>'+p.name+'</b> (Rs.'+p.price+' <del>Rs.'+p.mrp+'</del>)<br><small>Color: '+p.colors+'</small><div style="display:flex;gap:5px;margin-top:6px;align-items:center"><button type="button" onclick="togStk(\''+p.id+'\')" style="flex:1;margin:0;padding:6px;font-weight:bold;background:'+(live?'#dcfce7;color:#166534':'#fee2e2;color:#dc2626')+'">'+(live?'🟢 Live':'🔴 Unlive')+'</button>'+photoBtn+editBtns+'</div></div>';
+  }).join("");
+}
+function saveItemPhotos(pid, isCust, cIdx, inp){
+  if(!inp.files || !inp.files.length) return;
+  var arr = [], files = Array.from(inp.files).slice(0,4), done = 0;
+  files.forEach(function(file){
+    var r = new FileReader();
+    r.onload = function(e){
+      var im = new Image();
+      im.onload = function(){
+        var cv = document.createElement("canvas"); cv.width = 320; cv.height = 320;
+        cv.getContext("2d").drawImage(im, 0, 0, 320, 320);
+        arr.push(cv.toDataURL("image/jpeg", 0.65));
+        if(++done === files.length){
+          if(isCust){
+            var list = JSON.parse(localStorage.getItem("em_custom_products")||"[]");
+            if(list[cIdx]){ list[cIdx].imgs = arr; list[cIdx].img = arr[0]; localStorage.setItem("em_custom_products", JSON.stringify(list)); }
+          } else {
+            var map = JSON.parse(localStorage.getItem("em_prod_imgs")||"{}");
+            map[pid] = arr; localStorage.setItem("em_prod_imgs", JSON.stringify(map));
+          }
+          renderAdminProductManager(); alert("✅ " + arr.length + " Real Photo Save ho gayi!");
+        }
+      };
+      im.src = e.target.result;
+    };
+    r.readAsDataURL(file);
+  });
+}
+
+function editProdColor(idx){ var list=JSON.parse(localStorage.getItem("em_custom_products")||"[]"), p=list[idx]; if(!p) return; var nc=prompt("Naya Color:", p.colors||""); if(nc!==null) p.colors=nc.trim(); var np=prompt("Naya Rate:", p.price); if(np&&Number(np)>0) p.price=Number(np); localStorage.setItem("em_custom_products",JSON.stringify(list)); renderAdminProductManager(); }
+function delProd(idx){ if(!confirm("Saman hatayein?")) return; var list=JSON.parse(localStorage.getItem("em_custom_products")||"[]"); list.splice(idx,1); localStorage.setItem("em_custom_products",JSON.stringify(list)); renderAdminProductManager(); }
+function togStk(id){ var stk=JSON.parse(localStorage.getItem("em_stock_map")||"{}"); stk[id]=!(stk[id]!==false); localStorage.setItem("em_stock_map",JSON.stringify(stk)); renderAdminProductManager(); }
