@@ -161,3 +161,20 @@ window.submitCustomerReturn = function(tid, type){
   localStorage.setItem("em_return_requests",JSON.stringify(rets));
   alert("✅ " + t + " Request Admin ko bhej di gayi hai!"); openMyOrdersBox();
 };
+function emShowCatalog(){
+  var q=(document.getElementById("q").value||"").toLowerCase(),stk=JSON.parse(localStorage.getItem("em_stock_map")||"{}");
+  var imgMap=JSON.parse(localStorage.getItem("em_prod_imgs")||"{}");
+  var cust=JSON.parse(localStorage.getItem("em_custom_products")||"[]").map(function(cp){
+    var arr=(cp.imgs&&cp.imgs.length)?cp.imgs:(cp.img?[cp.img]:[]);
+    return{id:cp.id,section:cp.sec||"normal",category:cp.cat,name:cp.name,mrp:cp.mrp||cp.price,price:cp.price,sizes:cp.sizes?cp.sizes.split(","):[],colors:cp.colors?cp.colors.split(","):[],imgs:arr,icon:"📦"};
+  });
+  var all=cust.concat(EM_PRODS).filter(function(p){return p.section===EM_SEC&&(EM_SEC!=="normal"||EM_CUR==="All"||p.category===EM_CUR)&&(!q||p.name.toLowerCase().indexOf(q)!==-1);});
+  document.getElementById("main").innerHTML='<div class="grid">'+all.map(function(p){
+    var pid=String(p.id),out=stk[pid]===false,off=p.mrp>p.price?Math.round(((p.mrp-p.price)/p.mrp)*100):0;
+    var imgs=(p.imgs&&p.imgs.length)?p.imgs:(imgMap[pid]||[]),img=imgs.length?'<img id="mimg_'+pid+'" src="'+imgs[0]+'">':'<div class="p-icon">'+(p.icon||"🛍️")+'</div>';
+    var thumbs=imgs.length>1?'<div style="display:flex;gap:4px;margin-top:4px;overflow-x:auto">'+imgs.map(function(u){return '<img src="'+u+'" onclick="document.getElementById(\'mimg_'+pid+'\').src=\''+u+'\'" style="width:28px;height:28px;object-fit:cover;border-radius:4px;border:1px solid #2874f0">';}).join("")+'</div>':'';
+    var sz=(p.sizes&&p.sizes.length&&!out)?'<select id="sz_'+pid+'">'+p.sizes.map(function(s){return '<option value="'+s.trim()+'">Size: '+s.trim()+'</option>';}).join("")+'</select>':'';
+    var cl=(p.colors&&p.colors.length&&!out)?'<select id="cl_'+pid+'">'+p.colors.map(function(c){return '<option value="'+c.trim()+'">Color: '+c.trim()+'</option>';}).join("")+'</select>':'';
+    return '<div class="card">'+(off>0?'<div class="off-tag">'+off+'% OFF</div>':'')+(out?'<div class="oos-tag">OUT OF STOCK</div>':'')+img+thumbs+'<div style="margin-top:6px"><b>'+p.name+'</b><br><b style="color:#16a34a">Rs.'+p.price+'</b> <del style="color:#94a3b8">Rs.'+p.mrp+'</del>'+cl+sz+'</div>'+(out?'<button class="btn" disabled>Out of Stock</button>':'<button type="button" class="btn" onclick="addProductToSmartCart(\''+pid+'\',\''+p.name.replace(/'/g,"\\'")+'\','+p.price+',(document.getElementById(\'cl_'+pid+'\')?document.getElementById(\'cl_'+pid+'\').value+\' \':\'\')+(document.getElementById(\'sz_'+pid+'\')?document.getElementById(\'sz_'+pid+'\').value:\'\'))">+ Add to Cart</button>')+'</div>';
+  }).join("")+'</div>';
+}
