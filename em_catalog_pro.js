@@ -159,3 +159,23 @@ function openSmartCartModal(){
   }).join("");
   document.getElementById("main").innerHTML='<div class="box"><h3>🛒 Smart Cart</h3>'+itemsHtml+'<div style="background:#f0fdf4;padding:8px;margin:8px 0;border-radius:6px">Total: Rs.'+sub+(disc>0?'<br>First Order '+pct+'% Chhoot: -Rs.'+disc:'')+'<br><b>Final Pay: Rs.'+fin+'</b></div><input id="ordName" value="'+sv.name+'" oninput="saveCustProfile()" placeholder="Pura Naam"><input id="ordPhone" type="tel" maxlength="10" value="'+defPh+'" oninput="saveCustProfile()" placeholder="10-digit Mobile Number"><input id="ordAddr" value="'+sv.addr+'" oninput="saveCustProfile()" placeholder="Kauriram Pata (273413)"><select id="ordPay"><option value="COD">Cash on Delivery (Bina OTP)</option><option value="Prepaid">Prepaid / UPI (Screen OTP)</option></select><button type="button" class="btn-blue" onclick="saveCustProfile();placeFinalOrder('+fin+')">Order Confirm Karein (Rs.'+fin+')</button></div>';
 }
+function showEmWelcome(){
+  if(sessionStorage.getItem("em_wel_seen")) return;
+  sessionStorage.setItem("em_wel_seen", "1");
+  var d = document.createElement("div");
+  d.id = "emWelPop";
+  d.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px";
+  var h = '<div style="background:linear-gradient(145deg,#1e3a8a,#2563eb);color:#fff;border-radius:18px;padding:20px 16px;width:100%;max-width:340px;text-align:center;box-shadow:0 15px 35px rgba(0,0,0,.4);border:2px solid #facc15;position:relative">';
+  h += '<button onclick="document.getElementById(\'emWelPop\').remove()" style="position:absolute;top:10px;right:10px;background:rgba(255,255,255,.2);color:#fff;border:none;border-radius:50%;width:28px;height:28px;font-weight:bold;cursor:pointer">✕</button>';
+  h += '<div style="display:inline-block;background:#facc15;color:#0f172a;padding:4px 12px;border-radius:20px;font-size:11px;font-weight:bold;margin-bottom:8px">⚡ EXPRESS MART • 24 HOURS DELIVERY ⚡</div>';
+  h += '<h2 style="margin:4px 0;font-size:24px;letter-spacing:1px;color:#fff">EXPRESS MART</h2>';
+  h += '<p style="font-size:13px;color:#fef08a;font-weight:bold;margin-bottom:10px">Express Mart में आपका स्वागत है! (कौड़ीराम 273413)</p>';
+  h += '<div style="background:rgba(255,255,255,.12);border-radius:12px;padding:10px;text-align:left;font-size:13px;line-height:1.8;margin-bottom:14px">';
+  h += '🎉 <b>पहले ऑर्डर पर 30% की भारी छूट</b><br>';
+  h += '🔥 <b>₹599+ की खरीद पर 1Kg चीनी सिर्फ ₹9 में</b><br>';
+  h += '🚚 <b>24 घंटे होम डिलीवरी (कौड़ीराम क्षेत्र)</b><br>';
+  h += '🔄 <b>7-Day आसान Return & Replacement</b></div>';
+  h += '<button onclick="document.getElementById(\'emWelPop\').remove()" style="width:100%;padding:12px;background:#facc15;color:#0f172a;border:none;border-radius:10px;font-weight:bold;font-size:15px;cursor:pointer;box-shadow:0 4px 10px rgba(0,0,0,.2)">🛍️ Express Mart पर शॉपिंग करें</button></div>';
+  d.innerHTML = h;
+  document.body.appendChild(d);
+}
