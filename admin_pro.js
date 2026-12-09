@@ -107,3 +107,13 @@ window.printOrderLabel = function(idx) {
     '<button onclick="window.print()">🖨️ PRINT / SAVE PDF STICKER</button></body></html>');
   w.document.close();
 };
+window.ownerAssignPacket = function(){
+  var id=document.getElementById("assignPktId").value.trim().toUpperCase(), i=document.getElementById("selectAgentDropdown").value;
+  if(!id||i==="") return alert("ID aur Ladka chunein!");
+  var ag=getDeliveryBoys()[i], ph=String(ag.phone||"").replace(/\D/g,"").slice(-10);
+  var pkts=JSON.parse(localStorage.getItem("em_logistics_packets")||"[]");
+  var f=pkts.find(function(x){return x.id===id;});
+  if(f){f.assignedTo=ph;f.agentName=ag.name;f.agentPhone=ph;f.status="Out for Delivery";localStorage.setItem("em_logistics_packets",JSON.stringify(pkts));}
+  window.open("https://whatsapp.com"+ph+"&text="+encodeURIComponent("Express Mart Dispatch Packet: "+id),"_blank");
+  alert("Packet "+id+" Assign ho gaya!");
+};
