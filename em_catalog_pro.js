@@ -183,3 +183,32 @@ sessionStorage.removeItem("em_wel_seen");
 setTimeout(function(){
   if(!document.getElementById("emWelPop") && typeof showEmWelcome==="function") showEmWelcome();
 }, 300);
+function showEmWelcome(){
+  if(document.getElementById("emPoster")) return;
+  var d = document.createElement("div");
+  d.id = "emPoster";
+  d.style.cssText = "position:fixed;inset:0;z-index:99999;background:radial-gradient(circle at 50% 25%,#1e40af 0%,#0f172a 75%);color:#fff;display:flex;flex-direction:column;justify-content:space-between;padding:24px 18px 28px;font-family:Arial,sans-serif;overflow:hidden";
+  var h = '<div style="display:flex;justify-content:space-between;align-items:center">';
+  h += '<span style="background:rgba(250,204,21,.15);border:1px solid #facc15;color:#facc15;padding:5px 12px;border-radius:20px;font-size:11px;font-weight:bold;letter-spacing:.5px">📍 KAURIRAM • 273413</span>';
+  h += '<button onclick="document.getElementById(\'emPoster\').remove()" style="background:rgba(255,255,255,.15);color:#fff;border:none;padding:6px 14px;border-radius:20px;font-size:12px;font-weight:bold;cursor:pointer">Skip ✕</button></div>';
+
+  h += '<div style="text-align:center;margin:auto 0">';
+  h += '<div style="font-size:13px;letter-spacing:3px;color:#93c5fd;font-weight:bold;margin-bottom:6px">WELCOME TO</div>';
+  h += '<div style="font-size:36px;font-weight:900;letter-spacing:1.5px;line-height:1.1;text-shadow:0 4px 20px rgba(0,0,0,.5)">EXPRESS <span style="color:#facc15">MART</span></div>';
+  h += '<div style="font-size:12px;color:#cbd5e1;margin-top:6px">कौड़ीराम का अपना सुपरफास्ट ऑनलाइन मार्ट</div>';
+
+  h += '<div style="margin:26px auto;padding:18px 14px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:20px;max-width:320px;backdrop-filter:blur(6px)">';
+  h += '<div style="font-size:12px;color:#fde047;font-weight:bold;letter-spacing:1px">GRAND LAUNCH OFFER</div>';
+  h += '<div style="font-size:52px;font-weight:900;color:#facc15;line-height:1.1;margin:4px 0;text-shadow:0 4px 15px rgba(250,204,21,.35)">30% OFF</div>';
+  h += '<div style="font-size:14px;font-weight:bold;color:#fff">आपके पहले ऑर्डर पर सीधी छूट</div>';
+  h += '<div style="margin-top:12px;padding-top:10px;border-top:1px dashed rgba(255,255,255,.25);font-size:13px;color:#bbf7d0;font-weight:bold">🔥 ₹599+ की खरीद पर 1Kg चीनी सिर्फ ₹9 में!</div></div>';
+
+  h += '<div style="display:flex;justify-content:center;gap:10px;font-size:11px;color:#e2e8f0;font-weight:bold">';
+  h += '<span>⚡ 24 Hr Delivery</span> • <span>💵 Cash on Delivery</span> • <span>🔄 7-Day Return</span></div></div>';
+
+  h += '<div style="max-width:340px;width:100%;margin:0 auto">';
+  h += '<button onclick="document.getElementById(\'emPoster\').remove()" style="width:100%;padding:15px;background:linear-gradient(90deg,#facc15,#f59e0b);color:#0f172a;border:none;border-radius:14px;font-size:16px;font-weight:900;letter-spacing:.5px;cursor:pointer;box-shadow:0 8px 25px rgba(250,204,21,.35)">🛍️ अभी शॉपिंग शुरू करें →</button></div>';
+  d.innerHTML = h;
+  document.body.appendChild(d);
+}
+setTimeout(showEmWelcome, 250);
