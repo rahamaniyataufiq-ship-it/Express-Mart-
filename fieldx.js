@@ -373,3 +373,18 @@ async function renderPartnerPackets() {
   }).join("");
 }
 
+function fxRenderReferralCard() {
+  var hdr = document.querySelector("header");
+  if (!hdr || document.getElementById("emRefBox")) return;
+  var p = JSON.parse(localStorage.getItem("fx_partner") || "null");
+  if (!p || !p.phone) return;
+  var code = "EM-" + String(p.phone).slice(-4);
+  var link = "https://github.io" + code;
+  var qr = "https://qrserver.com" + encodeURIComponent(link);
+  var orders = JSON.parse(localStorage.getItem("em_orders") || "[]");
+  var pkts = JSON.parse(localStorage.getItem("em_logistics_packets") || "[]");
+  var uPhones = {};
+  orders.forEach(function(o){ if(String(o.refCode||"").toUpperCase()===code && o.phone) uPhones[o.phone]=true; });
+  window._fxRefData = { code: code, link: link, qr: qr, newCust: Object.keys(uPhones).length, delCnt: pkts.filter(function(x){ return (!x.assignedTo || x.assignedTo===p.phone) && x.status==="Delivered"; }).length };
+  fxBuildRefUI(hdr);
+}
