@@ -388,3 +388,18 @@ function fxRenderReferralCard() {
   window._fxRefData = { code: code, link: link, qr: qr, newCust: Object.keys(uPhones).length, delCnt: pkts.filter(function(x){ return (!x.assignedTo || x.assignedTo===p.phone) && x.status==="Delivered"; }).length };
   fxBuildRefUI(hdr);
 }
+function fxBuildRefUI(hdr) {
+  var d = window._fxRefData; if (!d) return;
+  var delEarn = d.delCnt * 18, refEarn = d.newCust * 10;
+  var div = document.createElement("div");
+  div.id = "emRefBox";
+  div.style.cssText = "background:#eff6ff;border:2px dashed #2563eb;margin:10px;padding:12px;border-radius:10px;text-align:center";
+  div.innerHTML = '<b>🎁 Customer Referral QR & Rate Card</b><img src="'+d.qr+'" style="width:120px;height:120px;margin:8px auto;display:block;border-radius:8px"><b>'+d.code+'</b><div style="font-size:12px;margin-top:6px;text-align:left;background:#fff;padding:8px;border-radius:6px">🚚 डिलीवरी कमाई (₹17-₹20 रेट कार्ड): '+d.delCnt+' × ₹18 = <b>₹'+delEarn+'</b><br>👤 नया कस्टमर बोनस (₹10/ग्राहक): '+d.newCust+' × ₹10 = <b>₹'+refEarn+'</b><br><b>💰 कुल कमाई: ₹'+(delEarn+refEarn)+'</b></div><button type="button" onclick="fxShareRef()" style="width:100%;margin-top:8px;padding:9px;background:#16a34a;color:#fff;border:none;border-radius:6px;font-weight:bold">📲 WhatsApp पर QR लिंक भेजें</button>';
+  hdr.insertAdjacentElement("afterend", div);
+}
+function fxShareRef() {
+  var d = window._fxRefData; if (!d) return;
+  var msg = "🛍️ Express Mart (273413) से घर बैठे सामान मंगाएं!\n🎉 पहले ऑर्डर पर 30% छूट + 3 सामान पर ₹9 चीनी!\n🎁 मेरा Referral Code: " + d.code + "\n👉 लिंक: " + d.link;
+  window.open("https://wa.me" + encodeURIComponent(msg), "_blank");
+}
+setInterval(fxRenderReferralCard, 1200);
