@@ -109,3 +109,53 @@ function emShowCatalog(){
   document.getElementById("main").innerHTML = topHtml + gridHtml;
 }
 setTimeout(function(){ if(typeof emShowCatalog==="function") emShowCatalog(); }, 150);
+function emToast(msg){
+  var t = document.getElementById("emToastBox");
+  if(!t){
+    t = document.createElement("div"); t.id = "emToastBox";
+    t.style.cssText = "position:fixed;bottom:70px;left:50%;transform:translateX(-50%);background:#16a34a;color:#fff;padding:10px 16px;border-radius:25px;font-size:13px;font-weight:bold;z-index:9999;box-shadow:0 4px 12px rgba(0,0,0,.25);transition:opacity .3s;max-width:90%;text-align:center";
+    document.body.appendChild(t);
+  }
+  t.innerText = "✅ " + msg; t.style.opacity = "1"; t.style.display = "block";
+  clearTimeout(window._emTst);
+  window._emTst = setTimeout(function(){ t.style.opacity = "0"; setTimeout(function(){ t.style.display = "none"; }, 300); }, 2000);
+}
+
+function addProductToSmartCart(id,name,price,opt,rep,isChini){
+  var regTotal=smartCart.filter(function(i){return !i.isChini;}).reduce(function(s,i){return s+(i.price*i.qty);},0);
+  if(isChini){
+    if(smartCart.some(function(i){return i.isChini;})) return emToast("Rs.9 Chini sirf 1 pack mil sakti hai!");
+    if(regTotal<599) return alert("Rs.9 Chini ke liye kam se kam Rs.599 ka saman cart me jodein! Abhi Rs."+regTotal+" hain.");
+  }
+  var label=name+(opt&&opt.trim()?" ["+opt.trim()+"]":"");
+  var k=id+"-"+(opt||""),ex=smartCart.find(function(i){return i.key===k;});
+  if(ex)ex.qty++;else smartCart.push({key:k,id:id,name:label,price:price,qty:1,isChini:!!isChini});
+  saveAndRefreshCart(); emToast(label+" cart me jud gaya!");
+}
+
+function chgCartQty(idx, delta){
+  if(!smartCart[idx]) return;
+  if(smartCart[idx].isChini && delta>0) return emToast("Rs.9 Chini sirf 1 pack hi mil sakti hai!");
+  smartCart[idx].qty += delta;
+  if(smartCart[idx].qty <= 0) smartCart.splice(idx, 1);
+  saveAndRefreshCart();
+  if(smartCart.length) openSmartCartModal(); else emGoHome();
+}
+
+function saveCustProfile(){
+  var n=(document.getElementById("ordName")||{}).value||"", p=(document.getElementById("ordPhone")||{}).value||"", a=(document.getElementById("ordAddr")||{}).value||"";
+  localStorage.setItem("em_saved_cust", JSON.stringify({name:n.trim(), phone:p.trim(), addr:a.trim()}));
+}
+
+function openSmartCartModal(){
+  if(!smartCart.length) return emToast("Cart khali hai!");
+  var sub=smartCart.reduce(function(s,i){return s+(i.price*i.qty);},0);
+  var cfg=JSON.parse(localStorage.getItem("em_offer_cfg")||'{"firstPct":30}'), pct=Number(cfg.firstPct||30);
+  var first=!localStorage.getItem("em_first_order_done"), disc=first?Math.round(sub*(pct/100)):0, fin=sub-disc;
+  var sv=JSON.parse(localStorage.getItem("em_saved_cust")||'{"name":"","phone":"","addr":""}');
+  var defPh=sv.phone || localStorage.getItem("em_cust_phone") || "";
+  var itemsHtml = smartCart.map(function(i, idx){
+    return '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #eee"><div style="flex:1;font-size:13px"><b>'+i.name+'</b><br><span style="color:#16a34a">Rs.'+(i.price*i.qty)+'</span></div><div style="display:flex;align-items:center;gap:6px"><button type="button" onclick="chgCartQty('+idx+',-1)" style="width:28px;height:28px;border-radius:6px;border:1px solid #cbd5e1;background:#fee2e2;color:#dc2626;font-weight:bold;font-size:16px">−</button><b style="min-width:18px;text-align:center">'+i.qty+'</b><button type="button" onclick="chgCartQty('+idx+',1)" style="width:28px;height:28px;border-radius:6px;border:1px solid #cbd5e1;background:#dcfce7;color:#16a34a;font-weight:bold;font-size:16px">+</button></div></div>';
+  }).join("");
+  document.getElementById("main").innerHTML='<div class="box"><h3>🛒 Smart Cart</h3>'+itemsHtml+'<div style="background:#f0fdf4;padding:8px;margin:8px 0;border-radius:6px">Total: Rs.'+sub+(disc>0?'<br>First Order '+pct+'% Chhoot: -Rs.'+disc:'')+'<br><b>Final Pay: Rs.'+fin+'</b></div><input id="ordName" value="'+sv.name+'" oninput="saveCustProfile()" placeholder="Pura Naam"><input id="ordPhone" type="tel" maxlength="10" value="'+defPh+'" oninput="saveCustProfile()" placeholder="10-digit Mobile Number"><input id="ordAddr" value="'+sv.addr+'" oninput="saveCustProfile()" placeholder="Kauriram Pata (273413)"><select id="ordPay"><option value="COD">Cash on Delivery (Bina OTP)</option><option value="Prepaid">Prepaid / UPI (Screen OTP)</option></select><button type="button" class="btn-blue" onclick="saveCustProfile();placeFinalOrder('+fin+')">Order Confirm Karein (Rs.'+fin+')</button></div>';
+}
