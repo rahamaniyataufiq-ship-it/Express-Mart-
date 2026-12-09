@@ -1,119 +1,179 @@
-var ALL_BASE = [
-  {id:"1",name:"Men's Cotton Shirt",mrp:899,price:449,colors:"Navy,White,Black"},
-  {id:"2",name:"Women's Kurti Set",mrp:1199,price:599,colors:"Pink,Yellow,Blue"},
-  {id:"3",name:"Sports Running Shoes",mrp:1299,price:649,colors:"Black,White,Red"},
-  {id:"4",name:"UV Aviator Sunglasses",mrp:699,price:299,colors:"Black,Gold"},
-  {id:"5",name:"Fast Charger & Cable",mrp:799,price:349,colors:"White,Black"},
-  {id:"6",name:"Electric Kettle 1.5L",mrp:1199,price:699,colors:"Silver,Black"},
-  {id:"11",name:"Aashirvaad Atta 5kg",mrp:260,price:235,colors:""},
-  {id:"12",name:"Mustard Oil 1L",mrp:175,price:145,colors:""},
-  {id:"13",name:"Arhar Dal 1kg",mrp:180,price:160,colors:""}
-];
+var OTP = String(Math.floor(1000 + Math.random() * 9000));
+if(document.getElementById("ownerScreenOtp")) document.getElementById("ownerScreenOtp").innerText = OTP;
+var IMGS = [];
 
-window.startCameraScanner = function() {
-  if (typeof Html5Qrcode === "undefined") {
-    var s = document.createElement("script");
-    s.src = "https://unpkg.com";
-    s.onload = window.startCameraScanner;
-    document.body.appendChild(s);
-    return;
-  }
-  var box = document.getElementById("qrReader"); box.innerHTML = "";
-  var qr = new Html5Qrcode("qrReader");
-  qr.start({facingMode:"environment"}, {fps:10, qrbox:{width:230,height:160}},
-    function(txt){ document.getElementById("assignPktId").value = txt.trim().toUpperCase(); qr.stop(); alert("Scanned: "+txt); },
-    function(){}
-  ).catch(function(e){ alert("Camera Allow karein: "+e); });
-};
-
-window.loadAdminOrders = function() {
-  var o = JSON.parse(localStorage.getItem("em_orders") || "[]").filter(function(x){ return x && x.trackingId; });
-  var r = JSON.parse(localStorage.getItem("em_return_requests") || "[]");
-  var a = getDeliveryBoys();
-  var retHtml = '<h4 style="color:#dc2626">🔄 Return Requests (' + r.length + ')</h4>' + r.map(function(x, i) {
-    return '<div class="card" style="background:#fff7ed;border:1px solid #fb923c"><b>Return ID: ' + x.id + '</b> (' + x.reason + ')<select id="rb_' + i + '"><option value="">-- Ladka Chunein --</option>' + a.map(function(b, bi) { return '<option value="' + bi + '">' + b.name + '</option>'; }).join("") + '</select><button type="button" class="btn-green" onclick="appRet(' + i + ')">Approve & Assign</button></div>';
-  }).join("");
-
-  var ordHtml = '<h4 style="margin-top:12px;color:#1e3a8a">📦 Customer Orders (' + o.length + ')</h4>' + (o.length ? o.map(function(x, idx) {
-    return '<div class="card" style="border-left:4px solid #2563eb">' +
-      '<b>🆔 ' + x.trackingId + '</b> • <span style="color:#1e40af;font-weight:bold">' + (x.status || "Packed") + '</span><br>' +
-      '👤 <b>' + x.customerName + '</b> • 📞 ' + (x.phone || "") + '<br>' +
-      '📍 ' + (x.address || "Kauriram 273413") + '<br>' +
-      '🛍️ <b>Product / Color / Size:</b> ' + (x.item || "Item") + '<br>' +
-      '💰 <b>Total: Rs.' + x.total + '</b> (' + (x.paymentMode || "COD") + ')' + (x.otp ? ' • 🔐 OTP: <b>' + x.otp + '</b>' : '') +
-      '<div style="display:flex;gap:6px;margin-top:8px">' +
-      '<button type="button" onclick="printOrderLabel(' + idx + ')" style="flex:1;margin:0;padding:7px;background:#0f172a;color:#fff;font-size:12px">🖨️ Print / Download Label</button>' +
-      '<button type="button" onclick="showTab(1);document.getElementById(\'assignPktId\').value=\'' + x.trackingId + '\'" style="flex:1;margin:0;padding:7px;background:#16a34a;color:#fff;font-size:12px">🚚 Assign Ladka</button>' +
-      '</div></div>';
-  }).join("") : "<p>Abhi koi order nahi hai.</p>");
-
-  document.getElementById("allOrdersList").innerHTML = retHtml + ordHtml;
-};
-
-window.printOrderLabel = function(idx) {
-  var o = JSON.parse(localStorage.getItem("em_orders") || "[]").filter(function(x){ return x && x.trackingId; })[idx];
-  if (!o) return;
-  var qrUrl = "https://qrserver.com" + encodeURIComponent(o.trackingId);
-  var w = window.open("", "_blank");
-  w.document.write('<html><head><title>Label ' + o.trackingId + '</title><style>body{font-family:Arial;padding:15px}.lbl{border:2px solid #000;padding:14px;max-width:360px;margin:auto}button{width:100%;padding:12px;background:#2563eb;color:#fff;border:none;font-weight:bold;margin-top:12px}</style></head><body><div class="lbl"><h2 style="margin:0;border-bottom:2px solid #000;padding-bottom:6px">EXPRESS MART (273413)</h2><div style="display:flex;justify-content:space-between;align-items:center;margin:10px 0"><div><b>Tracking ID:</b><br><span style="font-size:18px;font-weight:bold">' + o.trackingId + '</span><br><br><b>Payment:</b> ' + (o.paymentMode || "COD") + '<br><b>Collect: Rs.' + (o.paymentMode === "Prepaid" ? "0 (PAID)" : o.total) + '</b></div><img src="' + qrUrl + '"></div><hr><b>Deliver To:</b> ' + o.customerName + ' (' + (o.phone || "") + ')<br><b>Address:</b> ' + (o.address || "Kauriram 273413") + '<hr><b>Product / Color / Size:</b><br>' + o.item + '</div><button onclick="window.print()">🖨️ Print / Save PDF Label</button></body></html>');
-  w.document.close();
-};
-
-window.renderAdminProductManager = function() {
-  var cust = JSON.parse(localStorage.getItem("em_custom_products") || "[]");
-  var stk = JSON.parse(localStorage.getItem("em_stock_map") || "{}");
-  document.getElementById("adminProductList").innerHTML = cust.concat(ALL_BASE).map(function(p) {
-    var pid = String(p.id), live = stk[pid] !== false;
-    return '<div class="card"><b>' + p.name + '</b> • <b style="color:#16a34a">Rs.' + p.price + '</b> <del style="color:#94a3b8">Rs.' + p.mrp + '</del><br><small>Color: ' + (p.colors || "Default") + '</small><button type="button" onclick="togStk(\'' + pid + '\')" style="margin-top:6px;padding:6px;background:' + (live ? '#dcfce7' : '#fee2e2') + ';color:' + (live ? '#166534' : '#991b1b') + '">' + (live ? '🟢 Live' : '🔴 Unlive (Out of Stock)') + '</button></div>';
-  }).join("");
-};
-function emSvgQR(txt) {
-  var c = "", s = 21, seed = 0;
-  for (var i = 0; i < txt.length; i++) seed += txt.charCodeAt(i) * (i + 1);
-  for (var r = 0; r < s; r++) for (var j = 0; j < s; j++) {
-    var sq = (r < 7 && j < 7) || (r < 7 && j >= 14) || (r >= 14 && j < 7);
-    var fill = sq ? (r % 6 === 0 || j % 6 === 0 || (r >= 2 && r <= 4 && j >= 2 && j <= 4) || (r >= 16 && r <= 18 && j >= 2 && j <= 4) || (r >= 2 && r <= 4 && j >= 16 && j <= 18)) : ((r * 17 + j * 31 + seed) % 3 === 0);
-    if (fill) c += '<rect x="' + (j * 5 + 5) + '" y="' + (r * 5 + 5) + '" width="5" height="5" fill="#000"/>';
-  }
-  return '<svg xmlns="http://w3.org" width="110" height="110" viewBox="0 0 115 115"><rect width="115" height="115" fill="#fff"/>' + c + '</svg>';
+function unlockAdmin() {
+  if (document.getElementById("admPass").value.trim() !== "273413") return alert("Galat Password! 273413 dalein");
+  if (document.getElementById("admOtpIn").value.trim() !== OTP) return alert("Galat OTP! " + OTP + " dalein");
+  document.getElementById("adminLock").style.display = "none";
+  document.getElementById("adminBody").style.display = "block";
+  document.getElementById("lockBtn").style.display = "block";
+  bindAdminCamBtn(); refreshAgentDropdown();
 }
 
-function emSvgBar(txt) {
-  var b = "", x = 6;
-  for (var i = 0; i < txt.length; i++) {
-    var w = (txt.charCodeAt(i) % 3) + 2;
-    b += '<rect x="' + x + '" y="2" width="' + w + '" height="48" fill="#000"/>';
-    x += w + 3;
-    b += '<rect x="' + x + '" y="2" width="1.5" height="48" fill="#000"/>';
-    x += 4;
-  }
-  return '<svg xmlns="http://w3.org" width="100%" height="55" viewBox="0 0 ' + (x + 6) + ' 55"><rect width="100%" height="55" fill="#fff"/>' + b + '</svg>';
+function showTab(n) {
+  [1,2,3,4].forEach(function(i){
+    var s=document.getElementById("sec"+i), t=document.getElementById("t"+i);
+    if(s) s.style.display = (i===n) ? "block" : "none";
+    if(t) t.className = "tab" + (i===n ? " act" : "");
+  });
+  if(n===1) { bindAdminCamBtn(); refreshAgentDropdown(); }
+  if(n===2) loadAdminOrders();
+  if(n===3) renderAdminProductManager();
+  if(n===4) { loadOfferConfig(); loadDeliveryBoys(); }
 }
 
-window.printOrderLabel = function(idx) {
-  var o = JSON.parse(localStorage.getItem("em_orders") || "[]").filter(function(x){ return x && x.trackingId; })[idx];
-  if (!o) return;
-  var isPre = String(o.paymentMode || "").toUpperCase() === "PREPAID";
-  var w = window.open("", "_blank");
-  w.document.write('<html><head><title>Sticker ' + o.trackingId + '</title><style>*{box-sizing:border-box;font-family:Arial,sans-serif;color:#000}body{padding:10px;background:#fff}.stk{border:3px solid #000;max-width:380px;margin:auto;padding:12px}.row{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:8px}.big{font-size:22px;font-weight:900;letter-spacing:1px}.amt{border:2px solid #000;padding:6px;text-align:center;font-size:18px;font-weight:900;margin:8px 0;background:#f8fafc}.sec{border-bottom:2px dashed #000;padding:8px 0;font-size:14px;line-height:1.5;font-weight:bold}button{width:100%;padding:14px;background:#000;color:#fff;border:none;font-weight:900;font-size:16px;margin-top:12px;cursor:pointer}@media print{button{display:none}}</style></head><body>' +
-    '<div class="stk">' +
-      '<div class="row"><div><div style="font-size:20px;font-weight:900">EXPRESS MART</div><div style="font-size:12px;font-weight:bold">KAURIRAM HUB - 273413</div></div><div style="font-size:14px;font-weight:900;border:2px solid #000;padding:4px 8px">' + (isPre ? 'PREPAID' : 'COD') + '</div></div>' +
-      '<div style="text-align:center;border-bottom:2px solid #000;padding-bottom:6px">' + emSvgBar(o.trackingId) + '<div class="big">' + o.trackingId + '</div></div>' +
-      '<div class="row" style="margin-top:8px"><div style="flex:1;padding-right:8px;font-size:14px;line-height:1.5"><b>DELIVER TO:</b><br><span style="font-size:16px;font-weight:900">' + o.customerName + '</span><br><b>Ph: ' + (o.phone || "") + '</b><br><b>' + (o.address || "Kauriram 273413") + '</b></div><div>' + emSvgQR(o.trackingId) + '</div></div>' +
-      '<div class="amt">' + (isPre ? 'PREPAID - COLLECT Rs. 0' : 'COLLECT CASH: Rs. ' + o.total) + '</div>' +
-      '<div class="sec">ITEM / COLOR / SIZE:<br><span style="font-size:15px">' + (o.item || "Express Mart Product") + '</span></div>' +
-      '<div style="font-size:11px;font-weight:bold;padding-top:6px;display:flex;justify-content:space-between"><span>FROM: EXPRESS MART (9278189704)</span><span>PIN: 273413</span></div>' +
-    '</div>' +
-    '<button onclick="window.print()">🖨️ PRINT / SAVE PDF STICKER</button></body></html>');
-  w.document.close();
-};
-window.ownerAssignPacket = function(){
+function bindAdminCamBtn(){
+  var sec1 = document.getElementById("sec1"); if(!sec1) return;
+  sec1.querySelectorAll("button").forEach(function(b){
+    if(b.innerText.indexOf("स्कैनर")!==-1 || b.innerText.indexOf("Scan")!==-1) b.onclick = startAdminCam;
+  });
+}
+
+function startAdminCam(){
+  var box = document.getElementById("admCamBox");
+  if(!box){
+    box = document.createElement("div"); box.id = "admCamBox"; box.style.margin = "8px 0";
+    var inp = document.getElementById("assignPktId"); if(inp) inp.parentNode.insertBefore(box, inp);
+  }
+  box.style.display = "block";
+  box.innerHTML = '<video id="admVid" autoplay playsinline style="width:100%;max-height:200px;background:#000;border-radius:8px"></video><button type="button" onclick="stopAdminCam()" style="background:#dc2626;color:#fff;margin-top:4px;padding:6px">❌ कैमरा बंद करें</button>';
+  if(navigator.mediaDevices && navigator.mediaDevices.getUserMedia){
+    navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}}).then(function(st){
+      window._admStream = st; var v = document.getElementById("admVid"); if(v) v.srcObject = st;
+      if("BarcodeDetector" in window){
+        var bd = new BarcodeDetector();
+        window._admTmr = setInterval(function(){
+          if(!v || v.readyState<2) return;
+          bd.detect(v).then(function(c){ if(c.length){ document.getElementById("assignPktId").value = c[0].rawValue.trim().toUpperCase(); stopAdminCam(); alert("Scanned: "+c[0].rawValue); } }).catch(function(){});
+        }, 600);
+      }
+    }).catch(function(){ stopAdminCam(); alert("Camera allow karein ya niche ID type karein."); });
+  }
+}
+
+function stopAdminCam(){
+  if(window._admTmr) clearInterval(window._admTmr);
+  if(window._admStream) window._admStream.getTracks().forEach(function(t){ t.stop(); });
+  var b = document.getElementById("admCamBox"); if(b){ b.style.display="none"; b.innerHTML=""; }
+}
+function readProdImg(inp){
+  IMGS = []; var prev = document.getElementById("imgPrev"); if(prev) prev.innerHTML = "";
+  if(!inp.files || !inp.files.length) return;
+  Array.from(inp.files).slice(0,4).forEach(function(file){
+    var r = new FileReader();
+    r.onload = function(e){
+      var im = new Image();
+      im.onload = function(){
+        var cv = document.createElement("canvas"); cv.width = 400; cv.height = 400;
+        cv.getContext("2d").drawImage(im, 0, 0, 400, 400);
+        var url = cv.toDataURL("image/jpeg", 0.7); IMGS.push(url);
+        if(prev) prev.innerHTML += '<img src="'+url+'" style="height:55px;width:55px;object-fit:cover;border-radius:6px;margin:4px 4px 0 0;border:1px solid #cbd5e1">';
+      };
+      im.src = e.target.result;
+    };
+    r.readAsDataURL(file);
+  });
+}
+
+function saveStoreProduct(){
+  var sec=document.getElementById("pSec").value, cat=document.getElementById("pCat").value.trim(), name=document.getElementById("pName").value.trim();
+  var mrp=Number(document.getElementById("pMrp").value||0), price=Number(document.getElementById("pPrice").value||0);
+  var sizes=document.getElementById("pSizes").value.trim(), colors=(document.getElementById("pColors")?document.getElementById("pColors").value.trim():"");
+  if(!name||!price) return alert("Naam aur Offer Rate dalein!");
+  var list=JSON.parse(localStorage.getItem("em_custom_products")||"[]");
+  list.unshift({id:"CP_"+Date.now(), sec:sec, cat:cat||"General", name:name, mrp:mrp||price, price:price, sizes:sizes, colors:colors, imgs:IMGS, img:IMGS[0]||""});
+  localStorage.setItem("em_custom_products",JSON.stringify(list));
+  IMGS=[]; document.getElementById("pName").value=""; document.getElementById("pMrp").value=""; document.getElementById("pPrice").value="";
+  if(document.getElementById("pColors")) document.getElementById("pColors").value="";
+  if(document.getElementById("imgPrev")) document.getElementById("imgPrev").innerHTML="";
+  renderAdminProductManager(); alert("Saman Live ho gaya!");
+}
+
+function renderAdminProductManager(){
+  var list=JSON.parse(localStorage.getItem("em_custom_products")||"[]"), stk=JSON.parse(localStorage.getItem("em_stock_map")||"{}");
+  document.getElementById("adminProductList").innerHTML=list.map(function(p, idx){
+    var live=stk[p.id]!==false;
+    return '<div class="card"><b>'+p.name+'</b> (Rs.'+p.price+' <del>Rs.'+p.mrp+'</del>)<br><small>Color: '+(p.colors||"None")+' | Photos: '+(p.imgs?p.imgs.length:(p.img?1:0))+'</small><div style="display:flex;gap:6px;margin-top:6px"><button type="button" onclick="togStk(\''+p.id+'\')" style="flex:1;margin:0;padding:6px;background:'+(live?'#dcfce7':'#fee2e2')+'">'+(live?'🟢 Live':'🔴 Unlive')+'</button><button type="button" onclick="editProdColor('+idx+')" style="flex:1;margin:0;padding:6px;background:#dbeafe;color:#1e40af">🎨 Color/Rate</button><button type="button" onclick="delProd('+idx+')" style="width:auto;margin:0;padding:6px 10px;background:#ef4444;color:#fff">Del</button></div></div>';
+  }).join("");
+}
+function editProdColor(idx){ var list=JSON.parse(localStorage.getItem("em_custom_products")||"[]"), p=list[idx]; if(!p) return; var nc=prompt("Naya Color:", p.colors||""); if(nc!==null) p.colors=nc.trim(); var np=prompt("Naya Rate:", p.price); if(np&&Number(np)>0) p.price=Number(np); localStorage.setItem("em_custom_products",JSON.stringify(list)); renderAdminProductManager(); }
+function delProd(idx){ if(!confirm("Saman hatayein?")) return; var list=JSON.parse(localStorage.getItem("em_custom_products")||"[]"); list.splice(idx,1); localStorage.setItem("em_custom_products",JSON.stringify(list)); renderAdminProductManager(); }
+function togStk(id){ var stk=JSON.parse(localStorage.getItem("em_stock_map")||"{}"); stk[id]=!(stk[id]!==false); localStorage.setItem("em_stock_map",JSON.stringify(stk)); renderAdminProductManager(); }
+function loadOfferConfig(){ var c=JSON.parse(localStorage.getItem("em_offer_cfg")||'{"firstPct":30,"banner":"First Order 30% OFF!"}'); document.getElementById("cfgFirstPct").value=c.firstPct||30; document.getElementById("cfgBannerTxt").value=c.banner||""; }
+function saveStoreOfferConfig(){ localStorage.setItem("em_offer_cfg",JSON.stringify({firstPct:Number(document.getElementById("cfgFirstPct").value||0),banner:document.getElementById("cfgBannerTxt").value})); alert("Offer Save!"); }
+
+function getDeliveryBoys(){ return JSON.parse(localStorage.getItem("em_delivery_boys")||"[]"); }
+function addDeliveryBoy(){
+  var n=document.getElementById("agNewName").value.trim(), p=document.getElementById("agNewPhone").value.trim();
+  if(!n||p.length<10) return alert("Naam aur 10-digit number dalein!");
+  var a=getDeliveryBoys(); a.push({partnerId:"EMP-"+p.slice(-4), name:n, phone:p, approved:true});
+  localStorage.setItem("em_delivery_boys",JSON.stringify(a));
+  document.getElementById("agNewName").value=""; document.getElementById("agNewPhone").value="";
+  loadDeliveryBoys(); refreshAgentDropdown(); alert("Agent Jud Gaya!");
+}
+
+function loadDeliveryBoys(){
+  var ords = JSON.parse(localStorage.getItem("em_orders")||"[]");
+  document.getElementById("deliveryBoysList").innerHTML = getDeliveryBoys().map(function(b,i){
+    var ph10 = String(b.phone||"").slice(-10), del=0, can=0, pen=0, cash=0, refCnt=0, rCode="EM-"+ph10.slice(-4);
+    ords.forEach(function(o){
+      if(String(o.refCode||"").toUpperCase()===rCode) refCnt++;
+      if(String(o.deliveryPhone||"").slice(-10)===ph10){
+        if(o.status==="Delivered"){ del++; if(!o.cashSettled && String(o.payMode||o.paymentMode||"").toUpperCase()!=="PREPAID") cash += Number(o.total||o.amount||0); }
+        else if(String(o.status||"").indexOf("Cancelled")!==-1) can++;
+        else pen++;
+      }
+    });
+    var stats = '<div style="background:#f0fdf4;border:1px solid #bbf7d0;padding:6px;border-radius:6px;margin-top:5px;font-size:12px">✅ Delivered: <b>'+del+'</b> | ⏳ Pending: <b>'+pen+'</b> | ❌ Cancel: <b>'+can+'</b><br>💰 Pending COD Cash: <b style="color:#dc2626">₹'+cash+'</b> | 🎁 Ref: <b>'+refCnt+' (₹'+(refCnt*10)+')</b></div>';
+    var kycHtml = b.adhF ? ('<div style="margin-top:5px;font-size:11px;background:#f8fafc;padding:6px;border-radius:6px">Alt: '+(b.altPhone||'-')+' | Gaon: '+(b.village||'-')+' | Guarantor: '+(b.guarantor||'-')+' | Gadi: '+(b.vehicle||'-')+' | Aadhaar: ****'+(b.adhLast4||'')+'<div style="display:flex;gap:4px;margin-top:4px"><img src="'+b.selfie+'" style="height:45px;border-radius:4px"><img src="'+b.adhF+'" style="height:45px;border-radius:4px"><img src="'+b.adhB+'" style="height:45px;border-radius:4px"></div></div>') : '';
+    return '<div class="card"><b>'+b.name+'</b> ('+b.phone+') <span style="color:#16a34a;font-size:12px">['+(b.partnerId||'Active')+']</span>'+stats+kycHtml+'<div style="display:flex;gap:6px;margin-top:6px">'+(cash>0?'<button type="button" onclick="settleCash(\''+b.phone+'\')" style="flex:1;padding:6px;background:#2563eb;color:#fff">💵 Cash Received</button>':'')+'<button type="button" onclick="delBoy('+i+')" style="width:auto;padding:6px 10px;background:#fee2e2;color:#dc2626">Del</button></div></div>';
+  }).join("");
+}
+function settleCash(ph){ if(!confirm("Kya aapne agent se sara COD Cash jama le liya?")) return; var ords=JSON.parse(localStorage.getItem("em_orders")||"[]"); ords.forEach(function(o){ if(o.status==="Delivered" && String(o.deliveryPhone||"").slice(-10)===String(ph).slice(-10)) o.cashSettled=true; }); localStorage.setItem("em_orders",JSON.stringify(ords)); loadDeliveryBoys(); alert("COD Cash Hisab Clear!"); }
+function delBoy(i){ if(!confirm("Agent hatayein?")) return; var a=getDeliveryBoys(); a.splice(i,1); localStorage.setItem("em_delivery_boys",JSON.stringify(a)); loadDeliveryBoys(); refreshAgentDropdown(); }
+function refreshAgentDropdown(){ var el=document.getElementById("selectAgentDropdown"); if(el) el.innerHTML='<option value="">-- Ladka Chunein --</option>'+getDeliveryBoys().map(function(b,i){return '<option value="'+i+'">'+b.name+' ('+b.phone+')</option>';}).join(""); }
+
+function ownerAssignPacket(){
   var id=document.getElementById("assignPktId").value.trim().toUpperCase(), i=document.getElementById("selectAgentDropdown").value;
-  if(!id||i==="") return alert("ID aur Ladka chunein!");
-  var ag=getDeliveryBoys()[i], ph=String(ag.phone||"").replace(/\D/g,"").slice(-10);
-  var pkts=JSON.parse(localStorage.getItem("em_logistics_packets")||"[]");
-  var f=pkts.find(function(x){return x.id===id;});
-  if(f){f.assignedTo=ph;f.agentName=ag.name;f.agentPhone=ph;f.status="Out for Delivery";localStorage.setItem("em_logistics_packets",JSON.stringify(pkts));}
-  window.open("https://whatsapp.com"+ph+"&text="+encodeURIComponent("Express Mart Dispatch Packet: "+id),"_blank");
-  alert("Packet "+id+" Assign ho gaya!");
-};
+  if(!id||i==="") return alert("Tracking ID aur Ladka dono chunein!");
+  var ag=getDeliveryBoys()[i], orders=JSON.parse(localStorage.getItem("em_orders")||"[]"), found=false;
+  orders.forEach(function(o){ if((o.trackingId||o.id)===id){ o.status="Out for Delivery"; o.delStep=1; o.deliveryBoy=ag.name; o.deliveryPhone=ag.phone; found=true; } });
+  localStorage.setItem("em_orders",JSON.stringify(orders));
+  var ph=ag.phone.replace(/\D/g,""); if(ph.length===10) ph="91"+ph;
+  var appUrl=location.origin+"/Express-Mart-/delivery.html";
+  window.open("https:" + "//" + "wa.me/" + ph + "?text=" + encodeURIComponent("Express Mart Packet: " + id + "\nLink: " + appUrl), "_blank");
+  alert(found?"✅ Packet Assigned & Live Updated!":"⚠️ ID Orders list me nahi mili, phir bhi WhatsApp bhej diya.");
+}
+
+function quickAssign(tid){ document.getElementById("assignPktId").value = tid; showTab(1); }
+
+function printEmLabel(tid){
+  var o = JSON.parse(localStorage.getItem("em_orders")||"[]").find(function(x){ return (x.trackingId||x.id)===tid; });
+  if(!o) return;
+  var w = window.open("","_blank");
+  w.document.write('<html><body style="font-family:Arial;padding:15px"><div style="border:2px solid #000;padding:12px;max-width:340px"><h2>EXPRESS MART (273413)</h2><hr><b>ID: '+tid+'</b><br><b>To:</b> '+o.customerName+' ('+(o.phone||'')+')<br><b>Address:</b> '+(o.address||'Kauriram')+'<hr><b>Items:</b> '+(o.items||o.item||'Item')+'<br><h3>Total: Rs.'+o.total+' ('+(o.payMode||'COD')+')</h3></div><script>window.print();<\/script></body></html>');
+}
+
+function loadAdminOrders(){
+  var o=JSON.parse(localStorage.getItem("em_orders")||"[]"), r=JSON.parse(localStorage.getItem("em_return_requests")||"[]"), a=getDeliveryBoys();
+  document.getElementById("allOrdersList").innerHTML='<h4>Return Requests ('+r.length+')</h4>'+r.map(function(x,i){return '<div class="card" style="background:#fff7ed"><b>Return: '+x.id+'</b> ('+x.reason+')<select id="rb_'+i+'"><option value="">-- Ladka Chunein --</option>'+a.map(function(b,bi){return '<option value="'+bi+'">'+b.name+'</option>';}).join("")+'</select><button type="button" class="btn-green" onclick="appRet('+i+')">Approve & Assign</button></div>';}).join("")+'<h4 style="margin-top:10px">Customer Orders & Packing List ('+o.length+')</h4>'+o.map(function(x){
+    var id = x.trackingId||x.id;
+    var boy = x.deliveryBoy ? ('👷 <b>'+x.deliveryBoy+'</b> ('+(x.deliveryPhone||'')+')') : '⏳ Unassigned';
+    var rec = x.receiverInfo ? ('<br>🤝 Received: <b>'+x.receiverInfo+'</b> ('+(x.receiverTime||'')+')') : '';
+    var sig = x.agentSign ? ('<br><img src="'+x.agentSign+'" style="height:40px;border:1px solid #cbd5e1;margin-top:4px;background:#fff">') : '';
+    var packBox = '<div style="background:#f0f9ff;border:1px solid #bae6fd;padding:7px;border-radius:6px;margin:6px 0;font-size:13px">🛍️ <b>सामान (Color/Size):</b> '+(x.items||x.item||'Item')+'<br>📍 <b>पता:</b> '+(x.address||'Kauriram')+'<br>💰 <b>Rs.'+x.total+'</b> ('+(x.payMode||'COD')+')</div>';
+    return '<div class="card"><b>🆔 '+id+'</b> • <span style="color:#2563eb;font-weight:bold">'+(x.status||"Packed")+'</span><br>👤 '+x.customerName+' ('+(x.phone||'')+')'+packBox+'<small>'+boy+rec+sig+'</small><div style="display:flex;gap:6px;margin-top:8px"><button type="button" onclick="printEmLabel(\''+id+'\')" style="flex:1;padding:7px;background:#0f172a;color:#fff">🖨️ Print Label</button><button type="button" onclick="quickAssign(\''+id+'\')" style="flex:1;padding:7px;background:#16a34a;color:#fff">🚚 Assign Ladka</button></div></div>';
+  }).join("");
+}
+
+function appRet(i){
+  var r=JSON.parse(localStorage.getItem("em_return_requests")||"[]"), a=getDeliveryBoys(), idx=document.getElementById("rb_"+i).value;
+  if(idx==="") return alert("Ladka chunein!");
+  var ag=a[idx], ret=r[i]; ret.status="Pickup Assigned"; ret.deliveryBoy=ag.name;
+  localStorage.setItem("em_return_requests",JSON.stringify(r));
+  var ph=ag.phone.replace(/\D/g,""); if(ph.length===10) ph="91"+ph;
+  var appUrl=location.origin+"/Express-Mart-/delivery.html";
+  window.open("https:" + "//" + "wa.me/" + ph + "?text=" + encodeURIComponent("Return Pickup: " + ret.id + "\nLink: " + appUrl), "_blank");
+  loadAdminOrders(); alert("Return Approved & Assigned!");
+}
