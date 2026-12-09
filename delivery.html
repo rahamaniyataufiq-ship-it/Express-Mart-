@@ -4,143 +4,310 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
 <title>Express Delivery Partner (273413)</title>
+<script src="https://unpkg.com" type="text/javascript"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
-body{background:#f1f5f9;padding-bottom:60px}
+body{background:#f1f5f9;padding-bottom:75px}
 header{background:#1e3a8a;color:#fff;padding:14px;display:flex;justify-content:space-between;align-items:center}
-.box{background:#fff;margin:12px;padding:14px;border-radius:10px;box-shadow:0 2px 5px rgba(0,0,0,.08)}
-input{width:100%;padding:10px;margin-top:8px;border:1px solid #ccc;border-radius:8px}
-button,.call-btn{display:block;width:100%;padding:11px;border:none;border-radius:8px;font-weight:bold;margin-top:8px;cursor:pointer;text-align:center;text-decoration:none}
-.b-blue{background:#2563eb;color:#fff}.b-green{background:#16a34a;color:#fff}.b-orange{background:#ea580c;color:#fff}
-.card{border:1px solid #ddd;border-radius:8px;padding:10px;margin-top:8px;font-size:13px;line-height:1.6}
+.box{background:#fff;margin:12px;padding:14px;border-radius:12px;box-shadow:0 2px 6px rgba(0,0,0,.07)}
+input,select{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;margin-top:7px}
+button,.call-btn{padding:10px;border:none;border-radius:8px;font-weight:bold;cursor:pointer;font-size:13px;text-align:center;text-decoration:none;display:inline-block}
+.b-blue{background:#2563eb;color:#fff}.b-dark{background:#0f172a;color:#fff}.b-green{background:#16a34a;color:#fff;width:100%;margin-top:8px}
+.b-red{background:#dc2626;color:#fff}.b-orange{background:#ea580c;color:#fff}
+.card{border:1px solid #cbd5e1;border-radius:10px;padding:12px;margin-top:10px;font-size:13px;line-height:1.6;background:#fff}
+.badge{background:#fef3c7;color:#92400e;padding:2px 8px;border-radius:12px;font-size:11px;font-weight:bold}
+.step-bar{display:flex;gap:4px;margin:8px 0}.st-dot{flex:1;height:6px;border-radius:4px;background:#e2e8f0}.st-on{background:#16a34a}
+.sig-pad{width:100%;height:110px;border:2px dashed #2563eb;border-radius:8px;background:#f8fafc;touch-action:none;margin-top:6px}
+.kyc-lbl{display:block;font-size:12px;font-weight:bold;color:#1e3a8a;margin-top:8px}
 </style>
 </head>
 <body>
 <header>
-  <div><b>🚚 Express Delivery Partner</b><br><small>कौड़ीराम हब (273413)</small></div>
-  <button id="outBtn" onclick="localStorage.removeItem('fx_partner');location.reload()" style="width:auto;margin:0;padding:6px 10px;background:#ef4444;color:#fff;display:none">Logout</button>
+  <div><b>🚚 Express Delivery Partner</b><br><small id="hdrSub">कौड़ीराम हब (273413)</small></div>
+  <button id="outBtn" onclick="localStorage.removeItem('fx_partner');location.reload()" style="background:#dc2626;color:#fff;padding:6px 12px;display:none">Logout</button>
 </header>
-<div id="pLock" class="box" style="max-width:360px;margin:25px auto;text-align:center">
-  <h3>🔐 Delivery Partner लॉगिन</h3>
-  <input id="pName" placeholder="आपका नाम *">
-  <input id="pPhone" type="tel" maxlength="10" placeholder="10 अंकों का मोबाइल नंबर *">
-  <input id="pPin" type="password" placeholder="Partner PIN (2734) *">
-  <div style="background:#fef9c3;border:1px dashed #ca8a04;padding:8px;border-radius:6px;margin-top:8px;font-weight:bold">Screen Login OTP: <span id="pOtpTxt" style="font-size:18px;color:#000"></span></div>
-  <input id="pOtpIn" type="number" placeholder="ऊपर दिख रहा OTP डालें *">
-  <button class="b-blue" onclick="pLogin()">✅ ड्यूटी शुरू करें (Login)</button>
+
+<div id="pLock" class="box" style="max-width:380px;margin:18px auto">
+  <div style="display:flex;gap:6px;margin-bottom:10px">
+    <button id="tabLog" onclick="swAuth(1)" class="b-blue" style="flex:1">🔐 ड्यूटी लॉगिन</button>
+    <button id="tabKyc" onclick="swAuth(2)" style="flex:1;background:#e2e8f0;color:#0f172a">🪪 नई KYC ID बनाएं</button>
+  </div>
+  <div id="boxLog">
+    <input id="lPhone" type="tel" maxlength="10" placeholder="रजिस्टर्ड मोबाइल नंबर (10 अंक) *">
+    <input id="lPin" type="password" placeholder="Partner PIN (2734) *">
+    <div style="background:#fef9c3;border:1px dashed #ca8a04;padding:8px;border-radius:6px;margin-top:8px;font-weight:bold;text-align:center">Screen Login OTP: <span id="pOtpTxt" style="font-size:18px"></span></div>
+    <input id="lOtpIn" type="number" placeholder="ऊपर दिख रहा OTP डालें *">
+    <button class="b-blue" onclick="pLogin()" style="width:100%;margin-top:10px">✅ ड्यूटी शुरू करें (Login)</button>
+  </div>
+  <div id="boxKyc" style="display:none">
+    <small style="color:#dc2626;font-weight:bold">* 2 नंबर + 5 प्रूफ + आधार फोटो के बाद Admin Approval ज़रूरी है</small>
+    <input id="kName" placeholder="1. पूरा नाम (आधार के अनुसार) *">
+    <input id="kPh1" type="tel" maxlength="10" placeholder="2A. खुद का मोबाइल नंबर (10 अंक) *">
+    <input id="kPh2" type="tel" maxlength="10" placeholder="2B. घर/परिवार का दूसरा नंबर (10 अंक) *">
+    <input id="kVill" placeholder="3(i). गाँव / मोहल्ला का नाम *">
+    <input id="kThana" placeholder="3(ii). पोस्ट और थाना *">
+    <input id="kPin" value="273413" placeholder="3(iii). पिनकोड *">
+    <input id="kGuar" placeholder="3(iv). गारंटर का नाम और रिश्ता *">
+    <input id="kVeh" placeholder="3(v). गाड़ी नंबर (बाइक/साइकिल) *">
+    <input id="kAdhLast" type="number" maxlength="4" placeholder="4. आधार कार्ड के आखिरी 4 अंक *">
+    <label class="kyc-lbl">📸 5A. लाइव सेल्फी फोटो (Selfie) *</label>
+    <input type="file" accept="image/*" capture="user" onchange="readKycImg(this,'selfie')">
+    <label class="kyc-lbl">🪪 5B. आधार कार्ड आगे की फोटो (Front) *</label>
+    <input type="file" accept="image/*" capture="environment" onchange="readKycImg(this,'adhF')">
+    <label class="kyc-lbl">🪪 5C. आधार कार्ड पीछे की फोटो (Back) *</label>
+    <input type="file" accept="image/*" capture="environment" onchange="readKycImg(this,'adhB')">
+    <button class="b-green" onclick="submitKyc()">📤 KYC प्रूफ Admin को भेजें</button>
+  </div>
 </div>
 <div id="pBody" style="display:none">
-  <div id="refBox" class="box" style="background:#eff6ff;border:2px dashed #2563eb;text-align:center"></div>
   <div class="box">
-    <div style="display:flex;justify-content:space-between;align-items:center"><h3>📦 मेरे पैकेट्स</h3><button onclick="loadPkts()" style="width:auto;margin:0;padding:5px 10px;background:#e2e8f0">🔄</button></div>
+    <h4 style="margin-bottom:6px">📷 पैकेट Scan & Pickup / Assign</h4>
+    <div id="qrReader" style="width:100%;display:none;margin-bottom:8px;border-radius:8px;overflow:hidden"></div>
+    <input id="pickId" placeholder="Tracking ID स्कैन करें या लिखें (EM-123456)">
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <button class="b-dark" onclick="startCam('pick')" style="flex:1">📷 Scan करें</button>
+      <button class="b-blue" onclick="pickupPkt()" style="flex:1">📦 +Pickup / Assign</button>
+    </div>
+  </div>
+  <div class="box">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h4>📋 मेरे लाइव पैकेट्स (Live Tracking)</h4>
+      <button onclick="loadPkts()" style="background:#f1f5f9;border:1px solid #cbd5e1;padding:5px 10px;font-size:12px">🔄 Refresh</button>
+    </div>
     <div id="pktList"></div>
   </div>
 </div>
+
 <script>
 var POTP = String(Math.floor(1000 + Math.random()*9000));
 document.getElementById("pOtpTxt").innerText = POTP;
+var KYC_IMGS = {selfie:"", adhF:"", adhB:""}, html5Qr = null, scanMode = "", verifyTargetId = "", signedMap = {}, callLog = {};
+
+function swAuth(t){
+  document.getElementById("boxLog").style.display = t===1?"block":"none";
+  document.getElementById("boxKyc").style.display = t===2?"block":"none";
+  document.getElementById("tabLog").className = t===1?"b-blue":"";
+  document.getElementById("tabKyc").className = t===2?"b-blue":"";
+}
+
+function readKycImg(inp, key){
+  if(!inp.files || !inp.files[0]) return;
+  var r = new FileReader();
+  r.onload = function(e){
+    var im = new Image();
+    im.onload = function(){
+      var cv = document.createElement("canvas"); cv.width = 320; cv.height = 240;
+      cv.getContext("2d").drawImage(im, 0, 0, 320, 240);
+      KYC_IMGS[key] = cv.toDataURL("image/jpeg", 0.65);
+    };
+    im.src = e.target.result;
+  };
+  r.readAsDataURL(inp.files[0]);
+}
+
+function submitKyc(){
+  var n=document.getElementById("kName").value.trim(), p1=document.getElementById("kPh1").value.trim(), p2=document.getElementById("kPh2").value.trim();
+  var v=document.getElementById("kVill").value.trim(), th=document.getElementById("kThana").value.trim(), pin=document.getElementById("kPin").value.trim();
+  var g=document.getElementById("kGuar").value.trim(), vh=document.getElementById("kVeh").value.trim(), al=document.getElementById("kAdhLast").value.trim();
+  if(!n || p1.length<10 || p2.length<10 || p1===p2) return alert("Naam aur 2 alag-alag 10-digit mobile number dalein!");
+  if(!v || !th || !g || !vh || al.length!==4) return alert("5 Pata/Guarantor jankari aur Aadhaar ke aakhiri 4 ank dalein!");
+  if(!KYC_IMGS.selfie || !KYC_IMGS.adhF || !KYC_IMGS.adhB) return alert("Selfie aur Aadhaar Front/Back teeno photo zaruri hain!");
+  var boys = JSON.parse(localStorage.getItem("em_delivery_boys")||"[]");
+  if(boys.some(function(b){ return b.phone===p1; })) return alert("Ye mobile number pahle se registered hai!");
+  var pid = "EMP-" + p1.slice(-4);
+  boys.push({partnerId:pid, name:n, phone:p1, altPhone:p2, village:v, thana:th, pincode:pin, guarantor:g, vehicle:vh, adhLast4:al, selfie:KYC_IMGS.selfie, adhF:KYC_IMGS.adhF, adhB:KYC_IMGS.adhB, approved:false, createdAt:new Date().toLocaleString()});
+  localStorage.setItem("em_delivery_boys", JSON.stringify(boys));
+  alert("KYC Submit ho gayi! Partner ID: "+pid+"\nAb Master Admin Panel se Approve hone ke baad Login karein.");
+  swAuth(1);
+}
+
 function pLogin(){
-  var n=document.getElementById("pName").value.trim(), ph=document.getElementById("pPhone").value.trim(), pin=document.getElementById("pPin").value.trim(), o=document.getElementById("pOtpIn").value.trim();
-  if(!n || ph.length<10) return alert("Naam aur 10-digit number dalein!");
+  var ph=document.getElementById("lPhone").value.trim(), pin=document.getElementById("lPin").value.trim(), o=document.getElementById("lOtpIn").value.trim();
+  if(ph.length<10) return alert("10-digit mobile number dalein!");
   if(pin!=="2734") return alert("Galat PIN! 2734 dalein");
   if(o!==POTP) return alert("Galat OTP! "+POTP+" dalein");
-  localStorage.setItem("fx_partner", JSON.stringify({name:n, phone:ph}));
+  var boys = JSON.parse(localStorage.getItem("em_delivery_boys")||"[]");
+  var me = boys.find(function(b){ return String(b.phone).slice(-10)===ph.slice(-10); });
+  if(!me) return alert("Aapki KYC ID nahi bani hai! Pahle 'Nayi KYC ID Banayein' par click karein.");
+  if(!me.approved) return alert("⏳ Admin Approval Pending!\nMaster Admin Panel se aapki Aadhaar & KYC file approve hone ke baad hi duty shuru hogi.");
+  localStorage.setItem("fx_partner", JSON.stringify(me));
   initPartner();
 }
+
 function initPartner(){
-  var p = JSON.parse(localStorage.getItem("fx_partner")||"null");
-  if(!p) return;
+  var p = JSON.parse(localStorage.getItem("fx_partner")||"null"); if(!p) return;
   document.getElementById("pLock").style.display="none";
   document.getElementById("pBody").style.display="block";
   document.getElementById("outBtn").style.display="block";
+  document.getElementById("hdrSub").innerText = "🪪 " + (p.partnerId||"EMP") + " • " + p.name;
   loadPkts();
 }
-function makeQr(txt){
-  var c="", s=21, seed=0;
-  for(var i=0;i<txt.length;i++) seed+=txt.charCodeAt(i)*(i+1);
-  for(var r=0;r<s;r++) for(var j=0;j<s;j++){
-    var sq=(r<7&&j<7)||(r<7&&j>=14)||(r>=14&&j<7);
-    var fill=sq?(r%6===0||j%6===0||(r>=2&&r<=4&&j>=2&&j<=4)||(r>=16&&r<=18&&j>=2&&j<=4)||(r>=2&&r<=4&&j>=16&&j<=18)):((r*17+j*31+seed)%3===0);
-    if(fill) c+='<rect x="'+(j*5+5)+'" y="'+(r*5+5)+'" width="5" height="5" fill="#000"/>';
-  }
-  return '<svg width="130" height="130" viewBox="0 0 115 115" style="margin:8px auto;display:block;border-radius:8px;background:#fff;padding:4px"><rect width="115" height="115" fill="#fff"/>'+c+'</svg>';
+function startCam(mode, targetId){
+  scanMode = mode; verifyTargetId = targetId || "";
+  var el = document.getElementById("qrReader"); el.style.display = "block";
+  if(html5Qr) { try{ html5Qr.stop(); }catch(e){} }
+  html5Qr = new Html5Qrcode("qrReader");
+  html5Qr.start({facingMode:"environment"}, {fps:10, qrbox:200}, function(txt){
+    var cleanId = txt.trim().toUpperCase();
+    html5Qr.stop().then(function(){ el.style.display="none"; });
+    if(scanMode==="pick"){ document.getElementById("pickId").value = cleanId; pickupPkt(); }
+    else if(scanMode==="verify"){
+      if(cleanId.indexOf(verifyTargetId)!==-1) advanceStep(verifyTargetId, 3);
+      else alert("Galat Packet Scan hua! Sahi packet ("+verifyTargetId+") scan karein.");
+    }
+  }).catch(function(){
+    el.style.display="none";
+    if(scanMode==="verify"){
+      var m = prompt("Camera nahi khula. Packet ID type karke verify karein ("+verifyTargetId+"):");
+      if(m && m.trim().toUpperCase()===verifyTargetId) advanceStep(verifyTargetId, 3);
+      else if(m) alert("ID match nahi hui!");
+    }
+  });
+}
+
+function pickupPkt(){
+  var p = JSON.parse(localStorage.getItem("fx_partner")||"null");
+  var id = document.getElementById("pickId").value.trim().toUpperCase();
+  if(!id) return alert("Tracking ID dalein!");
+  var ords = JSON.parse(localStorage.getItem("em_orders")||"[]");
+  var o = ords.find(function(x){ return (x.trackingId||x.id)===id; });
+  if(!o) return alert("Ye Tracking ID Admin Panel me nahi mili!");
+  o.status = "Out for Delivery"; o.delStep = 1; o.deliveryBoy = p.name; o.deliveryPhone = p.phone; o.partnerId = p.partnerId||""; o.pickupTime = Date.now();
+  localStorage.setItem("em_orders", JSON.stringify(ords));
+  document.getElementById("pickId").value = ""; loadPkts(); alert("Packet Pickup & Assign ho gaya!");
+}
+
+function advanceStep(id, nextStep){
+  var ords = JSON.parse(localStorage.getItem("em_orders")||"[]");
+  var o = ords.find(function(x){ return (x.trackingId||x.id)===id; }); if(!o) return;
+  o.delStep = nextStep;
+  if(nextStep===2) o.status = "Reached Location (Step 2/4)";
+  if(nextStep===3) o.status = "Packet Scanned (Step 3/4)";
+  if(nextStep===4) o.status = "Customer Contacted (Step 4/4)";
+  localStorage.setItem("em_orders", JSON.stringify(ords)); loadPkts();
+}
+
+function confirmReceiver(id){
+  var rel = document.getElementById("rel_"+id).value;
+  var rname = document.getElementById("rname_"+id).value.trim();
+  if(rel!=="Self" && !rname) return alert(rel + " ka naam likhna zaruri hai!");
+  var ords = JSON.parse(localStorage.getItem("em_orders")||"[]");
+  var o = ords.find(function(x){ return (x.trackingId||x.id)===id; }); if(!o) return;
+  o.receiverInfo = rel==="Self" ? "Self (Customer)" : (rel + " (" + rname + ")");
+  o.receiverTime = new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit', second:'2-digit'});
+  localStorage.setItem("em_orders", JSON.stringify(ords));
+  loadPkts();
+}
+
+function initSigPads(){
+  document.querySelectorAll(".sig-pad").forEach(function(cv){
+    var id = cv.getAttribute("data-id"), ctx = cv.getContext("2d"), draw = false, strokes = 0;
+    ctx.lineWidth = 2.5; ctx.strokeStyle = "#0f172a"; ctx.lineCap = "round";
+    function pos(e){ var r = cv.getBoundingClientRect(), t = e.touches ? e.touches[0] : e; return {x:(t.clientX-r.left)*(cv.width/r.width), y:(t.clientY-r.top)*(cv.height/r.height)}; }
+    cv.onmousedown = cv.ontouchstart = function(e){ draw=true; var p=pos(e); ctx.beginPath(); ctx.moveTo(p.x,p.y); e.preventDefault(); };
+    cv.onmousemove = cv.ontouchmove = function(e){ if(!draw) return; var p=pos(e); ctx.lineTo(p.x,p.y); ctx.stroke(); strokes++; if(strokes>12){ signedMap[id]=true; var b=document.getElementById("delBtn_"+id); if(b){b.disabled=false;b.style.opacity="1";} } e.preventDefault(); };
+    cv.onmouseup = cv.ontouchend = function(){ draw=false; };
+  });
+}
+
+function clearSig(id){
+  var cv = document.getElementById("sig_"+id);
+  if(cv){ cv.getContext("2d").clearRect(0,0,cv.width,cv.height); signedMap[id]=false; var b=document.getElementById("delBtn_"+id); if(b){b.disabled=true;b.style.opacity="0.45";} }
 }
 function loadPkts(){
   var p = JSON.parse(localStorage.getItem("fx_partner")||"null"); if(!p) return;
-  var code = "EM-" + String(p.phone).slice(-4);
-  window._rCode = code;
-  window._rLink = "https:" + "https://github.io" + code;
-  var orders = JSON.parse(localStorage.getItem("em_orders")||"[]");
-  var uPh = {}; orders.forEach(function(o){ if(String(o.refCode||"").toUpperCase()===code && o.phone) uPh[o.phone]=true; });
-  var newCust = Object.keys(uPh).length;
-  var myPkts = orders.filter(function(x){
-    var st = String(x.status||"");
-    return (st==="Out for Delivery" || st==="Delivered" || st==="Rescheduled (No Response)") && (!x.deliveryPhone || String(x.deliveryPhone).slice(-10)===String(p.phone).slice(-10));
-  });
-  var delCnt = myPkts.filter(function(x){ return x.status==="Delivered"; }).length;
-  document.getElementById("refBox").innerHTML = '<b>🎁 Customer Referral QR & Rate Card</b>'+makeQr(window._rLink)+'<b>'+code+'</b><div style="font-size:12px;margin-top:6px;text-align:left;background:#fff;padding:8px;border-radius:6px">🚚 डिलीवरी कमाई (₹18/पैकेट): '+delCnt+' × ₹18 = <b>₹'+(delCnt*18)+'</b><br>👤 नया कस्टमर बोनस (₹10/ग्राहक): '+newCust+' × ₹10 = <b>₹'+(newCust*10)+'</b><br><b>💰 कुल कमाई: ₹'+((delCnt*18)+(newCust*10))+'</b></div><button onclick="shareRef()" class="b-green">📲 WhatsApp पर QR लिंक भेजें</button>';
+  var ords = JSON.parse(localStorage.getItem("em_orders")||"[]");
+  var myPkts = ords.filter(function(x){ return (x.status!=="Packed") && (!x.deliveryPhone || String(x.deliveryPhone).slice(-10)===String(p.phone).slice(-10)); });
+  var codCash = 0, delCnt = 0;
+  myPkts.forEach(function(x){ if(x.status==="Delivered"){ delCnt++; if(String(x.payMode||x.paymentMode||"").toUpperCase()!=="PREPAID") codCash += Number(x.total||x.amount||0); } });
+  document.getElementById("cashTxt").innerText = "Pending COD Cash: ₹" + codCash + " (" + delCnt + " Del)";
   document.getElementById("pktList").innerHTML = myPkts.length ? myPkts.map(function(x){
-    var id = x.trackingId || x.id;
+    var id = x.trackingId || x.id, amt = x.total || x.amount || 0;
     var isPre = String(x.payMode||x.paymentMode||"").toUpperCase()==="PREPAID";
-    var done = x.status==="Delivered";
-    var cNum = String(x.phone||x.customerPhone||"").replace(/\D/g,"").slice(-10);
-    return '<div class="card"><b>🆔 '+id+'</b> • <b>'+x.status+'</b><br>👤 '+(x.customerName||x.customer||'Customer')+' ('+cNum+')<br>📍 '+(x.address||'Kauriram')+'<br>💰 Rs.'+(x.total||x.amount||0)+' ('+(isPre?'PREPAID - OTP Zaruri':'COD - Bina OTP')+')'+(done?'':'<a href="tel:'+cNum+'" class="call-btn b-blue">📞 Call Customer ('+cNum+')</a><button class="b-green" onclick="markDel(\''+id+'\','+isPre+',\''+(x.otp||'')+'\',\''+cNum+'\')">✅ Deliver Karein</button><button class="b-orange" onclick="markNoResp(\''+id+'\',\''+cNum+'\')">⚠️ No Response</button>')+'</div>';
-  }).join("") : "<p>Abhi koi packet assign nahi hai.</p>";
+    var closed = (x.status==="Delivered" || String(x.status||"").indexOf("Cancelled")!==-1);
+    var step = Number(x.delStep||1);
+    var cNum = String(x.phone||x.customerPhone||x.customerName||"").replace(/\D/g,"").slice(-10);
+    var cName = String(x.customerName||x.customer||"Customer").replace(/\(.*?\)/g,"").trim();
+    var stepHtml = "";
+    if(!closed){
+      if(step===1) stepHtml = '<button class="b-blue" style="width:100%;margin-top:8px" onclick="advanceStep(\''+id+'\',2)">📍 Step 1/4: कस्टमर लोकेशन पर पहुँचे</button>';
+      else if(step===2) stepHtml = '<button class="b-dark" style="width:100%;margin-top:8px" onclick="startCam(\'verify\',\''+id+'\')">📷 Step 2/4: पैकेट स्कैन करके वेरिफाई करें</button>';
+      else if(step===3) stepHtml = '<button class="b-blue" style="width:100%;margin-top:8px" onclick="advanceStep(\''+id+'\',4)">📞 Step 3/4: कस्टमर से बात/OTP कन्फर्म</button>';
+      else if(!x.receiverInfo) stepHtml = '<div style="margin-top:8px;background:#fefce8;border:1px solid #fde047;padding:8px;border-radius:8px"><b>👤 Step 4A: पैकेट किसने लिया चुनें *</b><select id="rel_'+id+'" onchange="document.getElementById(\'rname_'+id+'\').style.display=this.value===\'Self\'?\'none\':\'block\'"><option value="Self">Self (खुद कस्टमर)</option><option value="Parents">Parents (माता-पिता)</option><option value="Guard">Guard (गार्ड)</option><option value="Friend">Friend / Neighbour (दोस्त/पड़ोसी)</option></select><input id="rname_'+id+'" placeholder="लेने वाले का नाम लिखें *" style="display:none"><button class="b-blue" style="width:100%;margin-top:8px" onclick="confirmReceiver(\''+id+'\')">⏱️ Receiver Confirm करें (Signature खोलें)</button></div>';
+      else stepHtml = '<div style="margin-top:8px;background:#eff6ff;padding:8px;border-radius:8px"><small style="color:#166534">✅ Receiver: <b>'+x.receiverInfo+'</b> ('+x.receiverTime+')</small><br><b>✍️ Step 4B: नीचे Signature करें *</b><button type="button" onclick="clearSig(\''+id+'\')" style="float:right;padding:2px 8px;background:#e2e8f0;font-size:11px">Clear</button><canvas id="sig_'+id+'" data-id="'+id+'" class="sig-pad" width="300" height="110"></canvas><button id="delBtn_'+id+'" disabled style="opacity:.45" class="b-green" onclick="markDel(\''+id+'\','+isPre+',\''+(x.otp||'')+'\',\''+cNum+'\','+amt+')">✅ Final Deliver करें (₹'+amt+')</button></div>';
+    }
+    return '<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><b>🆔 '+id+'</b><div><span class="badge" style="margin-right:5px">'+(isPre?'PREPAID (OTP)':'COD ₹'+amt)+'</span>'+(closed?'':'<button type="button" onclick="cancelByCust(\''+id+'\',\''+cNum+'\')" style="background:#fee2e2;color:#dc2626;border:1px solid #fca5a5;padding:3px 7px;border-radius:6px;font-size:11px">❌ Cancel</button>')+'</div></div>👤 '+cName+'<br>📍 '+(x.address||'Kauriram (273413)')+'<br>🚚 Live: <b>'+x.status+'</b><div class="step-bar"><div class="st-dot '+(step>=1?'st-on':'')+'"></div><div class="st-dot '+(step>=2?'st-on':'')+'"></div><div class="st-dot '+(step>=3?'st-on':'')+'"></div><div class="st-dot '+(x.status==="Delivered"?'st-on':'')+'"></div></div>'+(closed?'':'<a href="tel:'+cNum+'" onclick="callLog[\''+id+'\']=Date.now()" class="call-btn b-blue" style="width:100%;margin-top:4px">📞 Call Customer ('+cNum+')</a>'+stepHtml+'<button class="b-orange" style="width:100%;margin-top:8px" onclick="markAct(\''+id+'\',\''+cNum+'\',\'Rescheduled (No Response)\')">📵 No Response</button>')+'</div>';
+  }).join("") : "<p style='color:#64748b;margin-top:8px'>Abhi koi live packet nahi hai.</p>";
+  setTimeout(initSigPads, 50);
 }
-function shareRef(){
-  var msg = "Express Mart (273413) se ghar baithe saman mangayein! Pehle order par 30% chhoot + 3 saman par Rs.9 chini! Mera Referral Code: " + window._rCode + " Link: " + window._rLink;
-  window.open("https:" + "https://wa.me" + encodeURIComponent(msg), "_blank");
-}
-function markDel(id, isPre, otp, cPhone){
+
+function markDel(id, isPre, otp, cPhone, amt){
+  if(!signedMap[id]) return alert("Pahle Signature karein!");
   if(isPre){ var u = prompt("Prepaid Order hai! Customer ka 4-digit OTP dalein:"); if(u !== otp) return alert("Galat OTP!"); }
+  var cv = document.getElementById("sig_"+id), sigImg = cv ? cv.toDataURL("image/png") : "";
   var ords = JSON.parse(localStorage.getItem("em_orders")||"[]");
-  var o = ords.find(function(x){ return (x.trackingId||x.id)===id; }); if(o) o.status="Delivered";
+  var o = ords.find(function(x){ return (x.trackingId||x.id)===id; });
+  if(o){ o.status="Delivered"; o.delStep=4; o.agentSign=sigImg; o.delTime=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}); }
   localStorage.setItem("em_orders", JSON.stringify(ords));
-  var waNum = cPhone.length===10 ? "91"+cPhone : cPhone;
-  window.open("https:" + "https://wa.me" + waNum + "?text=" + encodeURIComponent("Express Mart: Aapka order (" + id + ") Delivered ho gaya hai! Dhanyawad."), "_blank");
+  if(cPhone.length===10) window.open("https:" + "https://wa.me" + cPhone + "?text=" + encodeURIComponent("Express Mart: Aapka order (" + id + ") Rs." + amt + " Delivered ho gaya hai! Received by: " + (o.receiverInfo||"Self")), "_blank");
   loadPkts();
 }
-function markNoResp(id, cPhone){
+
+function cancelByCust(id, cPhone){
+  if(!callLog[id]) return alert("Pahle 'Call Customer' button dabakar grahak se baat karein, tabhi Cancel khulega!");
+  var rsn = prompt("Customer ne kyon cancel karwaya? (Jaise: Customer Refused):", "Customer Refused");
+  if(rsn === null) return;
   var ords = JSON.parse(localStorage.getItem("em_orders")||"[]");
-  var o = ords.find(function(x){ return (x.trackingId||x.id)===id; }); if(o) o.status="Rescheduled (No Response)";
+  var o = ords.find(function(x){ return (x.trackingId||x.id)===id; });
+  if(o) o.status = "Cancelled (" + (rsn||"By Customer") + ")";
   localStorage.setItem("em_orders", JSON.stringify(ords));
-  var waNum = cPhone.length===10 ? "91"+cPhone : cPhone;
-  window.open("https:" + "https://wa.me" + waNum + "?text=" + encodeURIComponent("Express Mart: Call No Response (" + id + "). Delivery kal ke liye Reschedule ki gayi hai."), "_blank");
+  if(cPhone.length===10) window.open("https:" + "https://wa.me" + cPhone + "?text=" + encodeURIComponent("Express Mart: Aapke anurodh par order (" + id + ") Cancel kar diya gaya hai. Karan: " + (rsn||"Customer Refused")), "_blank");
   loadPkts();
 }
-  function openQrModal(){
-  var p = JSON.parse(localStorage.getItem("fx_partner")||"null");
-  if(!p) return;
-  var code = "EM-" + String(p.phone).slice(-4);
-  window._rCode = code;
-    window._rLink = "https:" + "//rahamaniyataufiq-ship-it" + ".github.io/Express-Mart-/index.html?ref=" + code;
-  var orders = JSON.parse(localStorage.getItem("em_orders")||"[]");
-  var uPh = {};
+
+function markAct(id, cPhone, st){
+  if(!callLog[id]) return alert("Pahle 'Call Customer' button dabakar call karein!");
+  var ords = JSON.parse(localStorage.getItem("em_orders")||"[]");
+  var o = ords.find(function(x){ return (x.trackingId||x.id)===id; }); if(o) o.status=st;
+  localStorage.setItem("em_orders", JSON.stringify(ords));
+  if(cPhone.length===10) window.open("https:" + "https://wa.me" + cPhone + "?text=" + encodeURIComponent("Express Mart: Order (" + id + ") update - " + st), "_blank");
+  loadPkts();
+}
+
+function makeQr(txt){
+  var c="", s=21, seed=0; for(var i=0;i<txt.length;i++) seed+=txt.charCodeAt(i)*(i+1);
+  for(var r=0;r<s;r++) for(var j=0;j<s;j++){ var sq=(r<7&&j<7)||(r<7&&j>=14)||(r>=14&&j<7); var fill=sq?(r%6===0||j%6===0||(r>=2&&r<=4&&j>=2&&j<=4)||(r>=16&&r<=18&&j>=2&&j<=4)||(r>=2&&r<=4&&j>=16&&j<=18)):((r*17+j*31+seed)%3===0); if(fill) c+='<rect x="'+(j*5+5)+'" y="'+(r*5+5)+'" width="5" height="5" fill="#000"/>'; }
+  return '<svg width="140" height="140" viewBox="0 0 115 115" style="margin:6px auto;display:block"><rect width="115" height="115" fill="#fff"/>'+c+'</svg>';
+}
+
+function openQrModal(){
+  var p = JSON.parse(localStorage.getItem("fx_partner")||"null"); if(!p) return;
+  var code = "EM-" + String(p.phone).slice(-4); window._rCode = code;
+  window._rLink = "https:" + "//rahamaniyataufiq-ship-it" + ".github.io/Express-Mart-/index.html?ref=" + code;
+  var orders = JSON.parse(localStorage.getItem("em_orders")||"[]"), uPh = {};
   orders.forEach(function(o){ if(String(o.refCode||"").toUpperCase()===code && o.phone) uPh[o.phone]=true; });
   var cnt = Object.keys(uPh).length;
-  document.getElementById("modalPName").innerText = p.name;
+  document.getElementById("modalPName").innerText = p.name + " (" + (p.partnerId||code) + ")";
   document.getElementById("modalEarnTxt").innerText = "कुल नए ग्राहक: " + cnt + " | आपकी ₹10 कमाई: ₹" + (cnt * 10);
-  document.getElementById("modalQrBox").innerHTML = makeQr(window._rLink) + "<b style='font-size:13px;color:#1e3a8a'>" + code + "</b>";
+  document.getElementById("modalQrBox").innerHTML = makeQr(window._rLink) + "<b style='color:#1e3a8a'>" + code + "</b>";
   document.getElementById("qrModal").style.display = "flex";
 }
 
+function shareRef(){
+  var msg = "Express Mart (273413) se ghar baithe saman mangayein! Pehle order par 30% chhoot + 3 saman par Rs.9 chini! Code: " + window._rCode + " Link: " + window._rLink;
+  window.open("https:" + "https://wa.me" + encodeURIComponent(msg), "_blank");
+}
 initPartner();
 </script>
-  <button onclick="openQrModal()" style="position:fixed;bottom:12px;right:12px;width:auto;background:#1e3a8a;color:#fff;padding:10px 14px;border-radius:25px;box-shadow:0 4px 10px rgba(0,0,0,.3);z-index:99">🎁 Express Mart QR (₹10)</button>
+
+<div style="position:fixed;bottom:0;left:0;right:0;background:#1e293b;color:#fff;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;z-index:90">
+  <span id="cashTxt" style="font-size:13px;font-weight:bold">Pending COD Cash: ₹0</span>
+  <button onclick="openQrModal()" style="background:#2563eb;color:#fff;padding:8px 14px;border-radius:20px;font-size:12px">🎁 Express Mart QR (₹10)</button>
+</div>
 
 <div id="qrModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:999;align-items:center;justify-content:center;padding:16px">
-  <div style="background:#fff;border-radius:16px;padding:16px;width:100%;max-width:340px;text-align:center;box-shadow:0 10px 25px rgba(0,0,0,.3)">
-    <div style="background:#2563eb;color:#fff;padding:12px;border-radius:10px">
-      <b style="font-size:17px">Express Mart</b><br><small>Official Shopping App • ₹10 Per Customer</small>
-    </div>
-    <div id="modalEarnTxt" style="background:#dcfce7;color:#166534;padding:8px;border-radius:8px;margin-top:10px;font-weight:bold;font-size:13px">Loading your ₹10 earnings...</div>
-    <div id="modalQrBox" style="border:2px dashed #3b82f6;border-radius:12px;padding:10px;margin:12px auto;width:190px;background:#fff"></div>
-    <div style="font-size:13px;line-height:1.4"><b>Partner: <span id="modalPName"></span></b><br><small style="color:#64748b">Customer ke phone se Express Mart QR scan karwayein</small></div>
-    <div style="display:flex;gap:8px;margin-top:12px">
-      <button onclick="shareRef()" class="b-green" style="margin:0;flex:1">💬 WhatsApp Link</button>
-      <button onclick="document.getElementById('qrModal').style.display='none'" style="margin:0;flex:1;background:#ef4444;color:#fff">Close</button>
-    </div>
-  </div>
-</div>
-</body>
-</html>
+  <div style="background:#fff;border-radius:16px;padding:16px;width:100%;max-width:340px;text-align:center">
+    <div style="background:#2563eb;color:#fff;padding:12px;border-radius:10px"><b>Express Mart</b><br><small>Official Shopping App • ₹10 Per Customer</small></div>
+    <div id="modalEarnTxt" style="background:#dcfce7;color:#166534;padding:8px;border-radius:8px;margin-top:10px;font-weight:bold;font-size:13px"></div>
+    <div id="modalQrBox" style="border:2px dashed #3b82f6;border-radius:12px;padding:10px;margin:12px auto;width:190px"></div>
+    <div style="font-size:13px"><b>Partner: <span id="modalPName"></span></b><br><small style="color:#64748b">Customer ke phone se Express Mart QR scan karwayein</small></div>
