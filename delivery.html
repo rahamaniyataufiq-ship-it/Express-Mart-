@@ -9,8 +9,8 @@
 body{background:#f1f5f9;padding-bottom:60px}
 header{background:#1e3a8a;color:#fff;padding:14px;display:flex;justify-content:space-between;align-items:center}
 .box{background:#fff;margin:12px;padding:14px;border-radius:10px;box-shadow:0 2px 5px rgba(0,0,0,.08)}
-input,select{width:100%;padding:10px;margin-top:8px;border:1px solid #ccc;border-radius:8px}
-button{width:100%;padding:11px;border:none;border-radius:8px;font-weight:bold;margin-top:8px;cursor:pointer}
+input{width:100%;padding:10px;margin-top:8px;border:1px solid #ccc;border-radius:8px}
+button,.call-btn{display:block;width:100%;padding:11px;border:none;border-radius:8px;font-weight:bold;margin-top:8px;cursor:pointer;text-align:center;text-decoration:none}
 .b-blue{background:#2563eb;color:#fff}.b-green{background:#16a34a;color:#fff}.b-orange{background:#ea580c;color:#fff}
 .card{border:1px solid #ddd;border-radius:8px;padding:10px;margin-top:8px;font-size:13px;line-height:1.6}
 </style>
@@ -20,7 +20,6 @@ button{width:100%;padding:11px;border:none;border-radius:8px;font-weight:bold;ma
   <div><b>🚚 Express Delivery Partner</b><br><small>कौड़ीराम हब (273413)</small></div>
   <button id="outBtn" onclick="localStorage.removeItem('fx_partner');location.reload()" style="width:auto;margin:0;padding:6px 10px;background:#ef4444;color:#fff;display:none">Logout</button>
 </header>
-
 <div id="pLock" class="box" style="max-width:360px;margin:25px auto;text-align:center">
   <h3>🔐 Delivery Partner लॉगिन</h3>
   <input id="pName" placeholder="आपका नाम *">
@@ -30,7 +29,6 @@ button{width:100%;padding:11px;border:none;border-radius:8px;font-weight:bold;ma
   <input id="pOtpIn" type="number" placeholder="ऊपर दिख रहा OTP डालें *">
   <button class="b-blue" onclick="pLogin()">✅ ड्यूटी शुरू करें (Login)</button>
 </div>
-
 <div id="pBody" style="display:none">
   <div id="refBox" class="box" style="background:#eff6ff;border:2px dashed #2563eb;text-align:center"></div>
   <div class="box">
@@ -38,7 +36,6 @@ button{width:100%;padding:11px;border:none;border-radius:8px;font-weight:bold;ma
     <div id="pktList"></div>
   </div>
 </div>
-
 <script>
 var POTP = String(Math.floor(1000 + Math.random()*9000));
 document.getElementById("pOtpTxt").innerText = POTP;
@@ -65,7 +62,7 @@ function loadPkts(){
   var p = JSON.parse(localStorage.getItem("fx_partner")||"null"); if(!p) return;
   var code = "EM-" + String(p.phone).slice(-4);
   var link = "https://github.io" + code;
-  var qr = "https://qrserver.com" + encodeURIComponent(link);
+  var qr = "https://quickchart.io" + encodeURIComponent(link);
   var orders = JSON.parse(localStorage.getItem("em_orders")||"[]");
   var pkts = JSON.parse(localStorage.getItem("em_logistics_packets")||"[]");
   var uPh = {}; orders.forEach(function(o){ if(String(o.refCode||"").toUpperCase()===code && o.phone) uPh[o.phone]=true; });
@@ -73,27 +70,25 @@ function loadPkts(){
   var myPkts = pkts.filter(function(x){ return !x.assignedTo || x.assignedTo===p.phone; });
   var delCnt = myPkts.filter(function(x){ return x.status==="Delivered"; }).length;
 
-  document.getElementById("refBox").innerHTML = '<b>🎁 Customer Referral QR & Rate Card</b><img src="'+qr+'" style="width:120px;height:120px;margin:8px auto;display:block;border-radius:8px"><b>'+code+'</b><div style="font-size:12px;margin-top:6px;text-align:left;background:#fff;padding:8px;border-radius:6px">🚚 डिलीवरी कमाई (₹17-₹20 रेट कार्ड): '+delCnt+' × ₹18 = <b>₹'+(delCnt*18)+'</b><br>👤 नया कस्टमर बोनस (₹10/ग्राहक): '+newCust+' × ₹10 = <b>₹'+(newCust*10)+'</b><br><b>💰 कुल कमाई: ₹'+((delCnt*18)+(newCust*10))+'</b></div><button onclick="window.open(\'https://wa.me(\'Express Mart (273413) se order karein! Code: '+code+' Link: '+link+'\'),\'_blank\')" class="b-green">📲 WhatsApp पर QR लिंक भेजें</button>';
+  document.getElementById("refBox").innerHTML = '<b>🎁 Customer Referral QR & Rate Card</b><img src="'+qr+'" style="width:130px;height:130px;margin:8px auto;display:block;border-radius:8px;background:#fff;padding:4px"><b>'+code+'</b><div style="font-size:12px;margin-top:6px;text-align:left;background:#fff;padding:8px;border-radius:6px">🚚 डिलीवरी कमाई (₹17-₹20 रेट कार्ड): '+delCnt+' × ₹18 = <b>₹'+(delCnt*18)+'</b><br>👤 नया कस्टमर बोनस (₹10/ग्राहक): '+newCust+' × ₹10 = <b>₹'+(newCust*10)+'</b><br><b>💰 कुल कमाई: ₹'+((delCnt*18)+(newCust*10))+'</b></div><button onclick="window.open(\'https://whatsapp.com(\'Express Mart (273413) se order karein! Code: '+code+' Link: '+link+'\'),\'_blank\')" class="b-green">📲 WhatsApp पर QR लिंक भेजें</button>';
 
-  document.getElementById("pktList").innerHTML = myPkts.length ? myPkts.map(function(x, i){
+  document.getElementById("pktList").innerHTML = myPkts.length ? myPkts.map(function(x){
     var isPre = String(x.payMode||x.paymentMode||"").toUpperCase()==="PREPAID";
     var done = x.status==="Delivered";
-    return '<div class="card"><b>🆔 '+x.id+'</b> • <b>'+x.status+'</b><br>👤 '+x.customer+' ('+x.phone+')<br>📍 '+x.address+'<br>💰 Rs.'+x.amount+' ('+(isPre?'PREPAID - OTP Zaruri':'COD - Bina OTP')+')'+(done?'':'<button class="b-green" onclick="markDel(\''+x.id+'\','+isPre+',\''+(x.otp||'')+'\',\''+x.phone+'\')">✅ Deliver Karein</button><button class="b-orange" onclick="markNoResp(\''+x.id+'\',\''+x.phone+'\')">⚠️ No Response</button>')+'</div>';
+    var cNum = String(x.phone||"").replace(/\D/g,"").slice(-10);
+    return '<div class="card"><b>🆔 '+x.id+'</b> • <b>'+x.status+'</b><br>👤 '+x.customer+' ('+cNum+')<br>📍 '+x.address+'<br>💰 Rs.'+x.amount+' ('+(isPre?'PREPAID - OTP Zaruri':'COD - Bina OTP')+')'+(done?'':'<a href="tel:'+cNum+'" class="call-btn b-blue">📞 Call Customer ('+cNum+')</a><button class="b-green" onclick="markDel(\''+x.id+'\','+isPre+',\''+(x.otp||'')+'\',\''+cNum+'\')">✅ Deliver Karein</button><button class="b-orange" onclick="markNoResp(\''+x.id+'\',\''+cNum+'\')">⚠️ No Response</button>')+'</div>';
   }).join("") : "<p>Abhi koi packet assign nahi hai.</p>";
 }
 
 function markDel(id, isPre, otp, cPhone){
-  if(isPre){
-    var u = prompt("Prepaid Order hai! Customer ka 4-digit OTP dalein:");
-    if(u !== otp) return alert("❌ Galat OTP!");
-  }
+  if(isPre){ var u = prompt("Prepaid Order hai! Customer ka 4-digit OTP dalein:"); if(u !== otp) return alert("❌ Galat OTP!"); }
   var pkts = JSON.parse(localStorage.getItem("em_logistics_packets")||"[]");
   var f = pkts.find(function(x){ return x.id===id; }); if(f) f.status="Delivered";
   localStorage.setItem("em_logistics_packets", JSON.stringify(pkts));
   var ords = JSON.parse(localStorage.getItem("em_orders")||"[]");
   var o = ords.find(function(x){ return x.trackingId===id; }); if(o) o.status="Delivered";
   localStorage.setItem("em_orders", JSON.stringify(ords));
-  window.open("https://wa.me"+String(cPhone).replace(/\D/g,"").slice(-10)+"?text="+encodeURIComponent("✅ Express Mart: Aapka order ("+id+") Delivered ho gaya hai! Dhanyawad."), "_blank");
+  window.open("https://whatsapp.com"+cPhone+"&text="+encodeURIComponent("✅ Express Mart: Aapka order ("+id+") Delivered ho gaya hai! Dhanyawad."), "_blank");
   loadPkts();
 }
 
@@ -101,7 +96,7 @@ function markNoResp(id, cPhone){
   var pkts = JSON.parse(localStorage.getItem("em_logistics_packets")||"[]");
   var f = pkts.find(function(x){ return x.id===id; }); if(f) f.status="Rescheduled (No Response)";
   localStorage.setItem("em_logistics_packets", JSON.stringify(pkts));
-  window.open("https://wa.me"+String(cPhone).replace(/\D/g,"").slice(-10)+"?text="+encodeURIComponent("⚠️ Express Mart: Call No Response ("+id+"). Delivery kal ke liye Reschedule ki gayi hai."), "_blank");
+  window.open("https://whatsapp.com"+cPhone+"&text="+encodeURIComponent("⚠️ Express Mart: Call No Response ("+id+"). Delivery kal ke liye Reschedule ki gayi hai."), "_blank");
   loadPkts();
 }
 
