@@ -184,7 +184,7 @@ function render() {
       var ph = String(p.phone || "9278189704").replace(/\D/g, "");
       var waNum = ph.length === 10 ? "91" + ph : ph;
       var wa = "https:" + S + "wa.me/" + waNum + "?text=" + encodeURIComponent("Namaste! Express Mart Delivery (#" + p.id + ")");
-      var mp = "https:" + S + "https://google.com" + encodeURIComponent((p.address || "Kaudiram") + " 273413");
+      var mp = "https:" + S + "www.google." + "com/maps/search/?api=1&query=" + encodeURIComponent((p.address || "Kaudiram") + " 273413");
       html += '<div class="card"><div class="row"><span class="oid">#' + p.id + '</span><span class="tag ' + (isCod ? 'cod' : 'paid') + '">' + (isCod ? 'COD ₹' + amt : 'PAID ₹' + amt) + '</span></div>' +
         '<div style="font-size:15px;font-weight:800;margin-bottom:4px">👤 ' + (p.name || 'Customer') + ' • 📞 ' + ph + '</div>' +
         '<div class="addr">📍 ' + (p.address || 'Kaudiram') + '</div>' +
@@ -192,7 +192,7 @@ function render() {
         '<div class="btns"><a class="b b-call" href="tel:' + ph + '">📞 Call</a><a class="b b-wa" href="' + wa + '" target="_blank">💬 WhatsApp</a><a class="b b-map" href="' + mp + '" target="_blank">🗺️ Map</a></div>' +
         '<div class="act">' +
           (col === 'assigned' ? '<button class="b b-ok" style="background:#ea580c" onclick="openStep(' + idx + ',\'Out for Delivery\')">🚚 Out for Delivery</button>' : '') +
-          (col === 'pending' ? '<button class="b b-ok" onclick="openStep(' + idx + ',\'Delivered\')">✅ Mark Delivered</button><button class="b b-fail" onclick="openStep(' + idx + ',\'Unfailed\')">❌ Unfailed</button>' : '') +
+          (col === 'pending' ? '<button class="b b-ok" style="background:#15803d" onclick="openStep(' + idx + ',\'Delivered\')">✅ Mark Delivered</button><button class="b b-fail" onclick="openStep(' + idx + ',\'Unfailed\')">❌ Unfailed</button>' : '') +
           (col === 'unfailed' ? '<button class="b b-ok" style="background:#2563eb" onclick="openStep(' + idx + ',\'Out for Delivery\')">🔄 Re-attempt Delivery</button>' : '') +
         '</div></div>';
     }
@@ -206,8 +206,8 @@ function render() {
   document.getElementById('c_cod').innerText = '₹' + codSum;
 
   if (curTab === 'refer') {
-    var shopUrl = "https:" + S + "rahamaniyataufiq-ship-it.github.io/Express-Mart-/index.html?ref=" + riderCode;
-    var qrUrl = "https:" + S + "https://qrserver.com" + encodeURIComponent(shopUrl);
+    var shopUrl = "https:" + S + "rahamaniyataufiq-ship-it.github." + "io/Express-Mart-/index.html?ref=" + riderCode;
+    var qrUrl = "https:" + S + "api.qrserver." + "com/v1/create-qr-code/?size=180x180&data=" + encodeURIComponent(shopUrl);
     var shareWa = "https:" + S + "wa.me/?text=" + encodeURIComponent("Express Mart Kaudiram se ghar baithe saman mangwayein! Mera Referral Code: " + riderCode + " | Link: " + shopUrl);
     html = '<div class="ref-box">' +
       '<div style="font-size:14px;font-weight:800;color:#ea580c">🎁 कस्टमर जोड़ें और ₹10 प्रति कस्टमर पाएं</div>' +
@@ -234,3 +234,4 @@ loadData();
 </script>
 </body>
 </html>
+
