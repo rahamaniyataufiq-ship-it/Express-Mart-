@@ -141,7 +141,7 @@ function saveAndSync(msg, phone) {
   render();
   var waNum = String(phone || "9278189704").replace(/\D/g, "");
   if (waNum.length === 10) waNum = "91" + waNum;
-  if (msg) window.location.href = "https:" + "https://whatsapp.com" + waNum + "&text=" + encodeURIComponent(msg);
+  if (msg) window.location.href = "whatsapp://send?phone=" + waNum + "&text=" + encodeURIComponent(msg);
 }
 
 function render() {
@@ -156,7 +156,7 @@ function render() {
     if (curTab !== 'cod' && col === curTab) {
       var ph = String(p.phone || "9278189704").replace(/\D/g, "");
       var waNum = ph.length === 10 ? "91" + ph : ph;
-      var wa = "https:" + "https://whatsapp.com" + waNum + "&text=" + encodeURIComponent("नमस्ते " + (p.name||"") + ", Express Mart से आपका ऑर्डर (" + p.id + ") लेकर आ रहा हूँ।");
+      var wa = "whatsapp://send?phone=" + waNum + "&text=" + encodeURIComponent("नमस्ते " + (p.name||"") + ", Express Mart से आपका ऑर्डर (" + p.id + ") लेकर आ रहा हूँ।");
       var mp = "https:" + "https://google.com" + encodeURIComponent((p.address || "Kaudiram") + " 273413");
       html += '<div class="card"><div class="row"><span class="oid">#' + p.id + '</span><span class="tag ' + (isCod?'cod':'paid') + '">' + (isCod?'COD ₹'+amt:'PREPAID ₹'+amt) + '</span></div>' +
         '<div style="font-size:15px;font-weight:800;margin-bottom:4px">👤 ' + (p.name||'Customer') + ' • 📞 ' + ph + '</div>' +
