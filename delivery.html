@@ -230,8 +230,57 @@ function render() {
 
   document.getElementById('list').innerHTML = html || '<p style="text-align:center;color:#64748b;padding:30px">इस टैब में कोई ऑर्डर नहीं है।</p>';
 }
+var FB = "https:" + S + "express-mart-c14fb-default-rtdb.firebaseio." + "com";
+
+function pushCloud() {
+  fetch(FB + "/packets.json", { method: "PUT", body: JSON.stringify(packets) });
+  var ords = JSON.parse(localStorage.getItem("em_orders") || "[]");
+  if (ords.length) fetch(FB + "/orders.json", { method: "PUT", body: JSON.stringify(ords) });
+  var refs = JSON.parse(localStorage.getItem("em_referrals") || "[]");
+  if (refs.length) fetch(FB + "/referrals.json", { method: "PUT", body: JSON.stringify(refs) });
+}
+
+var oldSave = saveAndSync;
+saveAndSync = function(msg, phone) {
+  oldSave(msg, phone);
+  pushCloud();
+};
+
+var oldRef = addManualRef;
+addManualRef = function() {
+  oldRef();
+  pushCloud();
+};
+function pullCloud() {
+  Promise.all([
+    fetch(FB + "/packets.json").then(function(r){ return r.json(); }),
+    fetch(FB + "/orders.json").then(function(r){ return r.json(); }),
+    fetch(FB + "/referrals.json").then(function(r){ return r.json(); })
+  ]).then(function(res) {
+    if (Array.isArray(res[1]) && res[1].length) {
+      localStorage.setItem("em_orders", JSON.stringify(res[1]));
+    }
+    if (Array.isArray(res[0]) && res[0].length) {
+      packets = res[0];
+      localStorage.setItem("em_logistics_packets", JSON.stringify(packets));
+    } else if (Array.isArray(res[1]) && res[1].length) {
+      packets = res[1].map(function(o) {
+        return { id: o.trackingId || o.id, name: o.customerName || o.name || "Customer", phone: o.phone || "9278189704", address: o.address || "Kaudiram", amount: o.total || o.p || 0, payMode: o.payMode || "COD", status: o.status || "Assigned", otp: o.otp || "1234", note: o.note || "" };
+      });
+      localStorage.setItem("em_logistics_packets", JSON.stringify(packets));
+    }
+    if (Array.isArray(res[2])) {
+      localStorage.setItem("em_referrals", JSON.stringify(res[2]));
+    }
+    render();
+  }).catch(function(){ loadData(); });
+}
+
 loadData();
+pullCloud();
+setInterval(pullCloud, 6000);
 </script>
 </body>
 </html>
+
 
