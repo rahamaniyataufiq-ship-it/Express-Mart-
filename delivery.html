@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Express Mart Delivery</title>
+<title>Express Mart Delivery v2.0</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}
 body{background:#f1f5f9;color:#0f172a;padding-bottom:30px}
 .top{background:#0f172a;color:#fff;padding:14px;display:flex;justify-content:space-between;align-items:center}
 .tabs{display:flex;overflow-x:auto;background:#fff;border-bottom:2px solid #e2e8f0;position:sticky;top:0;z-index:10}
-.tab{flex:1;min-width:90px;padding:10px 4px;text-align:center;font-size:12px;font-weight:bold;color:#64748b;border-bottom:3px solid transparent}
+.tab{flex:1;min-width:85px;padding:10px 4px;text-align:center;font-size:12px;font-weight:bold;color:#64748b;border-bottom:3px solid transparent}
 .tab.active{color:#ea580c;border-bottom-color:#ea580c;background:#fff7ed}
 .badge{background:#e2e8f0;color:#0f172a;padding:2px 6px;border-radius:10px;font-size:11px;display:inline-block;margin-top:3px}
 .tab.active .badge{background:#ea580c;color:#fff}
@@ -21,19 +21,16 @@ body{background:#f1f5f9;color:#0f172a;padding-bottom:30px}
 .paid{background:#dcfce7;color:#15803d}
 .btns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:10px 0}
 .b{padding:8px 4px;border:none;border-radius:8px;font-size:12px;font-weight:bold;text-align:center;text-decoration:none;color:#fff}
-.b-call{background:#2563eb}
-.b-wa{background:#16a34a}
-.b-map{background:#0284c7}
+.b-call{background:#2563eb}.b-wa{background:#16a34a}.b-map{background:#0284c7}
 .act{display:flex;gap:8px;margin-top:8px}
-.b-ok{flex:2;background:#15803d;padding:11px}
-.b-fail{flex:1;background:#dc2626;padding:11px}
+.b-ok{flex:2;background:#15803d;padding:11px}.b-fail{flex:1;background:#dc2626;padding:11px}
 .cod-box{background:#0f172a;color:#fff;padding:18px;border-radius:14px;text-align:center;margin-bottom:12px}
 </style>
 </head>
 <body>
 <div class="top">
-  <div><b>🛵 Express Mart Rider</b><div style="font-size:11px;color:#94a3b8">Kaudiram (273413)</div></div>
-  <span style="font-size:12px;background:#16a34a;padding:4px 10px;border-radius:20px">● LIVE</span>
+  <div><b>🛵 Express Mart Rider</b><div style="font-size:11px;color:#94a3b8">Kaudiram (273413) • v2.0</div></div>
+  <button onclick="loadData()" style="font-size:12px;background:#16a34a;color:#fff;border:none;padding:5px 10px;border-radius:20px;font-weight:bold">↻ Refresh</button>
 </div>
 <div class="tabs">
   <div class="tab active" onclick="setTab('assigned',this)">📦 Assigned<br><span class="badge" id="c_assigned">0</span></div>
@@ -42,28 +39,25 @@ body{background:#f1f5f9;color:#0f172a;padding-bottom:30px}
   <div class="tab" onclick="setTab('unfailed',this)">❌ Unfailed<br><span class="badge" id="c_unfailed">0</span></div>
   <div class="tab" onclick="setTab('cod',this)">💰 COD Hisab<br><span class="badge" id="c_cod">₹0</span></div>
 </div>
-<div class="box" id="list">लोड हो रहा है...</div>
-
+<div class="box" id="list"></div>
 <script>
-function loadScript(u,cb){var s=document.createElement('script');s.src=u;s.onload=cb;document.head.appendChild(s);}
-var fbBase="https:"+"https://gstatic.com";
-loadScript(fbBase+"firebase-app-compat.js",function(){
-  loadScript(fbBase+"firebase-database-compat.js",startApp);
-});
-var db, curTab = 'assigned', allOrders = {};
-
-function startApp() {
-  var firebaseConfig = {
-    apiKey: "यहाँ_अपनी_API_KEY_डालें",
-    databaseURL: "https:" + "//आपका-प्रोजेक्https://firebaseio.com",
-    projectId: "आपका-प्रोजेक्ट-ID"
-  };
-  firebase.initializeApp(firebaseConfig);
-  db = firebase.database();
-  db.ref('orders').on('value', function(snap) {
-    allOrders = snap.val() || {};
-    render();
-  });
+var curTab = 'assigned', packets = [];
+function getCol(st) {
+  st = String(st || '').toLowerCase();
+  if (st === 'delivered') return 'delivered';
+  if (st.indexOf('fail') !== -1 || st.indexOf('noresponse') !== -1 || st.indexOf('cancel') !== -1) return 'unfailed';
+  if (st === 'pending' || st.indexOf('out') !== -1 || st === 'ofd') return 'pending';
+  return 'assigned';
+}
+function loadData() {
+  packets = JSON.parse(localStorage.getItem("em_logistics_packets") || "[]");
+  if (!packets.length) {
+    var ords = JSON.parse(localStorage.getItem("em_orders") || "[]");
+    packets = ords.map(function(o) {
+      return { id: o.trackingId || o.id, name: o.customerName || o.name || "Customer", phone: o.phone || "", address: o.address || "Kaudiram", amount: o.total || o.p || 0, payMode: o.payMode || "COD", status: o.status || "Assigned", otp: o.otp || "1234" };
+    });
+  }
+  render();
 }
 
 function setTab(t, el) {
@@ -73,64 +67,80 @@ function setTab(t, el) {
   render();
 }
 
-function updateStatus(id, st) {
-  var note = "";
-  if (st === 'delivered') {
-    var otp = prompt("कस्टमर से डिलीवरी OTP या कन्फर्मेशन पूछें (या OK लिखें):", "OK");
-    if (!otp) return;
-    note = "Delivered (" + otp + ")";
+function stepAction(idx, nextSt) {
+  var p = packets[idx];
+  var isPre = String(p.payMode || "").toUpperCase() === "PREPAID";
+  var waNum = String(p.phone || "9278189704").replace(/\D/g, "");
+  if (waNum.length === 10) waNum = "91" + waNum;
+  var msg = "";
+
+  if (nextSt === 'Out for Delivery') {
+    p.status = 'Out for Delivery';
+    msg = "Express Mart Out for Delivery (" + p.id + ")" + (isPre ? " | Prepaid OTP: " + p.otp : " | COD Rs." + p.amount + " (Bina OTP)");
+  } else if (nextSt === 'Delivered') {
+    if (isPre) {
+      var uOtp = prompt("Prepaid Order! कस्टमर से 4-अंकों का OTP पूछें:", "");
+      if (!uOtp) return;
+      p.note = "Prepaid OTP: " + uOtp;
+    }
+    p.status = 'Delivered';
+    msg = "Express Mart: Order (" + p.id + ") Delivered! Dhanyawad.";
+  } else if (nextSt === 'Unfailed') {
+    var rsn = prompt("Unfailed / फेल होने का कारण लिखें (जैसे: Call No Response, घर बंद):", "Call No Response");
+    if (!rsn) return;
+    p.status = 'Unfailed';
+    p.note = rsn;
+    msg = "Express Mart: " + rsn + " (" + p.id + "). Delivery Rescheduled.";
   }
-  if (st === 'unfailed') {
-    var reason = prompt("फेल/अनडिलीवर्ड होने का कारण लिखें (जैसे: फोन बंद, घर बंद):");
-    if (!reason) return;
-    note = reason;
-  }
-  db.ref('orders/' + id).update({ deliveryStatus: st, failReason: note, updatedAt: Date.now() });
+  saveAndSync(msg, waNum);
 }
+function saveAndSync(msg, waNum) {
+  localStorage.setItem("em_logistics_packets", JSON.stringify(packets));
+  var arr = JSON.parse(localStorage.getItem("em_orders") || "[]");
+  arr.forEach(function(ord) {
+    var m = packets.find(function(x) { return x.id === (ord.trackingId || ord.id); });
+    if (m) ord.status = m.status;
+  });
+  localStorage.setItem("em_orders", JSON.stringify(arr));
+  render();
+  if (msg && confirm("क्या कस्टमर को WhatsApp पर स्टेटस भेजें?")) {
+    window.open("https:" + "https://wa.me" + waNum + "?text=" + encodeURIComponent(msg), "_blank");
+  }
+}
+
 function render() {
-  var counts = { assigned: 0, pending: 0, delivered: 0, unfailed: 0 }, totalCod = 0, html = "";
-  Object.keys(allOrders).reverse().forEach(function(id) {
-    var o = allOrders[id];
-    var st = o.deliveryStatus || (o.status === 'Delivered' ? 'delivered' : 'assigned');
-    var amt = Number(o.total || o.amount || 0);
-    var isCod = (o.payment || 'COD').toUpperCase().indexOf('COD') !== -1;
+  var cnt = { assigned: 0, pending: 0, delivered: 0, unfailed: 0 }, codSum = 0, html = "";
+  packets.forEach(function(p, idx) {
+    var col = getCol(p.status);
+    var amt = Number(p.amount || p.total || 0);
+    var isCod = String(p.payMode || "COD").toUpperCase() !== "PREPAID";
+    cnt[col]++;
+    if (col === 'delivered' && isCod) codSum += amt;
 
-    if (counts[st] !== undefined) counts[st]++;
-    if (st === 'delivered' && isCod) totalCod += amt;
-
-    if (curTab !== 'cod' && st === curTab) {
-      var ph = (o.phone || '').replace(/\D/g, '');
-      var waUrl = "https:" + "https://wa.me" + ph + "?text=" + encodeURIComponent("नमस्ते " + (o.name||"") + ", Express Mart से आपका ऑर्डर आ रहा है। कृपया लाइव लोकेशन भेज दें।");
-      var mapUrl = "https:" + "https://google.com" + encodeURIComponent((o.address || "Kaudiram") + " 273413");
-
-      html += '<div class="card">' +
-        '<div class="row"><b>#' + id.slice(-5) + ' • ' + (o.name || 'Customer') + '</b><span class="tag ' + (isCod?'cod':'paid') + '">' + (isCod?'COD ₹'+amt:'PAID ₹'+amt) + '</span></div>' +
-        '<div style="font-size:13px;color:#475569;margin-bottom:4px">📍 ' + (o.address || 'पता उपलब्ध नहीं') + '</div>' +
-        (o.failReason ? '<div style="font-size:12px;color:#dc2626;margin-bottom:6px">⚠️ नोट: ' + o.failReason + '</div>' : '') +
-        '<div class="btns">' +
-          '<a class="b b-call" href="tel:' + ph + '">📞 Call</a>' +
-          '<a class="b b-wa" href="' + waUrl + '" target="_blank">💬 WhatsApp</a>' +
-          '<a class="b b-map" href="' + mapUrl + '" target="_blank">🗺️ Map</a>' +
-        '</div>' +
+    if (curTab !== 'cod' && col === curTab) {
+      var ph = String(p.phone || "").replace(/\D/g, "");
+      var wa = "https:" + "https://wa.me" + (ph.length===10?"91"+ph:ph) + "?text=" + encodeURIComponent("नमस्ते " + (p.name||"") + ", Express Mart से आपका ऑर्डर (" + p.id + ") आ रहा है।");
+      var mp = "https:" + "https://google.com" + encodeURIComponent((p.address || "Kaudiram") + " 273413");
+      html += '<div class="card"><div class="row"><b>#' + p.id + ' • ' + (p.name||'Customer') + '</b><span class="tag ' + (isCod?'cod':'paid') + '">' + (isCod?'COD ₹'+amt:'PREPAID ₹'+amt) + '</span></div>' +
+        '<div style="font-size:13px;color:#475569;margin-bottom:4px">📍 ' + (p.address||'Kaudiram') + '</div>' +
+        (p.note ? '<div style="font-size:12px;color:#dc2626;margin-bottom:6px">⚠️ ' + p.note + '</div>' : '') +
+        '<div class="btns"><a class="b b-call" href="tel:' + ph + '">📞 Call</a><a class="b b-wa" href="' + wa + '" target="_blank">💬 WhatsApp</a><a class="b b-map" href="' + mp + '" target="_blank">🗺️ Map</a></div>' +
         '<div class="act">' +
-          (st==='assigned' ? '<button class="b b-ok" style="background:#ea580c" onclick="updateStatus(\''+id+'\',\'pending\')">🚚 Pick & Start</button>' : '') +
-          (st==='pending' ? '<button class="b b-ok" onclick="updateStatus(\''+id+'\',\'delivered\')">✅ Mark Delivered</button><button class="b b-fail" onclick="updateStatus(\''+id+'\',\'unfailed\')">❌ Unfailed</button>' : '') +
-          (st==='unfailed' ? '<button class="b b-ok" style="background:#0284c7" onclick="updateStatus(\''+id+'\',\'pending\')">🔄 Re-Attempt</button>' : '') +
+          (col==='assigned' ? '<button class="b b-ok" style="background:#ea580c" onclick="stepAction('+idx+',\'Out for Delivery\')">🚚 Pick & Out for Delivery</button>' : '') +
+          (col==='pending' ? '<button class="b b-ok" onclick="stepAction('+idx+',\'Delivered\')">✅ Mark Delivered</button><button class="b b-fail" onclick="stepAction('+idx+',\'Unfailed\')">❌ Unfailed</button>' : '') +
+          (col==='unfailed' ? '<button class="b b-ok" style="background:#0284c7" onclick="stepAction('+idx+',\'Out for Delivery\')">🔄 Re-Attempt</button>' : '') +
         '</div></div>';
     }
   });
-
-  document.getElementById('c_assigned').innerText = counts.assigned;
-  document.getElementById('c_pending').innerText = counts.pending;
-  document.getElementById('c_delivered').innerText = counts.delivered;
-  document.getElementById('c_unfailed').innerText = counts.unfailed;
-  document.getElementById('c_cod').innerText = '₹' + totalCod;
-
-  if (curTab === 'cod') {
-    html = '<div class="cod-box"><div style="font-size:13px;color:#94a3b8">कुल जमा COD कैश (Delivered)</div><div style="font-size:32px;font-weight:bold;margin:8px 0;color:#4ade80">₹' + totalCod + '</div><div style="font-size:12px">डिलीवर: ' + counts.delivered + ' | अनडिलीवर्ड (Unfailed): ' + counts.unfailed + '</div></div>';
-  }
+  document.getElementById('c_assigned').innerText = cnt.assigned;
+  document.getElementById('c_pending').innerText = cnt.pending;
+  document.getElementById('c_delivered').innerText = cnt.delivered;
+  document.getElementById('c_unfailed').innerText = cnt.unfailed;
+  document.getElementById('c_cod').innerText = '₹' + codSum;
+  if (curTab === 'cod') html = '<div class="cod-box"><div style="font-size:13px;color:#94a3b8">कुल जमा COD कैश (Delivered)</div><div style="font-size:32px;font-weight:bold;margin:8px 0;color:#4ade80">₹' + codSum + '</div><div style="font-size:12px">Delivered: ' + cnt.delivered + ' | Unfailed: ' + cnt.unfailed + '</div></div>';
   document.getElementById('list').innerHTML = html || "<p style='text-align:center;color:#64748b;margin-top:30px'>इस कॉलम में अभी कोई पैकेट नहीं है।</p>";
 }
+loadData();
 </script>
 </body>
 </html>
