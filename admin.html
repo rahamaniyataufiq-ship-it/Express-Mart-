@@ -7,29 +7,34 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
 body{background:#f1f5f9;color:#0f172a;padding-bottom:60px}
-header{background:#0f172a;color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:100}
-.tabs{display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-bottom:2px solid #e2e8f0}
+header{background:#0f172a;color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-bottom:2px solid #e2e8f0;position:sticky;top:0;z-index:50}
 .tab{padding:11px 2px;text-align:center;font-weight:bold;font-size:11.5px;cursor:pointer;color:#475569}
 .tab.act{color:#2563eb;border-bottom:3px solid #2563eb;background:#eff6ff}
-.box{background:#fff;margin:12px;padding:14px;border-radius:12px;box-shadow:0 2px 6px rgba(0,0,0,.06)}
-input,select{width:100%;padding:10px;margin-top:8px;border:1px solid #cbd5e1;border-radius:8px;font-size:13.5px}
-button{width:100%;padding:11px;border:none;border-radius:8px;font-weight:bold;font-size:13.5px;cursor:pointer;margin-top:8px}
-.btn-blue{background:#2563eb;color:#fff}.btn-green{background:#16a34a;color:#fff}.btn-dark{background:#0f172a;color:#fff}
-.card{border:1px solid #e2e8f0;border-radius:10px;padding:12px;margin-bottom:10px;font-size:13px;line-height:1.6;background:#fff}
+.box{background:#fff;margin:12px;padding:14px;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+input,select{width:100%;padding:10px;margin-top:8px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px}
+button{width:100%;padding:11px;border:none;border-radius:8px;font-weight:bold;margin-top:8px;cursor:pointer;font-size:13.5px}
+.btn-blue{background:#2563eb;color:#fff}.btn-green{background:#16a34a;color:#fff}.btn-dark{background:#0f172a;color:#fff}.btn-red{background:#dc2626;color:#fff}
+.card{border:1px solid #e2e8f0;border-radius:10px;padding:12px;margin-bottom:10px;background:#fff}
 </style>
 </head>
 <body>
 <header>
-  <div><div style="font-size:16px;font-weight:bold;color:#ffe500">👑 Express Mart Master Admin</div><div style="font-size:11px;color:#94a3b8">कौड़ीराम (273413)</div></div>
-  <button id="lockBtn" onclick="location.reload()" style="width:auto;margin:0;padding:6px 12px;background:#dc2626;color:#fff;font-size:12px;display:none">Lock</button>
+  <div>
+    <div style="font-size:16px;font-weight:bold;color:#ffe500">👑 Express Mart Master Admin</div>
+    <div style="font-size:11px;color:#94a3b8">Kauriram 273413 • 100% Online Control</div>
+  </div>
+  <button id="lockBtn" onclick="location.reload()" style="width:auto;margin:0;padding:6px 12px;background:#dc2626;color:#fff;display:none">🔒 Lock</button>
 </header>
+
 <div id="adminLock" class="box" style="max-width:380px;margin:30px auto;text-align:center">
   <h3>🔐 मालिक (Owner) लॉगिन</h3>
   <input id="admPass" type="password" placeholder="Admin Password (273413) *">
-  <div style="background:#fef9c3;border:1px dashed #ca8a04;padding:8px;border-radius:6px;margin-top:8px;font-weight:bold">Owner Screen OTP: <span id="ownerScreenOtp" style="font-size:18px"></span></div>
+  <div style="background:#fef9c3;border:1px dashed #ca8a04;padding:8px;border-radius:8px;margin-top:8px;font-size:13px">Screen OTP: <b id="ownerScreenOtp" style="font-size:16px;color:#b45309">----</b></div>
   <input id="admOtpIn" type="number" placeholder="ऊपर दिख रहा OTP डालें *">
   <button type="button" class="btn-blue" onclick="unlockAdmin()">✅ Master Panel खोलें</button>
 </div>
+
 <div id="adminBody" style="display:none">
   <div class="tabs">
     <div class="tab act" id="t1" onclick="showTab(1)">📷 स्कैन & Assign</div>
@@ -37,61 +42,153 @@ button{width:100%;padding:11px;border:none;border-radius:8px;font-weight:bold;fo
     <div class="tab" id="t3" onclick="showTab(3)">🛍️ सामान & Live</div>
     <div class="tab" id="t4" onclick="showTab(4)">🎁 ऑफर & एजेंट</div>
   </div>
+
   <div id="sec1" class="box">
     <h3>📷 पैकेट स्कैन & Assign</h3>
-    <button type="button" class="btn-dark" onclick="startCameraScanner()">📸 कैमरा स्कैनर चालू करें</button>
+    <button type="button" class="btn-dark" onclick="startAdminCam()">📷 कैमरा स्कैनर चालू करें</button>
     <div id="qrReader" style="width:100%;margin-top:10px"></div>
     <input id="assignPktId" placeholder="Tracking ID (जैसे EM-604402) *">
     <select id="selectAgentDropdown"><option value="">-- Delivery Boy चुनें --</option></select>
-    <button type="button" class="btn-green" onclick="ownerAssignPacket()">✅ Assign करें + WhatsApp</button>
+    <button type="button" class="btn-green" onclick="ownerAssignPacket()">✅ पैकेट Assign करें (WhatsApp)</button>
   </div>
+
   <div id="sec2" class="box" style="display:none">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h3>📦 लाइव ऑर्डर्स</h3><button type="button" onclick="loadAdminOrders()" style="width:auto;margin:0;padding:6px 12px;background:#e2e8f0;font-size:12px">🔄 Refresh</button></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <h3>📦 सभी ऑर्डर्स</h3>
+      <button type="button" onclick="loadAdminOrders()" style="width:auto;margin:0;padding:6px 12px;background:#0284c7;color:#fff">↻ Refresh</button>
+    </div>
     <div id="allOrdersList"></div>
   </div>
   <div id="sec3" class="box" style="display:none">
     <h3>➕ नया सामान (Multiple Photo + Color + Rate)</h3>
-    <select id="pSec"><option value="normal">Normal Order</option><option value="grocery">Grocery Store</option></select>
+    <select id="pSec">
+      <option value="normal">Normal Order (कपड़े, जूते, इलेक्ट्रॉनिक्स)</option>
+      <option value="grocery">Grocery Store (किराना, आटा, तेल)</option>
+    </select>
     <input id="pCat" placeholder="Category (जैसे: Men's Wear, Grocery) *">
     <input id="pName" placeholder="प्रोडक्ट का नाम *">
     <input id="pMrp" type="number" placeholder="असली MRP (कटा हुआ रेट) *">
     <input id="pPrice" type="number" placeholder="ऑफर रेट *">
     <input id="pSizes" placeholder="Size (S,M,L - वरना खाली छोड़ें)">
     <input id="pColors" placeholder="Color (Black, Blue, Red - वरना खाली छोड़ें)">
-    <input type="file" accept="image/*" multiple onchange="readProdImg(this)"><div id="imgPrev"></div>
-    <button type="button" class="btn-green" onclick="saveStoreProduct()">✅ स्टोर में लाइव करें</button>
+    <input type="file" accept="image/*" multiple onchange="readProdImg(this)">
+    <div id="imgPrev" style="margin-top:6px"></div>
+    <button type="button" class="btn-green" onclick="saveStoreProduct()">✅ सामान सेव और Live करें</button>
     <h3 style="margin-top:16px">🎛️ सामान कंट्रोल (Live / Unlive / Color)</h3>
-    <div id="adminProductList"></div>
+    <div id="adminProductList" style="margin-top:8px"></div>
   </div>
+
   <div id="sec4" class="box" style="display:none">
+    <div style="background:#fff7ed;border:2px dashed #ea580c;padding:12px;border-radius:10px;margin-bottom:16px">
+      <h3 style="color:#c2410c">🖼️ फुल-स्क्रीन Welcome Poster (कस्टमर ऐप)</h3>
+      <p style="font-size:12px;color:#475569;margin-top:4px">यहाँ से कभी भी नया ऑफर पोस्टर लगाएं या बंद करें:</p>
+      <div id="posterStatusTxt" style="font-size:12px;font-weight:bold;margin-top:6px;color:#16a34a">स्थिति: चेक हो रहा है...</div>
+      <div id="posterPrevBox" style="margin-top:8px;text-align:center"></div>
+      <input type="file" accept="image/*" onchange="readWelcomePosterFile(this)">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px">
+        <button type="button" class="btn-green" onclick="publishWelcomePoster(true)">✅ Poster Live करें</button>
+        <button type="button" class="btn-red" onclick="publishWelcomePoster(false)">🔴 Poster बंद (OFF)</button>
+      </div>
+    </div>
+
     <h3>🎁 डिस्काउंट व ऑफर बैनर</h3>
     <input id="cfgFirstPct" type="number" value="30" placeholder="First Order Discount %">
-    <input id="cfgBannerTxt" value="🎉 धमाका ऑफर: पहले ऑर्डर पर सीधे 30% की असली छूट + 3 सामान पर ₹9 चीनी!">
-    <button type="button" class="btn-green" onclick="saveStoreOfferConfig()">💾 सेव करें</button>
-    <h3 style="margin-top:16px">👷 Delivery Boy जोड़ें</h3>
-    <input id="agNewName" placeholder="नाम *"><input id="agNewPhone" type="tel" maxlength="10" placeholder="मोबाइल नंबर *"><input id="agNewArea" placeholder="एरिया">
+    <input id="cfgBannerTxt" value="🎉 धमाका ऑफर: पहले ऑर्डर पर सीधे 30% की असली छूट!">
+    <button type="button" class="btn-green" onclick="saveStoreOfferConfig()">✅ ऑफर सेव करें</button>
+
+    <h3 style="margin-top:16px">🛵 Delivery Boy जोड़ें</h3>
+    <input id="agNewName" placeholder="नाम *">
+    <input id="agNewPhone" type="tel" maxlength="10" placeholder="10-अंकों का मोबाइल नंबर *">
     <button type="button" class="btn-blue" onclick="addDeliveryBoy()">➕ जोड़ें</button>
     <div id="deliveryBoysList" style="margin-top:10px"></div>
   </div>
 </div>
+
 <script src="admin_engine.js"></script>
-    <script src="admin_pro.js?v=8"></script>
+<script src="admin_pro.js?v=10"></script>
 <script>
-  <script>
+if("serviceWorker" in navigator){ navigator.serviceWorker.register("./sw.js").catch(function(){}); }
+
+var _tempPosterData = "";
+function refreshPosterAdminUI(){
+  var cfg = {};
+  try { cfg = JSON.parse(localStorage.getItem("em_welcome_poster") || "{}"); } catch(e){}
+  var stEl = document.getElementById("posterStatusTxt");
+  var prEl = document.getElementById("posterPrevBox");
+  if(!stEl || !prEl) return;
+  var isOn = (cfg.enabled !== false);
+  stEl.innerText = isOn ? "🟢 स्थिति: पोस्टर अभी कस्टमर ऐप में चालू (LIVE) है" : "🔴 स्थिति: पोस्टर अभी बंद (OFF) है";
+  stEl.style.color = isOn ? "#16a34a" : "#dc2626";
+  var src = _tempPosterData || cfg.img || "";
+  prEl.innerHTML = src ? '<img src="'+src+'" style="max-height:150px;max-width:100%;border-radius:8px;border:1px solid #cbd5e1">' : '';
+}
+
+function readWelcomePosterFile(inp){
+  if(!inp.files || !inp.files[0]) return;
+  var r = new FileReader();
+  r.onload = function(e){
+    var im = new Image();
+    im.onload = function(){
+      var cv = document.createElement("canvas");
+      var maxW = 720, scale = Math.min(1, maxW / im.width);
+      cv.width = Math.round(im.width * scale);
+      cv.height = Math.round(im.height * scale);
+      cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height);
+      _tempPosterData = cv.toDataURL("image/jpeg", 0.78);
+      refreshPosterAdminUI();
+    };
+    im.src = e.target.result;
+  };
+  r.readAsDataURL(inp.files[0]);
+}
+
+function publishWelcomePoster(turnOn){
+  var oldCfg = {};
+  try { oldCfg = JSON.parse(localStorage.getItem("em_welcome_poster") || "{}"); } catch(e){}
+  var finalImg = _tempPosterData || oldCfg.img || "";
+  if(turnOn && !finalImg){
+    alert("कृपया पहले गैलरी से कोई पोस्टर फोटो चुनें!");
+    return;
+  }
+  var newCfg = { enabled: !!turnOn, img: finalImg, updated: Date.now() };
+  localStorage.setItem("em_welcome_poster", JSON.stringify(newCfg));
+  _tempPosterData = "";
+  refreshPosterAdminUI();
+  alert(turnOn ? "🎉 Welcome Poster सभी कस्टमर के ऐप में फुल-स्क्रीन पर LIVE हो गया!" : "🔴 Welcome Poster बंद (OFF) कर दिया गया है।");
+}
+
 (function(){
   var S = String.fromCharCode(47, 47);
   var FB = "https:" + S + "express-mart-c14fb-default-rtdb.firebaseio." + "com";
   var origSet = localStorage.setItem.bind(localStorage);
-  var syncing = false;
+  var syncing = false, lastOrdCnt = -1;
+
+  if ("Notification" in window && Notification.permission === "default") {
+    document.addEventListener("click", function reqAP(){
+      Notification.requestPermission();
+      document.removeEventListener("click", reqAP);
+    });
+  }
+
+  function ringAdminAlert(title, msg) {
+    try {
+      var ctx = new (window.AudioContext || window.webkitAudioContext)();
+      var osc = ctx.createOscillator();
+      osc.type = "sine"; osc.frequency.setValueAtTime(880, ctx.currentTime);
+      osc.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime + 0.45);
+    } catch(e) {}
+    if (navigator.serviceWorker && navigator.serviceWorker.controller) {
+      navigator.serviceWorker.controller.postMessage({ type: "EM_NOTIFY", title: title, body: msg });
+    } else if ("Notification" in window && Notification.permission === "granted") {
+      new Notification(title, { body: msg, icon: "./welcome.png" });
+    }
+  }
 
   setInterval(function(){
     document.querySelectorAll("video").forEach(function(v){
       if (!v.hasAttribute("playsinline")) {
-        v.setAttribute("playsinline", "true");
-        v.setAttribute("autoplay", "true");
-        v.setAttribute("muted", "true");
-        v.muted = true;
-        v.play().catch(function(){});
+        v.setAttribute("playsinline", "true"); v.setAttribute("autoplay", "true"); v.setAttribute("muted", "true");
+        v.muted = true; v.play().catch(function(){});
       }
     });
   }, 800);
@@ -116,8 +213,7 @@ button{width:100%;padding:11px;border:none;border-radius:8px;font-weight:bold;fo
       } catch(e) {}
 
       fetch(FB + "/sync/" + encodeURIComponent(k) + ".json", {
-        method: "PUT",
-        body: JSON.stringify({ val: finalStr, t: Date.now() })
+        method: "PUT", body: JSON.stringify({ val: finalStr, t: Date.now() })
       });
       if (k === "em_orders") fetch(FB + "/orders.json", { method: "PUT", body: finalStr });
       if (k === "em_logistics_packets") fetch(FB + "/packets.json", { method: "PUT", body: finalStr });
@@ -134,16 +230,28 @@ button{width:100%;padding:11px;border:none;border-radius:8px;font-weight:bold;fo
         if (item && item.val !== undefined && localStorage.getItem(k) !== item.val) {
           origSet(k, item.val);
           changed = true;
+          if (k === "em_orders") {
+            try {
+              var arr = JSON.parse(item.val);
+              if (lastOrdCnt !== -1 && arr.length > lastOrdCnt) {
+                var latest = arr[0] || arr[arr.length - 1] || {};
+                ringAdminAlert("🛒 नया ऑर्डर आया है!", "ID: " + (latest.id || latest.trackingId || "New") + " | ग्राहक: " + (latest.customer || latest.name || "Customer"));
+              }
+              lastOrdCnt = arr.length;
+            } catch(e) {}
+          }
         }
       });
       syncing = false;
       if (changed) {
         if (typeof loadAdminOrders === "function") loadAdminOrders();
-        if (typeof renderAdminProducts === "function") renderAdminProducts();
+        if (typeof renderAdminProductManager === "function") renderAdminProductManager();
+        refreshPosterAdminUI();
       }
     }).catch(function(){ syncing = false; });
   }
 
+  setTimeout(refreshPosterAdminUI, 500);
   pullAdmin();
   setInterval(pullAdmin, 3000);
 })();
