@@ -2,37 +2,135 @@
 <html lang="hi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
-<title>Express Delivery Partner (273413)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Express Mart Delivery</title>
 <style>
-*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
-body{background:#f1f5f9;padding-bottom:75px}
-header{background:#1e3a8a;color:#fff;padding:14px;display:flex;justify-content:space-between;align-items:center}
-.box{background:#fff;margin:12px;padding:14px;border-radius:12px;box-shadow:0 2px 6px rgba(0,0,0,.07)}
-input,select{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;margin-top:7px}
-button,.call-btn{padding:10px;border:none;border-radius:8px;font-weight:bold;cursor:pointer;font-size:13px;text-align:center;text-decoration:none;display:inline-block}
-.b-blue{background:#2563eb;color:#fff}.b-dark{background:#0f172a;color:#fff}.b-green{background:#16a34a;color:#fff;width:100%;margin-top:8px}
-.b-red{background:#dc2626;color:#fff}.b-orange{background:#ea580c;color:#fff}
-.card{border:1px solid #cbd5e1;border-radius:10px;padding:12px;margin-top:10px;font-size:13px;line-height:1.6;background:#fff}
-.badge{background:#fef3c7;color:#92400e;padding:2px 8px;border-radius:12px;font-size:11px;font-weight:bold}
-.step-bar{display:flex;gap:4px;margin:8px 0}.st-dot{flex:1;height:6px;border-radius:4px;background:#e2e8f0}.st-on{background:#16a34a}
-.sig-pad{width:100%;height:110px;border:2px dashed #2563eb;border-radius:8px;background:#f8fafc;touch-action:none;margin-top:6px}
-.kyc-lbl{display:block;font-size:12px;font-weight:bold;color:#1e3a8a;margin-top:8px}
+*{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}
+body{background:#f1f5f9;color:#0f172a;padding-bottom:30px}
+.top{background:#0f172a;color:#fff;padding:14px;display:flex;justify-content:space-between;align-items:center}
+.tabs{display:flex;overflow-x:auto;background:#fff;border-bottom:2px solid #e2e8f0;position:sticky;top:0;z-index:10}
+.tab{flex:1;min-width:90px;padding:10px 4px;text-align:center;font-size:12px;font-weight:bold;color:#64748b;border-bottom:3px solid transparent}
+.tab.active{color:#ea580c;border-bottom-color:#ea580c;background:#fff7ed}
+.badge{background:#e2e8f0;color:#0f172a;padding:2px 6px;border-radius:10px;font-size:11px;display:inline-block;margin-top:3px}
+.tab.active .badge{background:#ea580c;color:#fff}
+.box{padding:12px}
+.card{background:#fff;border-radius:12px;padding:14px;margin-bottom:12px;box-shadow:0 2px 5px rgba(0,0,0,0.06);border-left:5px solid #ea580c}
+.row{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.tag{font-size:11px;padding:3px 8px;border-radius:6px;font-weight:bold}
+.cod{background:#fef3c7;color:#b45309}
+.paid{background:#dcfce7;color:#15803d}
+.btns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:10px 0}
+.b{padding:8px 4px;border:none;border-radius:8px;font-size:12px;font-weight:bold;text-align:center;text-decoration:none;color:#fff}
+.b-call{background:#2563eb}
+.b-wa{background:#16a34a}
+.b-map{background:#0284c7}
+.act{display:flex;gap:8px;margin-top:8px}
+.b-ok{flex:2;background:#15803d;padding:11px}
+.b-fail{flex:1;background:#dc2626;padding:11px}
+.cod-box{background:#0f172a;color:#fff;padding:18px;border-radius:14px;text-align:center;margin-bottom:12px}
 </style>
 </head>
 <body>
-<header>
-  <div><b>🚚 Express Delivery Partner</b><br><small id="hdrSub">कौड़ीराम हब (273413)</small></div>
-  <button id="outBtn" onclick="localStorage.removeItem('fx_partner');location.reload()" style="background:#dc2626;color:#fff;padding:6px 12px;display:none">Logout</button>
-</header>
-<div id="pLock" class="box" style="max-width:380px;margin:18px auto"></div>
-<div id="pBody" style="display:none"></div>
-<div style="position:fixed;bottom:0;left:0;right:0;background:#1e293b;color:#fff;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;z-index:90">
-  <span id="cashTxt" style="font-size:13px;font-weight:bold">Pending COD Cash: ₹0</span>
-  <button onclick="openQrModal()" style="background:#2563eb;color:#fff;padding:8px 14px;border-radius:20px;font-size:12px">🎁 Express Mart QR (₹10)</button>
+<div class="top">
+  <div><b>🛵 Express Mart Rider</b><div style="font-size:11px;color:#94a3b8">Kaudiram (273413)</div></div>
+  <span style="font-size:12px;background:#16a34a;padding:4px 10px;border-radius:20px">● LIVE</span>
 </div>
-<div id="qrModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:999;align-items:center;justify-content:center;padding:16px"></div>
-<script src="delivery_kyc.js"></script>
-<script src="delivery_work.js?v=4"></script>
+<div class="tabs">
+  <div class="tab active" onclick="setTab('assigned',this)">📦 Assigned<br><span class="badge" id="c_assigned">0</span></div>
+  <div class="tab" onclick="setTab('pending',this)">🚚 Pending<br><span class="badge" id="c_pending">0</span></div>
+  <div class="tab" onclick="setTab('delivered',this)">✅ Delivered<br><span class="badge" id="c_delivered">0</span></div>
+  <div class="tab" onclick="setTab('unfailed',this)">❌ Unfailed<br><span class="badge" id="c_unfailed">0</span></div>
+  <div class="tab" onclick="setTab('cod',this)">💰 COD Hisab<br><span class="badge" id="c_cod">₹0</span></div>
+</div>
+<div class="box" id="list">लोड हो रहा है...</div>
+
+<script>
+function loadScript(u,cb){var s=document.createElement('script');s.src=u;s.onload=cb;document.head.appendChild(s);}
+var fbBase="https:"+"https://gstatic.com";
+loadScript(fbBase+"firebase-app-compat.js",function(){
+  loadScript(fbBase+"firebase-database-compat.js",startApp);
+});
+var db, curTab = 'assigned', allOrders = {};
+
+function startApp() {
+  var firebaseConfig = {
+    apiKey: "यहाँ_अपनी_API_KEY_डालें",
+    databaseURL: "https:" + "//आपका-प्रोजेक्https://firebaseio.com",
+    projectId: "आपका-प्रोजेक्ट-ID"
+  };
+  firebase.initializeApp(firebaseConfig);
+  db = firebase.database();
+  db.ref('orders').on('value', function(snap) {
+    allOrders = snap.val() || {};
+    render();
+  });
+}
+
+function setTab(t, el) {
+  curTab = t;
+  document.querySelectorAll('.tab').forEach(function(x){ x.classList.remove('active'); });
+  el.classList.add('active');
+  render();
+}
+
+function updateStatus(id, st) {
+  var note = "";
+  if (st === 'delivered') {
+    var otp = prompt("कस्टमर से डिलीवरी OTP या कन्फर्मेशन पूछें (या OK लिखें):", "OK");
+    if (!otp) return;
+    note = "Delivered (" + otp + ")";
+  }
+  if (st === 'unfailed') {
+    var reason = prompt("फेल/अनडिलीवर्ड होने का कारण लिखें (जैसे: फोन बंद, घर बंद):");
+    if (!reason) return;
+    note = reason;
+  }
+  db.ref('orders/' + id).update({ deliveryStatus: st, failReason: note, updatedAt: Date.now() });
+}
+function render() {
+  var counts = { assigned: 0, pending: 0, delivered: 0, unfailed: 0 }, totalCod = 0, html = "";
+  Object.keys(allOrders).reverse().forEach(function(id) {
+    var o = allOrders[id];
+    var st = o.deliveryStatus || (o.status === 'Delivered' ? 'delivered' : 'assigned');
+    var amt = Number(o.total || o.amount || 0);
+    var isCod = (o.payment || 'COD').toUpperCase().indexOf('COD') !== -1;
+
+    if (counts[st] !== undefined) counts[st]++;
+    if (st === 'delivered' && isCod) totalCod += amt;
+
+    if (curTab !== 'cod' && st === curTab) {
+      var ph = (o.phone || '').replace(/\D/g, '');
+      var waUrl = "https:" + "https://wa.me" + ph + "?text=" + encodeURIComponent("नमस्ते " + (o.name||"") + ", Express Mart से आपका ऑर्डर आ रहा है। कृपया लाइव लोकेशन भेज दें।");
+      var mapUrl = "https:" + "https://google.com" + encodeURIComponent((o.address || "Kaudiram") + " 273413");
+
+      html += '<div class="card">' +
+        '<div class="row"><b>#' + id.slice(-5) + ' • ' + (o.name || 'Customer') + '</b><span class="tag ' + (isCod?'cod':'paid') + '">' + (isCod?'COD ₹'+amt:'PAID ₹'+amt) + '</span></div>' +
+        '<div style="font-size:13px;color:#475569;margin-bottom:4px">📍 ' + (o.address || 'पता उपलब्ध नहीं') + '</div>' +
+        (o.failReason ? '<div style="font-size:12px;color:#dc2626;margin-bottom:6px">⚠️ नोट: ' + o.failReason + '</div>' : '') +
+        '<div class="btns">' +
+          '<a class="b b-call" href="tel:' + ph + '">📞 Call</a>' +
+          '<a class="b b-wa" href="' + waUrl + '" target="_blank">💬 WhatsApp</a>' +
+          '<a class="b b-map" href="' + mapUrl + '" target="_blank">🗺️ Map</a>' +
+        '</div>' +
+        '<div class="act">' +
+          (st==='assigned' ? '<button class="b b-ok" style="background:#ea580c" onclick="updateStatus(\''+id+'\',\'pending\')">🚚 Pick & Start</button>' : '') +
+          (st==='pending' ? '<button class="b b-ok" onclick="updateStatus(\''+id+'\',\'delivered\')">✅ Mark Delivered</button><button class="b b-fail" onclick="updateStatus(\''+id+'\',\'unfailed\')">❌ Unfailed</button>' : '') +
+          (st==='unfailed' ? '<button class="b b-ok" style="background:#0284c7" onclick="updateStatus(\''+id+'\',\'pending\')">🔄 Re-Attempt</button>' : '') +
+        '</div></div>';
+    }
+  });
+
+  document.getElementById('c_assigned').innerText = counts.assigned;
+  document.getElementById('c_pending').innerText = counts.pending;
+  document.getElementById('c_delivered').innerText = counts.delivered;
+  document.getElementById('c_unfailed').innerText = counts.unfailed;
+  document.getElementById('c_cod').innerText = '₹' + totalCod;
+
+  if (curTab === 'cod') {
+    html = '<div class="cod-box"><div style="font-size:13px;color:#94a3b8">कुल जमा COD कैश (Delivered)</div><div style="font-size:32px;font-weight:bold;margin:8px 0;color:#4ade80">₹' + totalCod + '</div><div style="font-size:12px">डिलीवर: ' + counts.delivered + ' | अनडिलीवर्ड (Unfailed): ' + counts.unfailed + '</div></div>';
+  }
+  document.getElementById('list').innerHTML = html || "<p style='text-align:center;color:#64748b;margin-top:30px'>इस कॉलम में अभी कोई पैकेट नहीं है।</p>";
+}
+</script>
 </body>
 </html>
