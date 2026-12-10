@@ -10,28 +10,31 @@ body{background:#f1f3f6;padding-bottom:80px;color:#111}
 header{background:#2874f0;color:#fff;padding:10px 14px;position:sticky;top:0;z-index:100}
 .top-row,.pin-strip,.chini-bar,.nav{display:flex;justify-content:space-between;align-items:center}
 .pin-strip{background:rgba(0,0,0,.2);padding:5px 8px;border-radius:6px;margin:6px 0;font-size:12px;gap:6px}
-.pin-strip input{width:65px;padding:4px;border:none;border-radius:4px;font-weight:bold}
-.pin-strip button{background:#ffe500;border:none;padding:4px 10px;border-radius:4px;font-weight:bold}
+.pin-strip input{width:85px;padding:4px;border:none;border-radius:4px;font-weight:bold}
+.pin-strip button{background:#ffe500;border:none;padding:4px 10px;border-radius:4px;font-weight:bold;cursor:pointer}
 .search{width:100%;padding:9px;border:none;border-radius:6px;font-size:13px}
 .step-boxes,.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px}
 .step-box{background:#fff;padding:10px;border-radius:10px;text-align:center;border:2px solid #cbd5e1;cursor:pointer}
 .step-box.act-normal{background:#2874f0;color:#fff;border-color:#ffe500}
 .step-box.act-grocery{background:#2e7d32;color:#fff;border-color:#ffe500}
 .cats{display:flex;gap:8px;overflow-x:auto;background:#fff;padding:10px}
-.cats button{background:#e7f6ff;color:#2874f0;border:1px solid #bfdbfe;padding:6px 12px;border-radius:20px;font-size:12px;font-weight:bold;white-space:nowrap}
+.cats button{background:#e7f0ff;color:#2874f0;border:1px solid #bfdbfe;padding:6px 12px;border-radius:20px;font-weight:bold;white-space:nowrap;cursor:pointer}
 .cats button.act{background:#2874f0;color:#fff}
-.chini-bar{background:linear-gradient(90deg,#ff512f,#dd2476);color:#fff;margin:10px;padding:12px;border-radius:8px}
-.offer-strip{background:#16a34a;color:#fff;margin:8px 10px 0;padding:8px;border-radius:8px;font-size:12px;font-weight:bold;text-align:center}
+.chini-bar{background:linear-gradient(90deg,#ff512f,#dd2476);color:#fff;margin:10px;padding:12px;border-radius:10px}
+.offer-strip{background:#16a34a;color:#fff;margin:6px 10px 0;padding:8px;border-radius:8px;font-size:12px;font-weight:bold;text-align:center}
 .card{background:#fff;border-radius:8px;padding:8px;box-shadow:0 1px 4px rgba(0,0,0,.1);display:flex;flex-direction:column;justify-content:space-between;position:relative}
-.card img,.p-icon{width:100%;height:120px;object-fit:cover;border-radius:6px;background:#f8fafc;display:flex;align-items:center;justify-content:center;font-size:46px}
+.card img,.p-icon{width:100%;height:120px;object-fit:cover;border-radius:6px;background:#f8fafc;display:flex;align-items:center;justify-content:center}
 .off-tag{position:absolute;top:6px;left:6px;background:#16a34a;color:#fff;font-size:10px;font-weight:bold;padding:2px 6px;border-radius:4px}
-.oos-tag{position:absolute;top:6px;right:6px;background:#dc2626;color:#fff;font-size:10px;font-weight:bold;padding:2px 6px;border-radius:4px}
-select,input{width:100%;padding:8px;margin-top:6px;border:1px solid #ccc;border-radius:6px}
-.btn{width:100%;background:#ffe500;border:none;padding:9px;font-weight:bold;border-radius:6px;margin-top:8px}
-.btn-blue{width:100%;background:#2874f0;color:#fff;border:none;padding:10px;font-weight:bold;border-radius:6px;margin-top:8px}
+.out-tag,.oos-tag{position:absolute;top:6px;right:6px;background:#dc2626;color:#fff;font-size:10px;font-weight:bold;padding:2px 6px;border-radius:4px}
+select,input{width:100%;padding:6px;margin-top:5px;border:1px solid #ccc;border-radius:6px}
+.btn,.btn-add{width:100%;background:#ffe500;color:#111;border:none;padding:8px;font-weight:bold;border-radius:6px;margin-top:6px;cursor:pointer}
+.btn-main,.btn-blue{width:100%;background:#2874f0;color:#fff;border:none;padding:10px;font-weight:bold;border-radius:6px;margin-top:8px;cursor:pointer}
 .nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #ddd;padding:10px;z-index:100}
-.nav button{background:none;border:none;font-weight:bold;font-size:13px;color:#2874f0}
+.nav button{background:none;border:none;font-weight:bold;font-size:13px;color:#2874f0;cursor:pointer}
 .box{background:#fff;margin:12px;padding:15px;border-radius:8px}
+#emPosterModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:10000;align-items:center;justify-content:center;padding:14px}
+.pm-wrap{position:relative;width:100%;max-width:400px;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.5);text-align:center}
+.pm-close{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,.75);color:#fff;border:2px solid #fff;font-size:18px;font-weight:bold;cursor:pointer;z-index:2}
 </style>
 <link rel="manifest" href="manifest.json">
 </head>
@@ -39,44 +42,82 @@ select,input{width:100%;padding:8px;margin-top:6px;border:1px solid #ccc;border-
 <header>
   <div class="top-row">
     <div style="font-size:17px"><b>Express <span style="color:#ffe500">Mart</span></b></div>
-    <div style="display:flex;gap:6px">
-      <button type="button" onclick="openMyOrdersBox()" style="background:#ffe500;border:none;padding:5px 8px;border-radius:5px;font-size:11px;font-weight:bold">My Orders</button>
-      <div id="userArea" onclick="openCustomerOtpLogin()" style="background:rgba(255,255,255,.25);padding:5px 10px;border-radius:5px;font-size:12px">Login</div>
+    <div style="display:flex;gap:6px;align-items:center">
+      <button type="button" onclick="openMyOrdersBox()" style="background:#ffe500;border:none;padding:5px 8px;border-radius:5px;font-size:11px;font-weight:bold;cursor:pointer">📦 Orders</button>
+      <div id="userArea" onclick="openCustomerOtpLogin()" style="background:rgba(255,255,255,.25);padding:5px 8px;border-radius:5px;font-size:11px;font-weight:bold;cursor:pointer">🔐 Login</div>
     </div>
   </div>
   <div class="pin-strip">
-    <span>📍 PIN:</span><input id="pinBox" value="273413" maxlength="6"><button type="button" onclick="checkKauriram()">Check</button>
+    <span>📍 PIN:</span>
+    <input id="pinBox" value="273413" maxlength="6">
+    <button type="button" onclick="checkKauriram()">Check</button>
     <span id="pinMsg" style="margin-left:auto;color:#ffe500;font-weight:bold">कौड़ीराम 273413 ✅</span>
   </div>
   <input class="search" id="q" oninput="emShowCatalog()" placeholder="Search Shirt, Shoes, Atta...">
 </header>
 <div class="offer-strip" id="firstOrderBanner">🎉 धमाका ऑफर: पहले ऑर्डर पर सीधे 30% की असली छूट!</div>
 <div class="step-boxes">
-  <div class="step-box act-normal" id="boxNormal" onclick="emSetSection('normal')"><b>🛍️ Normal Order</b><br><small>Fashion, Shoes, Electronics</small></div>
-  <div class="step-box" id="boxGrocery" onclick="emSetSection('grocery')"><b>🛒 Grocery Store</b><br><small>किराना + ₹9 चीनी ऑफर</small></div>
+  <div class="step-box act-normal" id="boxNormal" onclick="emSetSection('normal')"><b>🛍️ Normal Order</b><br><small>कपड़े, जूते, मोबाइल, घड़ी</small></div>
+  <div class="step-box" id="boxGrocery" onclick="emSetSection('grocery')"><b>🥦 Grocery Store</b><br><small>आटा, तेल, दाल, मसाले</small></div>
 </div>
 <div class="cats" id="cats"></div>
 <div class="chini-bar">
-  <div><b>🔥 ₹9 चीनी धमाका!</b><div style="font-size:11px">1Kg चीनी ₹9 में (3+ सामान पर)</div></div>
-  <button type="button" onclick="addProductToSmartCart(999,'1Kg चीनी (₹9 ऑफर)',9,'',false,true)" style="background:#fff;color:#dd2476;border:none;padding:8px 12px;border-radius:6px;font-weight:bold">+ ₹9 जोड़ें</button>
+  <div><b>🔥 ₹9 चीनी धमाका</b><div style="font-size:11px">1Kg चीनी ₹9 में (3+ सामान पर)</div></div>
+  <button type="button" onclick="addProductToSmartCart('999','1Kg चीनी (₹9 ऑफर)',9,true)" style="background:#ffe500;color:#111;border:none;padding:7px 12px;border-radius:6px;font-weight:bold;cursor:pointer">+ ₹9 में लें</button>
 </div>
 <div id="main"></div>
 <div class="nav">
   <button type="button" onclick="emGoHome()">🏠 Home</button>
-  <button type="button" onclick="openSmartCartModal()" style="background:#2874f0;color:#fff;padding:7px 14px;border-radius:20px">🛒 Cart (<span id="cart-summary">0 | ₹0</span>)</button>
+  <button type="button" onclick="openSmartCartModal()" style="background:#2874f0;color:#fff;padding:7px 14px;border-radius:20px">🛒 Cart (<span id="cart-summary">0 | Rs.0</span>)</button>
   <button type="button" onclick="openMyOrdersBox()">📦 Orders</button>
 </div>
-<script src="app_engine.js?v=3"></script>
+
+<div id="emPosterModal">
+  <div class="pm-wrap">
+    <button type="button" class="pm-close" onclick="closeEmPoster()">✕</button>
+    <img id="emPosterImg" src="" alt="Welcome Offer" style="width:100%;max-height:74vh;object-fit:contain;display:block;background:#000">
+    <div style="padding:10px;background:#fff">
+      <button type="button" onclick="closeEmPoster()" style="width:100%;background:linear-gradient(90deg,#16a34a,#15803d);color:#fff;border:none;padding:11px;border-radius:10px;font-size:14px;font-weight:bold;cursor:pointer">🛍️ अभी खरीदारी करें (Shop Now)</button>
+    </div>
+  </div>
+</div>
+
+<script src="app_engine.js?v=4"></script>
 <script src="em_catalog_pro.js?v=8"></script>
 <script>
-<script>
+function closeEmPoster(){
+  var m = document.getElementById("emPosterModal");
+  if(m) m.style.display = "none";
+  sessionStorage.setItem("em_poster_seen", "1");
+}
+
+function checkAndShowPoster(){
+  if(sessionStorage.getItem("em_poster_seen") === "1") return;
+  var pCfg = {};
+  try { pCfg = JSON.parse(localStorage.getItem("em_welcome_poster") || "{}"); } catch(e){}
+  if(pCfg && pCfg.enabled === false) return;
+  var imgEl = document.getElementById("emPosterImg");
+  var modEl = document.getElementById("emPosterModal");
+  if(!imgEl || !modEl) return;
+  if(pCfg && pCfg.img){
+    imgEl.onload = function(){ modEl.style.display = "flex"; };
+    imgEl.src = pCfg.img;
+  } else {
+    imgEl.onload = function(){ modEl.style.display = "flex"; };
+    imgEl.onerror = function(){ modEl.style.display = "none"; };
+    imgEl.src = "./welcome.png?t=" + new Date().toDateString();
+  }
+}
+
 if("serviceWorker" in navigator){ navigator.serviceWorker.register("./sw.js").catch(function(){}); }
 (function(){
   var S = String.fromCharCode(47, 47);
   var FB = "https:" + S + "express-mart-c14fb-default-rtdb.firebaseio." + "com";
   var origSet = localStorage.setItem.bind(localStorage);
-  var syncing = false;
-  var firstLoadDone = false;
+  var syncing = false, firstLoadDone = false, deferredPrompt = null;
+
+  var urlRef = new URLSearchParams(window.location.search).get("ref");
+  if (urlRef) origSet("em_pending_ref", urlRef);
 
   if ("Notification" in window && Notification.permission === "default") {
     document.addEventListener("click", function reqCP(){
@@ -92,29 +133,51 @@ if("serviceWorker" in navigator){ navigator.serviceWorker.register("./sw.js").ca
       new Notification(title, { body: msg, icon: "./welcome.png" });
     }
   }
-
-  var deferredPrompt = null;
   window.addEventListener("beforeinstallprompt", function(e) {
     e.preventDefault();
     deferredPrompt = e;
-    showDIBtn();
+    showAutoDownloadBanner();
   });
 
-  function showDIBtn() {
-    if (document.getElementById("emDIBtn")) return;
-    var topRow = document.querySelector(".top-row div:last-child");
-    if (!topRow) return;
-    var b = document.createElement("button");
-    b.id = "emDIBtn";
-    b.innerText = "📲 Install App";
-    b.style.cssText = "background:#16a34a;color:#fff;border:none;padding:5px 8px;border-radius:5px;font-size:11px;font-weight:bold;cursor:pointer;";
-    b.onclick = function() {
-      if (deferredPrompt) { deferredPrompt.prompt(); deferredPrompt = null; }
-      else { alert("Chrome में ऊपर 3 बिंदु (⋮) दबाएं और 'Add to Home screen' या 'Install app' चुनें!"); }
-    };
-    topRow.insertBefore(b, topRow.firstChild);
+  function triggerAppDownload() {
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.then(function(res) {
+        if (res.outcome === "accepted") {
+          var b = document.getElementById("emAutoBanner");
+          if (b) b.remove();
+        }
+        deferredPrompt = null;
+      });
+    } else {
+      alert("📲 ऐप डाउनलोड करने के लिए:\n1. ऊपर दाईं तरफ़ 3 बिंदु (⋮) दबाएं\n2. 'Install app' या 'Add to Home screen' पर टैप करें!");
+    }
   }
-  if (!window.matchMedia("(display-mode: standalone)").matches) setTimeout(showDIBtn, 1000);
+
+  function showAutoDownloadBanner() {
+    if (window.matchMedia("(display-mode: standalone)").matches) return;
+    var topRow = document.querySelector(".top-row div:last-child");
+    if (topRow && !document.getElementById("emDIBtn")) {
+      var b = document.createElement("button");
+      b.id = "emDIBtn";
+      b.type = "button";
+      b.innerText = "📲 App";
+      b.style.cssText = "background:#16a34a;color:#fff;border:none;padding:5px 8px;border-radius:5px;font-size:11px;font-weight:bold;cursor:pointer;";
+      b.onclick = triggerAppDownload;
+      topRow.insertBefore(b, topRow.firstChild);
+    }
+    if (document.getElementById("emAutoBanner")) return;
+    var bar = document.createElement("div");
+    bar.id = "emAutoBanner";
+    bar.style.cssText = "position:fixed;bottom:56px;left:10px;right:10px;background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;padding:11px 14px;border-radius:12px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 6px 20px rgba(0,0,0,0.35);z-index:999;font-family:Arial,sans-serif;";
+    bar.innerHTML = '<div><div style="font-weight:bold;font-size:13px">📲 Express Mart App डाउनलोड करें</div><div style="font-size:11px;opacity:0.9">तेज़ ऑर्डर और तुरंत ऑफर अलर्ट के लिए</div></div>' +
+      '<div style="display:flex;gap:8px;align-items:center"><button type="button" id="emInstNowBtn" style="background:#fff;color:#15803d;border:none;padding:7px 12px;border-radius:8px;font-weight:bold;font-size:12px;cursor:pointer">Download</button>' +
+      '<span onclick="this.parentNode.parentNode.remove()" style="font-size:18px;padding:0 4px;cursor:pointer">✕</span></div>';
+    document.body.appendChild(bar);
+    document.getElementById("emInstNowBtn").onclick = triggerAppDownload;
+  }
+  setTimeout(showAutoDownloadBanner, 1200);
+
   localStorage.setItem = function(k, v) {
     origSet(k, v);
     if (syncing) return;
@@ -155,16 +218,21 @@ if("serviceWorker" in navigator){ navigator.serviceWorker.register("./sw.js").ca
         if (lk.indexOf("cart") !== -1 || lk.indexOf("user") !== -1 || lk.indexOf("login") !== -1 || lk.indexOf("otp") !== -1) return;
         if (all[k] && all[k].val && localStorage.getItem(k) !== all[k].val) {
           origSet(k, all[k].val);
-          if (lk.indexOf("prod") !== -1 || lk.indexOf("config") !== -1) {
+          if (lk.indexOf("prod") !== -1 || lk.indexOf("config") !== -1 || lk.indexOf("poster") !== -1) {
             ref = true;
             if (firstLoadDone) notifyCustomer("🔥 Express Mart नया ऑफर!", "नया सामान या धमाका ऑफर लाइव हुआ है — अभी देखें!");
           }
         }
       });
+      if (!firstLoadDone) setTimeout(checkAndShowPoster, 400);
       firstLoadDone = true;
       syncing = false;
       if (ref && typeof emShowCatalog === "function") emShowCatalog();
-    }).catch(function(){ syncing = false; });
+      if (typeof emSetSection === "function" && !document.getElementById("main").innerHTML) emSetSection("normal");
+    }).catch(function(){
+      syncing = false;
+      if (!firstLoadDone) { firstLoadDone = true; checkAndShowPoster(); }
+    });
   }
 
   pullCustomer();
