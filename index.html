@@ -68,6 +68,81 @@ select,input{width:100%;padding:8px;margin-top:6px;border:1px solid #ccc;border-
 </div>
 <script src="app_engine.js?v=3"></script>
 <script src="em_catalog_pro.js?v=8"></script>
-<script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js");}</script>
+<script>
+if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js");}
+(function(){
+  var S = String.fromCharCode(47, 47);
+  var FB = "https:" + S + "express-mart-c14fb-default-rtdb.firebaseio." + "com";
+  var KEYS = {
+    orders: "em_orders",
+    packets: "em_logistics_packets",
+    products: "em_products",
+    store_products: "em_store_products",
+    config: "em_offer_config",
+    referrals: "em_referrals"
+  };
+
+  var urlRef = new URLSearchParams(location.search).get("ref");
+  if (urlRef) localStorage.setItem("em_pending_ref", urlRef);
+
+  var origSet = localStorage.setItem.bind(localStorage);
+  var syncing = false;
+
+  localStorage.setItem = function(k, v) {
+    origSet(k, v);
+    if (syncing) return;
+    if (k === "em_orders") {
+      fetch(FB + "/orders.json", { method: "PUT", body: v });
+      var pRef = localStorage.getItem("em_pending_ref");
+      if (pRef && !localStorage.getItem("em_ref_done")) {
+        origSet("em_ref_done", "1");
+        var ords = JSON.parse(v || "[]");
+        var last = ords[ords.length - 1] || {};
+        var cname = last.customerName || last.name || last.phone || "New Customer";
+        fetch(FB + "/referrals.json").then(function(r){ return r.json(); }).then(function(arr){
+          var list = Array.isArray(arr) ? arr : [];
+          list.push({ code: pRef, customer: cname, amount: 10, date: new Date().toLocaleDateString('hi-IN') });
+          origSet("em_referrals", JSON.stringify(list));
+          fetch(FB + "/referrals.json", { method: "PUT", body: JSON.stringify(list) });
+        });
+      }
+    }
+    if (k === "em_logistics_packets") {
+      fetch(FB + "/packets.json", { method: "PUT", body: v });
+    }
+  };
+  function pullCustomerCloud() {
+    fetch(FB + ".json").then(function(r){ return r.json(); }).then(function(db) {
+      if (!db) return;
+      syncing = true;
+      var prodChanged = false;
+      Object.keys(KEYS).forEach(function(node) {
+        if (db[node] !== undefined && db[node] !== null) {
+          var newStr = JSON.stringify(db[node]);
+          if (localStorage.getItem(KEYS[node]) !== newStr) {
+            origSet(KEYS[node], newStr);
+            if (node === "products" || node === "store_products" || node === "config") prodChanged = true;
+          }
+        }
+      });
+      Object.keys(db).forEach(function(k) {
+        if (k.indexOf("raw_em_") === 0 && db[k] !== null && k !== "raw_em_cart") {
+          var cleanK = k.replace("raw_", "");
+          var sVal = JSON.stringify(db[k]);
+          if (cleanK.indexOf("user") === -1 && cleanK.indexOf("login") === -1 && localStorage.getItem(cleanK) !== sVal) {
+            origSet(cleanK, sVal);
+            if (cleanK.indexOf("prod") !== -1) prodChanged = true;
+          }
+        }
+      });
+      syncing = false;
+      if (prodChanged && typeof emShowCatalog === "function") emShowCatalog();
+    }).catch(function(){ syncing = false; });
+  }
+
+  pullCustomerCloud();
+  setInterval(pullCustomerCloud, 7000);
+})();
+</script>
 </body>
 </html>
