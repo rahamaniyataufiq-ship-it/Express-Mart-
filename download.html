@@ -86,7 +86,6 @@ function setTab(t, el) {
   el.classList.add('active');
   render();
 }
-
 function openStep(idx, nextSt) {
   selIdx = idx; selNext = nextSt;
   var p = packets[idx];
@@ -111,14 +110,15 @@ function openStep(idx, nextSt) {
   }
   document.getElementById('actModal').style.display = "flex";
 }
+
 function closeModal() { document.getElementById('actModal').style.display = "none"; }
+
 function openWa(ph, msg) {
   var n = String(ph || "9278189704").replace(/\D/g, "");
   if (n.length === 10) n = "91" + n;
-  var u = "https://whatsapp.com" + n + "&text=" + encodeURIComponent(msg);
+  var u = "https:" + "https://wa.me" + n + "?text=" + encodeURIComponent(msg);
   window.open(u, "_blank");
 }
-
 function confirmModal() {
   var p = packets[selIdx], val = document.getElementById('mInput').value.trim();
   var isPre = String(p.payMode || "").toUpperCase() === "PREPAID";
@@ -161,17 +161,17 @@ function render() {
     if (curTab !== 'cod' && col === curTab) {
       var ph = String(p.phone || "9278189704").replace(/\D/g, "");
       var waNum = ph.length === 10 ? "91" + ph : ph;
-      var wa = "https://whatsapp.com" + waNum + "&text=" + encodeURIComponent("नमस्ते " + (p.name||"") + ", Express Mart से आपका ऑर्डर (" + p.id + ") लेकर आ रहा हूँ।");
-      var mp = "https://google.com" + encodeURIComponent((p.address || "Kaudiram") + " 273413");
-      html += '<div class="card"><div class="row"><span class="oid">#' + p.id + '</span><span class="tag ' + (isCod?'cod':'paid') + '">' + (isCod?'COD ₹'+amt:'PREPAID ₹'+amt) + '</span></div>' +
-        '<div style="font-size:15px;font-weight:800;margin-bottom:4px">👤 ' + (p.name||'Customer') + ' • 📞 ' + ph + '</div>' +
-        '<div class="addr">📍 ' + (p.address||'Kaudiram') + '</div>' +
-        (p.note ? '<div style="font-size:12px;color:#b91c1c;background:#fef2f2;padding:6px 9px;border-radius:8px;margin-bottom:8px;font-weight:600">ℹ️ ' + p.note + '</div>' : '') +
+      var wa = "https:" + "https://wa.me" + waNum + "?text=" + encodeURIComponent("Namaste! Express Mart Delivery (#" + p.id + ")");
+      var mp = "https:" + "https://google.com" + encodeURIComponent((p.address || "Kaudiram") + " 273413");
+      html += '<div class="card"><div class="row"><span class="oid">#' + p.id + '</span><span class="tag ' + (isCod ? 'cod' : 'paid') + '">' + (isCod ? 'COD ₹' + amt : 'PAID ₹' + amt) + '</span></div>' +
+        '<div style="font-size:15px;font-weight:800;margin-bottom:4px">👤 ' + (p.name || 'Customer') + ' • 📞 ' + ph + '</div>' +
+        '<div class="addr">📍 ' + (p.address || 'Kaudiram') + '</div>' +
+        (p.note ? '<div style="font-size:12px;color:#b91c1c;background:#fef2f2;padding:6px 8px;border-radius:8px;margin-bottom:8px;font-weight:700">' + p.note + '</div>' : '') +
         '<div class="btns"><a class="b b-call" href="tel:' + ph + '">📞 Call</a><a class="b b-wa" href="' + wa + '" target="_blank">💬 WhatsApp</a><a class="b b-map" href="' + mp + '" target="_blank">🗺️ Map</a></div>' +
         '<div class="act">' +
-          (col==='assigned' ? '<button class="b b-ok" style="background:#ea580c" onclick="openStep('+idx+',\'Out for Delivery\')">🚚 Pick & Out for Delivery</button>' : '') +
-          (col==='pending' ? '<button class="b b-ok" onclick="openStep('+idx+',\'Delivered\')">✅ Mark Delivered</button><button class="b b-fail" onclick="openStep('+idx+',\'Unfailed\')">❌ Unfailed</button>' : '') +
-          (col==='unfailed' ? '<button class="b b-ok" style="background:#0284c7" onclick="openStep('+idx+',\'Out for Delivery\')">🔄 Re-Attempt</button>' : '') +
+          (col === 'assigned' ? '<button class="b b-ok" style="background:#ea580c" onclick="openStep(' + idx + ',\'Out for Delivery\')">🚚 Out for Delivery</button>' : '') +
+          (col === 'pending' ? '<button class="b b-ok" onclick="openStep(' + idx + ',\'Delivered\')">✅ Mark Delivered</button><button class="b b-fail" onclick="openStep(' + idx + ',\'Unfailed\')">❌ Unfailed</button>' : '') +
+          (col === 'unfailed' ? '<button class="b b-ok" style="background:#2563eb" onclick="openStep(' + idx + ',\'Out for Delivery\')">🔄 Re-attempt Delivery</button>' : '') +
         '</div></div>';
     }
   });
@@ -180,8 +180,8 @@ function render() {
   document.getElementById('c_delivered').innerText = cnt.delivered;
   document.getElementById('c_unfailed').innerText = cnt.unfailed;
   document.getElementById('c_cod').innerText = '₹' + codSum;
-  if (curTab === 'cod') html = '<div class="cod-box"><div style="font-size:13px;color:#94a3b8">कुल जमा COD कैश (Delivered)</div><div style="font-size:36px;font-weight:800;margin:8px 0;color:#4ade80">₹' + codSum + '</div><div style="font-size:12px;color:#cbd5e1">Delivered: ' + cnt.delivered + ' | Unfailed: ' + cnt.unfailed + '</div></div>';
-  document.getElementById('list').innerHTML = html || "<p style='text-align:center;color:#64748b;margin-top:30px'>इस कॉलम में अभी कोई पैकेट नहीं है।</p>";
+  if (curTab === 'cod') html = '<div class="cod-box"><div style="font-size:13px;color:#94a3b8;margin-bottom:6px">कुल प्राप्त कैश (COD Cash Collected)</div><div style="font-size:34px;font-weight:900;color:#4ade80">₹' + codSum + '</div><div style="font-size:12px;color:#cbd5e1;margin-top:6px">Delivered Orders: ' + cnt.delivered + '</div></div>';
+  document.getElementById('list').innerHTML = html || '<p style="text-align:center;color:#64748b;padding:30px">इस टैब में कोई ऑर्डर नहीं है।</p>';
 }
 loadData();
 </script>
