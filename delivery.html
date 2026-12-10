@@ -3,215 +3,73 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
-<title>Express Mart Rider Pro</title>
+<title>Express Mart Delivery Partner</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
 body{background:#eef2f6;color:#0f172a;padding-bottom:30px}
-.top{background:linear-gradient(135deg,#0f172a,#1e293b);color:#fff;padding:14px;display:flex;justify-content:space-between;align-items:center}
-.tabs{display:flex;overflow-x:auto;background:#fff;padding:8px;gap:6px;position:sticky;top:0;z-index:10;box-shadow:0 2px 6px rgba(0,0,0,.06)}
-.tab{flex:1;min-width:74px;padding:8px 4px;text-align:center;font-size:11px;font-weight:700;color:#475569;border-radius:10px;background:#f1f5f9;cursor:pointer}
-.tab.active{background:#ea580c;color:#fff}
-.badge{background:#0f172a;color:#fff;padding:1px 6px;border-radius:10px;font-size:10px;margin-left:2px}
-.tab.active .badge{background:#fff;color:#ea580c}
-.box{padding:12px}
-.card{background:#fff;border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 3px 10px rgba(0,0,0,.05)}
-.row{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
-.oid{font-size:15px;font-weight:800;color:#2563eb}
-.tag{font-size:11px;padding:3px 8px;border-radius:10px;font-weight:700}
-.cod{background:#fef3c7;color:#b45309}
-.paid{background:#dcfce7;color:#15803d}
-.addr{background:#f8fafc;padding:8px;border-radius:8px;font-size:12px;margin:8px 0;border-left:3px solid #2563eb}
-.btns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:8px}
-.b{padding:10px 4px;border:none;border-radius:8px;font-size:12px;font-weight:700;text-align:center;text-decoration:none;color:#fff;cursor:pointer;display:block}
-.b-call{background:#2563eb}.b-wa{background:#16a34a}.b-map{background:#0284c7}
-.b-ok{width:100%;margin-top:8px;padding:11px;font-size:13px;background:#ea580c}
-.b-fail{width:100%;margin-top:6px;padding:9px;font-size:12px;background:#dc2626}
-.modal{display:none;position:fixed;inset:0;background:rgba(15,23,42,.7);z-index:99;align-items:center;justify-content:center;padding:16px}
-.m-box{background:#fff;width:100%;max-width:400px;border-radius:16px;padding:18px}
-.m-in{width:100%;padding:11px;border:2px solid #cbd5e1;border-radius:8px;font-size:14px;margin-top:8px}
+.hdr{background:linear-gradient(135deg,#0f172a,#1e293b);color:#fff;padding:14px;display:flex;justify-content:space-between;align-items:center}
+.box{background:#fff;margin:12px;padding:14px;border-radius:14px;box-shadow:0 3px 10px rgba(0,0,0,.06)}
+.card{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:12px;margin-top:10px}
+input,select{width:100%;padding:10px;border:1.5px solid #cbd5e1;border-radius:8px;margin-top:6px;font-size:14px}
+button,.b-blue,.b-dark,.b-green,.b-red{padding:10px;border:none;border-radius:8px;font-weight:700;cursor:pointer;font-size:13px;color:#fff}
+.b-blue{background:#2563eb}.b-dark{background:#0f172a}.b-green{background:#16a34a}.b-red{background:#dc2626}
+.sig-pad{width:100%;height:110px;border:2px dashed #94a3b8;border-radius:8px;background:#fff;touch-action:none;margin-top:6px}
+#qrModal{display:none;position:fixed;inset:0;background:rgba(15,23,42,.75);z-index:999;align-items:center;justify-content:center;padding:16px}
 </style>
 </head>
 <body>
-<div class="top">
-  <div><div style="font-size:16px;font-weight:800">🛵 Express Mart Rider</div><div id="riderInfoTxt" style="font-size:11px;color:#38bdf8">Kauriram (273413) • Secure Login</div></div>
-  <button id="logoutBtn" onclick="riderLogout()" style="display:none;background:#dc2626;color:#fff;border:none;padding:6px 10px;border-radius:8px;font-size:11px;font-weight:700">Logout</button>
-</div>
-
-<div id="riderLoginBox" class="card" style="max-width:380px;margin:25px auto;text-align:center">
-  <h3 style="margin-bottom:6px">🔐 डिलीवरी पार्टनर लॉगिन</h3>
-  <p style="font-size:12px;color:#64748b;margin-bottom:10px">अपना रजिस्टर्ड मोबाइल नंबर और पिन डालें</p>
-  <input id="rLogPhone" type="tel" maxlength="10" class="m-in" placeholder="10-अंकों का मोबाइल नंबर">
-  <input id="rLogPin" type="password" class="m-in" placeholder="पिन कोड (273413)">
-  <button class="b b-ok" onclick="riderLogin()">सुरक्षित लॉगिन करें</button>
-</div>
-<div id="riderAppBody" style="display:none">
-  <div class="tabs">
-    <div class="tab active" onclick="setTab('assigned',this)">1. Assigned <span class="badge" id="c_assigned">0</span></div>
-    <div class="tab" onclick="setTab('pending',this)">2. Out/Route <span class="badge" id="c_pending">0</span></div>
-    <div class="tab" onclick="setTab('delivered',this)">3. Done <span class="badge" id="c_delivered">0</span></div>
-    <div class="tab" onclick="setTab('unfailed',this)">Failed <span class="badge" id="c_unfailed">0</span></div>
-    <div class="tab" onclick="setTab('cod',this)">Hisab <span class="badge" id="c_cod">₹0</span></div>
+<div class="hdr">
+  <div>
+    <div style="font-size:16px;font-weight:800">🛵 Express Mart Delivery</div>
+    <div id="hdrSub" style="font-size:11px;color:#38bdf8">Kauriram (273413) • Partner App</div>
   </div>
-  <div class="box" id="list"></div>
-</div>
-
-<div class="modal" id="actModal">
-  <div class="m-box">
-    <h3 id="mTitle" style="font-size:16px;margin-bottom:4px">Confirm Step</h3>
-    <p id="mSub" style="font-size:12px;color:#475569"></p>
-    <input id="mRecName" class="m-in" placeholder="सामान लेने वाले का नाम (Self / Family)">
-    <input id="mInput" class="m-in" placeholder="OTP / कैश राशि / कारण लिखें">
-    <div style="display:flex;gap:8px;margin-top:12px">
-      <button onclick="closeModal()" style="flex:1;padding:11px;border:none;border-radius:8px;background:#e2e8f0;font-weight:700">Cancel</button>
-      <button onclick="confirmModal()" style="flex:2;padding:11px;border:none;border-radius:8px;background:#16a34a;color:#fff;font-weight:700">Verify & Save</button>
-    </div>
+  <div style="display:flex;gap:6px">
+    <button class="b-green" style="padding:6px 10px;font-size:11px" onclick="openQrModal()">QR / Refer</button>
+    <button id="outBtn" class="b-red" style="display:none;padding:6px 10px;font-size:11px" onclick="localStorage.removeItem('fx_partner');location.reload()">Logout</button>
   </div>
 </div>
+
+<div id="pLock"></div>
+<div id="pBody" style="display:none"></div>
+<div id="qrModal"></div>
 <script>
-var S = String.fromCharCode(47, 47);
-var FB = "https:" + S + "express-mart-c14fb-default-rtdb.firebaseio." + "com";
-var curTab = 'assigned', packets = [], selIdx = -1, selAction = '';
-var activeRider = JSON.parse(localStorage.getItem("em_active_rider") || "null");
+(function(){
+  var S = String.fromCharCode(47, 47);
+  var FB = "https:" + S + "express-mart-c14fb-default-rtdb.firebaseio." + "com";
+  var origSet = localStorage.setItem.bind(localStorage);
+  var syncing = false;
 
-function riderLogin(){
-  var ph = document.getElementById("rLogPhone").value.trim().slice(-10);
-  var pin = document.getElementById("rLogPin").value.trim();
-  if(ph.length < 10 || pin !== "273413") return alert("Sahi 10-digit number aur Pin (273413) dalein!");
-  var boys = JSON.parse(localStorage.getItem("em_delivery_boys") || "[]");
-  var found = boys.find(function(b){ return String(b.phone||"").slice(-10) === ph; });
-  if(!found && boys.length > 0) return alert("Aapka number Admin panel me register nahi hai!");
-  activeRider = found || { name: "Rider", phone: ph };
-  localStorage.setItem("em_active_rider", JSON.stringify(activeRider));
-  initRiderUI();
-}
+  localStorage.setItem = function(k, v) {
+    origSet(k, v);
+    if (syncing || k === "fx_partner") return;
+    fetch(FB + "/sync/" + encodeURIComponent(k) + ".json", {
+      method: "PUT",
+      body: JSON.stringify({ val: v, t: Date.now() })
+    }).catch(function(){});
+  };
 
-function riderLogout(){
-  localStorage.removeItem("em_active_rider");
-  location.reload();
-}
-
-function initRiderUI(){
-  if(!activeRider) return;
-  document.getElementById("riderLoginBox").style.display = "none";
-  document.getElementById("riderAppBody").style.display = "block";
-  document.getElementById("logoutBtn").style.display = "block";
-  document.getElementById("riderInfoTxt").innerText = "👤 " + activeRider.name + " (" + activeRider.phone + ")";
-  pullCloud();
-}
-
-function setTab(t, el){
-  curTab = t;
-  document.querySelectorAll('.tab').forEach(function(x){ x.classList.remove('active'); });
-  if(el) el.classList.add('active');
-  render();
-}
-
-function openStep(idx, action){
-  selIdx = idx; selAction = action;
-  var p = packets[idx];
-  if(action === 'pickup'){
-    p.status = 'Out for Delivery';
-    saveAndSync("Namaste " + p.name + "! Express Mart Order (" + p.id + ") lekar rider nikal chuka hai.", p.phone);
-    return;
-  }
-  if(action === 'reached'){
-    p.status = 'Reached Location';
-    saveAndSync("Express Mart Rider aapke address (" + p.id + ") par pahunch gaya hai. Kripya order receive karein.", p.phone);
-    return;
-  }
-  document.getElementById('mRecName').style.display = (action === 'deliver') ? 'block' : 'none';
-  document.getElementById('mRecName').value = '';
-  document.getElementById('mInput').value = '';
-  if(action === 'deliver'){
-    document.getElementById('mTitle').innerText = '✅ Step 4: Final Delivery (' + p.id + ')';
-    document.getElementById('mSub').innerText = 'Amount: Rs.' + p.amount + ' (' + p.payMode + ') - Customer se verify karein';
-    document.getElementById('mInput').placeholder = 'Prepaid OTP ya "CASH OK" likhein';
-  } else {
-    document.getElementById('mTitle').innerText = '❌ Delivery Failed / Hold';
-    document.getElementById('mSub').innerText = 'Karan likhein (Phone off / Ghar band)';
-    document.getElementById('mInput').placeholder = 'Karan likhein...';
-  }
-  document.getElementById('actModal').style.display = 'flex';
-}
-
-function closeModal(){ document.getElementById('actModal').style.display = 'none'; }
-function confirmModal(){
-  var p = packets[selIdx];
-  var rec = document.getElementById('mRecName').value.trim();
-  var val = document.getElementById('mInput').value.trim();
-  if(selAction === 'deliver'){
-    if(!rec || !val) return alert("Receiver ka naam aur verification code/CASH OK dono likhein!");
-    p.status = 'Delivered';
-    p.receiverInfo = rec + " (" + val + ")";
-    closeModal();
-    saveAndSync("Express Mart: Aapka order (" + p.id + ") Rs." + p.amount + " Delivered ho gaya hai! Received by: " + rec, p.phone);
-  } else {
-    p.status = 'Unfailed';
-    p.note = val || 'Call No Response';
-    closeModal();
-    saveAndSync("Express Mart: Delivery Attempt (" + p.id + ") - " + p.note + ". Rescheduled.", p.phone);
-  }
-}
-
-function saveAndSync(waMsg, phone){
-  var ords = JSON.parse(localStorage.getItem("em_orders") || "[]");
-  packets.forEach(function(pk){
-    var m = ords.find(function(o){ return (o.trackingId || o.id) === pk.id; });
-    if(m){ m.status = pk.status; if(pk.receiverInfo) m.receiverInfo = pk.receiverInfo; }
-  });
-  var str = JSON.stringify(ords);
-  localStorage.setItem("em_orders", str);
-  fetch(FB + "/sync/em_orders.json", { method: "PUT", body: JSON.stringify({ val: str, t: Date.now() }) });
-  render();
-  if(waMsg && phone){
-    var n = String(phone).replace(/\D/g, ""); if(n.length === 10) n = "91" + n;
-    window.open("https:" + S + "wa.me/" + n + "?text=" + encodeURIComponent(waMsg), "_blank");
-  }
-}
-
-function render(){
-  var cnt = { assigned: 0, pending: 0, delivered: 0, unfailed: 0 }, codSum = 0, html = "";
-  var myPh = activeRider ? String(activeRider.phone||"").slice(-10) : "";
-  packets.forEach(function(p, idx){
-    if(myPh && p.deliveryPhone && String(p.deliveryPhone).slice(-10) !== myPh) return;
-    var st = String(p.status || '').toLowerCase();
-    var col = (st === 'delivered') ? 'delivered' : (st.indexOf('fail') !== -1 ? 'unfailed' : ((st.indexOf('out') !== -1 || st.indexOf('reach') !== -1) ? 'pending' : 'assigned'));
-    cnt[col]++;
-    if(col === 'delivered' && String(p.payMode||'COD').toUpperCase() !== 'PREPAID') codSum += Number(p.amount||0);
-    if(curTab === col){
-      var ph = String(p.phone||"").replace(/\D/g,""); if(ph.length===10) ph="91"+ph;
-      var btnHtml = '';
-      if(col === 'assigned') btnHtml = '<button class="b b-ok" onclick="openStep('+idx+',\'pickup\')">Step 1: Pickup & Start Delivery 🛵</button>';
-      else if(col === 'pending' && st.indexOf('reach') === -1) btnHtml = '<button class="b b-ok" style="background:#0284c7" onclick="openStep('+idx+',\'reached\')">Step 2: Reached Customer Location 📍</button>';
-      else if(col === 'pending') btnHtml = '<button class="b b-ok" style="background:#16a34a" onclick="openStep('+idx+',\'deliver\')">Step 3: Verify & Complete Delivery ✅</button><button class="b b-fail" onclick="openStep('+idx+',\'fail\')">Delivery Failed / Hold ❌</button>';
-      html += '<div class="card"><div class="row"><span class="oid">#'+p.id+'</span><span class="tag '+(p.payMode==='PREPAID'?'paid':'cod')+'">'+p.payMode+' ₹'+p.amount+'</span></div>' +
-        '<div><b>👤 '+p.name+'</b> • 📞 '+p.phone+'</div><div class="addr">📍 '+p.address+'<br><small>Status: <b>'+p.status+'</b></small></div>' +
-        '<div class="btns"><a class="b b-call" href="tel:'+ph+'">Call</a><a class="b b-wa" target="_blank" href="https:'+S+'wa.me/'+ph+'">WhatsApp</a><a class="b b-map" target="_blank" href="https:'+S+'https://google.com+'">Map</a></div>' + btnHtml + '</div>';
-    }
-  });
-  ['assigned','pending','delivered','unfailed'].forEach(function(k){ document.getElementById('c_'+k).innerText = cnt[k]; });
-  document.getElementById('c_cod').innerText = '₹' + codSum;
-  if(curTab === 'cod') html = '<div class="card" style="text-align:center"><h3>💰 आज का कुल COD कैश हिसाब</h3><div style="font-size:26px;font-weight:800;color:#16a34a;margin:10px 0">₹'+codSum+'</div><p style="font-size:12px;color:#64748b">यह कैश शाम को Express Mart काउंटर पर जमा करें</p></div>';
-  document.getElementById('list').innerHTML = html || '<p style="text-align:center;color:#64748b;padding:25px">इस टैब में कोई पार्सल नहीं है</p>';
-}
-
-function pullCloud(){
-  fetch(FB + "/sync.json").then(function(r){ return r.json(); }).then(function(all){
-    if(!all) return;
-    if(all.em_delivery_boys && all.em_delivery_boys.val) localStorage.setItem("em_delivery_boys", all.em_delivery_boys.val);
-    if(all.em_orders && all.em_orders.val){
-      localStorage.setItem("em_orders", all.em_orders.val);
-      var ords = JSON.parse(all.em_orders.val);
-      packets = ords.map(function(o){
-        return { id: o.trackingId || o.id, name: o.customer || o.name || "Customer", phone: o.phone || o.mobile || "", address: o.address || "Kauriram", amount: o.total || 0, payMode: o.payMode || "COD", status: o.status || "Assigned", deliveryPhone: o.deliveryPhone || "", receiverInfo: o.receiverInfo || "" };
+  function pullDeliveryCloud() {
+    fetch(FB + "/sync.json").then(function(r){ return r.json(); }).then(function(all){
+      if (!all) return;
+      syncing = true;
+      var changed = false;
+      Object.keys(all).forEach(function(k){
+        if (k === "fx_partner") return;
+        if (all[k] && all[k].val !== undefined && localStorage.getItem(k) !== all[k].val) {
+          origSet(k, all[k].val);
+          changed = true;
+        }
       });
-      render();
-    }
-  }).catch(function(){});
-}
+      syncing = false;
+      if (changed && typeof loadPkts === "function") loadPkts();
+    }).catch(function(){ syncing = false; });
+  }
 
-if(activeRider) initRiderUI(); else pullCloud();
-setInterval(function(){ if(activeRider) pullCloud(); }, 4000);
+  pullDeliveryCloud();
+  setInterval(pullDeliveryCloud, 4000);
+})();
 </script>
+<script src="delivery_kyc.js"></script>
+<script src="delivery_work.js"></script>
 </body>
 </html>
