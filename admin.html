@@ -77,6 +77,7 @@ button{width:100%;padding:11px;border:none;border-radius:8px;font-weight:bold;fo
 <script src="admin_engine.js"></script>
     <script src="admin_pro.js?v=8"></script>
 <script>
+  <script>
 (function(){
   var S = String.fromCharCode(47, 47);
   var FB = "https:" + S + "express-mart-c14fb-default-rtdb.firebaseio." + "com";
@@ -98,20 +99,37 @@ button{width:100%;padding:11px;border:none;border-radius:8px;font-weight:bold;fo
   localStorage.setItem = function(k, v) {
     origSet(k, v);
     if (syncing) return;
-    fetch(FB + "/sync/" + encodeURIComponent(k) + ".json", {
-      method: "PUT",
-      body: JSON.stringify({ val: v, t: Date.now() })
-    });
-    if (k === "em_orders") fetch(FB + "/orders.json", { method: "PUT", body: v });
-    if (k === "em_logistics_packets") fetch(FB + "/packets.json", { method: "PUT", body: v });
+    fetch(FB + "/sync/" + encodeURIComponent(k) + ".json").then(function(r){ return r.json(); }).then(function(oldObj){
+      var finalStr = v;
+      try {
+        var newArr = JSON.parse(v);
+        var oldArr = (oldObj && oldObj.val) ? JSON.parse(oldObj.val) : [];
+        if (Array.isArray(newArr) && Array.isArray(oldArr)) {
+          var map = {};
+          oldArr.concat(newArr).forEach(function(item, idx){
+            var id = (item && (item.trackingId || item.id || item.orderId || item.phone)) || ("idx_" + idx);
+            map[id] = item;
+          });
+          finalStr = JSON.stringify(Object.keys(map).map(function(id){ return map[id]; }));
+          syncing = true; origSet(k, finalStr); syncing = false;
+        }
+      } catch(e) {}
+
+      fetch(FB + "/sync/" + encodeURIComponent(k) + ".json", {
+        method: "PUT",
+        body: JSON.stringify({ val: finalStr, t: Date.now() })
+      });
+      if (k === "em_orders") fetch(FB + "/orders.json", { method: "PUT", body: finalStr });
+      if (k === "em_logistics_packets") fetch(FB + "/packets.json", { method: "PUT", body: finalStr });
+    }).catch(function(){});
   };
 
   function pullAdmin() {
-    fetch(FB + "/sync.json").then(function(r){ return r.json(); }).then(function(all) {
+    fetch(FB + "/sync.json").then(function(r){ return r.json(); }).then(function(all){
       if (!all) return;
       syncing = true;
       var changed = false;
-      Object.keys(all).forEach(function(k) {
+      Object.keys(all).forEach(function(k){
         var item = all[k];
         if (item && item.val !== undefined && localStorage.getItem(k) !== item.val) {
           origSet(k, item.val);
@@ -127,7 +145,7 @@ button{width:100%;padding:11px;border:none;border-radius:8px;font-weight:bold;fo
   }
 
   pullAdmin();
-  setInterval(pullAdmin, 4000);
+  setInterval(pullAdmin, 3000);
 })();
 </script>
 </body>
