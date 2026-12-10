@@ -76,9 +76,22 @@ if("serviceWorker" in navigator){ navigator.serviceWorker.register("./sw.js").ca
   var FB = "https:" + S + "express-mart-c14fb-default-rtdb.firebaseio." + "com";
   var origSet = localStorage.setItem.bind(localStorage);
   var syncing = false;
+  var firstLoadDone = false;
 
-  var urlRef = new URLSearchParams(window.location.search).get("ref");
-  if (urlRef) origSet("em_pending_ref", urlRef);
+  if ("Notification" in window && Notification.permission === "default") {
+    document.addEventListener("click", function reqCP(){
+      Notification.requestPermission();
+      document.removeEventListener("click", reqCP);
+    });
+  }
+
+  function notifyCustomer(title, msg) {
+    if (navigator.serviceWorker && navigator.serviceWorker.controller) {
+      navigator.serviceWorker.controller.postMessage({ type: "EM_NOTIFY", title: title, body: msg });
+    } else if ("Notification" in window && Notification.permission === "granted") {
+      new Notification(title, { body: msg, icon: "./welcome.png" });
+    }
+  }
 
   var deferredPrompt = null;
   window.addEventListener("beforeinstallprompt", function(e) {
@@ -96,12 +109,8 @@ if("serviceWorker" in navigator){ navigator.serviceWorker.register("./sw.js").ca
     b.innerText = "📲 Install App";
     b.style.cssText = "background:#16a34a;color:#fff;border:none;padding:5px 8px;border-radius:5px;font-size:11px;font-weight:bold;cursor:pointer;";
     b.onclick = function() {
-      if (deferredPrompt) {
-        deferredPrompt.prompt();
-        deferredPrompt.userChoice.then(function() { deferredPrompt = null; });
-      } else {
-        alert("Chrome में ऊपर 3 बिंदु (⋮) दबाएं और 'Add to Home screen' या 'Install app' चुनें!");
-      }
+      if (deferredPrompt) { deferredPrompt.prompt(); deferredPrompt = null; }
+      else { alert("Chrome में ऊपर 3 बिंदु (⋮) दबाएं और 'Add to Home screen' या 'Install app' चुनें!"); }
     };
     topRow.insertBefore(b, topRow.firstChild);
   }
@@ -133,13 +142,7 @@ if("serviceWorker" in navigator){ navigator.serviceWorker.register("./sw.js").ca
         body: JSON.stringify({ val: finalStr, t: Date.now() })
       });
       if (k === "em_orders") fetch(FB + "/orders.json", { method: "PUT", body: finalStr });
-      if (k === "em_logistics_packets") fetch(FB + "/packets.json", { method: "PUT", body: finalStr });
-    }).catch(function(){
-      fetch(FB + "/sync/" + encodeURIComponent(k) + ".json", {
-        method: "PUT",
-        body: JSON.stringify({ val: v, t: Date.now() })
-      });
-    });
+    }).catch(function(){});
   };
 
   function pullCustomer() {
@@ -152,9 +155,13 @@ if("serviceWorker" in navigator){ navigator.serviceWorker.register("./sw.js").ca
         if (lk.indexOf("cart") !== -1 || lk.indexOf("user") !== -1 || lk.indexOf("login") !== -1 || lk.indexOf("otp") !== -1) return;
         if (all[k] && all[k].val && localStorage.getItem(k) !== all[k].val) {
           origSet(k, all[k].val);
-          if (lk.indexOf("prod") !== -1 || lk.indexOf("config") !== -1) ref = true;
+          if (lk.indexOf("prod") !== -1 || lk.indexOf("config") !== -1) {
+            ref = true;
+            if (firstLoadDone) notifyCustomer("🔥 Express Mart नया ऑफर!", "नया सामान या धमाका ऑफर लाइव हुआ है — अभी देखें!");
+          }
         }
       });
+      firstLoadDone = true;
       syncing = false;
       if (ref && typeof emShowCatalog === "function") emShowCatalog();
     }).catch(function(){ syncing = false; });
