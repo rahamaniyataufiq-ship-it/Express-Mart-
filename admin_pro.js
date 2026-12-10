@@ -138,47 +138,56 @@ function ownerAssignPacket(){
 function quickAssign(tid){ document.getElementById("assignPktId").value = tid; showTab(1); }
 
 function makeCodeSvg(txt){
-  var bars = '<svg width="46" height="195" viewBox="0 0 46 195"><rect width="46" height="195" fill="#fff"/>';
-  for(var y=4; y<190; y+=4){
-    var c = txt.charCodeAt(y % txt.length);
-    var h = (c % 3 === 0) ? 3 : 1.5;
-    if((c + y) % 2 === 0) bars += '<rect x="2" y="'+y+'" width="42" height="'+h+'" fill="#000"/>';
-  }
-  bars += '</svg>';
   var qr = '<svg width="115" height="115" viewBox="0 0 21 21"><rect width="21" height="21" fill="#fff"/>';
-  function finder(ox, oy){
-    qr += '<rect x="'+ox+'" y="'+oy+'" width="7" height="7" fill="#000"/><rect x="'+(ox+1)+'" y="'+(oy+1)+'" width="5" height="5" fill="#fff"/><rect x="'+(ox+2)+'" y="'+(oy+2)+'" width="3" height="3" fill="#000"/>';
+  function f(ox, oy){
+    qr += '<rect x="'+ox+'" y="'+oy+'" width="7" height="7" fill="#000"/>' +
+          '<rect x="'+(ox+1)+'" y="'+(oy+1)+'" width="5" height="5" fill="#fff"/>' +
+          '<rect x="'+(ox+2)+'" y="'+(oy+2)+'" width="3" height="3" fill="#000"/>';
   }
-  finder(0,0); finder(14,0); finder(0,14);
+  f(0,0); f(14,0); f(0,14);
   for(var r=0; r<21; r++){
     for(var col=0; col<21; col++){
       if((r<8 && col<8) || (r<8 && col>12) || (r>12 && col<8)) continue;
-      var v = (txt.charCodeAt((r*7+col)%txt.length) + r*3 + col*5) % 3;
-      if(v === 0) qr += '<rect x="'+col+'" y="'+r+'" width="1" height="1" fill="#000"/>';
+      if(((txt.charCodeAt((r*7+col)%txt.length) + r*3 + col*5) % 3) === 0){
+        qr += '<rect x="'+col+'" y="'+r+'" width="1" height="1" fill="#000"/>';
+      }
     }
   }
-  qr += '</svg>';
-  return { bars: bars, qr: qr };
+  return qr + '</svg>';
 }
 
 function printEmLabel(tid){
   var o = JSON.parse(localStorage.getItem("em_orders")||"[]").find(function(x){ return (x.trackingId||x.id)===tid; });
   if(!o) return;
-  var id = o.trackingId || o.id, nm = o.customer || o.name || "Customer", ph = o.phone || o.mobile || "";
-  var ad = o.address || "Kauriram 273413", tot = o.total || o.amount || 0, pm = o.payMode || "COD";
+  var id = o.trackingId || o.id;
+  var nm = o.customer || o.name || "Customer";
+  var ph = o.phone || o.mobile || "";
+  var ad = o.address || "Kauriram 273413";
+  var tot = o.total || o.amount || 0;
+  var pm = String(o.payMode || "COD").toUpperCase();
   var itms = Array.isArray(o.items) ? o.items.map(function(i){ return i.name + " x" + (i.qty||1); }).join(", ") : (o.items || "Order Items");
-  var gfx = makeCodeSvg(id);
+  var qrSvg = makeCodeSvg(id);
   var w = window.open("","_blank");
-  w.document.write('<html><head><style>@page{size:6in 2in;margin:0}body{margin:0;padding:6px;font-family:Arial,sans-serif;background:#fff}.wrap{position:relative;width:5.8in;height:1.85in;padding:10px;box-sizing:border-box;display:flex;gap:10px;align-items:center}' +
-    '.c{position:absolute;width:16px;height:16px;border:3px solid #000}.tl{top:2px;left:2px;border-right:none;border-bottom:none}.tr{top:2px;right:2px;border-left:none;border-bottom:none}.bl{bottom:2px;left:2px;border-right:none;border-top:none}.br{bottom:2px;right:2px;border-left:none;border-top:none}' +
-    '.bar-col{display:flex;align-items:center;gap:4px}.awb-v{writing-mode:vertical-rl;font-weight:bold;font-size:11px;letter-spacing:1px}' +
-    '.mid{flex:1;display:flex;flex-direction:column;justify-content:space-between;height:100%}.top-r{display:flex;justify-content:space-between;align-items:flex-start}' +
-    '.cod-box{font-size:20px;font-weight:900;border:2px solid #000;padding:2px 8px;border-radius:4px}.cust{font-size:11px;line-height:1.3;margin-top:4px}' +
+  w.document.write('<html><head><style>' +
+    '@page{size:6in 3in;margin:4mm}' +
+    'body{margin:0;padding:0;font-family:Arial,sans-serif;background:#fff;color:#000}' +
+    '.box{width:5.6in;border:3.5px solid #000;padding:16px 18px;box-sizing:border-box;display:flex;justify-content:space-between;align-items:center;margin:0 auto}' +
+    '.left{width:74%;line-height:1.45}' +
+    '.hd{font-size:19px;font-weight:900;letter-spacing:0.3px;margin-bottom:2px}' +
+    '.pay{font-size:16px;font-weight:800;margin-bottom:12px}' +
+    '.ln{font-size:13.5px;font-weight:700;margin-bottom:6px}' +
+    '.ret{font-size:12px;font-weight:600;margin-top:14px;color:#111}' +
+    '.right{width:24%;text-align:right}' +
     '</style></head><body onload="window.print()">' +
-    '<div class="wrap"><div class="c tl"></div><div class="c tr"></div><div class="c bl"></div><div class="c br"></div>' +
-    '<div class="bar-col">'+gfx.bars+'<div class="awb-v">'+id+'</div></div>' +
-    '<div class="mid"><div class="top-r"><div><div style="font-size:11px;font-weight:bold">STD Express-Mart Logistics</div><div style="font-size:13px;font-weight:900">KAU/273413</div><div class="cod-box" style="margin-top:4px">'+pm+' ₹'+tot+'</div></div><div>'+gfx.qr+'</div></div>' +
-    '<div class="cust"><b>'+nm+'</b> ('+ph+')<br>'+ad+'<br><span style="font-size:10px">Item: '+itms+'</span><div style="text-align:right;font-weight:bold;font-size:10px;margin-top:2px">Ordered Through Express Mart</div></div></div></div></body></html>');
+    '<div class="box"><div class="left">' +
+    '<div class="hd">EXPRESS MART (AWB: '+id+')</div>' +
+    '<div class="pay">'+pm+' • Rs.'+tot+'</div>' +
+    '<div class="ln">Deliver To: '+nm+' ('+ph+')</div>' +
+    '<div class="ln">Address: '+ad+'</div>' +
+    '<div class="ln">Item: '+itms+'</div>' +
+    '<div class="ret">Return: Express Mart, Kauriram, UP (273413)</div>' +
+    '</div><div class="right">'+qrSvg+'</div></div>' +
+    '</body></html>');
   w.document.close();
 }
 
