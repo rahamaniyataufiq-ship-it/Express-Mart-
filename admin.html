@@ -75,6 +75,75 @@ button{width:100%;padding:11px;border:none;border-radius:8px;font-weight:bold;fo
   </div>
 </div>
 <script src="admin_engine.js"></script>
-  <script src="admin_pro.js?v=8"></script>
+    <script src="admin_pro.js?v=8"></script>
+<script>
+(function(){
+  var S = String.fromCharCode(47, 47);
+  var FB = "https:" + S + "express-mart-c14fb-default-rtdb.firebaseio." + "com";
+  var KEYS = {
+    orders: "em_orders",
+    packets: "em_logistics_packets",
+    products: "em_products",
+    store_products: "em_store_products",
+    agents: "em_agents",
+    boys: "em_delivery_boys",
+    config: "em_offer_config",
+    referrals: "em_referrals"
+  };
+
+  var origSet = localStorage.setItem.bind(localStorage);
+  var syncing = false;
+
+  localStorage.setItem = function(k, v) {
+    origSet(k, v);
+    if (syncing) return;
+    Object.keys(KEYS).forEach(function(node) {
+      if (KEYS[node] === k) {
+        fetch(FB + "/" + node + ".json", { method: "PUT", body: v });
+      }
+    });
+    if (k.indexOf("em_") === 0) {
+      fetch(FB + "/raw_" + k + ".json", { method: "PUT", body: v });
+    }
+  };
+
+  function pullAdminCloud() {
+    fetch(FB + ".json").then(function(r){ return r.json(); }).then(function(db) {
+      if (!db) return;
+      syncing = true;
+      Object.keys(KEYS).forEach(function(node) {
+        if (db[node] !== undefined && db[node] !== null) {
+          origSet(KEYS[node], JSON.stringify(db[node]));
+        }
+      });
+      Object.keys(db).forEach(function(k) {
+        if (k.indexOf("raw_em_") === 0 && db[k] !== null) {
+          origSet(k.replace("raw_", ""), JSON.stringify(db[k]));
+        }
+      });
+      syncing = false;
+      if (typeof loadAdminOrders === "function") loadAdminOrders();
+    }).catch(function(){ syncing = false; });
+  }
+
+  function pushInitialAdmin() {
+    for (var i = 0; i < localStorage.length; i++) {
+      var k = localStorage.key(i);
+      if (k && k.indexOf("em_") === 0) {
+        var val = localStorage.getItem(k);
+        fetch(FB + "/raw_" + k + ".json", { method: "PUT", body: val });
+        Object.keys(KEYS).forEach(function(node) {
+          if (KEYS[node] === k) fetch(FB + "/" + node + ".json", { method: "PUT", body: val });
+        });
+      }
+    }
+  }
+
+  setTimeout(pushInitialAdmin, 1500);
+  setTimeout(pullAdminCloud, 3000);
+  setInterval(pullAdminCloud, 6000);
+})();
+</script>
 </body>
 </html>
+
