@@ -11,8 +11,8 @@ body{background:#eef2f6;color:#0f172a;padding-bottom:30px}
 .box{background:#fff;margin:12px;padding:14px;border-radius:14px;box-shadow:0 3px 10px rgba(0,0,0,.06)}
 .card{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:12px;margin-top:10px}
 input,select{width:100%;padding:10px;border:1.5px solid #cbd5e1;border-radius:8px;margin-top:6px;font-size:14px}
-button,.b-blue,.b-dark,.b-green,.b-red{padding:10px;border:none;border-radius:8px;font-weight:700;cursor:pointer;font-size:13px;color:#fff}
-.b-blue{background:#2563eb}.b-dark{background:#0f172a}.b-green{background:#16a34a}.b-red{background:#dc2626}
+button{padding:10px;border:none;border-radius:8px;font-weight:700;cursor:pointer;font-size:13px}
+.b-blue{background:#2563eb;color:#fff}.b-dark{background:#0f172a;color:#fff}.b-green{background:#16a34a;color:#fff}.b-red{background:#dc2626;color:#fff}
 .sig-pad{width:100%;height:110px;border:2px dashed #94a3b8;border-radius:8px;background:#fff;touch-action:none;margin-top:6px}
 #qrModal{display:none;position:fixed;inset:0;background:rgba(15,23,42,.75);z-index:999;align-items:center;justify-content:center;padding:16px}
 </style>
@@ -29,6 +29,7 @@ button,.b-blue,.b-dark,.b-green,.b-red{padding:10px;border:none;border-radius:8p
   </div>
 </div>
 
+<div id="cashTxt" style="background:#f0fdf4;color:#15803d;padding:10px 14px;margin:10px 12px 0;border-radius:10px;font-weight:bold;font-size:13px;border:1px solid #bbf7d0">Pending COD Cash: ₹0</div>
 <div id="pLock"></div>
 <div id="pBody" style="display:none"></div>
 <div id="qrModal"></div>
@@ -52,16 +53,14 @@ button,.b-blue,.b-dark,.b-green,.b-red{padding:10px;border:none;border-radius:8p
     fetch(FB + "/sync.json").then(function(r){ return r.json(); }).then(function(all){
       if (!all) return;
       syncing = true;
-      var changed = false;
       Object.keys(all).forEach(function(k){
         if (k === "fx_partner") return;
         if (all[k] && all[k].val !== undefined && localStorage.getItem(k) !== all[k].val) {
           origSet(k, all[k].val);
-          changed = true;
         }
       });
       syncing = false;
-      if (changed && typeof loadPkts === "function") loadPkts();
+      if (typeof loadPkts === "function") loadPkts();
     }).catch(function(){ syncing = false; });
   }
 
