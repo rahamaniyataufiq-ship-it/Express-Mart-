@@ -1,25 +1,21 @@
 {
-  "id": "/Express-Mart-/",
-  "name": "Express Mart Kauriram",
+  "name": "Express Mart - Kauriram 273413",
   "short_name": "Express Mart",
-  "description": "Express Mart Shopping App - Kauriram 273413",
-  "start_url": "/Express-Mart-/index.html",
-  "scope": "/Express-Mart-/",
+  "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#2874f0",
   "icons": [
     {
-      "src": "https://flaticon.com",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
+      "src": "./welcome.png",
+      "sizes": "192x192",
+      "type": "image/png"
     },
     {
-      "src": "https://flaticon.com",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
+      "src": "./welcome.png",
+      "sizes": "512x512",
+      "type": "image/png"
     }
   ]
 }
