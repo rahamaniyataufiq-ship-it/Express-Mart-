@@ -61,6 +61,7 @@ body{background:#eef2f6;color:#0f172a;padding-bottom:30px}
   </div>
 </div>
 <script>
+var H = "https:";
 var curTab = 'assigned', packets = [], selIdx = -1, selNext = '';
 var riderCode = localStorage.getItem("em_rider_code") || "EMRIDER10";
 
@@ -134,7 +135,7 @@ function closeModal() { document.getElementById('actModal').style.display = "non
 function openWa(ph, msg) {
   var n = String(ph || "9278189704").replace(/\D/g, "");
   if (n.length === 10) n = "91" + n;
-  var u = "https:" + "https://wa.me" + n + "?text=" + encodeURIComponent(msg);
+  var u = H + "https://wa.me" + n + "?text=" + encodeURIComponent(msg);
   window.open(u, "_blank");
 }
 function confirmModal() {
@@ -182,8 +183,8 @@ function render() {
     if (curTab !== 'cod' && curTab !== 'refer' && col === curTab) {
       var ph = String(p.phone || "9278189704").replace(/\D/g, "");
       var waNum = ph.length === 10 ? "91" + ph : ph;
-      var wa = "https:" + "https://wa.me" + waNum + "?text=" + encodeURIComponent("Namaste! Express Mart Delivery (#" + p.id + ")");
-      var mp = "https:" + "https://google.com" + encodeURIComponent((p.address || "Kaudiram") + " 273413");
+      var wa = H + "https://wa.me" + waNum + "?text=" + encodeURIComponent("Namaste! Express Mart Delivery (#" + p.id + ")");
+      var mp = H + "https://google.com" + encodeURIComponent((p.address || "Kaudiram") + " 273413");
       html += '<div class="card"><div class="row"><span class="oid">#' + p.id + '</span><span class="tag ' + (isCod ? 'cod' : 'paid') + '">' + (isCod ? 'COD ₹' + amt : 'PAID ₹' + amt) + '</span></div>' +
         '<div style="font-size:15px;font-weight:800;margin-bottom:4px">👤 ' + (p.name || 'Customer') + ' • 📞 ' + ph + '</div>' +
         '<div class="addr">📍 ' + (p.address || 'Kaudiram') + '</div>' +
@@ -205,13 +206,13 @@ function render() {
   document.getElementById('c_cod').innerText = '₹' + codSum;
 
   if (curTab === 'refer') {
-    var shopUrl = "https:" + "https://github.io" + riderCode;
-    var qrUrl = "https:" + "https://qrserver.com" + encodeURIComponent(shopUrl);
-    var shareWa = "https:" + "https://wa.me" + encodeURIComponent("Express Mart Kaudiram se ghar baithe saman mangwayein! Mera Referral Code: " + riderCode + " | Link: " + shopUrl);
+    var shopUrl = H + "https://github.io" + riderCode;
+    var qrUrl = H + "https://qrserver.com" + encodeURIComponent(shopUrl);
+    var shareWa = H + "https://wa.me" + encodeURIComponent("Express Mart Kaudiram se ghar baithe saman mangwayein! Mera Referral Code: " + riderCode + " | Link: " + shopUrl);
     html = '<div class="ref-box">' +
       '<div style="font-size:14px;font-weight:800;color:#ea580c">🎁 कस्टमर जोड़ें और ₹10 प्रति कस्टमर पाएं</div>' +
       '<div style="font-size:22px;font-weight:900;background:#fff7ed;padding:8px 16px;border-radius:10px;display:inline-block;margin:10px 0;border:1px solid #fdba74">' + riderCode + '</div>' +
-      '<div><img src="' + qrUrl + '" style="width:170px;height:170px;border-radius:12px;border:2px solid #e2e8f0;padding:6px;background:#fff" alt="QR Code"></div>' +
+      '<div><img src="' + qrUrl + '" style="width:180px;height:180px;border-radius:12px;border:2px solid #e2e8f0;padding:6px;background:#fff" alt="QR Code"></div>' +
       '<div style="font-size:12px;color:#64748b;margin:8px 0">कस्टमर को यह QR स्कैन कराएं या WhatsApp पर भेजें</div>' +
       '<div style="display:flex;gap:8px;margin-top:10px">' +
         '<a class="b b-wa" style="flex:1;padding:12px" href="' + shareWa + '" target="_blank">📲 WhatsApp Share</a>' +
