@@ -69,38 +69,43 @@ select,input{width:100%;padding:8px;margin-top:6px;border:1px solid #ccc;border-
 <script src="app_engine.js?v=3"></script>
 <script src="em_catalog_pro.js?v=8"></script>
 <script>
-if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js");}
+<script>
+if("serviceWorker" in navigator){ navigator.serviceWorker.register("./sw.js").catch(function(){}); }
 (function(){
   var S = String.fromCharCode(47, 47);
   var FB = "https:" + S + "express-mart-c14fb-default-rtdb.firebaseio." + "com";
   var origSet = localStorage.setItem.bind(localStorage);
   var syncing = false;
 
-  var urlRef = new URLSearchParams(location.search).get("ref");
+  var urlRef = new URLSearchParams(window.location.search).get("ref");
   if (urlRef) origSet("em_pending_ref", urlRef);
 
   var deferredPrompt = null;
   window.addEventListener("beforeinstallprompt", function(e) {
     e.preventDefault();
     deferredPrompt = e;
-    showDlBtn();
+    showDIBtn();
   });
 
-  function showDlBtn() {
-    if (document.getElementById("emDlBtn")) return;
+  function showDIBtn() {
+    if (document.getElementById("emDIBtn")) return;
     var topRow = document.querySelector(".top-row div:last-child");
     if (!topRow) return;
     var b = document.createElement("button");
-    b.id = "emDlBtn";
-    b.innerText = "📲 App";
-    b.style.cssText = "background:#16a34a;color:#fff;border:none;padding:5px 8px;border-radius:5px;font-size:11px;font-weight:bold";
+    b.id = "emDIBtn";
+    b.innerText = "📲 Install App";
+    b.style.cssText = "background:#16a34a;color:#fff;border:none;padding:5px 8px;border-radius:5px;font-size:11px;font-weight:bold;cursor:pointer;";
     b.onclick = function() {
-      if (deferredPrompt) { deferredPrompt.prompt(); }
-      else { alert("Chrome के ऊपर 3 बिंदु (⋮) दबाएं और 'Add to Home screen / Install app' चुनें!"); }
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.then(function() { deferredPrompt = null; });
+      } else {
+        alert("Chrome में ऊपर 3 बिंदु (⋮) दबाएं और 'Add to Home screen' या 'Install app' चुनें!");
+      }
     };
     topRow.insertBefore(b, topRow.firstChild);
   }
-  if (!window.matchMedia("(display-mode: standalone)").matches) setTimeout(showDlBtn, 1500);
+  if (!window.matchMedia("(display-mode: standalone)").matches) setTimeout(showDIBtn, 1000);
   localStorage.setItem = function(k, v) {
     origSet(k, v);
     if (syncing) return;
@@ -118,8 +123,7 @@ if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js");}
             var id = (item && (item.trackingId || item.id || item.orderId)) || ("idx_" + idx);
             map[id] = item;
           });
-          var merged = Object.keys(map).map(function(id){ return map[id]; });
-          finalStr = JSON.stringify(merged);
+          finalStr = JSON.stringify(Object.keys(map).map(function(id){ return map[id]; }));
           syncing = true; origSet(k, finalStr); syncing = false;
         }
       } catch(e) {}
@@ -130,33 +134,22 @@ if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js");}
       });
       if (k === "em_orders") fetch(FB + "/orders.json", { method: "PUT", body: finalStr });
       if (k === "em_logistics_packets") fetch(FB + "/packets.json", { method: "PUT", body: finalStr });
+    }).catch(function(){
+      fetch(FB + "/sync/" + encodeURIComponent(k) + ".json", {
+        method: "PUT",
+        body: JSON.stringify({ val: v, t: Date.now() })
+      });
     });
-
-    if (k === "em_orders") {
-      var pRef = localStorage.getItem("em_pending_ref");
-      if (pRef && !localStorage.getItem("em_ref_done")) {
-        origSet("em_ref_done", "1");
-        var ords = JSON.parse(v || "[]");
-        var last = ords[ords.length - 1] || {};
-        var cname = last.customerName || last.name || last.phone || "New Customer";
-        fetch(FB + "/referrals.json").then(function(r){ return r.json(); }).then(function(arr){
-          var list = Array.isArray(arr) ? arr : [];
-          list.push({ code: pRef, customer: cname, amount: 10, date: new Date().toLocaleDateString('hi-IN') });
-          origSet("em_referrals", JSON.stringify(list));
-          fetch(FB + "/referrals.json", { method: "PUT", body: JSON.stringify(list) });
-        });
-      }
-    }
   };
 
   function pullCustomer() {
-    fetch(FB + "/sync.json").then(function(r){ return r.json(); }).then(function(all) {
+    fetch(FB + "/sync.json").then(function(r){ return r.json(); }).then(function(all){
       if (!all) return;
       syncing = true;
       var ref = false;
-      Object.keys(all).forEach(function(k) {
+      Object.keys(all).forEach(function(k){
         var lk = k.toLowerCase();
-        if (lk.indexOf("cart") !== -1 || lk.indexOf("user") !== -1 || lk.indexOf("login") !== -1) return;
+        if (lk.indexOf("cart") !== -1 || lk.indexOf("user") !== -1 || lk.indexOf("login") !== -1 || lk.indexOf("otp") !== -1) return;
         if (all[k] && all[k].val && localStorage.getItem(k) !== all[k].val) {
           origSet(k, all[k].val);
           if (lk.indexOf("prod") !== -1 || lk.indexOf("config") !== -1) ref = true;
@@ -168,7 +161,7 @@ if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js");}
   }
 
   pullCustomer();
-  setInterval(pullCustomer, 5000);
+  setInterval(pullCustomer, 3000);
 })();
 </script>
 </body>
