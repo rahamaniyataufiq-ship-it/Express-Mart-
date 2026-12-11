@@ -1,0 +1,18 @@
+{
+  "name": "EM Delivery",
+  "short_name": "EM Delivery",
+  "id": "/Express-Mart-/delivery.html",
+  "start_url": "/Express-Mart-/delivery.html",
+  "scope": "/Express-Mart-/delivery.html",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0f9d58",
+  "icons": [
+    {
+      "src": "icon-delivery.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
