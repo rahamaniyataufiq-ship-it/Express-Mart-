@@ -21,8 +21,10 @@ button{width:100%;padding:11px;border:none;border-radius:8px;font-weight:bold;ma
 .btn-blue{background:#2563eb;color:#fff}.btn-green{background:#16a34a;color:#fff}.btn-dark{background:#0f172a;color:#fff}.btn-red{background:#dc2626;color:#fff}
 .card{border:1px solid #e2e8f0;border-radius:10px;padding:12px;margin-bottom:10px;background:#fff}
 @media print {
-  * { color: #000000 !important; font-weight: 900 !important; border-color: #000000 !important; text-shadow: none !important; box-shadow: none !important; }
-  body { background: #ffffff !important; font-size: 15px !important; line-height: 1.4 !important; }
+  @page { margin: 2mm; }
+  * { color: #000000 !important; font-weight: 900 !important; border-color: #000000 !important; box-sizing: border-box !important; }
+  body { background: #ffffff !important; font-size: 14px !important; line-height: 1.4 !important; width: 100% !important; margin: 0 !important; padding: 4px !important; }
+  img, svg, canvas { max-width: 72px !important; max-height: 72px !important; height: auto !important; }
   button, input, select, .tabs, header { display: none !important; }
 }
 </style>
@@ -104,8 +106,8 @@ button{width:100%;padding:11px;border:none;border-radius:8px;font-weight:bold;ma
     </div>
 
     <h3>🎁 डिस्काउंट व ऑफर बैनर</h3>
-    <input id="cfgFirstPct" type="number" value="30" placeholder="First Order Discount %">
-    <input id="cfgBannerTxt" value="🎉 धमाका ऑफर: पहले ऑर्डर पर सीधे 30% की बचत!">
+    <input id="cfgFirstPct" type="number" value="10" placeholder="First Order Discount %">
+    <input id="cfgBannerTxt" value="🎉 धमाका ऑफर: पहले ऑर्डर पर सीधे 10% की बचत!">
     <button type="button" class="btn-green" onclick="saveStoreOfferConfig()">💾 ऑफर सेव करें</button>
 
     <h3 style="margin-top:18px">🛵 Delivery Boy जोड़ें</h3>
@@ -136,8 +138,7 @@ button{width:100%;padding:11px;border:none;border-radius:8px;font-weight:bold;ma
     var cleaned = html
       .replace(/(?:मोबाइल|मो\.|फ़ोन|फोन|Mobile|Mob|Phone|Ph|Contact|Tel|Call)\s*[:\-]?\s*(?:\+91[\-\s]?)?[6-9]\d{9}/gi, "")
       .replace(/\b(?:\+91[\-\s]?)?[6-9]\d{9}\b/g, "[Number Hidden]");
-        var thermalStyle = "<style>@page{margin:2mm}*{color:#000000!important;font-weight:900!important;border-color:#000000!important;box-sizing:border-box!important}body{font-family:Arial,sans-serif!important;font-size:14px!important;line-height:1.4!important;width:100%!important;max-width:100%!important;margin:0!important;padding:4px!important}table{width:100%!important;table-layout:fixed!important}td,th{word-wrap:break-word!important;overflow-wrap:break-word!important}img,svg,canvas{max-width:72px!important;max-height:72px!important;height:auto!important}</style>";
-   
+    var thermalStyle = "<style>@page{margin:2mm}*{color:#000000!important;font-weight:900!important;border-color:#000000!important;box-sizing:border-box!important}body{font-family:Arial,sans-serif!important;font-size:14px!important;line-height:1.4!important;width:100%!important;max-width:100%!important;margin:0!important;padding:4px!important}table{width:100%!important;table-layout:fixed!important}td,th{word-wrap:break-word!important;overflow-wrap:break-word!important}img,svg,canvas{max-width:72px!important;max-height:72px!important;height:auto!important}</style>";
     if (cleaned.indexOf("</head>") !== -1) {
       cleaned = cleaned.replace("</head>", thermalStyle + "</head>");
     } else {
@@ -187,6 +188,7 @@ function refreshPosterAdminUI(){
   var src = _tempPosterData || cfg.img || "";
   prEl.innerHTML = src ? "<img src='"+src+"' style='max-height:150px;max-width:100%;border-radius:8px;border:1px solid #cbd5e1'>" : "";
 }
+
 function readWelcomePosterFile(inp){
   if(!inp.files || !inp.files[0]) return;
   var r = new FileReader();
