@@ -1,4 +1,4 @@
-// Express Mart (273413) - Smart Cart, 3+ Items Chini Offer, Live Admin Discount & Prepaid OTP
+// Express Mart (273413) - Smart Cart, Minimum Order Amount Special Offer, Live Discount & Prepaid OTP
 let smartCart = JSON.parse(localStorage.getItem("em_smart_cart")) || [];
 let appliedPromo = false;
 
@@ -17,16 +17,41 @@ function getLiveFirstPct() {
   return 10;
 }
 
-// 1. Add Item to Smart Cart (नियम: ₹9 चीनी केवल 3 या उससे अधिक सामान लेने पर)
+function getLiveLossLeader() {
+  var def = { enabled: true, title: "🔥 ₹9 चीनी धमाका", name: "1Kg चीनी (₹9 ऑफर)", price: 9, minAmount: 599 };
+  try {
+    var raw = localStorage.getItem("en_loss_leader");
+    if (raw) {
+      var c = JSON.parse(raw);
+      return {
+        enabled: c.enabled !== false,
+        title: c.title || def.title,
+        name: c.name || def.name,
+        price: Number(c.price) >= 0 ? Number(c.price) : def.price,
+        minAmount: Number(c.minAmount) >= 1 ? Number(c.minAmount) : def.minAmount
+      };
+    }
+  } catch (e) {}
+  return def;
+}
+
+// 1. Add Item to Smart Cart (नियम: कम से कम तय ₹ की खरीद होने पर ही स्पेशल ऑफर मिलेगा)
 function addProductToSmartCart(id, name, price, size = "", hasReplacement = false, isChiniOffer = false) {
-  const regularItemCount = smartCart.filter(i => !i.isChiniOffer).reduce((s, i) => s + i.qty, 0);
+  const regularSubtotal = smartCart.filter(i => !i.isChiniOffer).reduce((s, i) => s + (i.price * i.qty), 0);
 
   if (isChiniOffer) {
-    if (smartCart.some(i => i.isChiniOffer)) {
-      return alert("⚠️ ₹9 चीनी ऑफर प्रति ऑर्डर केवल 1 पैक (1 Kg) के लिए है!");
+    const ll = getLiveLossLeader();
+    if (!ll.enabled) {
+      return alert("⛔ यह स्पेशल ऑफर अभी बंद है!");
     }
-    if (regularItemCount < 3) {
-      return alert("❌ ₹9 चीनी ऑफर पाने के लिए कार्ट में कम से कम 3 सामान (चीनी के अलावा) होना ज़रूरी है! अभी आपके कार्ट में " + regularItemCount + " सामान हैं।");
+    name = ll.name;
+    price = ll.price;
+    if (smartCart.some(i => i.isChiniOffer)) {
+      return alert("⚠️ ₹" + ll.price + " " + ll.name + " ऑफर प्रति ऑर्डर केवल 1 पैक के लिए है!");
+    }
+    if (regularSubtotal < ll.minAmount) {
+      const baki = ll.minAmount - regularSubtotal;
+      return alert("❌ यह ऑफर पाने के लिए कम से कम ₹" + ll.minAmount + " का सामान (ऑफर आइटम के अलावा) लेना ज़रूरी है!\n\nअभी आपका सामान ₹" + regularSubtotal + " का है — ₹" + baki + " का सामान और जोड़ें।");
     }
   }
 
@@ -43,10 +68,11 @@ function addProductToSmartCart(id, name, price, size = "", hasReplacement = fals
 }
 
 function saveAndRefreshCart() {
-  const regularItemCount = smartCart.filter(i => !i.isChiniOffer).reduce((s, i) => s + i.qty, 0);
-  if (regularItemCount < 3 && smartCart.some(i => i.isChiniOffer)) {
+  const ll = getLiveLossLeader();
+  const regularSubtotal = smartCart.filter(i => !i.isChiniOffer).reduce((s, i) => s + (i.price * i.qty), 0);
+  if ((!ll.enabled || regularSubtotal < ll.minAmount) && smartCart.some(i => i.isChiniOffer)) {
     smartCart = smartCart.filter(i => !i.isChiniOffer);
-    alert("ℹ️ कार्ट में 3 से कम सामान होने के कारण ₹9 चीनी ऑफर हटा दिया गया है।");
+    alert("ℹ️ कार्ट का सामान ₹" + ll.minAmount + " से कम होने के कारण स्पेशल ऑफर आइटम हटा दिया गया है।");
   }
 
   localStorage.setItem("em_smart_cart", JSON.stringify(smartCart));
@@ -147,7 +173,7 @@ function renderSmartCartModal() {
 function updateCartItemQty(key, delta) {
   const item = smartCart.find(i => i.key === key);
   if (!item) return;
-  if (item.isChiniOffer && delta > 0) return alert("₹9 चीनी केवल 1 पैक ही मिल सकती है!");
+  if (item.isChiniOffer && delta > 0) return alert("यह स्पेशल ऑफर केवल 1 पैक ही मिल सकता है!");
   item.qty += delta;
   if (item.qty <= 0) smartCart = smartCart.filter(i => i.key !== key);
   saveAndRefreshCart();
@@ -223,6 +249,7 @@ async function confirmSmartOrder() {
 
   alert("✅ ऑर्डर कन्फर्म हो गया! ID: " + trackingId + (deliveryOtp ? ("\n🔐 Delivery OTP: " + deliveryOtp) : ""));
   if (typeof STORE_CONFIG !== "undefined" && STORE_CONFIG.whatsapp) {
-    window.open("https:" + "https://wa.me" + STORE_CONFIG.whatsapp + "?text=" + waMsg, "_blank");
+    var S = String.fromCharCode(47, 47);
+    window.open("https:" + S + "wa.me/" + STORE_CONFIG.whatsapp + "?text=" + waMsg, "_blank");
   }
 }
