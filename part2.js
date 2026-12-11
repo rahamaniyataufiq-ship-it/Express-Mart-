@@ -1,6 +1,21 @@
-// Express Mart (273413) - Smart Cart, 3+ Items Chini Offer, 30% First Order Discount & Prepaid OTP
+// Express Mart (273413) - Smart Cart, 3+ Items Chini Offer, Live Admin Discount & Prepaid OTP
 let smartCart = JSON.parse(localStorage.getItem("em_smart_cart")) || [];
 let appliedPromo = false;
+
+function getLiveFirstPct() {
+  try {
+    var keys = ["en_offer_config", "em_offer_config", "en_store_config", "em_store_config"];
+    for (var i = 0; i < keys.length; i++) {
+      var raw = localStorage.getItem(keys[i]);
+      if (raw) {
+        var c = JSON.parse(raw);
+        var p = Number(c.firstPct !== undefined ? c.firstPct : (c.firstOrderPct !== undefined ? c.firstOrderPct : (c.pct !== undefined ? c.pct : c.discount)));
+        if (!isNaN(p) && p >= 0) return p;
+      }
+    }
+  } catch (e) {}
+  return 10;
+}
 
 // 1. Add Item to Smart Cart (नियम: ₹9 चीनी केवल 3 या उससे अधिक सामान लेने पर)
 function addProductToSmartCart(id, name, price, size = "", hasReplacement = false, isChiniOffer = false) {
@@ -28,7 +43,6 @@ function addProductToSmartCart(id, name, price, size = "", hasReplacement = fals
 }
 
 function saveAndRefreshCart() {
-  // अगर यूज़र ने सामान कम करके 3 से कम कर दिया तो ₹9 चीनी अपने आप हट जाएगी
   const regularItemCount = smartCart.filter(i => !i.isChiniOffer).reduce((s, i) => s + i.qty, 0);
   if (regularItemCount < 3 && smartCart.some(i => i.isChiniOffer)) {
     smartCart = smartCart.filter(i => !i.isChiniOffer);
@@ -42,14 +56,15 @@ function saveAndRefreshCart() {
   if (barText) barText.innerText = `${totalQty} सामान | ₹${bill.finalTotal}`;
 }
 
-// 2. बिल कैलकुलेशन (पहले ऑर्डर पर असली 30% छूट कम होकर अमाउंट बनेगा)
+// 2. बिल कैलकुलेशन (एडमिन पैनल से सेट किया गया असली % लागू होगा)
 function calculateBillDetails() {
+  const pct = getLiveFirstPct();
   const subtotal = smartCart.reduce((s, i) => s + (i.price * i.qty), 0);
-  const isFirstOrder = !localStorage.getItem("em_first_order_done");
-  const firstOrderDiscount = isFirstOrder ? Math.round(subtotal * 0.30) : 0;
+  const isFirstOrder = !localStorage.getItem("em_first_order_done") && pct > 0;
+  const firstOrderDiscount = isFirstOrder ? Math.round(subtotal * (pct / 100)) : 0;
   const promoDiscount = appliedPromo ? 50 : 0;
   const finalTotal = Math.max(0, subtotal - firstOrderDiscount - promoDiscount);
-  return { subtotal, isFirstOrder, firstOrderDiscount, promoDiscount, finalTotal };
+  return { subtotal, isFirstOrder, pct, firstOrderDiscount, promoDiscount, finalTotal };
 }
 
 function applyExpressPromo() {
@@ -75,7 +90,6 @@ function openSmartCartModal() {
   modal.style.display = "flex";
   renderSmartCartModal();
 }
-
 function renderSmartCartModal() {
   const modal = document.getElementById("em-cart-drawer");
   if (!modal) return;
@@ -104,7 +118,7 @@ function renderSmartCartModal() {
 
       <div style="background:#f0fdf4;border:1px dashed #16a34a;padding:10px;border-radius:8px;margin-top:10px;font-size:13px;line-height:1.7;">
         <div>कुल सामान का मूल्य: <b>₹${bill.subtotal}</b></div>
-        ${bill.isFirstOrder ? `<div style="color:#15803d;">🎉 First Order Real 30% Discount: <b>- ₹${bill.firstOrderDiscount}</b></div>` : ""}
+        ${bill.isFirstOrder ? `<div style="color:#15803d;">🎉 First Order Real ${bill.pct}% Discount: <b>- ₹${bill.firstOrderDiscount}</b></div>` : ""}
         ${bill.promoDiscount > 0 ? `<div style="color:#15803d;">🎟️ Promo Discount: <b>- ₹${bill.promoDiscount}</b></div>` : ""}
         <div style="font-size:15px;color:#0f172a;border-top:1px solid #bbf7d0;margin-top:4px;padding-top:4px;"><b>अंतिम देय राशि (Final Pay): ₹${bill.finalTotal}</b></div>
       </div>
@@ -177,28 +191,38 @@ async function confirmSmartOrder() {
     date: new Date().toLocaleString("hi-IN")
   };
 
-  // लोकल सेव
-  const allOrders = JSON.parse(localStorage.getItem("em_orders") || "[]");
+  const allOrders = JSON.parse(localStorage.getItem("en_orders") || "[]");
   allOrders.unshift(orderData);
-  localStorage.setItem("em_orders", JSON.stringify(allOrders));
+  localStorage.setItem("en_orders", JSON.stringify(allOrders));
   localStorage.setItem("em_first_order_done", "1");
 
-  // क्लाउड लाइव सिंक (Admin & Delivery App के लिए)
-  if (typeof fxPullLiveOrders === "function" && typeof fxPushLiveOrders === "function") {
+  if (typeof fxPushLiveOrders === "function" && typeof fxPullLiveOrders === "function") {
     let pkts = await fxPullLiveOrders();
     pkts.unshift(orderData);
     await fxPushLiveOrders(pkts);
   }
 
-  // Prepaid होने पर UPI पेमेंट खोलें
-  if (isPrepaid) {
-    const upiUrl = `upi://pay?pa=${STORE_CONFIG.upiId}&pn=Express%20Mart&mc=${STORE_CONFIG.mc}&am=${bill.finalTotal}&cu=INR&tn=${trackingId}`;
+  smartCart = [];
+  appliedPromo = false;
+  saveAndRefreshCart();
+  document.getElementById("em-cart-drawer").style.display = "none";
+
+  if (isPrepaid && typeof STORE_CONFIG !== "undefined") {
+    const upiUrl = `upi://pay?pa=${STORE_CONFIG.upiId}&pn=Express%20Mart&am=${bill.finalTotal}&cu=INR`;
     window.location.href = upiUrl;
   }
 
-  // WhatsApp पर ऑर्डर भेजें
   const waMsg = encodeURIComponent(
-    `🛍️ *Express Mart New Order (${trackingId})*\n` +
-    `नाम: ${name}\nफोन: ${phone}\nपता: ${addr} (273413)\n` +
+    `*Express Mart New Order (${trackingId})*\n` +
+    `नाम: ${name}\nफ़ोन: ${phone}\nपता: ${addr} (273413)\n` +
     `पेमेंट: ${payMode}\n` +
-    (bill.firstOrderDiscount > 0 ? `First Order 30% छूट: -₹${bill.firstOrderDiscount}\n` : "") +
+    (bill.firstOrderDiscount > 0 ? `First Order ${bill.pct}% छूट: -₹${bill.firstOrderDiscount}\n` : "") +
+    `सामान: ${itemsText}\n*कुल राशि: ₹${bill.finalTotal}*` +
+    (deliveryOtp ? `\n*Delivery OTP: ${deliveryOtp}*` : "")
+  );
+
+  alert("✅ ऑर्डर कन्फर्म हो गया! ID: " + trackingId + (deliveryOtp ? ("\n🔐 Delivery OTP: " + deliveryOtp) : ""));
+  if (typeof STORE_CONFIG !== "undefined" && STORE_CONFIG.whatsapp) {
+    window.open("https:" + "https://wa.me" + STORE_CONFIG.whatsapp + "?text=" + waMsg, "_blank");
+  }
+}
