@@ -1,18 +1,17 @@
 {
   "name": "EM Delivery",
   "short_name": "EM Delivery",
-  "id": "/Express-Mart-/delivery.html",
-  "start_url": "/Express-Mart-/delivery.html",
-  "scope": "/Express-Mart-/delivery.html",
+  "id": "/Express-Mart-/delivery/index.html",
+  "start_url": "/Express-Mart-/delivery/index.html",
+  "scope": "/Express-Mart-/delivery/",
   "display": "standalone",
-  "background_color": "#ffffff",
+  "background_color": "#0f9d58",
   "theme_color": "#0f9d58",
   "icons": [
     {
-      "src": "icon-delivery.png",
+      "src": "../icon-delivery.png",
       "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
+      "type": "image/png"
     }
   ]
 }
