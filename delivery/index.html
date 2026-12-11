@@ -8,7 +8,7 @@
 <link rel="icon" href="../icon-delivery.png">
 <style>
 html,body,iframe{margin:0;padding:0;width:100%;height:100%;border:none;overflow:hidden}
-#dlBtn{position:fixed;bottom:14px;right:14px;z-index:9999;background:#0f9d58;color:#fff;border:2px solid #fff;padding:8px 14px;border-radius:20px;font-weight:bold;font-size:13px;box-shadow:0 3px 10px rgba(0,0,0,0.3);display:none;cursor:pointer}
+#dlBtn{position:fixed;bottom:14px;right:14px;z-index:99999;background:#16a34a;color:#fff;border:2px solid #fff;padding:9px 15px;border-radius:24px;font-weight:bold;font-size:13px;box-shadow:0 4px 12px rgba(0,0,0,0.35);cursor:pointer}
 </style>
 </head>
 <body>
@@ -17,12 +17,20 @@ html,body,iframe{margin:0;padding:0;width:100%;height:100%;border:none;overflow:
 <script>
 if("serviceWorker" in navigator){navigator.serviceWorker.register("./sw.js");}
 var dp=null;
+if(window.matchMedia("(display-mode: standalone)").matches){
+  document.getElementById("dlBtn").style.display="none";
+}
 window.addEventListener("beforeinstallprompt",function(e){
-  e.preventDefault(); dp=e;
-  document.getElementById("dlBtn").style.display="block";
+  e.preventDefault();
+  dp=e;
 });
 function instDel(){
-  if(dp){ dp.prompt(); dp.userChoice.then(function(){ dp=null; document.getElementById("dlBtn").style.display="none"; }); }
+  if(dp){
+    dp.prompt();
+    dp.userChoice.then(function(){ dp=null; });
+  } else {
+    alert("📲 EM Delivery होम स्क्रीन पर लाने के लिए:\n\n1. ऊपर दाएँ कोने के 3 बिंदु (⋮) दबाएँ।\n2. 'Install and create shortcut' दबाएँ।\n3. 'Install' या नीचे 'Create shortcut' -> 'Add' दबा दें!");
+  }
 }
 </script>
 </body>
