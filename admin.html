@@ -25,13 +25,16 @@ button{width:100%;padding:11px;border:none;border-radius:8px;font-weight:bold;ma
     <div style="font-size:16px;font-weight:bold;color:#ffe500">👑 Express Mart Master Admin</div>
     <div style="font-size:11px;color:#94a3b8">Kauriram 273413 • 100% Online Control</div>
   </div>
-  <button id="lockBtn" onclick="location.reload()" style="width:auto;margin:0;padding:6px 12px;background:#dc2626;color:#fff;font-size:12px">🔒 Lock</button>
+  <div style="display:flex;gap:6px;align-items:center">
+    <button type="button" onclick="installAdmApp()" style="width:auto;margin:0;padding:6px 10px;background:#16a34a;color:#fff;font-size:12px">📲 App</button>
+    <button id="lockBtn" type="button" onclick="location.reload()" style="width:auto;margin:0;padding:6px 12px;background:#dc2626;color:#fff;font-size:12px">🔒 Lock</button>
+  </div>
 </header>
 
 <div id="adminLock" class="box" style="max-width:380px;margin:30px auto;text-align:center">
   <h3>🔐 मालिक (Owner) लॉगिन</h3>
   <input id="admPass" type="password" placeholder="Admin Password (273413) *">
-  <div style="background:#fef9c3;border:1px dashed #ca8a04;padding:8px;border-radius:8px;margin-top:8px;font-size:13px">आपका आज का OTP: <b id="liveOtpBox" style="color:#dc2626;font-size:16px">----</b></div>
+  <div style="background:#fef9c3;border:1px dashed #ca8a04;padding:8px;border-radius:8px;margin-top:8px;font-size:13px">आपका आज का OTP: <b id="admOtpShow" style="color:#dc2626;font-size:16px"><span id="admOtpTxt"><span id="admOtpBox"><span id="liveOtp">----</span></span></span></b></div>
   <input id="admOtpIn" type="number" placeholder="ऊपर दिख रहा OTP डालें *">
   <button type="button" class="btn-blue" onclick="unlockAdmin()">🚀 Master Panel खोलें</button>
 </div>
@@ -105,6 +108,18 @@ button{width:100%;padding:11px;border:none;border-radius:8px;font-weight:bold;ma
   </div>
 </div>
 
+<script>
+(function(){
+  var origGet = document.getElementById.bind(document);
+  document.getElementById = function(id){
+    var el = origGet(id);
+    if (!el && id && id.toLowerCase().indexOf("otp") !== -1 && id !== "admOtpIn") {
+      return origGet("admOtpShow");
+    }
+    return el;
+  };
+})();
+</script>
 <script src="admin_engine.js"></script>
 <script src="admin_pro.js?v=10"></script>
 <script>
@@ -114,23 +129,16 @@ var admDeferredPrompt = null;
 window.addEventListener('beforeinstallprompt', function(e) {
   e.preventDefault();
   admDeferredPrompt = e;
-  if (document.getElementById('emAdmInstallBtn')) return;
-  var b = document.createElement('button');
-  b.id = 'emAdmInstallBtn';
-  b.type = 'button';
-  b.innerText = '📲 Admin App डाउनलोड करें';
-  b.style.cssText = 'width:auto;margin:0;position:fixed;bottom:16px;right:16px;z-index:99999;background:#16a34a;color:#fff;border:2px solid #fff;padding:10px 16px;border-radius:30px;font-weight:bold;box-shadow:0 4px 12px rgba(0,0,0,0.4);font-size:13px;';
-  b.onclick = function() {
-    if (admDeferredPrompt) {
-      admDeferredPrompt.prompt();
-      admDeferredPrompt.userChoice.then(function(r) {
-        if (r.outcome === 'accepted') b.remove();
-        admDeferredPrompt = null;
-      });
-    }
-  };
-  document.body.appendChild(b);
 });
+
+function installAdmApp() {
+  if (admDeferredPrompt) {
+    admDeferredPrompt.prompt();
+    admDeferredPrompt.userChoice.then(function(){ admDeferredPrompt = null; });
+  } else {
+    alert("📲 Admin App डाउनलोड करने के लिए:\n\nऊपर दाएँ कोने के 3 बिंदु (⋮) दबाएं और 'Add to Home screen' या 'Install app' पर टैप करें!");
+  }
+}
 
 var _tempPosterData = "";
 function refreshPosterAdminUI(){
