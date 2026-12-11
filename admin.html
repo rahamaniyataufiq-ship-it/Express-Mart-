@@ -136,7 +136,8 @@ button{width:100%;padding:11px;border:none;border-radius:8px;font-weight:bold;ma
     var cleaned = html
       .replace(/(?:मोबाइल|मो\.|फ़ोन|फोन|Mobile|Mob|Phone|Ph|Contact|Tel|Call)\s*[:\-]?\s*(?:\+91[\-\s]?)?[6-9]\d{9}/gi, "")
       .replace(/\b(?:\+91[\-\s]?)?[6-9]\d{9}\b/g, "[Number Hidden]");
-    var thermalStyle = "<style>*{color:#000000!important;font-weight:900!important;border-color:#000000!important}body{font-family:Arial,sans-serif!important;font-size:15px!important;line-height:1.45!important;width:100%!important;max-width:320px!important;margin:0 auto!important;padding:6px!important}table,div,p,span,h1,h2,h3,h4,b,strong{color:#000000!important;font-weight:900!important}</style>";
+        var thermalStyle = "<style>@page{margin:2mm}*{color:#000000!important;font-weight:900!important;border-color:#000000!important;box-sizing:border-box!important}body{font-family:Arial,sans-serif!important;font-size:14px!important;line-height:1.4!important;width:100%!important;max-width:100%!important;margin:0!important;padding:4px!important}table{width:100%!important;table-layout:fixed!important}td,th{word-wrap:break-word!important;overflow-wrap:break-word!important}img,svg,canvas{max-width:72px!important;max-height:72px!important;height:auto!important}</style>";
+   
     if (cleaned.indexOf("</head>") !== -1) {
       cleaned = cleaned.replace("</head>", thermalStyle + "</head>");
     } else {
