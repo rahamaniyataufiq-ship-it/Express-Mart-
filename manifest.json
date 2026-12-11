@@ -1,9 +1,9 @@
 {
   "name": "Express Mart",
   "short_name": "Express Mart",
-  "id": "/Express-Mart-/",
-  "start_url": "/Express-Mart-/index.html",
-  "scope": "/Express-Mart-/",
+  "id": "/Express-Mart-/shop/",
+  "start_url": "/Express-Mart-/shop/",
+  "scope": "/Express-Mart-/shop/",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#ff6600",
