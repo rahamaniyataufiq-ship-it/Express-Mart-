@@ -1,22 +1,18 @@
 {
-  "id": "./admin.html",
-  "name": "Express Mart Admin",
+  "name": "EM Admin",
   "short_name": "EM Admin",
-  "start_url": "./admin.html",
-  "scope": "./",
+  "id": "/Express-Mart-/admin.html",
+  "start_url": "/Express-Mart-/admin.html",
+  "scope": "/Express-Mart-/admin.html",
   "display": "standalone",
   "background_color": "#ffffff",
-  "theme_color": "#1e293b",
+  "theme_color": "#1a73e8",
   "icons": [
     {
-      "src": "./welcome.png",
-      "sizes": "192x192",
-      "type": "image/png"
-    },
-    {
-      "src": "./welcome.png",
+      "src": "icon-admin.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }
