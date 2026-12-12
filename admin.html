@@ -434,5 +434,73 @@ function publishWelcomePoster(turnOn){
   }, 2000);
 })();
 </script>
+<script>
+window.emRingOn = true;
+window.emRingNow = function() {
+  if (!window.emRingOn) return;
+  try {
+    if (navigator.vibrate) navigator.vibrate(new Array(400, 150, 400));
+    var c = new (window.AudioContext || window.webkitAudioContext)();
+    var o = c.createOscillator();
+    o.type = "square"; o.frequency.value = 950;
+    o.connect(c.destination); o.start(); o.stop(c.currentTime + 0.6);
+  } catch(e) {}
+};
+window.emDelOrder = function(oid) {
+  if (!oid || !confirm("⚠️ ऑर्डर " + oid + " को हमेशा के लिए डिलीट करें?")) return;
+  var S = String.fromCharCode(47, 47), P = "ht" + "tps:" + S;
+  var FB = P + "express-mart-c14fh-default-rtdb.firebaseio." + "com";
+  var o = JSON.parse(localStorage.getItem("en_orders") || "[]").filter(function(x){ return String(x.trackingId || x.id) !== oid; });
+  var p = JSON.parse(localStorage.getItem("en_logistics_packets") || "[]").filter(function(x){ return String(x.trackingId || x.id) !== oid; });
+  localStorage.setItem("en_orders", JSON.stringify(o));
+  localStorage.setItem("en_logistics_packets", JSON.stringify(p));
+  fetch(FB + "/sync/en_orders.json", { method: "PUT", body: JSON.stringify({ val: JSON.stringify(o), t: Date.now() }) });
+  fetch(FB + "/orders.json", { method: "PUT", body: JSON.stringify(o) });
+  if (typeof loadAdminOrders === "function") loadAdminOrders();
+  alert("🗑️ ऑर्डर " + oid + " डिलीट हो गया!");
+};
+
+var emLastIds = null;
+setInterval(function(){
+  var hd = document.querySelector("header div:last-child");
+  if (hd && !document.getElementById("emRngB")) {
+    var b = document.createElement("button");
+    b.id = "emRngB"; b.type = "button"; b.innerText = "🔔 Ring";
+    b.style.cssText = "width:auto;margin:0;padding:6px 10px;background:#16a34a;color:#fff;font-size:11px;border-radius:8px;font-weight:bold;";
+    b.onclick = function(){ window.emRingOn = !window.emRingOn; b.innerText = window.emRingOn ? "🔔 Ring" : "🔕 Mute"; b.style.background = window.emRingOn ? "#16a34a" : "#64748b"; if (window.emRingOn) window.emRingNow(); };
+    hd.insertBefore(b, hd.firstChild);
+  }
+  var arr = JSON.parse(localStorage.getItem("en_orders") || "[]");
+  var ids = arr.map(function(x){ return String(x.trackingId || x.id || ""); }).filter(Boolean);
+  if (emLastIds === null) emLastIds = ids;
+  else if (ids.some(function(i){ return emLastIds.indexOf(i) === -1; })) { emLastIds = ids; window.emRingNow(); }
+}, 2000);
+setInterval(function(){
+  var list = document.getElementById("allOrdersList");
+  if (!list) return;
+  list.querySelectorAll(".card, div").forEach(function(box){
+    var txt = box.innerText || "", mId = txt.match(/EM-\d+/);
+    if (!mId) return;
+    var oid = mId[0];
+    if (!box.querySelector(".em-cbtn")) {
+      var mPh = txt.match(/\b[6-9]\d{9}\b/);
+      if (mPh) {
+        var a = document.createElement("a");
+        a.className = "em-cbtn"; a.href = "tel:" + mPh[0]; a.innerText = "📞 Call Customer (" + mPh[0] + ")";
+        a.style.cssText = "display:block;text-align:center;background:#16a34a;color:#fff;padding:9px;border-radius:8px;font-weight:bold;text-decoration:none;margin-top:8px;font-size:13px";
+        box.appendChild(a);
+      }
+    }
+    if (!box.querySelector(".em-dbtn")) {
+      var db = document.createElement("button");
+      db.type = "button"; db.className = "em-dbtn"; db.innerText = "🗑️ ऑर्डर डिलीट करें (" + oid + ")";
+      db.style.cssText = "width:100%;background:#dc2626;color:#fff;border:none;padding:8px;border-radius:8px;font-weight:bold;margin-top:6px;font-size:12px;cursor:pointer";
+      db.onclick = function(){ window.emDelOrder(oid); };
+      box.appendChild(db);
+    }
+  });
+}, 1800);
+</script>
+
 </body>
 </html>
