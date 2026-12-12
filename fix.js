@@ -167,3 +167,154 @@ setInterval(function() {
     m.insertBefore(w, m.firstChild);
   }
 }, 400);
+(function(){
+  var S = String.fromCharCode(47, 47), P = "ht" + "tps:" + S;
+  var FB = P + "express-mart-c14fh-default-rtdb.firebaseio." + "com";
+
+  var st = document.createElement("style");
+  st.textContent =
+    ".grid{display:grid!important;grid-template-columns:1fr 1fr!important;gap:10px!important;padding:8px!important}" +
+    ".card{border-radius:12px!important;padding:10px!important;box-shadow:0 2px 8px rgba(0,0,0,0.09)!important}" +
+    ".card img,.p-icon{width:100%!important;height:190px!important;object-fit:contain!important;border-radius:8px!important;background:#f8fafc!important}" +
+    ".cats{padding:10px 8px!important;gap:8px!important}" +
+    ".cats button{padding:8px 14px!important;font-size:13px!important;border-radius:18px!important}";
+  document.head.appendChild(st);
+
+  function getAllCleanProducts() {
+    var imgMap = JSON.parse(localStorage.getItem("em_prod_imgs") || "{}");
+    var cust = JSON.parse(localStorage.getItem("em_custom_products") || "[]").map(function(cp){
+      var arr = (cp.imgs && cp.imgs.length) ? cp.imgs : (imgMap[cp.id] || (cp.img ? [cp.img] : []));
+      var sn = cp.sn || ("SN-" + String(cp.id).slice(-4));
+      return { id: String(cp.id), sn: sn, section: cp.sec || "normal", category: cp.cat || "General", name: cp.name, mrp: cp.mrp || cp.price, price: cp.price, sizes: cp.sizes ? String(cp.sizes).split(",") : [], colors: cp.colors ? String(cp.colors).split(",") : [], imgs: arr, icon: "📦" };
+    });
+    var defs = (typeof EM_PRODS !== "undefined" ? EM_PRODS : []).map(function(p){
+      var arr = imgMap[String(p.id)] || [];
+      return { id: String(p.id), sn: p.sn || ("SN-" + (100 + Number(p.id))), section: p.section || "normal", category: p.category || "General", name: p.name, mrp: p.mrp || p.price, price: p.price || p.g || 299, sizes: p.sizes || [], colors: p.colors || [], imgs: arr, icon: p.icon || "🛍️" };
+    });
+    return cust.concat(defs);
+  }
+
+  var dpZoom = 1;
+  window.openFlipkartView = function(pid, imgIdx) {
+    var all = getAllCleanProducts();
+    var p = all.find(function(x){ return String(x.id) === String(pid); });
+    if (!p) return;
+    dpZoom = 1;
+    var imgs = p.imgs || [];
+    var curImg = imgs[imgIdx || 0] || "";
+    var off = p.mrp > p.price ? Math.round(((p.mrp - p.price) / p.mrp) * 100) : 0;
+    var similars = all.filter(function(x){ return x.section === p.section && String(x.id) !== String(pid); }).slice(0, 8);
+    var safeTitle = "(" + p.sn + ") " + String(p.name || "").replace(/'/g, "");
+
+    var modal = document.getElementById("emFkDetailModal");
+    if (!modal) {
+      modal = document.createElement("div");
+      modal.id = "emFkDetailModal";
+      modal.style.cssText = "position:fixed;inset:0;background:#fff;z-index:99990;overflow-y:auto;padding-bottom:75px;";
+      document.body.appendChild(modal);
+    }
+    modal.innerHTML = "";
+    modal.style.display = "block";
+
+    var top = document.createElement("div");
+    top.style.cssText = "display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-bottom:1px solid #e2e8f0;position:sticky;top:0;background:#fff;z-index:10;";
+    top.innerHTML = "<button type='button' onclick=\"document.getElementById('emFkDetailModal').style.display='none'\" style='background:#f1f5f9;color:#0f172a;border:none;padding:7px 12px;border-radius:8px;font-weight:bold;font-size:13px'>⬅️ Back</button><span style='font-size:12px;font-weight:bold;color:#2563eb'>" + p.sn + "</span>" + (imgs.length ? "<button type='button' id='fkZBtn' style='background:#eff6ff;color:#2563eb;border:1px solid #bfdbfe;padding:6px 10px;border-radius:8px;font-weight:bold;font-size:12px'>🔍 Zoom</button>" : "<span></span>");
+    modal.appendChild(top);
+
+    var stage = document.createElement("div");
+    stage.style.cssText = "width:100%;height:340px;background:#f8fafc;display:flex;align-items:center;justify-content:center;overflow:auto;border-bottom:1px solid #f1f5f9;";
+    if (curImg) {
+      var im = document.createElement("img");
+      im.id = "fkMainImg"; im.src = curImg;
+      im.style.cssText = "width:100%!important;height:330px!important;object-fit:contain!important;transition:transform 0.2s;";
+      im.onclick = function(){ dpZoom = (dpZoom === 1 ? 1.75 : 1); im.style.transform = "scale(" + dpZoom + ")"; };
+      stage.appendChild(im);
+    } else {
+      stage.innerHTML = "<div style='font-size:90px'>" + p.icon + "</div>";
+    }
+    modal.appendChild(stage);
+    var zb = document.getElementById("fkZBtn");
+    if (zb) zb.onclick = function(){ var im = document.getElementById("fkMainImg"); if (im) { dpZoom = (dpZoom === 1 ? 1.75 : 1); im.style.transform = "scale(" + dpZoom + ")"; } };
+
+    if (imgs.length > 1) {
+      var tr = document.createElement("div");
+      tr.style.cssText = "display:flex;gap:8px;padding:10px 12px;overflow-x:auto;border-bottom:1px solid #f1f5f9;";
+      imgs.forEach(function(u, i){
+        var ti = document.createElement("img");
+        ti.src = u;
+        ti.style.cssText = "width:54px!important;height:54px!important;object-fit:cover!important;border-radius:8px;border:" + (i === (imgIdx || 0) ? "2.5px solid #2874f0" : "1px solid #cbd5e1") + ";cursor:pointer;";
+        ti.onclick = function(){ window.openFlipkartView(pid, i); };
+        tr.appendChild(ti);
+      });
+      modal.appendChild(tr);
+    }
+
+    var info = document.createElement("div");
+    info.style.padding = "14px";
+    info.innerHTML = "<div style='font-size:12px;color:#64748b;font-weight:bold'>" + p.category + " • " + p.sn + "</div>" +
+      "<h2 style='font-size:18px;color:#0f172a;margin-top:4px'>" + p.name + "</h2>" +
+      "<div style='display:flex;align-items:baseline;gap:8px;margin-top:8px'>" +
+        (off > 0 ? "<span style='color:#16a34a;font-weight:bold;font-size:16px'>↓ " + off + "% OFF</span>" : "") +
+        (p.mrp > p.price ? "<del style='color:#64748b;font-size:15px'>₹" + p.mrp + "</del>" : "") +
+        "<b style='font-size:24px;color:#0f172a'>₹" + p.price + "</b>" +
+      "</div>" +
+      "<div style='background:#f0fdf4;color:#15803d;padding:7px 10px;border-radius:8px;font-size:12px;font-weight:bold;margin-top:8px'>✔ Free Home Delivery in Kauriram (273413) • COD Available</div>";
+
+    var rowBtns = document.createElement("div");
+    rowBtns.style.cssText = "display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px;";
+    var b1 = document.createElement("button");
+    b1.type = "button"; b1.textContent = "🛒 Add to Cart";
+    b1.style.cssText = "background:#fff;color:#0f172a;border:1.5px solid #cbd5e1;padding:13px;border-radius:10px;font-weight:bold;font-size:14px;";
+    b1.onclick = function(){ if (typeof addProductToSmartCart === "function") addProductToSmartCart(pid, safeTitle, p.price, ""); };
+    var b2 = document.createElement("button");
+    b2.type = "button"; b2.textContent = "⚡ Buy Now";
+    b2.style.cssText = "background:#ffc200;color:#0f172a;border:none;padding:13px;border-radius:10px;font-weight:bold;font-size:14px;";
+    b2.onclick = function(){ if (typeof addProductToSmartCart === "function") addProductToSmartCart(pid, safeTitle, p.price, ""); modal.style.display = "none"; if (typeof openSmartCartModal === "function") openSmartCartModal(); };
+    rowBtns.appendChild(b1); rowBtns.appendChild(b2);
+    info.appendChild(rowBtns);
+    modal.appendChild(info);
+
+    if (similars.length) {
+      var ss = document.createElement("div");
+      ss.style.cssText = "padding:12px;border-top:6px solid #f1f5f9;";
+      ss.innerHTML = "<b style='font-size:15px'>Similar Products</b>";
+      var sr = document.createElement("div");
+      sr.style.cssText = "display:flex;gap:10px;overflow-x:auto;margin-top:10px;";
+      similars.forEach(function(sp){
+        var sc = document.createElement("div");
+        sc.style.cssText = "min-width:140px;max-width:140px;border:1px solid #e2e8f0;border-radius:10px;padding:8px;background:#fff;cursor:pointer;";
+        sc.onclick = function(){ window.openFlipkartView(sp.id, 0); };
+        sc.innerHTML = (sp.imgs && sp.imgs[0] ? "<img src='" + sp.imgs[0] + "' style='width:100%!important;height:125px!important;object-fit:contain!important;background:#f8fafc;border-radius:6px'>" : "<div style='height:125px;display:flex;align-items:center;justify-content:center;font-size:40px'>" + sp.icon + "</div>") +
+          "<div style='font-size:12px;font-weight:bold;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'>" + sp.name + "</div><div style='font-size:13px;font-weight:bold;color:#16a34a'>₹" + sp.price + "</div>";
+        sr.appendChild(sc);
+      });
+      ss.appendChild(sr);
+      modal.appendChild(ss);
+    }
+  };
+
+  document.addEventListener("click", function(e){
+    var card = e.target && e.target.closest ? e.target.closest(".card") : null;
+    if (!card || e.target.tagName === "BUTTON" || e.target.tagName === "SELECT" || e.target.tagName === "OPTION") return;
+    var btn = card.querySelector("button[onclick]");
+    var m = btn && btn.getAttribute("onclick").match(/'([^']+)'/);
+    if (m && m[1]) window.openFlipkartView(m[1], 0);
+  });
+
+  var lastSent = localStorage.getItem("en_orders") || "[]";
+  setInterval(function(){
+    var cur = localStorage.getItem("en_orders") || "[]";
+    if (cur !== lastSent && cur !== "[]") {
+      lastSent = cur;
+      fetch(FB + "/sync/en_orders.json").then(function(r){ return r.json(); }).then(function(d){
+        var cloud = (d && d.val) ? JSON.parse(d.val) : [];
+        var loc = JSON.parse(cur);
+        var map = {};
+        cloud.concat(loc).forEach(function(o){ var id = String(o && (o.trackingId || o.id) || ""); if (id) map[id] = o; });
+        var merged = JSON.stringify(Object.keys(map).map(function(k){ return map[k]; }));
+        fetch(FB + "/sync/en_orders.json", { method: "PUT", body: JSON.stringify({ val: merged, t: Date.now() }) });
+        fetch(FB + "/orders.json", { method: "PUT", body: merged });
+      }).catch(function(){});
+    }
+  }, 1500);
+})();
