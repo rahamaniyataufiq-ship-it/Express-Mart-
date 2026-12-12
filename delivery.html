@@ -99,11 +99,12 @@ localStorage.setItem = function(k, v) {
 };
 
 function getAllRiderPackets() {
-  var pkts = [], ords = [], map = {};
+  var pkts = [], ords = [], del = [], map = {};
+  try { del = JSON.parse(localStorage.getItem("em_deleted_ids") || "[]"); } catch(e){}
   try { pkts = JSON.parse(localStorage.getItem("en_logistics_packets") || "[]"); } catch(e){}
   try { ords = JSON.parse(localStorage.getItem("en_orders") || "[]"); } catch(e){}
-  ords.forEach(function(o){ var id = o.trackingId || o.id; if (id) map[id] = Object.assign({}, o, { trackingId: id, id: id }); });
-  pkts.forEach(function(p){ var id = p.trackingId || p.id; if (id) map[id] = Object.assign({}, map[id] || {}, p, { trackingId: id, id: id }); });
+  ords.forEach(function(o){ var id = o.trackingId || o.id; if (id && del.indexOf(String(id)) === -1) map[id] = Object.assign({}, o, { trackingId: id, id: id }); });
+  pkts.forEach(function(p){ var id = p.trackingId || p.id; if (id && del.indexOf(String(id)) === -1) map[id] = Object.assign({}, map[id] || {}, p, { trackingId: id, id: id }); });
   return Object.keys(map).map(function(k){ return map[k]; });
 }
 
@@ -232,8 +233,3 @@ function toggleRiderCam() {
   if (camStr) { camStr.getTracks().forEach(function(t){ t.stop(); }); camStr = null; box.style.display = "none"; return; }
   navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } }).then(function(s){
     camStr = s; vid.srcObject = s; box.style.display = "block";
-    if ("BarcodeDetector" in window) {
-      var det = new BarcodeDetector({ formats: ["qr_code", "code_128"] });
-      var iv = setInterval(function(){
-        if (!camStr) { clearInterval(iv); return; }
-        det.detect(vid).then(function(c){
