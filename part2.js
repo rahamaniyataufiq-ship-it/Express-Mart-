@@ -1,4 +1,4 @@
-// Express Mart (273413) - Smart Cart, Minimum Order Amount Special Offer, Live Discount & Prepaid OTP
+// Express Mart (273413) - Smart Cart, Live Offer, Serial ID in WhatsApp & Direct Firebase Order Push
 let smartCart = JSON.parse(localStorage.getItem("em_smart_cart")) || [];
 let appliedPromo = false;
 
@@ -35,15 +35,13 @@ function getLiveLossLeader() {
   return def;
 }
 
-// 1. Add Item to Smart Cart (नियम: कम से कम तय ₹ की खरीद होने पर ही स्पेशल ऑफर मिलेगा)
 function addProductToSmartCart(id, name, price, size = "", hasReplacement = false, isChiniOffer = false) {
+  if (typeof size === "boolean") { isChiniOffer = size; size = ""; }
   const regularSubtotal = smartCart.filter(i => !i.isChiniOffer).reduce((s, i) => s + (i.price * i.qty), 0);
 
   if (isChiniOffer) {
     const ll = getLiveLossLeader();
-    if (!ll.enabled) {
-      return alert("⛔ यह स्पेशल ऑफर अभी बंद है!");
-    }
+    if (!ll.enabled) return alert("⛔ यह स्पेशल ऑफर अभी बंद है!");
     name = ll.name;
     price = ll.price;
     if (smartCart.some(i => i.isChiniOffer)) {
@@ -51,7 +49,7 @@ function addProductToSmartCart(id, name, price, size = "", hasReplacement = fals
     }
     if (regularSubtotal < ll.minAmount) {
       const baki = ll.minAmount - regularSubtotal;
-      return alert("❌ यह ऑफर पाने के लिए कम से कम ₹" + ll.minAmount + " का सामान (ऑफर आइटम के अलावा) लेना ज़रूरी है!\n\nअभी आपका सामान ₹" + regularSubtotal + " का है — ₹" + baki + " का सामान और जोड़ें।");
+      return alert("❌ यह ऑफर पाने के लिए कम से कम ₹" + ll.minAmount + " का सामान लेना ज़रूरी है!\n\nअभी आपका सामान ₹" + regularSubtotal + " का है — ₹" + baki + " का सामान और जोड़ें।");
     }
   }
 
@@ -82,7 +80,6 @@ function saveAndRefreshCart() {
   if (barText) barText.innerText = `${totalQty} सामान | ₹${bill.finalTotal}`;
 }
 
-// 2. बिल कैलकुलेशन (एडमिन पैनल से सेट किया गया असली % लागू होगा)
 function calculateBillDetails() {
   const pct = getLiveFirstPct();
   const subtotal = smartCart.reduce((s, i) => s + (i.price * i.qty), 0);
@@ -128,11 +125,11 @@ function renderSmartCartModal() {
         <button onclick="document.getElementById('em-cart-drawer').style.display='none'" style="border:none;background:#eee;padding:6px 12px;border-radius:6px;font-weight:bold;">✕</button>
       </div>
 
-      ${smartCart.map(item => `
+      ${smartCart.map((item, idx) => `
         <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #eee;font-size:13.5px;">
           <div style="flex:1;padding-right:8px;">
-            <b>${item.name}</b> ${item.size ? `(${item.size})` : ""}<br/>
-            <span style="color:#0c831f;font-weight:bold;">₹${item.price * item.qty}</span>
+            <b>${idx + 1}. [Code: ${item.id}] ${item.name}</b> ${item.size ? `(${item.size})` : ""}<br/>
+            <span style="color:#0c831f;font-weight:bold;">₹${item.price} x ${item.qty} = ₹${item.price * item.qty}</span>
           </div>
           <div style="display:flex;align-items:center;gap:8px;">
             <button onclick="updateCartItemQty('${item.key}', -1)" style="width:28px;height:28px;border:1px solid #004aad;background:#eef4ff;border-radius:6px;font-weight:bold;">-</button>
@@ -166,6 +163,9 @@ function renderSmartCartModal() {
       <button onclick="confirmSmartOrder()" style="width:100%;margin-top:10px;padding:13px;background:#0c831f;color:#fff;border:none;border-radius:10px;font-weight:bold;font-size:15px;">
         ✅ ऑर्डर कन्फर्म करें — ₹${bill.finalTotal}
       </button>
+      <div style="text-align:center;font-size:11.5px;color:#475569;margin-top:8px;">
+        📞 24/7 Helpline & WhatsApp: <a href="tel:9278189704" style="color:#004aad;font-weight:bold;text-decoration:none;">9278189704</a>
+      </div>
     </div>
   `;
 }
@@ -184,7 +184,6 @@ function updateCartItemQty(key, delta) {
   }
 }
 
-// 3. ऑर्डर कन्फर्म करना + Prepaid पर Screen OTP जनरेट + Live Sync में भेजना
 async function confirmSmartOrder() {
   const name = document.getElementById("ord-name").value.trim();
   const phone = document.getElementById("ord-phone").value.trim();
@@ -197,7 +196,14 @@ async function confirmSmartOrder() {
   const trackingId = "EM-" + Math.floor(100000 + Math.random() * 900000);
   const isPrepaid = (payMode === "Prepaid");
   const deliveryOtp = isPrepaid ? String(Math.floor(1000 + Math.random() * 9000)) : "";
-  const itemsText = smartCart.map(i => `${i.name}${i.size ? ' ['+i.size+']' : ''} x${i.qty}`).join(", ");
+
+  const itemsText = smartCart.map((i, idx) =>
+    `${idx + 1}. [Code: ${i.id}] ${i.name}${i.size ? ' (' + i.size + ')' : ''} x${i.qty} = ₹${i.price * i.qty}`
+  ).join("\n");
+
+  const shortItemsText = smartCart.map((i, idx) =>
+    `${idx + 1}. [#${i.id}] ${i.name}${i.size ? ' [' + i.size + ']' : ''} x${i.qty}`
+  ).join(", ");
 
   const orderData = {
     id: trackingId,
@@ -206,7 +212,7 @@ async function confirmSmartOrder() {
     customer: name,
     phone: phone,
     address: addr + " (273413)",
-    item: itemsText,
+    item: shortItemsText,
     total: bill.finalTotal,
     amount: bill.finalTotal,
     discountApplied: bill.firstOrderDiscount + bill.promoDiscount,
@@ -217,39 +223,45 @@ async function confirmSmartOrder() {
     date: new Date().toLocaleString("hi-IN")
   };
 
-  const allOrders = JSON.parse(localStorage.getItem("en_orders") || "[]");
-  allOrders.unshift(orderData);
-  localStorage.setItem("en_orders", JSON.stringify(allOrders));
-  localStorage.setItem("em_first_order_done", "1");
+  var S = String.fromCharCode(47, 47);
+  var P = "ht" + "tps:" + S;
+  var FB = P + "express-mart-c14fh-default-rtdb.firebaseio." + "com";
 
-  if (typeof fxPushLiveOrders === "function" && typeof fxPullLiveOrders === "function") {
-    let pkts = await fxPullLiveOrders();
-    pkts.unshift(orderData);
-    await fxPushLiveOrders(pkts);
+  try {
+    var r = await fetch(FB + "/sync/en_orders.json");
+    var d = await r.json();
+    var cloudList = (d && d.val) ? JSON.parse(d.val) : [];
+    if (!Array.isArray(cloudList)) cloudList = [];
+    cloudList.unshift(orderData);
+    var mergedStr = JSON.stringify(cloudList);
+    localStorage.setItem("en_orders", mergedStr);
+    await fetch(FB + "/sync/en_orders.json", {
+      method: "PUT",
+      body: JSON.stringify({ val: mergedStr, t: Date.now() })
+    });
+    await fetch(FB + "/orders.json", { method: "PUT", body: mergedStr });
+  } catch (e) {
+    const allOrders = JSON.parse(localStorage.getItem("en_orders") || "[]");
+    allOrders.unshift(orderData);
+    localStorage.setItem("en_orders", JSON.stringify(allOrders));
   }
 
+  localStorage.setItem("em_first_order_done", "1");
   smartCart = [];
   appliedPromo = false;
   saveAndRefreshCart();
   document.getElementById("em-cart-drawer").style.display = "none";
 
-  if (isPrepaid && typeof STORE_CONFIG !== "undefined") {
-    const upiUrl = `upi://pay?pa=${STORE_CONFIG.upiId}&pn=Express%20Mart&am=${bill.finalTotal}&cu=INR`;
-    window.location.href = upiUrl;
-  }
-
   const waMsg = encodeURIComponent(
     `*Express Mart New Order (${trackingId})*\n` +
     `नाम: ${name}\nफ़ोन: ${phone}\nपता: ${addr} (273413)\n` +
-    `पेमेंट: ${payMode}\n` +
+    `पेमेंट: ${payMode}\n\n` +
+    `*📦 सामान विवरण (Serial No. के साथ):*\n${itemsText}\n\n` +
     (bill.firstOrderDiscount > 0 ? `First Order ${bill.pct}% छूट: -₹${bill.firstOrderDiscount}\n` : "") +
-    `सामान: ${itemsText}\n*कुल राशि: ₹${bill.finalTotal}*` +
+    `*कुल देय राशि: ₹${bill.finalTotal}*` +
     (deliveryOtp ? `\n*Delivery OTP: ${deliveryOtp}*` : "")
   );
 
   alert("✅ ऑर्डर कन्फर्म हो गया! ID: " + trackingId + (deliveryOtp ? ("\n🔐 Delivery OTP: " + deliveryOtp) : ""));
-  if (typeof STORE_CONFIG !== "undefined" && STORE_CONFIG.whatsapp) {
-    var S = String.fromCharCode(47, 47);
-    window.open("https:" + S + "wa.me/" + STORE_CONFIG.whatsapp + "?text=" + waMsg, "_blank");
-  }
+  window.open(P + "wa." + "me/919278189704?text=" + waMsg, "_blank");
 }
