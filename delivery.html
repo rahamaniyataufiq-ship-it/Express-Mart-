@@ -235,3 +235,5 @@ function toggleRiderCam() {
     if ("BarcodeDetector" in window) {
       var det = new BarcodeDetector({ formats: ["qr_code", "code_128"] });
       var iv = setInterval(function(){
+        if (!camStr) { clearInterval(iv); return; }
+        det.detect(vid).then(function(c){
