@@ -501,6 +501,92 @@ setInterval(function(){
   });
 }, 1800);
 </script>
+<style>
+#allOrdersList .card > .em-dbtn:first-of-type { display: none !important; }
+</style>
+<script>
+(function(){
+  var S = String.fromCharCode(47, 47), P = "ht" + "tps:" + S;
+  var FB = P + "express-mart-c14fh-default-rtdb.firebaseio." + "com";
+  var aCtx = null, knownOrderIds = null;
 
+  setInterval(function(){
+    var list = document.getElementById("allOrdersList");
+    if (!list) return;
+    list.querySelectorAll(".card").forEach(function(card){
+      var btns = card.querySelectorAll(".em-dbtn");
+      for (var i = 0; i < btns.length - 1; i++) btns[i].remove();
+    });
+  }, 800);
+
+  window.emLoudBell = function() {
+    try {
+      if (navigator.vibrate) navigator.vibrate(new Array(600, 200, 600, 200, 800));
+      if (!aCtx) aCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (aCtx.state === "suspended") aCtx.resume();
+      var freqs = new Array(880, 1175, 880, 1175, 1397);
+      for (var i = 0; i < freqs.length; i++) {
+        (function(f, idx){
+          var o = aCtx.createOscillator(), g = aCtx.createGain();
+          o.type = "sawtooth";
+          o.frequency.setValueAtTime(f, aCtx.currentTime + idx * 0.2);
+          g.gain.setValueAtTime(1.0, aCtx.currentTime + idx * 0.2);
+          g.gain.exponentialRampToValueAtTime(0.05, aCtx.currentTime + (idx + 1) * 0.2);
+          o.connect(g); g.connect(aCtx.destination);
+          o.start(aCtx.currentTime + idx * 0.2);
+          o.stop(aCtx.currentTime + (idx + 1) * 0.2);
+        })(freqs[i], i);
+      }
+    } catch(e) {}
+  };
+
+  window.emDelOrder = function(oid) {
+    if (!oid || !confirm("⚠️ ऑर्डर " + oid + " को हमेशा के लिए डिलीट करें?")) return;
+    var del = JSON.parse(localStorage.getItem("em_deleted_ids") || "[]");
+    if (del.indexOf(oid) === -1) del.push(oid);
+    localStorage.setItem("em_deleted_ids", JSON.stringify(del));
+
+    var ords = JSON.parse(localStorage.getItem("en_orders") || "[]").filter(function(o){
+      return del.indexOf(String(o.trackingId || o.id || "")) === -1;
+    });
+    var oStr = JSON.stringify(ords), dStr = JSON.stringify(del);
+    localStorage.setItem("en_orders", oStr);
+    localStorage.setItem("en_logistics_packets", oStr);
+
+    fetch(FB + "/sync/em_deleted_ids.json", { method: "PUT", body: JSON.stringify({ val: dStr, t: Date.now() }) });
+    fetch(FB + "/sync/en_orders.json", { method: "PUT", body: JSON.stringify({ val: oStr, t: Date.now() }) });
+    fetch(FB + "/orders.json", { method: "PUT", body: oStr });
+    if (typeof loadAdminOrders === "function") loadAdminOrders();
+    alert("🗑️ ऑर्डर " + oid + " हमेशा के लिए डिलीट हो गया!");
+  };
+
+  setInterval(function(){
+    fetch(FB + "/sync.json").then(function(r){ return r.json(); }).then(function(all){
+      if (!all) return;
+      var del = JSON.parse(localStorage.getItem("em_deleted_ids") || "[]");
+      if (all.em_deleted_ids && all.em_deleted_ids.val) {
+        del = Array.from(new Set(del.concat(JSON.parse(all.em_deleted_ids.val))));
+        localStorage.setItem("em_deleted_ids", JSON.stringify(del));
+      }
+      var srvList = (all.en_orders && all.en_orders.val) ? JSON.parse(all.en_orders.val) : [];
+      var clean = srvList.filter(function(o){ return del.indexOf(String(o.trackingId || o.id || "")) === -1; });
+      var ids = clean.map(function(o){ return String(o.trackingId || o.id); });
+
+      if (knownOrderIds === null) { knownOrderIds = ids; }
+      else if (ids.some(function(id){ return knownOrderIds.indexOf(id) === -1; })) {
+        knownOrderIds = ids;
+        window.emLoudBell();
+      }
+
+      var cStr = JSON.stringify(clean);
+      if (localStorage.getItem("en_orders") !== cStr) {
+        localStorage.setItem("en_orders", cStr);
+        localStorage.setItem("en_logistics_packets", cStr);
+        if (typeof loadAdminOrders === "function") loadAdminOrders();
+      }
+    }).catch(function(){});
+  }, 2500);
+})();
+</script>
 </body>
 </html>
