@@ -361,5 +361,78 @@ function publishWelcomePoster(turnOn){
   setInterval(pullAdmin, 3000);
 })();
 </script>
+<script>
+(function(){
+  var ringEnabled = true;
+  var audioCtx = null;
+
+  function unlockAudio() {
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+    } catch(e) {}
+  }
+  document.addEventListener("touchstart", unlockAudio, { passive: true });
+  document.addEventListener("click", unlockAudio, { passive: true });
+
+  window.playLoudOrderRing = function() {
+    if (!ringEnabled) return;
+    unlockAudio();
+    try {
+      if (navigator.vibrate) navigator.vibrate([500, 200, 500, 200, 700]);
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      var notes =;
+      notes.forEach(function(freq, idx) {
+        var osc = audioCtx.createOscillator();
+        var gain = audioCtx.createGain();
+        osc.type = "square";
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime + idx * 0.22);
+        gain.gain.setValueAtTime(0.45, audioCtx.currentTime + idx * 0.22);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + (idx + 1) * 0.22);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(audioCtx.currentTime + idx * 0.22);
+        osc.stop(audioCtx.currentTime + (idx + 1) * 0.22);
+      });
+    } catch(e) {}
+  };
+
+  setTimeout(function(){
+    var hdrDiv = document.querySelector("header div:last-child");
+    if (hdrDiv && !document.getElementById("ringToggleBtn")) {
+      var btn = document.createElement("button");
+      btn.id = "ringToggleBtn";
+      btn.type = "button";
+      btn.innerText = "🔔 Ring";
+      btn.style.cssText = "width:auto;margin:0;padding:6px 10px;background:#16a34a;color:#fff;font-size:11px;border-radius:8px;font-weight:bold;";
+      btn.onclick = function() {
+        ringEnabled = !ringEnabled;
+        btn.innerText = ringEnabled ? "🔔 Ring" : "🔕 Mute";
+        btn.style.background = ringEnabled ? "#16a34a" : "#64748b";
+        if (ringEnabled) window.playLoudOrderRing();
+      };
+      hdrDiv.insertBefore(btn, hdrDiv.firstChild);
+    }
+  }, 600);
+
+  var knownIds = null;
+  setInterval(function(){
+    try {
+      var arr = JSON.parse(localStorage.getItem("en_orders") || "[]");
+      if (!Array.isArray(arr)) return;
+      var currentIds = arr.map(function(o){ return String(o.trackingId || o.id || ""); }).filter(Boolean);
+      if (knownIds === null) {
+        knownIds = currentIds;
+        return;
+      }
+      var hasNew = currentIds.some(function(id){ return knownIds.indexOf(id) === -1; });
+      if (hasNew) {
+        knownIds = currentIds;
+        window.playLoudOrderRing();
+      }
+    } catch(e) {}
+  }, 2000);
+})();
+</script>
 </body>
 </html>
