@@ -29,73 +29,7 @@ var EM_CAT_CARDS = {
   ]
 };
 var EM_BUDGET_MAX = 0;
-var EM_GALLERY_MAP = {};
-
-function getLiveFirstOrderPct(){
-  try {
-    var keys = ["en_offer_config", "em_offer_config", "em_offer_cfg", "en_store_config"];
-    for (var i = 0; i < keys.length; i++) {
-      var raw = localStorage.getItem(keys[i]);
-      if (raw) {
-        var c = JSON.parse(raw);
-        var p = Number(c.firstPct !== undefined ? c.firstPct : (c.firstOrderPct !== undefined ? c.firstOrderPct : c.pct));
-        if (!isNaN(p) && p >= 0) return p;
-      }
-    }
-  } catch(e){}
-  return 10;
-}
-
-function getLiveSpecialOffer(){
-  var def = { enabled: true, title: "🔥 ₹9 चीनी धमाका", name: "1Kg चीनी (₹9 ऑफर)", price: 9, minAmount: 599 };
-  try {
-    var raw = localStorage.getItem("en_loss_leader");
-    if (raw) {
-      var c = JSON.parse(raw);
-      return {
-        enabled: c.enabled !== false,
-        title: c.title || def.title,
-        name: c.name || def.name,
-        price: Number(c.price) >= 0 ? Number(c.price) : def.price,
-        minAmount: Number(c.minAmount) >= 1 ? Number(c.minAmount) : def.minAmount
-      };
-    }
-  } catch(e){}
-  return def;
-}
-
-function addProductToSmartCart(id, name, price, opt, rep, isChini){
-  if (typeof opt === "boolean") { isChini = opt; opt = ""; }
-  var regTotal = smartCart.filter(function(i){ return !i.isChini; }).reduce(function(s,i){ return s + (i.price * i.qty); }, 0);
-  if (isChini) {
-    var so = getLiveSpecialOffer();
-    if (!so.enabled) return alert("⛔ यह स्पेशल ऑफर अभी बंद है!");
-    name = "(OFFER) " + so.name;
-    price = so.price;
-    if (smartCart.some(function(i){ return i.isChini; })) return alert("⚠️ यह स्पेशल ऑफर प्रति ऑर्डर केवल 1 पैक ही मिल सकता है!");
-    if (regTotal < so.minAmount) return alert("❌ यह ऑफर पाने के लिए कम से कम ₹" + so.minAmount + " का सामान कार्ट में जोड़ें! अभी ₹" + regTotal + " हैं।");
-  }
-  var label = name + (opt && opt.trim() ? " [" + opt.trim() + "]" : "");
-  var k = id + "-" + (opt || ""), ex = smartCart.find(function(i){ return i.key === k; });
-  if (ex) ex.qty++;
-  else smartCart.push({ key: k, id: id, name: label, price: Number(price), qty: 1, isChini: !!isChini });
-  saveAndRefreshCart();
-  alert("✅ " + label + " कार्ट में जुड़ गया!");
-}
-
-function saveAndRefreshCart(){
-  var so = getLiveSpecialOffer();
-  var regTotal = smartCart.filter(function(i){ return !i.isChini; }).reduce(function(s,i){ return s + (i.price * i.qty); }, 0);
-  if (!so.enabled || regTotal < so.minAmount) smartCart = smartCart.filter(function(i){ return !i.isChini; });
-  localStorage.setItem("em_smart_cart", JSON.stringify(smartCart));
-  var qty = smartCart.reduce(function(s,i){ return s + i.qty; }, 0);
-  var sub = smartCart.reduce(function(s,i){ return s + (i.price * i.qty); }, 0);
-  var pct = getLiveFirstOrderPct();
-  var first = !localStorage.getItem("em_first_order_done") && pct > 0;
-  var fin = first ? Math.round(sub * (1 - (pct / 100))) : sub;
-  var el = document.getElementById("cart-summary");
-  if (el) el.innerText = qty + " सामान | ₹" + fin;
-}
+var EM_ALL_ITEMS_CACHE = [];
 
 function openCatFilter(catName, maxP){
   EM_CUR = catName || "All";
@@ -103,82 +37,166 @@ function openCatFilter(catName, maxP){
   emShowCatalog();
   window.scrollTo(0, 120);
 }
-var _zPid = "", _zIdx = 0, _zScale = 1;
-function openProductZoom(pid, idx){
-  var imgs = EM_GALLERY_MAP[String(pid)] || [];
-  if (!imgs.length) return;
-  _zPid = String(pid); _zIdx = idx || 0; _zScale = 1;
-  var modal = document.getElementById("emProZoomModal");
-  if (!modal) {
-    modal = document.createElement("div");
-    modal.id = "emProZoomModal";
-    modal.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,0.94);z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px;";
-    modal.innerHTML =
-      '<div style="width:100%;max-width:440px;display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">' +
-        '<div style="display:flex;gap:8px;">' +
-          '<button type="button" onclick="stepZoom(0.4)" style="background:#2563eb;color:#fff;border:none;padding:7px 12px;border-radius:8px;font-weight:bold;">🔍 Zoom +</button>' +
-          '<button type="button" onclick="stepZoom(-0.4)" style="background:#475569;color:#fff;border:none;padding:7px 12px;border-radius:8px;font-weight:bold;">➖ Reset</button>' +
-        '</div>' +
-        '<button type="button" onclick="document.getElementById(\'emProZoomModal\').style.display=\'none\'" style="background:#dc2626;color:#fff;border:none;width:36px;height:36px;border-radius:50%;font-weight:bold;font-size:18px;">✕</button>' +
-      '</div>' +
-      '<div style="width:100%;max-width:440px;height:62vh;overflow:auto;display:flex;align-items:center;justify-content:center;background:#0f172a;border-radius:12px;">' +
-        '<img id="emZoomMainPic" style="max-width:100%;max-height:100%;transition:transform 0.2s;transform-origin:center center;">' +
-      '</div>' +
-      '<div id="emZoomThumbs" style="display:flex;gap:8px;margin-top:10px;overflow-x:auto;max-width:440px;padding:4px;"></div>';
-    document.body.appendChild(modal);
+var _dpScale = 1;
+function openProductDetailPage(pid, imgIdx){
+  var p = EM_ALL_ITEMS_CACHE.find(function(x){ return String(x.id) === String(pid); });
+  if (!p) return;
+  _dpScale = 1;
+  var imgs = p.imgs || [];
+  var curImg = imgs[imgIdx || 0] || "";
+  var off = p.mrp > p.price ? Math.round(((p.mrp - p.price) / p.mrp) * 100) : 0;
+  var similars = EM_ALL_ITEMS_CACHE.filter(function(x){ return x.section === p.section && String(x.id) !== String(pid); }).slice(0, 8);
+  var fullTitleWithSn = "(" + p.sn + ") " + p.name;
+
+  var root = document.createElement("div");
+  root.style.cssText = "background:#fff;min-height:100vh;padding-bottom:75px";
+
+  var topBar = document.createElement("div");
+  topBar.style.cssText = "display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-bottom:1px solid #e2e8f0;position:sticky;top:0;background:#fff;z-index:20";
+  topBar.innerHTML = "<button type='button' onclick='emShowCatalog()' style='background:#f1f5f9;color:#0f172a;border:none;padding:7px 12px;border-radius:8px;font-weight:bold;font-size:13px'>⬅️ Back</button><span style='font-size:12px;font-weight:bold;color:#2563eb'>" + p.sn + "</span>" + (imgs.length ? "<button type='button' onclick='_dpScale=(_dpScale===1?1.75:1);var im=document.getElementById(\"dpMainImg\");if(im)im.style.transform=\"scale(\"+_dpScale+\")\";' style='background:#eff6ff;color:#2563eb;border:1px solid #bfdbfe;padding:6px 10px;border-radius:8px;font-weight:bold;font-size:12px'>🔍 Zoom</button>" : "<span></span>");
+  root.appendChild(topBar);
+
+  var imgStage = document.createElement("div");
+  imgStage.style.cssText = "width:100%;height:340px;background:#f8fafc;display:flex;align-items:center;justify-content:center;overflow:auto;border-bottom:1px solid #f1f5f9";
+  if (curImg) {
+    var mImg = document.createElement("img");
+    mImg.id = "dpMainImg";
+    mImg.src = curImg;
+    mImg.style.cssText = "width:100% !important;height:330px !important;object-fit:contain !important;transition:transform 0.2s";
+    mImg.setAttribute("onclick", "_dpScale=(_dpScale===1?1.75:1);this.style.transform='scale('+_dpScale+')';");
+    imgStage.appendChild(mImg);
+  } else {
+    imgStage.innerHTML = "<div style='font-size:90px'>" + (p.icon || "🛍️") + "</div>";
   }
-  modal.style.display = "flex";
-  renderZoomModalView();
-}
+  root.appendChild(imgStage);
 
-function stepZoom(delta){
-  _zScale = Math.max(1, Math.min(2.6, _zScale + delta));
-  var pic = document.getElementById("emZoomMainPic");
-  if (pic) pic.style.transform = "scale(" + _zScale + ")";
-}
-
-function renderZoomModalView(){
-  var imgs = EM_GALLERY_MAP[_zPid] || [];
-  var pic = document.getElementById("emZoomMainPic");
-  var th = document.getElementById("emZoomThumbs");
-  if (pic && imgs[_zIdx]) { pic.src = imgs[_zIdx]; pic.style.transform = "scale(" + _zScale + ")"; }
-  if (th) {
-    th.innerHTML = imgs.map(function(u, i){
-      return '<img src="' + u + '" onclick="_zIdx=' + i + ';_zScale=1;renderZoomModalView();" style="width:48px;height:48px;object-fit:cover;border-radius:6px;border:' + (i === _zIdx ? '3px solid #facc15' : '1px solid #64748b') + ';cursor:pointer;">';
-    }).join("");
+  if (imgs.length > 1) {
+    var thRow = document.createElement("div");
+    thRow.style.cssText = "display:flex;gap:8px;padding:10px 12px;overflow-x:auto;border-bottom:1px solid #f1f5f9";
+    imgs.forEach(function(u, i){
+      var tImg = document.createElement("img");
+      tImg.src = u;
+      tImg.style.cssText = "width:54px !important;height:54px !important;object-fit:cover !important;border-radius:8px;border:" + (i === (imgIdx || 0) ? "2.5px solid #2874f0" : "1px solid #cbd5e1") + ";cursor:pointer";
+      tImg.setAttribute("onclick", "openProductDetailPage('" + pid + "'," + i + ")");
+      thRow.appendChild(tImg);
+    });
+    root.appendChild(thRow);
   }
-}
 
+  var body = document.createElement("div");
+  body.style.padding = "14px";
+  body.innerHTML = "<div style='font-size:12px;color:#64748b;font-weight:bold'>" + (p.category || "Express Mart") + " • " + p.sn + "</div>" +
+    "<h2 style='font-size:18px;color:#0f172a;margin-top:4px;line-height:1.35'>" + p.name + "</h2>" +
+    "<div style='display:flex;align-items:baseline;gap:8px;margin-top:8px'>" +
+      (off > 0 ? "<span style='color:#16a34a;font-weight:bold;font-size:16px'>↓ " + off + "% OFF</span>" : "") +
+      (p.mrp > p.price ? "<del style='color:#64748b;font-size:15px'>₹" + p.mrp + "</del>" : "") +
+      "<b style='font-size:24px;color:#0f172a'>₹" + p.price + "</b>" +
+    "</div>" +
+    "<div style='background:#f0fdf4;color:#15803d;padding:7px 10px;border-radius:8px;font-size:12px;font-weight:bold;margin-top:8px'>✔ Free Home Delivery in Kauriram (273413) • Cash on Delivery Available</div>";
+
+  if (p.sizes && p.sizes.length) {
+    var szBox = document.createElement("div");
+    szBox.style.marginTop = "10px";
+    szBox.innerHTML = "<b style='font-size:13px'>Select Size:</b>";
+    var szSel = document.createElement("select");
+    szSel.id = "dp_sz";
+    szSel.style.cssText = "padding:10px;font-size:14px;border:1.5px solid #2874f0;border-radius:8px";
+    p.sizes.forEach(function(s){ var o = document.createElement("option"); o.value = s.trim(); o.textContent = s.trim(); szSel.appendChild(o); });
+    szBox.appendChild(szSel);
+    body.appendChild(szBox);
+  }
+
+  if (p.colors && p.colors.length) {
+    var clBox = document.createElement("div");
+    clBox.style.marginTop = "10px";
+    clBox.innerHTML = "<b style='font-size:13px'>Select Color:</b>";
+    var clSel = document.createElement("select");
+    clSel.id = "dp_cl";
+    clSel.style.cssText = "padding:10px;font-size:14px;border:1.5px solid #2874f0;border-radius:8px";
+    p.colors.forEach(function(c){ var o = document.createElement("option"); o.value = c.trim(); o.textContent = c.trim(); clSel.appendChild(o); });
+    clBox.appendChild(clSel);
+    body.appendChild(clBox);
+  }
+
+  var btnGrid = document.createElement("div");
+  btnGrid.style.cssText = "display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px";
+  var safeTitle = fullTitleWithSn.replace(/'/g, "");
+  btnGrid.innerHTML = "<button type='button' onclick=\"var s=document.getElementById('dp_sz'),c=document.getElementById('dp_cl'),opt=(c?c.value:'')+(s?' '+s.value:'');addProductToSmartCart('" + pid + "','" + safeTitle + "'," + p.price + ",opt)\" style='background:#fff;color:#0f172a;border:1.5px solid #cbd5e1;padding:13px;border-radius:10px;font-weight:bold;font-size:14px'>🛒 Add to Cart</button>" +
+    "<button type='button' onclick=\"var s=document.getElementById('dp_sz'),c=document.getElementById('dp_cl'),opt=(c?c.value:'')+(s?' '+s.value:'');addProductToSmartCart('" + pid + "','" + safeTitle + "'," + p.price + ",opt);openSmartCartModal();\" style='background:#ffc200;color:#0f172a;border:none;padding:13px;border-radius:10px;font-weight:bold;font-size:14px'>⚡ Buy Now</button>";
+  body.appendChild(btnGrid);
+  root.appendChild(body);
+
+  if (similars.length) {
+    var simSec = document.createElement("div");
+    simSec.style.cssText = "padding:12px;border-top:6px solid #f1f5f9";
+    simSec.innerHTML = "<b style='font-size:15px;color:#0f172a'>Similar Products</b>";
+    var simRow = document.createElement("div");
+    simRow.style.cssText = "display:flex;gap:10px;overflow-x:auto;margin-top:10px;padding-bottom:6px";
+    similars.forEach(function(sp){
+      var card = document.createElement("div");
+      card.style.cssText = "min-width:140px;max-width:140px;border:1px solid #e2e8f0;border-radius:10px;padding:8px;background:#fff;cursor:pointer";
+      card.setAttribute("onclick", "openProductDetailPage('" + sp.id + "',0)");
+      if (sp.imgs && sp.imgs[0]) {
+        var si = document.createElement("img");
+        si.src = sp.imgs[0];
+        si.style.cssText = "width:100% !important;height:125px !important;object-fit:contain !important;background:#f8fafc;border-radius:6px";
+        card.appendChild(si);
+      } else {
+        card.innerHTML = "<div style='height:125px;display:flex;align-items:center;justify-content:center;font-size:40px;background:#f8fafc;border-radius:6px'>" + (sp.icon || "🛍️") + "</div>";
+      }
+      var st = document.createElement("div");
+      st.style.cssText = "font-size:12px;font-weight:bold;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis";
+      st.textContent = sp.name;
+      var spr = document.createElement("div");
+      spr.style.cssText = "font-size:13px;font-weight:bold;color:#16a34a;margin-top:2px";
+      spr.textContent = "₹" + sp.price;
+      card.appendChild(st);
+      card.appendChild(spr);
+      simRow.appendChild(card);
+    });
+    simSec.appendChild(simRow);
+    root.appendChild(simSec);
+  }
+
+  var mainEl = document.getElementById("main");
+  mainEl.innerHTML = "";
+  mainEl.appendChild(root);
+  window.scrollTo(0, 0);
+}
 function emShowCatalog(){
   var q = (document.getElementById("q").value || "").toLowerCase().trim();
   var stk = JSON.parse(localStorage.getItem("em_stock_map") || "{}");
   var imgMap = JSON.parse(localStorage.getItem("em_prod_imgs") || "{}");
   var cust = JSON.parse(localStorage.getItem("em_custom_products") || "[]").map(function(cp){
-    var arr = (cp.imgs && cp.imgs.length) ? cp.imgs : (cp.img ? [cp.img] : []);
+    var arr = (cp.imgs && cp.imgs.length) ? cp.imgs : (imgMap[cp.id] || (cp.img ? [cp.img] : []));
     var sn = cp.sn || ("SN-" + String(cp.id).slice(-4));
-    return { id: cp.id, sn: sn, section: cp.sec || "normal", category: cp.cat, name: cp.name, mrp: cp.mrp || cp.price, price: cp.price, sizes: cp.sizes ? cp.sizes.split(",") : [], colors: cp.colors ? cp.colors.split(",") : [], imgs: arr, icon: "📦" };
+    return { id: cp.id, sn: sn, section: cp.sec || "normal", category: cp.cat, name: cp.name, mrp: cp.mrp || cp.price, price: cp.price, sizes: cp.sizes ? String(cp.sizes).split(",") : [], colors: cp.colors ? String(cp.colors).split(",") : [], imgs: arr, icon: "📦" };
   });
-  var defs = EM_PRODS.map(function(p){ return Object.assign({}, p, { price: p.price || p.g || 299, sn: p.sn || ("SN-" + (100 + Number(p.id))) }); });
+  var defs = EM_PRODS.map(function(p){
+    var arr = imgMap[String(p.id)] || [];
+    return Object.assign({}, p, { price: p.price || p.g || 299, sn: p.sn || ("SN-" + (100 + Number(p.id))), imgs: arr });
+  });
+  EM_ALL_ITEMS_CACHE = cust.concat(defs);
   var isFiltered = (EM_CUR !== "All" || EM_BUDGET_MAX > 0 || q.length > 0);
 
   var topHtml = "";
   if (!isFiltered) {
     var cards = EM_CAT_CARDS[EM_SEC] || EM_CAT_CARDS.normal;
-    topHtml += '<div style="background:#fff;padding:10px;margin:8px 8px 4px;border-radius:10px;box-shadow:0 1px 4px rgba(0,0,0,.06)"><b style="font-size:13px;color:#1e3a8a">🔥 ' + (EM_SEC === "grocery" ? "Grocery & Daily Needs" : "Shop by Category") + '</b><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px">' + cards.map(function(c){
-      return '<div onclick="openCatFilter(\'' + c.t.replace(/'/g, "\\'") + '\',0)" style="background:' + c.bg + ';padding:8px 4px;border-radius:8px;text-align:center;cursor:pointer;border:1px solid #e2e8f0"><div style="font-size:22px">' + c.ic + '</div><div style="font-size:10px;font-weight:bold;margin-top:3px;color:#0f172a;line-height:1.2">' + (c.lbl || c.t) + '</div></div>';
-    }).join("") + '</div></div>';
+    topHtml += "<div style='background:#fff;padding:12px;margin:8px;border-radius:12px;box-shadow:0 2px 6px rgba(0,0,0,.07)'><b style='font-size:14px;color:#1e3a8a'>🔥 " + (EM_SEC === "grocery" ? "Grocery & Daily Needs" : "Shop by Category") + "</b><div style='display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px'>" + cards.map(function(c){
+      return "<div onclick=\"openCatFilter('" + c.t.replace(/'/g, "\\'") + "',0)\" style='background:" + c.bg + ";padding:10px 4px;border-radius:10px;text-align:center;cursor:pointer;border:1px solid #dbeafe'><div style='font-size:28px'>" + c.ic + "</div><div style='font-size:11px;font-weight:bold;margin-top:4px;color:#0f172a;line-height:1.2'>" + (c.lbl || c.t) + "</div></div>";
+    }).join("") + "</div></div>";
 
     if (EM_SEC === "normal") {
-      topHtml += '<div style="display:flex;gap:6px;padding:4px 8px 8px">' + [199, 299, 399, 499].map(function(b){
-        return '<div onclick="openCatFilter(\'All\',' + b + ')" style="flex:1;background:linear-gradient(135deg,#f59e0b,#ea580c);color:#fff;padding:8px 4px;border-radius:8px;text-align:center;font-weight:bold;cursor:pointer;font-size:11px">Under<br><span style="font-size:14px">₹' + b + '</span></div>';
-      }).join("") + '</div>';
+      topHtml += "<div style='display:flex;gap:8px;padding:2px 8px 8px'>" + [199, 299, 399, 499].map(function(b){
+        return "<div onclick=\"openCatFilter('All'," + b + ")\" style='flex:1;background:linear-gradient(135deg,#f59e0b,#ea580c);color:#fff;padding:10px 4px;border-radius:10px;text-align:center;font-weight:bold;cursor:pointer;font-size:12px'>Under<br><span style='font-size:15px'>₹" + b + "</span></div>";
+      }).join("") + "</div>";
     }
   } else {
-    var title = q ? ('Search: "' + q + '"') : (EM_BUDGET_MAX > 0 ? ('Under ₹' + EM_BUDGET_MAX + ' Deals') : EM_CUR);
-    topHtml += '<div style="display:flex;justify-content:space-between;align-items:center;background:#eff6ff;padding:8px 12px;margin:8px;border-radius:8px;border:1px solid #bfdbfe"><b style="color:#1e3a8a;font-size:13px">📂 ' + title + '</b><button type="button" onclick="openCatFilter(\'All\',0)" style="background:#1e3a8a;color:#fff;border:none;padding:5px 10px;border-radius:6px;font-size:11px;font-weight:bold">⬅️ सभी कैटेगरी</button></div>';
+    var title = q ? ("Search: \"" + q + "\"") : (EM_BUDGET_MAX > 0 ? ("Under ₹" + EM_BUDGET_MAX + " Deals") : EM_CUR);
+    topHtml += "<div style='display:flex;justify-content:space-between;align-items:center;background:#eff6ff;padding:10px 12px;margin:8px;border-radius:10px;border:1px solid #bfdbfe'><b style='color:#1e3a8a;font-size:14px'>📂 " + title + "</b><button type='button' onclick=\"openCatFilter('All',0)\" style='background:#1e3a8a;color:#fff;border:none;padding:6px 12px;border-radius:8px;font-size:12px;font-weight:bold'>⬅️ सभी कैटेगरी</button></div>";
   }
 
-  var all = cust.concat(defs).filter(function(p){
+  var all = EM_ALL_ITEMS_CACHE.filter(function(p){
     if (q && (p.name.toLowerCase().indexOf(q) !== -1 || p.sn.toLowerCase().indexOf(q) !== -1)) return true;
     if (q) return false;
     if (p.section !== EM_SEC) return false;
@@ -187,21 +205,110 @@ function emShowCatalog(){
     return true;
   });
 
-  var gridHtml = all.length ? ('<div class="grid">' + all.map(function(p){
-    var pid = String(p.id), out = stk[pid] === false;
-    var off = p.mrp > p.price ? Math.round(((p.mrp - p.price) / p.mrp) * 100) : 0;
-    var imgs = (p.imgs && p.imgs.length) ? p.imgs : (imgMap[pid] || []);
-    EM_GALLERY_MAP[pid] = imgs;
-    var img = imgs.length ? ('<div style="position:relative"><img id="mimg_' + pid + '" src="' + imgs[0] + '" onclick="openProductZoom(\'' + pid + '\',0)" style="cursor:zoom-in"><span onclick="openProductZoom(\'' + pid + '\',0)" style="position:absolute;bottom:4px;right:4px;background:rgba(0,0,0,0.65);color:#fff;font-size:10px;padding:2px 6px;border-radius:4px">🔍 Zoom' + (imgs.length > 1 ? ' (' + imgs.length + ')' : '') + '</span></div>') : '<div class="p-icon">' + (p.icon || "🛍️") + '</div>';
-    var thumbs = imgs.length > 1 ? '<div style="display:flex;gap:4px;margin-top:5px;overflow-x:auto">' + imgs.map(function(u, idx){
-      return '<img src="' + u + '" onclick="document.getElementById(\'mimg_' + pid + '\').src=\'' + u + '\';openProductZoom(\'' + pid + '\',' + idx + ')" style="width:32px;height:32px;object-fit:cover;border-radius:4px;border:1.5px solid #2874f0;cursor:pointer">';
-    }).join("") + '</div>' : '';
-    var sz = (p.sizes && p.sizes.length && !out) ? '<select id="sz_' + pid + '">' + p.sizes.map(function(s){ return '<option value="' + s.trim() + '">Size: ' + s.trim() + '</option>'; }).join("") + '</select>' : '';
-    var cl = (p.colors && p.colors.length && !out) ? '<select id="cl_' + pid + '">' + p.colors.map(function(c){ return '<option value="' + c.trim() + '">Color: ' + c.trim() + '</option>'; }).join("") + '</select>' : '';
-    var fullTitleWithSn = "(" + p.sn + ") " + p.name;
-    var addBtn = out ? '<button class="btn" disabled style="background:#cbd5e1;color:#64748b">Out of Stock</button>' : '<button class="btn" onclick="var s=document.getElementById(\'sz_' + pid + '\'),c=document.getElementById(\'cl_' + pid + '\'),opt=(c?c.value:\'\')+(s?\' \'+s.value:\'\');addProductToSmartCart(\'' + pid + '\',\'' + fullTitleWithSn.replace(/'/g, "\\'") + '\',' + p.price + ',opt)">+ Add to Cart</button>';
-    return '<div class="card">' + (off > 0 ? '<div class="off-tag">' + off + '% OFF</div>' : '') + (out ? '<div class="out-tag">Out of Stock</div>' : '') + img + thumbs + '<div style="font-size:10px;color:#64748b;margin-top:4px;font-weight:bold">' + p.sn + '</div><div style="font-size:12.5px;font-weight:bold;color:#0f172a">' + p.name + '</div><div style="margin-top:3px"><b style="font-size:14px">Rs.' + p.price + '</b> ' + (p.mrp > p.price ? '<del style="font-size:11px;color:#64748b">Rs.' + p.mrp + '</del>' : '') + '</div>' + sz + cl + addBtn + '</div>';
-  }).join("") + '</div>') : '<div class="box" style="text-align:center;color:#64748b">इस कैटेगरी में अभी कोई सामान नहीं है।</div>';
+  var gridHtml = "";
+  if (all.length) {
+    var cardsArr = all.map(function(p) {
+      var pid = String(p.id), out = (stk[pid] === false);
+      var off = p.mrp > p.price ? Math.round(((p.mrp - p.price) / p.mrp) * 100) : 0;
+      var imgs = Array.isArray(p.imgs) ? p.imgs : [];
+      var snSafe = String(p.sn || "").replace(/'/g, "");
+      var nameSafe = String(p.name || "").replace(/'/g, "");
+      var fullTitleWithSn = "(" + snSafe + ") " + nameSafe;
+
+      var wrap = document.createElement("div");
+      wrap.className = "card";
+
+      var imgBox = document.createElement("div");
+      imgBox.style.cssText = "position:relative;cursor:pointer;";
+      imgBox.setAttribute("onclick", "openProductDetailPage('" + pid + "',0)");
+      if (imgs.length > 0) {
+        var im = document.createElement("img");
+        im.setAttribute("src", imgs[0]);
+        imgBox.appendChild(im);
+        var bdg = document.createElement("span");
+        bdg.style.cssText = "position:absolute;bottom:6px;right:6px;background:rgba(0,0,0,0.75);color:#fff;font-size:11px;padding:3px 8px;border-radius:5px;font-weight:bold;";
+        bdg.textContent = "👁️ View" + (imgs.length > 1 ? " (" + imgs.length + ")" : "");
+        imgBox.appendChild(bdg);
+      } else {
+        var ic = document.createElement("div");
+        ic.className = "p-icon";
+        ic.textContent = p.icon || "🛍️";
+        imgBox.appendChild(ic);
+      }
+      wrap.appendChild(imgBox);
+
+      if (off > 0) {
+        var ot = document.createElement("div");
+        ot.className = "off-tag";
+        ot.textContent = off + "% OFF";
+        wrap.appendChild(ot);
+      }
+      if (out) {
+        var oos = document.createElement("div");
+        oos.className = "out-tag";
+        oos.textContent = "Out of Stock";
+        wrap.appendChild(oos);
+      }
+
+      var info = document.createElement("div");
+      info.style.cursor = "pointer";
+      info.setAttribute("onclick", "openProductDetailPage('" + pid + "',0)");
+      var snEl = document.createElement("div");
+      snEl.style.cssText = "font-size:10.5px;color:#2563eb;margin-top:5px;font-weight:bold;";
+      snEl.textContent = snSafe;
+      var nmEl = document.createElement("div");
+      nmEl.style.cssText = "font-size:13.5px;font-weight:bold;color:#0f172a;";
+      nmEl.textContent = nameSafe;
+      var prEl = document.createElement("div");
+      prEl.style.marginTop = "3px";
+      prEl.innerHTML = "<b style='font-size:15px'>Rs." + p.price + "</b> " + (p.mrp > p.price ? "<del style='font-size:11.5px;color:#64748b'>Rs." + p.mrp + "</del>" : "");
+      info.appendChild(snEl);
+      info.appendChild(nmEl);
+      info.appendChild(prEl);
+      wrap.appendChild(info);
+
+      if (p.sizes && p.sizes.length && !out) {
+        var szSel = document.createElement("select");
+        szSel.id = "sz_" + pid;
+        p.sizes.forEach(function(s) {
+          var op = document.createElement("option");
+          op.value = s.trim();
+          op.textContent = "Size: " + s.trim();
+          szSel.appendChild(op);
+        });
+        wrap.appendChild(szSel);
+      }
+
+      if (p.colors && p.colors.length && !out) {
+        var clSel = document.createElement("select");
+        clSel.id = "cl_" + pid;
+        p.colors.forEach(function(c) {
+          var op = document.createElement("option");
+          op.value = c.trim();
+          op.textContent = "Color: " + c.trim();
+          clSel.appendChild(op);
+        });
+        wrap.appendChild(clSel);
+      }
+
+      var btn = document.createElement("button");
+      btn.className = "btn";
+      if (out) {
+        btn.disabled = true;
+        btn.style.cssText = "background:#cbd5e1;color:#64748b;";
+        btn.textContent = "Out of Stock";
+      } else {
+        btn.textContent = "+ Add to Cart";
+        btn.setAttribute("onclick", "var s=document.getElementById('sz_" + pid + "'),c=document.getElementById('cl_" + pid + "'),opt=(c?c.value:'')+(s?' '+s.value:'');addProductToSmartCart('" + pid + "','" + fullTitleWithSn + "'," + p.price + ",opt)");
+      }
+      wrap.appendChild(btn);
+      return wrap.outerHTML;
+    });
+    gridHtml = "<div class='grid'>" + cardsArr.join("") + "</div>";
+  } else {
+    gridHtml = "<div class='box' style='text-align:center;color:#64748b'>इस कैटेगरी में अभी कोई सामान नहीं है।</div>";
+  }
 
   document.getElementById("main").innerHTML = topHtml + gridHtml;
 }
+if (typeof emSetSection === "function") emSetSection(EM_SEC || "normal");
