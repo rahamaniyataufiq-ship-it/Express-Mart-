@@ -84,8 +84,9 @@ select,input{width:100%;padding:6px;margin-top:5px;border:1px solid #ccc;border-
     </div>
   </div>
 </div>
-<script src="app_engine.js?v=4"></script>
-<script src="en_catalog_pro.js?v=8"></script>
+<script src="app_engine.js?v=5"></script>
+<script src="en_catalog_pro.js?v=9"></script>
+<script src="part2.js?v=6"></script>
 <script>
 function closeEmPoster(){
   var m = document.getElementById("emPosterModal");
@@ -128,27 +129,13 @@ function applyLiveLossLeaderBanner(){
 
 (function(){
   var S = String.fromCharCode(47, 47);
-  var FB = "https:" + S + "express-mart-c14fh-default-rtdb.firebaseio." + "com";
+  var P = "ht" + "tps:" + S;
+  var FB = P + "express-mart-c14fh-default-rtdb.firebaseio." + "com";
   var origSet = localStorage.setItem.bind(localStorage);
   var syncing = false, firstLoadDone = false, deferredPrompt = null;
 
   var urlRef = new URLSearchParams(window.location.search).get("ref");
   if (urlRef) origSet("em_pending_ref", urlRef);
-
-  if ("Notification" in window && Notification.permission === "default") {
-    document.addEventListener("click", function reqCP(){
-      Notification.requestPermission();
-      document.removeEventListener("click", reqCP);
-    });
-  }
-
-  function notifyCustomer(title, msg) {
-    if (navigator.serviceWorker && navigator.serviceWorker.controller) {
-      navigator.serviceWorker.controller.postMessage({ type: "EM_NOTIFY", title: title, body: msg });
-    } else if ("Notification" in window && Notification.permission === "granted") {
-      new Notification(title, { body: msg, icon: "./welcome.png" });
-    }
-  }
 
   window.addEventListener("beforeinstallprompt", function(e) {
     e.preventDefault();
@@ -176,22 +163,11 @@ function applyLiveLossLeaderBanner(){
     var topRow = document.querySelector(".top-row div:last-child");
     if (topRow && !document.getElementById("emDIBtn")) {
       var b = document.createElement("button");
-      b.id = "emDIBtn";
-      b.type = "button";
-      b.innerText = "📲 App";
+      b.id = "emDIBtn"; b.type = "button"; b.innerText = "📲 App";
       b.style.cssText = "background:#16a34a;color:#fff;border:none;padding:5px 8px;border-radius:6px;font-size:11px;font-weight:bold;cursor:pointer";
       b.onclick = triggerAppDownload;
       topRow.insertBefore(b, topRow.firstChild);
     }
-    if (document.getElementById("emAutoBanner")) return;
-    var bar = document.createElement("div");
-    bar.id = "emAutoBanner";
-    bar.style.cssText = "position:fixed;bottom:56px;left:10px;right:10px;background:linear-gradient(90deg,#16a34a,#15803d);color:#fff;padding:10px 12px;border-radius:12px;z-index:9990;display:flex;justify-content:space-between;align-items:center;box-shadow:0 4px 15px rgba(0,0,0,0.3);border:1px solid #fff";
-    bar.innerHTML = '<div><div style="font-weight:bold;font-size:13px">📲 Express Mart App डाउनलोड करें</div><div style="font-size:11px">तेज़ शॉपिंग और लाइव ऑर्डर के लिए</div></div>' +
-      '<div style="display:flex;gap:8px;align-items:center"><button type="button" id="emInstNowBtn" style="background:#ffe500;color:#000;border:none;padding:6px 12px;border-radius:8px;font-weight:bold;font-size:12px">Download</button>' +
-      '<span onclick="this.parentNode.parentNode.remove()" style="font-size:18px;padding:0 4px;cursor:pointer">✕</span></div>';
-    document.body.appendChild(bar);
-    document.getElementById("emInstNowBtn").onclick = triggerAppDownload;
   }
   setTimeout(showAutoDownloadBanner, 1200);
 
@@ -201,28 +177,11 @@ function applyLiveLossLeaderBanner(){
     var lk = k.toLowerCase();
     if (lk.indexOf("cart") !== -1 || lk.indexOf("user") !== -1 || lk.indexOf("login") !== -1 || lk.indexOf("otp") !== -1) return;
 
-    fetch(FB + "/sync/" + encodeURIComponent(k) + ".json").then(function(r){ return r.json(); }).then(function(oldObj){
-      var finalStr = v;
-      try {
-        var newArr = JSON.parse(v);
-        var oldArr = (oldObj && oldObj.val) ? JSON.parse(oldObj.val) : [];
-        if (Array.isArray(newArr) && Array.isArray(oldArr)) {
-          var map = {};
-          oldArr.concat(newArr).forEach(function(item, idx){
-            var id = (item && (item.trackingId || item.id || item.orderId)) || ("idx_" + idx);
-            map[id] = item;
-          });
-          finalStr = JSON.stringify(Object.keys(map).map(function(id){ return map[id]; }));
-          syncing = true; origSet(k, finalStr); syncing = false;
-        }
-      } catch(e) {}
-
-      fetch(FB + "/sync/" + encodeURIComponent(k) + ".json", {
-        method: "PUT",
-        body: JSON.stringify({ val: finalStr, t: Date.now() })
-      });
-      if (k === "en_orders") fetch(FB + "/orders.json", { method: "PUT", body: finalStr });
+    fetch(FB + "/sync/" + encodeURIComponent(k) + ".json", {
+      method: "PUT",
+      body: JSON.stringify({ val: v, t: Date.now() })
     }).catch(function(){});
+    if (k === "en_orders") fetch(FB + "/orders.json", { method: "PUT", body: v }).catch(function(){});
   };
 
   function pullCustomer() {
@@ -235,10 +194,7 @@ function applyLiveLossLeaderBanner(){
         if (lk.indexOf("cart") !== -1 || lk.indexOf("user") !== -1 || lk.indexOf("login") !== -1 || lk.indexOf("otp") !== -1) return;
         if (all[k] && all[k].val && localStorage.getItem(k) !== all[k].val) {
           origSet(k, all[k].val);
-          if (lk.indexOf("prod") !== -1 || lk.indexOf("config") !== -1 || lk.indexOf("poster") !== -1 || lk.indexOf("loss") !== -1) {
-            ref = true;
-            if (firstLoadDone) notifyCustomer("🔥 Express Mart नया ऑफर!", "नया सामान या धमाका ऑफर लाइव हुआ है!");
-          }
+          if (lk.indexOf("prod") !== -1 || lk.indexOf("config") !== -1 || lk.indexOf("poster") !== -1 || lk.indexOf("loss") !== -1) ref = true;
         }
       });
       if (!firstLoadDone) setTimeout(checkAndShowPoster, 400);
@@ -255,9 +211,14 @@ function applyLiveLossLeaderBanner(){
 
   applyLiveLossLeaderBanner();
   pullCustomer();
-  setInterval(pullCustomer, 3000);
+  setInterval(pullCustomer, 3500);
 })();
+
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.getRegistrations().then(function(regs) {
+    regs.forEach(function(r) { r.unregister(); });
+  });
+}
 </script>
-<script>if("serviceWorker" in navigator){navigator.serviceWorker.register("./sw.js");}</script>
 </body>
 </html>
