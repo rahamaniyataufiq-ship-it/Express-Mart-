@@ -233,3 +233,52 @@ function toggleRiderCam() {
   if (camStr) { camStr.getTracks().forEach(function(t){ t.stop(); }); camStr = null; box.style.display = "none"; return; }
   navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } }).then(function(s){
     camStr = s; vid.srcObject = s; box.style.display = "block";
+    if ("BarcodeDetector" in window) {
+      var det = new BarcodeDetector({ formats: ["qr_code", "code_128"] });
+      var iv = setInterval(function(){
+        if (!camStr) { clearInterval(iv); return; }
+        det.detect(vid).then(function(codes){
+          if (codes && codes.length > 0 && codes[0].rawValue) {
+            document.getElementById("scanIdIn").value = codes[0].rawValue;
+            toggleRiderCam();
+            assignByScan();
+          }
+        }).catch(function(){});
+      }, 600);
+    }
+  }).catch(function(){ alert("कैमरा अनुमति दें या नीचे ID लिखें।"); });
+}
+
+function forceRiderLoginCheck() {
+  var btn = document.querySelector("#pLock button");
+  if (btn && !btn.dataset.emHooked) {
+    btn.dataset.emHooked = "1";
+    btn.addEventListener("click", function() {
+      setTimeout(function() {
+        var inps = document.querySelectorAll("#pLock input");
+        var ph = (inps[0] && inps[0].value || "").trim();
+        var pin = (inps[1] && inps[1].value || "").trim();
+        var otp = (inps[2] && inps[2].value || "").trim();
+        var otpBox = document.getElementById("pLock").innerText || "";
+        if (ph.length >= 10 && pin === "2734" && otp.length === 4 && otpBox.indexOf(otp) !== -1) {
+          var partnerObj = { id: "EMP-" + ph.slice(-4), name: "Rider (" + ph + ")", phone: ph };
+          localStorage.setItem("fx_partner", JSON.stringify(partnerObj));
+          renderRiderDashboard();
+        }
+      }, 300);
+    });
+  }
+  var pBody = document.getElementById("pBody");
+  if (pBody && pBody.style.display === "block") {
+    pBody.style.display = "none";
+    renderRiderDashboard();
+  }
+}
+
+setInterval(forceRiderLoginCheck, 500);
+setInterval(renderRiderDashboard, 2000);
+pullCloudNow();
+setInterval(pullCloudNow, 4000);
+</script>
+</body>
+</html>
