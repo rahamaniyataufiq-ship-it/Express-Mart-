@@ -352,5 +352,11 @@ document.querySelectorAll("header").forEach(function(el, i){ if(i > 0) el.remove
 document.querySelectorAll("#adminLock").forEach(function(el, i){ if(i > 0) el.remove(); });
 document.querySelectorAll("#adminBody").forEach(function(el, i){ if(i > 0) el.remove(); });
 </script>
+<script>
+setInterval(function(){
+  var lk = document.getElementById("adminLock"), bd = document.getElementById("adminBody");
+  if ((!lk || lk.style.display === "none") && bd && bd.style.display === "none") bd.style.display = "block";
+}, 400);
+</script>
 </body>
 </html>
