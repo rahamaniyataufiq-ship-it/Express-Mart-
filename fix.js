@@ -509,7 +509,7 @@ setInterval(function(){
     var strip = document.createElement("div");
     strip.id = "emBudgetStrip";
     strip.style.cssText = "display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:8px;background:#fff;margin:8px;border-radius:10px;box-shadow:0 1px 4px rgba(0,0,0,0.06);";
-    var budgets =;
+    var budgets = new Array(49, 99, 199, 299, 399, 499);
     budgets.forEach(function(amt){
       var b = document.createElement("button");
       b.type = "button";
