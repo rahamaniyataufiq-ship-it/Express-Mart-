@@ -340,3 +340,37 @@ setInterval(function(){
     }
   });
 }, 1000);
+(function(){
+  function hookSmartSearch() {
+    var qIn = document.getElementById("q");
+    if (!qIn || qIn.dataset.snHooked) return;
+    qIn.dataset.snHooked = "1";
+    qIn.addEventListener("input", function(){
+      var term = (qIn.value || "").toLowerCase().trim();
+      setTimeout(function(){
+        var cards = document.querySelectorAll(".card");
+        if (!term) {
+          cards.forEach(function(c){ c.style.display = "flex"; });
+          return;
+        }
+        var allItems = getAllCleanProducts();
+        var matchingIds = allItems.filter(function(p){
+          return String(p.name || "").toLowerCase().indexOf(term) !== -1 ||
+                 String(p.sn || "").toLowerCase().indexOf(term) !== -1 ||
+                 String(p.category || "").toLowerCase().indexOf(term) !== -1;
+        }).map(function(p){ return String(p.id); });
+
+        if (!cards.length && typeof emShowCatalog === "function") emShowCatalog();
+        document.querySelectorAll(".card").forEach(function(c){
+          var txt = (c.innerText || "").toLowerCase();
+          var btn = c.querySelector("button[onclick]");
+          var m = btn && btn.getAttribute("onclick").match(/'([^']+)'/);
+          var pid = m ? m[1] : "";
+          var show = (txt.indexOf(term) !== -1) || (pid && matchingIds.indexOf(pid) !== -1);
+          c.style.display = show ? "flex" : "none";
+        });
+      }, 80);
+    });
+  }
+  setInterval(hookSmartSearch, 800);
+})();
