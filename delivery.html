@@ -173,7 +173,13 @@ function renderRiderDashboard() {
   document.getElementById("n_cod").innerText = "₹" + codCash;
 
   var area = document.getElementById("tabContentArea");
-  if (rTab === "refer") { area.innerHTML = '<div class="box"><h3>🎁 Bonus: ₹' + (delivered.length * 10) + '</h3></div>'; return; }
+    if (rTab === "refer") {
+    var rCode = "EM-" + (me.phone ? String(me.phone).slice(-4) : "1001");
+    var rShare = encodeURIComponent("Express Mart से जुड़ें और पैसे कमाएं! मेरा रेफरल कोड: " + rCode);
+    area.innerHTML = '<div class="box" style="text-align:center"><h3 style="margin-bottom:8px">🎁 Bonus: ₹' + (delivered.length * 10) + '</h3><div style="background:#f8fafc;border:1.5px dashed #cbd5e1;padding:10px;border-radius:8px;font-weight:800;font-size:16px;color:#2563eb;margin-bottom:10px">Code: ' + rCode + '</div><a class="abtn b-wa" href="' + P + 'wa.' + 'me/?text=' + rShare + '">📲 WhatsApp पर रेफर करें</a></div>';
+    return;
+  }
+
   if (rTab === "cod") { area.innerHTML = '<div class="box"><h3>💰 COD कैश: ₹' + codCash + '</h3></div>'; return; }
 
   var list = (rTab==="assigned") ? assigned : (rTab==="pending" ? pending : (rTab==="delivered" ? delivered : unfailed));
