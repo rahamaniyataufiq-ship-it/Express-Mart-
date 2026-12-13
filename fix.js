@@ -639,3 +639,37 @@ setInterval(function(){
     offerBar.insertAdjacentElement("afterend", b);
   }, 800);
 })();
+(function(){
+  window.alert = function(msg) {
+    var text = String(msg || "");
+    if (text.indexOf("cart") !== -1 || text.indexOf("कार्ट") !== -1) {
+      var t = document.getElementById("emToastBar");
+      if (!t) {
+        t = document.createElement("div");
+        t.id = "emToastBar";
+        t.style.cssText = "position:fixed;bottom:72px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:11px 18px;border-radius:10px;font-size:13px;font-weight:bold;z-index:999999;box-shadow:0 4px 14px rgba(0,0,0,0.3);max-width:90%;text-align:center;border-left:4px solid #22c55e;transition:opacity 0.3s;";
+        document.body.appendChild(t);
+      }
+      t.textContent = "✅ Added to Cart!";
+      t.style.opacity = "1";
+      t.style.display = "block";
+      clearTimeout(window._emToastTimer);
+      window._emToastTimer = setTimeout(function(){ t.style.opacity = "0"; setTimeout(function(){ t.style.display = "none"; }, 300); }, 2500);
+      return;
+    }
+
+    var m = document.getElementById("emBrandAlert");
+    if (!m) {
+      m = document.createElement("div");
+      m.id = "emBrandAlert";
+      m.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,0.65);z-index:999999;display:flex;align-items:center;justify-content:center;padding:16px;";
+      m.innerHTML = "<div style='background:#fff;width:100%;max-width:340px;border-radius:14px;overflow:hidden;box-shadow:0 10px 25px rgba(0,0,0,0.25)'>" +
+        "<div style='background:#2874f0;color:#fff;padding:10px 14px;font-weight:bold;font-size:14px'>🛒 Express Mart</div>" +
+        "<div id='emBrandAlertMsg' style='padding:16px 14px;font-size:13.5px;color:#0f172a;line-height:1.5;white-space:pre-line'></div>" +
+        "<div style='padding:0 14px 14px'><button type='button' onclick=\"document.getElementById('emBrandAlert').style.display='none'\" style='width:100%;background:#2874f0;color:#fff;border:none;padding:10px;border-radius:8px;font-weight:bold;font-size:14px'>OK</button></div></div>";
+      document.body.appendChild(m);
+    }
+    document.getElementById("emBrandAlertMsg").textContent = text;
+    m.style.display = "flex";
+  };
+})();
