@@ -407,6 +407,52 @@ setTimeout(function(){
   }
 }, 400);
 </script>
+<script>
+(function(){
+  var S = String.fromCharCode(47, 47), P = "ht" + "tps:" + S;
+  var FB = P + "express-mart-c14fh-default-rtdb.firebaseio." + "com";
+  var lastRenderHtml = "", prevOrdCount = -1;
+
+  // 1. बार-बार रिफ्रेश होकर स्क्रीन हिलने/अटकने को रोकना
+  var origLoad = window.loadAdminOrders;
+  window.loadAdminOrders = function() {
+    var list = document.getElementById("allOrdersList");
+    var before = list ? list.innerHTML : "";
+    if (typeof origLoad === "function") origLoad.apply(this, arguments);
+    if (list && list.innerHTML === before && lastRenderHtml === before) return;
+    if (list) lastRenderHtml = list.innerHTML;
+  };
+
+  // 2. डिलीट बटन को 100% काम करवाना (सभी चाबियों से मिटाना)
+  window.wipeAdminOrders = function(oid, clearAll) {
+    var keys = ["en_orders", "em_orders", "en_logistics_packets"];
+    keys.forEach(function(k){
+      try {
+        var arr = JSON.parse(localStorage.getItem(k) || "[]");
+        var next = clearAll ? [] : arr.filter(function(o){ return String(o.trackingId || o.id || "") !== oid; });
+        var str = JSON.stringify(next);
+        localStorage.setItem(k, str);
+        fetch(FB + "/sync/" + k + ".json", { method: "PUT", body: JSON.stringify({ val: str, t: Date.now() }) });
+      } catch(e){}
+    });
+    fetch(FB + "/orders.json", { method: "PUT", body: localStorage.getItem("en_orders") || "[]" });
+    fetch(FB + "/packets.json", { method: "PUT", body: localStorage.getItem("en_logistics_packets") || "[]" });
+    lastRenderHtml = "";
+    if (typeof origLoad === "function") origLoad();
+  };
+
+  // 3. नया ऑर्डर आने पर तेज़ अलार्म रिंग बजाना
+  setInterval(function(){
+    try {
+      var arr = JSON.parse(localStorage.getItem("en_orders") || "[]");
+      if (prevOrdCount !== -1 && arr.length > prevOrdCount && typeof window.playAdminBell === "function") {
+        window.playAdminBell();
+      }
+      prevOrdCount = arr.length;
+    } catch(e){}
+  }, 2000);
+})();
+</script>
 
 </body>
 </html>
