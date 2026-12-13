@@ -318,3 +318,25 @@ setInterval(function() {
     }
   }, 1500);
 })();
+setInterval(function(){
+  document.querySelectorAll(".card").forEach(function(card, idx){
+    if (card.querySelector(".em-sn-tag")) return;
+    var btn = card.querySelector("button[onclick]");
+    var m = btn && btn.getAttribute("onclick").match(/'([^']+)'/);
+    var pid = m ? m[1] : String(idx + 1);
+    var sn = (pid.length <= 2) ? ("SN-" + (100 + Number(pid))) : ("SN-" + pid.slice(-4));
+    var tag = document.createElement("div");
+    tag.className = "em-sn-tag";
+    tag.textContent = sn;
+    tag.style.cssText = "font-size:11px;font-weight:bold;color:#2563eb;margin-top:6px;";
+    var img = card.querySelector("img, .p-icon, div[style*='height']");
+    if (img && img.parentNode === card) img.insertAdjacentElement("afterend", tag);
+    else card.insertBefore(tag, card.firstChild);
+    if (btn) {
+      var oc = btn.getAttribute("onclick");
+      if (oc && oc.indexOf("SN-") === -1) {
+        btn.setAttribute("onclick", oc.replace(",'", ",'(" + sn + ") "));
+      }
+    }
+  });
+}, 1000);
