@@ -374,3 +374,206 @@ setInterval(function(){
   }
   setInterval(hookSmartSearch, 800);
 })();
+(function(){
+  // 1. प्रीमियम Amazon/Flipkart जैसा कार्ड और ऐप डिज़ाइन
+  var proCss = document.createElement("style");
+  proCss.textContent =
+    "body{background:#f4f6f9!important}" +
+    ".card select{display:none!important}" +
+    ".card{border-radius:12px!important;padding:10px!important;border:1px solid #e2e8f0!important;box-shadow:0 2px 6px rgba(15,23,42,0.05)!important;justify-content:space-between!important;transition:transform 0.15s!important}" +
+    ".card:active{transform:scale(0.98)!important}" +
+    ".card img,.p-icon{height:185px!important;border-radius:8px!important;background:#f8fafc!important}" +
+    ".card .btn,.card .btn-add{background:linear-gradient(180deg,#ffd814,#f7ca00)!important;color:#0f172a!important;border:1px solid #fcd200!important;border-radius:8px!important;font-size:13px!important;padding:9px!important;box-shadow:0 1px 2px rgba(0,0,0,0.08)!important}";
+  document.head.appendChild(proCss);
+
+  // 2. हर कार्ड के नाम को साफ़ 2-लाइन में सेट करना और Serial Number को 100% लॉक करना
+  setInterval(function(){
+    document.querySelectorAll(".card").forEach(function(card, idx){
+      var divs = card.querySelectorAll("div");
+      divs.forEach(function(d){
+        if (!d.children.length && d.textContent.trim().length > 12 && !d.classList.contains("em-sn-tag") && !d.classList.contains("off-tag") && !d.classList.contains("out-tag")) {
+          d.style.cssText += ";display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.35;min-height:36px;color:#0f172a;font-weight:600;";
+        }
+      });
+    });
+  }, 1200);
+
+  // 3. असली Flipkart जैसा डिटेल पेज (Color/Size Chips + Description & Highlights + Serial No.)
+  var prevFk = window.openFlipkartView;
+  window.openFlipkartView = function(pid, imgIdx) {
+    if (typeof prevFk === "function") prevFk(pid, imgIdx);
+    setTimeout(function(){
+      var modal = document.getElementById("emFkDetailModal");
+      if (!modal) return;
+      var cust = JSON.parse(localStorage.getItem("em_custom_products") || "[]");
+      var p = cust.find(function(x){ return String(x.id) === String(pid); });
+      if (!p && typeof EM_PRODS !== "undefined") p = EM_PRODS.find(function(x){ return String(x.id) === String(pid); });
+      if (!p) return;
+
+      var sn = p.sn || (String(pid).length <= 2 ? ("SN-" + (100 + Number(pid))) : ("SN-" + String(pid).slice(-4)));
+      var sizes = Array.isArray(p.sizes) ? p.sizes : (p.sizes ? String(p.sizes).split(",").map(function(s){return s.trim();}).filter(Boolean) : []);
+      var colors = Array.isArray(p.colors) ? p.colors : (p.colors ? String(p.colors).split(",").map(function(c){return c.trim();}).filter(Boolean) : []);
+      var selSize = sizes.length ? sizes.at(0) : "";
+      var selColor = colors.length ? colors.at(0) : "";
+
+      var infoDiv = modal.children[modal.children.length - (modal.innerText.indexOf("Similar Products") !== -1 ? 2 : 1)];
+      if (!infoDiv || infoDiv.querySelector("#emProDetailSection")) return;
+
+      var sec = document.createElement("div");
+      sec.id = "emProDetailSection";
+      sec.style.cssText = "margin-top:12px;padding-top:12px;border-top:1px solid #e2e8f0;";
+
+      if (colors.length) {
+        var cTitle = document.createElement("div");
+        cTitle.style.cssText = "font-size:13px;font-weight:bold;color:#1e293b;margin-bottom:7px;";
+        cTitle.textContent = "🎨 Select Color:";
+        var cWrap = document.createElement("div");
+        cWrap.style.cssText = "display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;";
+        colors.forEach(function(col, idx){
+          var btn = document.createElement("button");
+          btn.type = "button"; btn.textContent = col;
+          btn.style.cssText = "width:auto;margin:0;padding:8px 14px;border-radius:8px;font-size:13px;font-weight:bold;border:2px solid " + (idx === 0 ? "#2563eb" : "#cbd5e1") + ";background:" + (idx === 0 ? "#eff6ff" : "#fff") + ";color:#0f172a;";
+          btn.onclick = function(){
+            selColor = col;
+            cWrap.querySelectorAll("button").forEach(function(b){ b.style.borderColor = "#cbd5e1"; b.style.background = "#fff"; });
+            btn.style.borderColor = "#2563eb"; btn.style.background = "#eff6ff";
+          };
+          cWrap.appendChild(btn);
+        });
+        sec.appendChild(cTitle); sec.appendChild(cWrap);
+      }
+
+      if (sizes.length) {
+        var sTitle = document.createElement("div");
+        sTitle.style.cssText = "font-size:13px;font-weight:bold;color:#1e293b;margin-bottom:7px;";
+        sTitle.textContent = "📏 Select Size / Pack Variant:";
+        var sWrap = document.createElement("div");
+        sWrap.style.cssText = "display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;";
+        sizes.forEach(function(sz, idx){
+          var btn = document.createElement("button");
+          btn.type = "button"; btn.textContent = sz;
+          btn.style.cssText = "width:auto;margin:0;padding:8px 12px;border-radius:8px;font-size:12.5px;font-weight:bold;text-align:left;line-height:1.3;border:2px solid " + (idx === 0 ? "#2563eb" : "#cbd5e1") + ";background:" + (idx === 0 ? "#eff6ff" : "#fff") + ";color:#0f172a;";
+          btn.onclick = function(){
+            selSize = sz;
+            sWrap.querySelectorAll("button").forEach(function(b){ b.style.borderColor = "#cbd5e1"; b.style.background = "#fff"; });
+            btn.style.borderColor = "#2563eb"; btn.style.background = "#eff6ff";
+          };
+          sWrap.appendChild(btn);
+        });
+        sec.appendChild(sTitle); sec.appendChild(sWrap);
+      }
+
+      // Product Description & Highlights Box
+      var descBox = document.createElement("div");
+      descBox.style.cssText = "background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px;margin-top:14px;font-size:13px;line-height:1.6;color:#334155;";
+      var customDesc = p.desc || p.description || "";
+      descBox.innerHTML =
+        "<div style='font-size:14px;font-weight:bold;color:#0f172a;margin-bottom:6px;border-bottom:1px solid #e2e8f0;padding-bottom:5px'>📋 Product Description & Highlights</div>" +
+        (customDesc ? "<div style='margin-bottom:8px;color:#1e293b'>" + customDesc + "</div>" : "") +
+        "<ul style='padding-left:18px;margin:0'>" +
+          "<li><b>Product Name:</b> " + p.name + "</li>" +
+          "<li><b>Item Serial Code:</b> <span style='color:#2563eb;font-weight:bold'>" + sn + "</span></li>" +
+          "<li><b>Category:</b> " + (p.category || p.cat || "Express Mart Exclusive") + "</li>" +
+          (colors.length ? "<li><b>Available Colors:</b> " + colors.join(", ") + "</li>" : "") +
+          (sizes.length ? "<li><b>Pack / Size Options:</b> " + sizes.join(", ") + "</li>" : "") +
+          "<li><b>Quality & Trust:</b> 100% Original Quality Checked • Same-Day Home Delivery in Kauriram (273413)</li>" +
+        "</ul>";
+
+      var btns = infoDiv.querySelectorAll("button");
+      var addBtn = Array.from(btns).find(function(b){ return b.textContent.indexOf("Add to Cart") !== -1; });
+      var buyBtn = Array.from(btns).find(function(b){ return b.textContent.indexOf("Buy Now") !== -1; });
+      if (addBtn) {
+        infoDiv.insertBefore(sec, addBtn.parentNode);
+        infoDiv.appendChild(descBox);
+      }
+
+      var safeName = "(" + sn + ") " + String(p.name || "").replace(/'/g, "");
+      if (addBtn) addBtn.onclick = function(){
+        var opt = [selColor, selSize].filter(Boolean).join(" | ");
+        addProductToSmartCart(String(pid), safeName, Number(p.price), opt);
+      };
+      if (buyBtn) buyBtn.onclick = function(){
+        var opt = [selColor, selSize].filter(Boolean).join(" | ");
+        addProductToSmartCart(String(pid), safeName, Number(p.price), opt);
+        modal.style.display = "none";
+        if (typeof openSmartCartModal === "function") openSmartCartModal();
+      };
+    }, 60);
+  };
+})();
+(function(){
+  // 1. होम स्क्रीन पर 49, 99, 199, 299, 399, 499 की बजट पट्टी जोड़ना
+  function injectBudgetStrip() {
+    var mainEl = document.getElementById("main");
+    if (!mainEl || document.getElementById("emBudgetStrip") || document.getElementById("emFkDetailModal")?.style.display === "block") return;
+    var strip = document.createElement("div");
+    strip.id = "emBudgetStrip";
+    strip.style.cssText = "display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:8px;background:#fff;margin:8px;border-radius:10px;box-shadow:0 1px 4px rgba(0,0,0,0.06);";
+    var budgets =;
+    budgets.forEach(function(amt){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.innerHTML = "Under <b style='font-size:14px'>₹" + amt + "</b>";
+      b.style.cssText = "width:100%;margin:0;padding:8px 4px;background:linear-gradient(135deg,#f59e0b,#ea580c);color:#fff;border:none;border-radius:8px;font-size:11.5px;font-weight:bold;cursor:pointer;";
+      b.onclick = function(){ filterByBudgetLimit(amt); };
+      strip.appendChild(b);
+    });
+    mainEl.insertBefore(strip, mainEl.firstChild);
+  }
+
+  window.filterByBudgetLimit = function(maxAmt) {
+    var mainEl = document.getElementById("main");
+    if (!mainEl) return;
+    var imgMap = JSON.parse(localStorage.getItem("em_prod_imgs") || "{}");
+    var stk = JSON.parse(localStorage.getItem("em_stock_map") || "{}");
+    var cust = JSON.parse(localStorage.getItem("em_custom_products") || "[]").map(function(cp){
+      var arr = (cp.imgs && cp.imgs.length) ? cp.imgs : (imgMap[cp.id] || (cp.img ? [cp.img] : []));
+      var sn = cp.sn || ("SN-" + String(cp.id).slice(-4));
+      return { id: String(cp.id), sn: sn, name: cp.name, mrp: cp.mrp || cp.price, price: Number(cp.price), imgs: arr, icon: "📦" };
+    });
+    var defs = (typeof EM_PRODS !== "undefined" ? EM_PRODS : []).map(function(p){
+      var arr = imgMap[String(p.id)] || [];
+      return { id: String(p.id), sn: p.sn || ("SN-" + (100 + Number(p.id))), name: p.name, mrp: p.mrp || p.price, price: Number(p.price || p.g || 299), imgs: arr, icon: p.icon || "🛍️" };
+    });
+    var list = cust.concat(defs).filter(function(p){ return p.price <= maxAmt; });
+
+    var hdr = "<div style='display:flex;justify-content:space-between;align-items:center;background:#fff7ed;padding:10px 12px;margin:8px;border-radius:10px;border:1px solid #fed7aa'><b style='color:#c2410c;font-size:14px'>🔥 Under ₹" + maxAmt + " Store (" + list.length + ")</b><button type='button' onclick='emShowCatalog()' style='width:auto;margin:0;background:#0f172a;color:#fff;padding:6px 12px;border-radius:8px;font-size:12px'>⬅️ सभी सामान</button></div>";
+    if (!list.length) {
+      mainEl.innerHTML = hdr + "<div class='box' style='text-align:center;color:#64748b'>₹" + maxAmt + " या उससे कम में अभी कोई सामान उपलब्ध नहीं है।</div>";
+      return;
+    }
+    var grid = document.createElement("div");
+    grid.className = "grid";
+    list.forEach(function(p){
+      var out = (stk[p.id] === false);
+      var c = document.createElement("div");
+      c.className = "card";
+      var safeTitle = "(" + p.sn + ") " + String(p.name || "").replace(/'/g, "");
+      c.innerHTML = (p.imgs && p.imgs[0] ? "<img src='" + p.imgs[0] + "'>" : "<div class='p-icon'>" + p.icon + "</div>") +
+        "<div class='em-sn-tag' style='font-size:11px;font-weight:bold;color:#2563eb;margin-top:6px'>" + p.sn + "</div>" +
+        "<div style='font-size:13.5px;font-weight:bold;margin-top:2px'>" + p.name + "</div>" +
+        "<div style='margin-top:3px'><b>Rs." + p.price + "</b> " + (p.mrp > p.price ? "<del style='font-size:11px;color:#64748b'>Rs." + p.mrp + "</del>" : "") + "</div>" +
+        "<button class='btn' " + (out ? "disabled" : "") + " onclick=\"addProductToSmartCart('" + p.id + "','" + safeTitle + "'," + p.price + ",'')\">" + (out ? "Out of Stock" : "+ Add to Cart") + "</button>";
+      grid.appendChild(c);
+    });
+    mainEl.innerHTML = hdr;
+    mainEl.appendChild(grid);
+  };
+
+  setInterval(injectBudgetStrip, 1000);
+
+  // 2. प्रोडक्ट पेज और कार्ट में Open-Box Delivery बैज दिखाना
+  setInterval(function(){
+    var fk = document.getElementById("emFkDetailModal");
+    if (fk && fk.style.display === "block" && !fk.querySelector("#emObdBadge")) {
+      var target = fk.querySelector("#emProDetailSection");
+      if (target) {
+        var obd = document.createElement("div");
+        obd.id = "emObdBadge";
+        obd.style.cssText = "background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;padding:9px 11px;border-radius:8px;font-size:12.5px;font-weight:bold;margin-bottom:10px;";
+        obd.innerHTML = "📦 Open-Box Delivery: डिलीवरी के समय अपने सामने पैकेट खोलकर सामान जाँचने के बाद ही पेमेंट करें।";
+        target.insertBefore(obd, target.firstChild);
+      }
+    }
+  }, 600);
+})();
