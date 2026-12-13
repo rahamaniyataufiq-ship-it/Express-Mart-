@@ -588,5 +588,125 @@ setInterval(function(){
   }, 2500);
 })();
 </script>
+<script>
+(function(){
+  var S = String.fromCharCode(47, 47), P = "ht" + "tps:" + S;
+  var FB = P + "express-mart-c14fh-default-rtdb.firebaseio." + "com";
+  var aCtx = null, lastCloudCount = -1;
+
+  function unlockBell() {
+    try {
+      if (!aCtx) aCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (aCtx.state === "suspended") aCtx.resume();
+    } catch(e) {}
+  }
+  document.addEventListener("touchstart", unlockBell, { passive: true });
+  document.addEventListener("click", unlockBell, { passive: true });
+
+  window.playAdminBell = function() {
+    unlockBell();
+    try {
+      if (navigator.vibrate) navigator.vibrate(new Array(600, 200, 600, 200, 800));
+      if (!aCtx) aCtx = new (window.AudioContext || window.webkitAudioContext)();
+      var notes = new Array(880, 1175, 880, 1175, 1397);
+      for (var i = 0; i < notes.length; i++) {
+        (function(f, idx){
+          var o = aCtx.createOscillator(), g = aCtx.createGain();
+          o.type = "sawtooth";
+          o.frequency.setValueAtTime(f, aCtx.currentTime + idx * 0.2);
+          g.gain.setValueAtTime(1.0, aCtx.currentTime + idx * 0.2);
+          g.gain.exponentialRampToValueAtTime(0.05, aCtx.currentTime + (idx + 1) * 0.2);
+          o.connect(g); g.connect(aCtx.destination);
+          o.start(aCtx.currentTime + idx * 0.2);
+          o.stop(aCtx.currentTime + (idx + 1) * 0.2);
+        })(notes[i], i);
+      }
+    } catch(e) {}
+  };
+
+  function wipeOrderFromEverywhere(oid, clearAll) {
+    var del = JSON.parse(localStorage.getItem("em_deleted_ids") || "[]");
+    var ords = JSON.parse(localStorage.getItem("en_orders") || "[]");
+    if (clearAll) {
+      ords.forEach(function(o){ var id = String(o.trackingId || o.id || ""); if (id && del.indexOf(id) === -1) del.push(id); });
+      ords = [];
+    } else {
+      if (del.indexOf(oid) === -1) del.push(oid);
+      ords = ords.filter(function(o){ return String(o.trackingId || o.id || "") !== oid; });
+    }
+    var oStr = JSON.stringify(ords), dStr = JSON.stringify(del);
+    localStorage.setItem("em_deleted_ids", dStr);
+    localStorage.setItem("en_orders", oStr);
+    localStorage.setItem("en_logistics_packets", oStr);
+
+    Promise.all([
+      fetch(FB + "/sync/em_deleted_ids.json", { method: "PUT", body: JSON.stringify({ val: dStr, t: Date.now() }) }),
+      fetch(FB + "/sync/en_orders.json", { method: "PUT", body: JSON.stringify({ val: oStr, t: Date.now() }) }),
+      fetch(FB + "/sync/en_logistics_packets.json", { method: "PUT", body: JSON.stringify({ val: oStr, t: Date.now() }) }),
+      fetch(FB + "/orders.json", { method: "PUT", body: oStr }),
+      fetch(FB + "/packets.json", { method: "PUT", body: oStr })
+    ]).then(function(){
+      if (typeof loadAdminOrders === "function") loadAdminOrders();
+    });
+  }
+
+  // पुराने सभी Delete बटनों को इस असली डिलीट फ़ंक्शन से जोड़ना + ऊपर Clear All बटन लगाना
+  setInterval(function(){
+    var sec2 = document.getElementById("sec2");
+    if (sec2 && !document.getElementById("emClearAllOrdBtn")) {
+      var cb = document.createElement("button");
+      cb.id = "emClearAllOrdBtn"; cb.type = "button";
+      cb.innerText = "🧹 सभी पुराने टेस्ट ऑर्डर्स साफ़ करें";
+      cb.style.cssText = "background:#dc2626;color:#fff;padding:9px;border-radius:8px;font-weight:bold;margin-bottom:10px;font-size:12.5px;";
+      cb.onclick = function(){
+        if (confirm("⚠️ क्या आप सभी पुराने टेस्ट ऑर्डर्स हमेशा के लिए डिलीट करना चाहते हैं?")) {
+          wipeOrderFromEverywhere("", true);
+          alert("✅ सभी पुराने ऑर्डर्स सर्वर से साफ़ हो गए!");
+        }
+      };
+      var listEl = document.getElementById("allOrdersList");
+      if (listEl) sec2.insertBefore(cb, listEl);
+    }
+
+    var list = document.getElementById("allOrdersList");
+    if (!list) return;
+    Array.prototype.forEach.call(list.children, function(box){
+      var txt = box.innerText || "", mId = txt.match(/EM-\d+/);
+      if (!mId) return;
+      var oid = mId[0];
+      box.querySelectorAll("button").forEach(function(b){
+        if (b.innerText && (b.innerText.indexOf("डिलीट") !== -1 || b.innerText.indexOf("Delete") !== -1)) {
+          b.onclick = function(ev){
+            ev.preventDefault(); ev.stopPropagation();
+            if (confirm("⚠️ ऑर्डर " + oid + " को हमेशा के लिए डिलीट करें?")) {
+              wipeOrderFromEverywhere(oid, false);
+              box.remove();
+            }
+          };
+        }
+      });
+    });
+  }, 1000);
+
+  // सर्वर से लाइव नए ऑर्डर की जाँच और रिंग बजाना
+  setInterval(function(){
+    fetch(FB + "/sync/en_orders.json").then(function(r){ return r.json(); }).then(function(d){
+      if (!d || !d.val) return;
+      var del = JSON.parse(localStorage.getItem("em_deleted_ids") || "[]");
+      var arr = JSON.parse(d.val).filter(function(o){ return del.indexOf(String(o.trackingId || o.id || "")) === -1; });
+      if (lastCloudCount !== -1 && arr.length > lastCloudCount) {
+        window.playAdminBell();
+      }
+      lastCloudCount = arr.length;
+      var cleanStr = JSON.stringify(arr);
+      if (localStorage.getItem("en_orders") !== cleanStr) {
+        localStorage.setItem("en_orders", cleanStr);
+        localStorage.setItem("en_logistics_packets", cleanStr);
+        if (typeof loadAdminOrders === "function") loadAdminOrders();
+      }
+    }).catch(function(){});
+  }, 2500);
+})();
+</script>
 </body>
 </html>
