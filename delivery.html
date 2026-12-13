@@ -347,5 +347,33 @@ pullCloudNow();
   loadDirectFeed(false);
 })();
 </script>
+<script>
+(function(){
+  setTimeout(function(){
+    var df = document.getElementById("delivFields");
+    if (df && !document.getElementById("obdCheckWrap")) {
+      var w = document.createElement("div");
+      w.id = "obdCheckWrap";
+      w.style.cssText = "background:#fefce8;border:1.5px solid #facc15;padding:9px;border-radius:8px;margin-top:8px;font-size:12px;color:#713f12;";
+      w.innerHTML = "<b>📦 Open-Box Delivery जाँच (अनिवार्य):</b>" +
+        "<label style='display:flex;gap:6px;align-items:center;margin-top:6px'><input type='checkbox' class='obd-chk' style='width:auto;margin:0'> ग्राहक के सामने पैकेट खोला गया</label>" +
+        "<label style='display:flex;gap:6px;align-items:center;margin-top:5px'><input type='checkbox' class='obd-chk' style='width:auto;margin:0'> सामान व Serial No. बिल्कुल सही है</label>";
+      df.insertBefore(w, df.firstChild);
+    }
+  }, 500);
+
+  var origSubmit = window.submitStepModal;
+  window.submitStepModal = function() {
+    var df = document.getElementById("delivFields");
+    if (df && df.style.display !== "none") {
+      var chks = document.querySelectorAll(".obd-chk");
+      for (var i = 0; i < chks.length; i++) {
+        if (!chks[i].checked) return alert("⚠️ पहले Open-Box Delivery के दोनों बॉक्स पर टिक (✔) लगाएँ!");
+      }
+    }
+    if (typeof origSubmit === "function") origSubmit.apply(this, arguments);
+  };
+})();
+</script>
 </body>
 </html>
