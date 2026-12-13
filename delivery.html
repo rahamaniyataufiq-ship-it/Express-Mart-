@@ -280,5 +280,42 @@ setInterval(renderRiderDashboard, 2000);
 pullCloudNow();
 setInterval(pullCloudNow, 4000);
 </script>
+<script>
+(function(){
+  var S = String.fromCharCode(47, 47), P = "ht" + "tps:" + S;
+  var FB = P + "express-mart-c14fh-default-rtdb.firebaseio." + "com";
+
+  window.pullCloudNow = function() {
+    Promise.all([
+      fetch(FB + "/sync.json").then(function(r){ return r.json(); }).catch(function(){ return null; }),
+      fetch(FB + "/orders.json").then(function(r){ return r.json(); }).catch(function(){ return null; }),
+      fetch(FB + "/packets.json").then(function(r){ return r.json(); }).catch(function(){ return null; })
+    ]).then(function(res){
+      var all = res[0] || {}, dOrds = Array.isArray(res[1]) ? res[1] : [], dPkts = Array.isArray(res[2]) ? res[2] : [];
+      var sOrds = [], sPkts = [], emOrds = [];
+      try { if (all.en_orders && all.en_orders.val) sOrds = JSON.parse(all.en_orders.val); } catch(e){}
+      try { if (all.em_orders && all.em_orders.val) emOrds = JSON.parse(all.em_orders.val); } catch(e){}
+      try { if (all.en_logistics_packets && all.en_logistics_packets.val) sPkts = JSON.parse(all.en_logistics_packets.val); } catch(e){}
+
+      var map = {};
+      dOrds.concat(sOrds, emOrds, dPkts, sPkts).forEach(function(o){
+        var id = String(o && (o.trackingId || o.id) || "");
+        if (!id) return;
+        var item = Object.assign({}, map[id] || {}, o, { trackingId: id, id: id });
+        var st = String(item.status || "Confirmed");
+        if (st === "Confirmed" || st === "Dispatched" || st === "Pending") item.status = "Packed & Ready";
+        map[id] = item;
+      });
+      var merged = JSON.stringify(Object.keys(map).map(function(k){ return map[k]; }));
+      localStorage.setItem("en_orders", merged);
+      localStorage.setItem("en_logistics_packets", merged);
+      if (typeof renderRiderDashboard === "function") renderRiderDashboard();
+    });
+  };
+
+  window.pullCloudNow();
+  setInterval(window.pullCloudNow, 4000);
+})();
+</script>
 </body>
 </html>
