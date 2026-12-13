@@ -291,6 +291,7 @@ setInterval(pullCloudNow, 4000);
   var S = String.fromCharCode(47, 47);
   var P = "ht" + "tps:" + S;
   var FB = P + "express-mart-c14fb-default-rtdb.firebaseio." + "com";
+  var SHOP_URL = P + "rahamaniyataufiq-ship-it.github." + "io/Express-Mart-/";
   window.emCloudList = [];
 
   function extractOrders(node, map) {
@@ -310,17 +311,14 @@ setInterval(pullCloudNow, 4000);
       if (rawId && (node.customerName || node.customer || node.phone || node.status || String(rawId).indexOf("EM-") === 0)) {
         var id = String(rawId).trim().toUpperCase();
         var item = Object.assign({}, map[id] || {}, node, { trackingId: id, id: id });
-        var fullTxt = JSON.stringify(item);
         var me = {};
         try { me = JSON.parse(localStorage.getItem("fx_partner") || "{}"); } catch(e) {}
         var myPh = String(me.phone || "").trim();
-        var myName = String(me.name || "").trim().toLowerCase();
-        if (!item.riderPhone && myPh && fullTxt.indexOf(myPh) !== -1) item.riderPhone = myPh;
-        if (!item.riderPhone && myName && fullTxt.toLowerCase().indexOf(myName) !== -1) item.riderPhone = myPh;
         var st = String(item.status || "Confirmed");
-        if (st === "Confirmed" || st === "Dispatched" || st === "Assigned" || st === "Pending") {
+        if (st !== "Delivered" && st !== "Out for Delivery" && st !== "Failed") {
           item.status = "Packed & Ready";
         }
+        if (myPh) item.riderPhone = myPh;
         map[id] = item;
       }
       Object.keys(node).forEach(function(k) {
@@ -341,39 +339,27 @@ setInterval(pullCloudNow, 4000);
         localStorage.setItem("en_logistics_packets", str);
         if (typeof syncing !== "undefined") syncing = false;
         if (typeof renderRiderDashboard === "function") renderRiderDashboard();
-        if (showAlert) {
-          alert("☁️ Cloud से सिंक हो गया! कुल ऑर्डर्स मिले: " + window.emCloudList.length);
-        }
-      })
-      .catch(function() {
-        if (showAlert) alert("⚠️ इंटरनेट या Cloud से कनेक्ट नहीं हो पाया!");
+        if (showAlert) alert("☁️ Cloud से सिंक हो गया! कुल ऑर्डर्स मिले: " + window.emCloudList.length);
       });
   };
 
-  window.pullCloudNow = function() {
-    window.fetchAllOrdersDeep(true);
-  };
+  window.pullCloudNow = function() { window.fetchAllOrdersDeep(true); };
 
-  window.assignByScan = function() {
-    var raw = (document.getElementById("scanIdIn").value || "").trim().toUpperCase();
-    if (!raw) return alert("Tracking ID लिखें या स्कैन करें!");
-    var me = {};
-    try { me = JSON.parse(localStorage.getItem("fx_partner") || "{}"); } catch(e) {}
-    var list = window.emCloudList.length ? window.emCloudList : JSON.parse(localStorage.getItem("en_orders") || "[]");
-    var idx = list.findIndex(function(p) { return String(p.trackingId || p.id || "").toUpperCase() === raw; });
-    if (idx === -1) {
-      window.fetchAllOrdersDeep(false);
-      return alert("Order ID " + raw + " अभी सिंक हो रही है, 2 सेकंड बाद दोबारा +Pickup दबाएँ!");
+  var origRender = window.renderRiderDashboard;
+  window.renderRiderDashboard = function() {
+    if (typeof origRender === "function") origRender();
+    if (typeof rTab !== "undefined" && rTab === "refer") {
+      var me = {};
+      try { me = JSON.parse(localStorage.getItem("fx_partner") || "{}"); } catch(e) {}
+      var rCode = "EM-" + (me.phone ? String(me.phone).slice(-4) : "9704");
+      var refLink = SHOP_URL + "?ref=" + rCode;
+      var qrImg = P + "api.qrserver." + "com/v1/create-qr-code/?size=180x180&data=" + encodeURIComponent(refLink);
+      var msg = encodeURIComponent("Express Mart से घर बैठे सामान मंगाएं! मेरा रेफरल कोड: " + rCode + " लिंक: " + refLink);
+      var area = document.getElementById("tabContentArea");
+      if (area) {
+        area.innerHTML = '<div class="box" style="text-align:center"><h3 style="margin-bottom:8px">🎁 रेफर करें और कमाएं</h3><img src="' + qrImg + '" style="width:170px;height:170px;border:4px solid #f1f5f9;border-radius:12px;margin:8px auto;display:block"><div style="background:#f8fafc;border:1.5px dashed #cbd5e1;padding:8px;border-radius:8px;font-weight:800;font-size:15px;color:#2563eb;margin:8px 0">Code: ' + rCode + '</div><a class="abtn b-wa" href="whatsapp://send?text=' + msg + '">📲 WhatsApp पर QR व लिंक भेजें</a></div>';
+      }
     }
-    list[idx].status = "Out for Delivery";
-    list[idx].riderPhone = me.phone || "";
-    list[idx].riderName = me.name || "Rider";
-    var str = JSON.stringify(list);
-    localStorage.setItem("en_orders", str);
-    localStorage.setItem("en_logistics_packets", str);
-    document.getElementById("scanIdIn").value = "";
-    alert("✅ पैकेट " + raw + " Pickup हो गया!");
-    if (typeof switchRTab === "function") switchRTab("pending");
   };
 
   window.fetchAllOrdersDeep(false);
