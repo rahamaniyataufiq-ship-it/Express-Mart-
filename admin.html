@@ -373,5 +373,40 @@ setTimeout(function(){
   }
 }, 200);
 </script>
+<script>
+setTimeout(function(){
+  var s4 = document.getElementById("sec4");
+  if (s4 && !document.getElementById("llTitle")) {
+    var box = document.createElement("div");
+    box.innerHTML =
+      '<div style="background:#fdf2f8;border:2px dashed #db2777;padding:12px;border-radius:10px;margin-bottom:14px">' +
+        '<h3 style="color:#be185d">🔥 स्पेशल धमाका ऑफर (कम से कम ₹ खरीद की शर्त पर)</h3>' +
+        '<div id="llStatusTxt" style="font-size:12px;font-weight:bold;margin-top:6px;color:#16a34a"></div>' +
+        '<input id="llTitle" value="🔥 ₹9 चीनी धमाका" placeholder="बैनर हेडिंग *">' +
+        '<input id="llName" value="1Kg चीनी (₹9 ऑफर)" placeholder="ऑफर सामान का नाम *">' +
+        '<input id="llPrice" type="number" value="9" placeholder="ऑफर रेट ₹ *">' +
+        '<input id="llMinAmount" type="number" value="599" placeholder="कम से कम कितने ₹ की खरीद पर *">' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px">' +
+          '<button type="button" class="btn-green" onclick="saveLossLeaderConfig(true)">✅ ऑफर सेव & चालू करें</button>' +
+          '<button type="button" class="btn-red" onclick="saveLossLeaderConfig(false)">⛔ ऑफर बंद (OFF) करें</button>' +
+        '</div>' +
+      '</div>' +
+      '<div style="background:#fff7ed;border:2px dashed #ea580c;padding:12px;border-radius:10px;margin-bottom:14px">' +
+        '<h3 style="color:#c2410c">🖼️ होम-स्क्रीन Welcome Poster (कस्टमर ऐप)</h3>' +
+        '<div id="posterStatusTxt" style="font-size:12px;font-weight:bold;margin-top:6px;color:#16a34a"></div>' +
+        '<div id="posterPrevBox" style="margin-top:8px;text-align:center"></div>' +
+        '<input type="file" accept="image/*" onchange="readWelcomePosterFile(this)">' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px">' +
+          '<button type="button" class="btn-green" onclick="publishWelcomePoster(true)">🚀 Poster Live करें</button>' +
+          '<button type="button" class="btn-red" onclick="publishWelcomePoster(false)">⛔ Poster बंद (OFF) करें</button>' +
+        '</div>' +
+      '</div>';
+    s4.insertBefore(box, s4.firstChild);
+    if (typeof refreshLossLeaderUI === "function") refreshLossLeaderUI();
+    if (typeof refreshPosterAdminUI === "function") refreshPosterAdminUI();
+  }
+}, 400);
+</script>
+
 </body>
 </html>
