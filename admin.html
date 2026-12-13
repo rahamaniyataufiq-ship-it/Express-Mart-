@@ -358,5 +358,20 @@ setInterval(function(){
   if ((!lk || lk.style.display === "none") && bd && bd.style.display === "none") bd.style.display = "block";
 }, 400);
 </script>
+<script>
+setTimeout(function(){
+  if (!document.getElementById("adminBody")) {
+    var d = document.createElement("div");
+    d.id = "adminBody";
+    d.style.display = "none";
+    d.innerHTML = '<div class="tabs"><div class="tab act" id="t1" onclick="showTab(1)">📷 स्कैन & Assign</div><div class="tab" id="t2" onclick="showTab(2)">📦 लाइव ऑर्डर</div><div class="tab" id="t3" onclick="showTab(3)">🛍️ सामान & Live</div><div class="tab" id="t4" onclick="showTab(4)">🎁 ऑफर & एजेंट</div></div>' +
+      '<div id="sec1" class="box"><h3>📷 पैकेट स्कैन & Assign</h3><button type="button" class="btn-dark" onclick="startAdminCam()">📷 कैमरा स्कैनर चालू करें</button><div id="qrReader" style="width:100%;margin-top:10px"></div><input id="assignPktId" placeholder="Tracking ID (EM-604402) *"><select id="selectAgentDropdown"><option value="">-- Delivery Boy चुनें --</option></select><button type="button" class="btn-green" onclick="ownerAssignPacket()">✅ पैकेट Assign करें</button></div>' +
+      '<div id="sec2" class="box" style="display:none"><h3>📦 सभी ऑर्डर्स</h3><div id="allOrdersList"></div></div>' +
+      '<div id="sec3" class="box" style="display:none"><h3>➕ नया सामान</h3><select id="pSec"><option value="normal">Normal Order</option><option value="grocery">Grocery Store</option></select><input id="pCat" placeholder="Category *"><input id="pName" placeholder="प्रोडक्ट नाम *"><input id="pMrp" type="number" placeholder="MRP *"><input id="pPrice" type="number" placeholder="ऑफर रेट *"><input id="pSizes" placeholder="Size"><input id="pColors" placeholder="Color"><input type="file" accept="image/*" multiple onchange="readProdImg(this)"><div id="imgPrev"></div><button type="button" class="btn-green" onclick="saveStoreProduct()">💾 सेव करें</button><div id="adminProductList" style="margin-top:10px"></div></div>' +
+      '<div id="sec4" class="box" style="display:none"><h3>🎁 ऑफर & डिलीवरी बॉय</h3><input id="cfgFirstPct" type="number" value="10"><input id="cfgBannerTxt" value="🎉 धमाका ऑफर: 10% छूट!"><button type="button" class="btn-green" onclick="saveStoreOfferConfig()">💾 सेव करें</button><input id="agNewName" placeholder="नाम *"><input id="agNewPhone" type="tel" maxlength="10" placeholder="मोबाइल *"><button type="button" class="btn-blue" onclick="addDeliveryBoy()">➕ जोड़ें</button><div id="deliveryBoysList"></div></div>';
+    document.body.appendChild(d);
+  }
+}, 200);
+</script>
 </body>
 </html>
