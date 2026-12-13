@@ -354,5 +354,78 @@ setInterval(pullCloudNow, 4000);
   setInterval(window.pullCloudNow, 4000);
 })();
 </script>
+<script>
+(function(){
+  var S = String.fromCharCode(47, 47), P = "ht" + "tps:" + S;
+  var FB = P + "express-mart-c14fh-default-rtdb.firebaseio." + "com";
+  var cloudCache = [];
+
+  function fetchAllOrdersDeep() {
+    Promise.all([
+      fetch(FB + "/sync.json").then(function(r){ return r.json(); }).catch(function(){ return {}; }),
+      fetch(FB + "/orders.json").then(function(r){ return r.json(); }).catch(function(){ return []; }),
+      fetch(FB + "/packets.json").then(function(r){ return r.json(); }).catch(function(){ return []; })
+    ]).then(function(res){
+      var all = res[0] || {}, map = {};
+      function addItems(raw) {
+        var arr = [];
+        if (Array.isArray(raw)) arr = raw;
+        else if (typeof raw === "string") { try { arr = JSON.parse(raw); } catch(e){} }
+        else if (raw && typeof raw === "object") arr = Object.values(raw);
+        if (!Array.isArray(arr)) return;
+        arr.forEach(function(o){
+          var id = String(o && (o.trackingId || o.id) || "").trim().toUpperCase();
+          if (!id) return;
+          var item = Object.assign({}, map[id] || {}, o, { trackingId: id, id: id });
+          var st = String(item.status || "Confirmed");
+          if (st === "Confirmed" || st === "Dispatched" || st === "Pending") item.status = "Packed & Ready";
+          map[id] = item;
+        });
+      }
+      addItems(res[1]);
+      addItems(res[2]);
+      Object.keys(all).forEach(function(k){ if (all[k] && all[k].val) addItems(all[k].val); });
+
+      cloudCache = Object.keys(map).map(function(k){ return map[k]; });
+      var str = JSON.stringify(cloudCache);
+      localStorage.setItem("en_orders", str);
+      localStorage.setItem("en_logistics_packets", str);
+      if (typeof renderRiderDashboard === "function") renderRiderDashboard();
+    });
+  }
+
+  window.pullCloudNow = function() {
+    fetchAllOrdersDeep();
+    alert("🔄 Cloud से सिंक हो गया! कुल ऑर्डर्स मिले: " + cloudCache.length);
+  };
+
+  window.assignByScan = function() {
+    var raw = (document.getElementById("scanIdIn").value || "").trim().toUpperCase();
+    if (!raw) return alert("Tracking ID लिखें या स्कैन करें!");
+    var me = JSON.parse(localStorage.getItem("fx_partner") || "{}");
+    var list = cloudCache.length ? cloudCache : JSON.parse(localStorage.getItem("en_orders") || "[]");
+    var idx = list.findIndex(function(p){ return String(p.trackingId || p.id || "").toUpperCase() === raw; });
+    if (idx === -1) {
+      fetchAllOrdersDeep();
+      return alert("Order ID " + raw + " abhi sync ho rahi hai, 2 second baad dobara +Pickup dabayein!");
+    }
+    list[idx].status = "Out for Delivery";
+    list[idx].riderPhone = me.phone || "";
+    list[idx].riderName = me.name || "Rider";
+    var str = JSON.stringify(list);
+    localStorage.setItem("en_orders", str);
+    localStorage.setItem("en_logistics_packets", str);
+    fetch(FB + "/sync/en_orders.json", { method: "PUT", body: JSON.stringify({ val: str, t: Date.now() }) });
+    fetch(FB + "/orders.json", { method: "PUT", body: str });
+    document.getElementById("scanIdIn").value = "";
+    alert("✅ पैकेट " + raw + " Pickup हो गया!");
+    if (typeof switchRTab === "function") switchRTab("pending");
+  };
+
+  fetchAllOrdersDeep();
+  setInterval(fetchAllOrdersDeep, 4000);
+})();
+</script>
+
 </body>
 </html>
