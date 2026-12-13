@@ -733,3 +733,26 @@ setInterval(function(){
     if (typeof prevAlert === "function") prevAlert(msg);
   };
 })();
+(function(){
+  setInterval(function(){
+    var bn = document.getElementById("boxNormal");
+    if (bn) {
+      var bTag = bn.querySelector("b");
+      if (bTag && bTag.textContent.indexOf("Normal Order") !== -1) {
+        bTag.textContent = "🛍️ Shopping Store";
+      }
+    }
+    var bg = document.getElementById("boxGrocery");
+    var chini = document.querySelector(".chini-bar");
+    if (bg && chini) {
+      var isGroc = bg.classList.contains("act-grocery");
+      var cfg = {};
+      try { cfg = JSON.parse(localStorage.getItem("en_loss_leader") || "{}"); } catch(e){}
+      if (isGroc && cfg.enabled !== false) {
+        chini.style.display = "flex";
+      } else {
+        chini.style.display = "none";
+      }
+    }
+  }, 400);
+})();
