@@ -374,9 +374,8 @@ setInterval(pullCloudNow, 4000);
   var ob = document.getElementById("outBtn");
   if (ob) {
     ob.onclick = function() {
-      localStorage.clear();
-      sessionStorage.clear();
-      location.reload(true);
+      localStorage.removeItem("fx_partner");
+      location.reload();
     };
   }
 
