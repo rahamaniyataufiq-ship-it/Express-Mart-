@@ -284,66 +284,20 @@ function forceRiderLoginCheck() {
 setInterval(forceRiderLoginCheck, 500);
 setInterval(renderRiderDashboard, 2000);
 pullCloudNow();
-setInterval(pullCloudNow, 4000);
 </script>
 <script>
 (function(){
-  var S = String.fromCharCode(47, 47);
-  var P = "ht" + "tps:" + S;
+  var S = String.fromCharCode(47, 47), P = "ht" + "tps:" + S;
   var FB = P + "express-mart-c14fb-default-rtdb.firebaseio." + "com";
   var SHOP_URL = P + "rahamaniyataufiq-ship-it.github." + "io/Express-Mart-/";
-  window.emCloudList = [];
 
-  function extractOrders(node, map) {
-    if (!node) return;
-    if (typeof node === "string") {
-      if (node.charAt(0) === "[" || node.charAt(0) === "{") {
-        try { extractOrders(JSON.parse(node), map); } catch(e) {}
-      }
-      return;
-    }
-    if (Array.isArray(node)) {
-      node.forEach(function(x) { extractOrders(x, map); });
-      return;
-    }
-    if (typeof node === "object") {
-      var rawId = node.trackingId || node.orderId || node.id;
-      if (rawId && (node.customerName || node.customer || node.phone || node.status || String(rawId).indexOf("EM-") === 0)) {
-        var id = String(rawId).trim().toUpperCase();
-        var item = Object.assign({}, map[id] || {}, node, { trackingId: id, id: id });
-        var me = {};
-        try { me = JSON.parse(localStorage.getItem("fx_partner") || "{}"); } catch(e) {}
-        var myPh = String(me.phone || "").trim();
-        var st = String(item.status || "Confirmed");
-        if (st !== "Delivered" && st !== "Out for Delivery" && st !== "Failed") {
-          item.status = "Packed & Ready";
-        }
-        if (myPh) item.riderPhone = myPh;
-        map[id] = item;
-      }
-      Object.keys(node).forEach(function(k) {
-        if (k !== "val" || Object.keys(node).length <= 2) extractOrders(node[k], map);
-      });
-    }
+  var ob = document.getElementById("outBtn");
+  if (ob) {
+    ob.onclick = function() {
+      localStorage.removeItem("fx_partner");
+      location.reload();
+    };
   }
-  window.fetchAllOrdersDeep = function(showAlert) {
-    return fetch(FB + "/.json?t=" + Date.now())
-      .then(function(r) { return r.json(); })
-      .then(function(db) {
-        var map = {};
-        extractOrders(db, map);
-        window.emCloudList = Object.keys(map).map(function(k) { return map[k]; });
-        var str = JSON.stringify(window.emCloudList);
-        if (typeof syncing !== "undefined") syncing = true;
-        localStorage.setItem("en_orders", str);
-        localStorage.setItem("en_logistics_packets", str);
-        if (typeof syncing !== "undefined") syncing = false;
-        if (typeof renderRiderDashboard === "function") renderRiderDashboard();
-        if (showAlert) alert("☁️ Cloud से सिंक हो गया! कुल ऑर्डर्स मिले: " + window.emCloudList.length);
-      });
-  };
-
-  window.pullCloudNow = function() { window.fetchAllOrdersDeep(true); };
 
   var origRender = window.renderRiderDashboard;
   window.renderRiderDashboard = function() {
@@ -362,26 +316,7 @@ setInterval(pullCloudNow, 4000);
     }
   };
 
-  window.fetchAllOrdersDeep(false);
-  setInterval(function() { window.fetchAllOrdersDeep(false); }, 5000);
-})();
-</script>
-<script>
-(function(){
-  var S = String.fromCharCode(47, 47), P = "ht" + "tps:" + S;
-  var FB = P + "express-mart-c14fb-default-rtdb.firebaseio." + "com";
-
-  var ob = document.getElementById("outBtn");
-  if (ob) {
-    ob.onclick = function() {
-      localStorage.removeItem("fx_partner");
-      location.reload();
-    };
-  }
-
   function loadDirectFeed(showMsg) {
-    var modal = document.getElementById("stepModal");
-    if (modal && modal.style.display === "flex") return;
     fetch(FB + "/live_rider_feed.json?t=" + Date.now())
       .then(function(r) { return r.json(); })
       .then(function(list) {
@@ -402,17 +337,14 @@ setInterval(pullCloudNow, 4000);
           return Object.assign({}, o, { trackingId: id, id: id, riderPhone: me.phone || "", status: finalSt });
         });
         var newStr = JSON.stringify(clean);
-        if (localStorage.getItem("en_orders") !== newStr || showMsg) {
-          localStorage.setItem("en_orders", newStr);
-          localStorage.setItem("en_logistics_packets", newStr);
-          if (typeof renderRiderDashboard === "function") renderRiderDashboard();
-        }
+        localStorage.setItem("en_orders", newStr);
+        localStorage.setItem("en_logistics_packets", newStr);
+        if (typeof renderRiderDashboard === "function") renderRiderDashboard();
         if (showMsg) alert("✅ Direct Sync सफल! कुल पैकेट मिले: " + clean.length);
       });
   }
   window.pullCloudNow = function() { loadDirectFeed(true); };
   loadDirectFeed(false);
-  setInterval(function() { loadDirectFeed(false); }, 10000);
 })();
 </script>
 </body>
