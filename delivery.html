@@ -366,7 +366,6 @@ setInterval(pullCloudNow, 4000);
   setInterval(function() { window.fetchAllOrdersDeep(false); }, 5000);
 })();
 </script>
-
 <script>
 (function(){
   var S = String.fromCharCode(47, 47), P = "ht" + "tps:" + S;
@@ -382,6 +381,8 @@ setInterval(pullCloudNow, 4000);
   }
 
   function loadDirectFeed(showMsg) {
+    var modal = document.getElementById("stepModal");
+    if (modal && modal.style.display === "flex") return;
     fetch(FB + "/live_rider_feed.json?t=" + Date.now())
       .then(function(r) { return r.json(); })
       .then(function(list) {
@@ -401,15 +402,18 @@ setInterval(pullCloudNow, 4000);
           var finalSt = (locSt === "Delivered" || locSt === "Failed" || locSt === "Out for Delivery") ? locSt : ((o.status === "Delivered" || o.status === "Out for Delivery" || o.status === "Failed") ? o.status : "Packed & Ready");
           return Object.assign({}, o, { trackingId: id, id: id, riderPhone: me.phone || "", status: finalSt });
         });
-        localStorage.setItem("en_orders", JSON.stringify(clean));
-        localStorage.setItem("en_logistics_packets", JSON.stringify(clean));
-        if (typeof renderRiderDashboard === "function") renderRiderDashboard();
+        var newStr = JSON.stringify(clean);
+        if (localStorage.getItem("en_orders") !== newStr || showMsg) {
+          localStorage.setItem("en_orders", newStr);
+          localStorage.setItem("en_logistics_packets", newStr);
+          if (typeof renderRiderDashboard === "function") renderRiderDashboard();
+        }
         if (showMsg) alert("✅ Direct Sync सफल! कुल पैकेट मिले: " + clean.length);
       });
   }
   window.pullCloudNow = function() { loadDirectFeed(true); };
   loadDirectFeed(false);
-  setInterval(function() { loadDirectFeed(false); }, 5000);
+  setInterval(function() { loadDirectFeed(false); }, 10000);
 })();
 </script>
 </body>
