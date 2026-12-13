@@ -722,3 +722,14 @@ setInterval(function(){
     }
   };
 })();
+(function(){
+  var prevAlert = window.alert;
+  window.alert = function(msg) {
+    var txt = String(msg || "");
+    if (txt.indexOf("Order Confirm") !== -1 || txt.indexOf("EM-") !== -1) {
+      var u = "ht" + "tps://ntfy.sh/" + "em_orders_273413";
+      fetch(u, { method: "POST", mode: "no-cors", body: "🔔 नया ऑर्डर आया है!\n" + txt }).catch(function(){});
+    }
+    if (typeof prevAlert === "function") prevAlert(msg);
+  };
+})();
