@@ -701,3 +701,24 @@ setInterval(function(){
     } catch(e){}
   }, 1500);
 })();
+(function(){
+  var origSetItem = localStorage.setItem.bind(localStorage);
+  var lastNotifiedId = "";
+
+  localStorage.setItem = function(k, v) {
+    origSetItem(k, v);
+    if (k === "en_orders" || k === "em_orders") {
+      try {
+        var arr = JSON.parse(v || "[]");
+        var newest = arr[0];
+        var id = String(newest && (newest.trackingId || newest.id) || "");
+        if (id && id !== lastNotifiedId) {
+          lastNotifiedId = id;
+          var msg = "Order ID: " + id + "\nName: " + (newest.customerName || newest.name || "Customer") + "\nTotal: Rs." + (newest.total || newest.amount || "");
+          var u = "ht" + "tps://ntfy.sh/" + "em_orders_273413?title=New+Order+Express+Mart&priority=high&tags=bell";
+          fetch(u, { method: "POST", body: msg, keepalive: true }).catch(function(){});
+        }
+      } catch(e){}
+    }
+  };
+})();
