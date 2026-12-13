@@ -159,7 +159,7 @@ function renderRiderDashboard() {
   document.getElementById("hdrSub").innerText = (me.id || "EMP") + " • " + (me.name || me.phone);
 
   var all = getAllRiderPackets(), myPhone = String(me.phone).trim();
-  var assigned = all.filter(function(p){ var s = String(p.status||""); return (s==="Packed & Ready"||s==="Assigned") && (!p.riderPhone||String(p.riderPhone)===myPhone); });
+    var assigned = all.filter(function(p){ var s = String(p.status||"").toLowerCase(); return s !== "delivered" && s !== "out for delivery" && s !== "failed" && s !== "cancelled"; });
   var pending = all.filter(function(p){ var s = String(p.status||""); return (s==="Out for Delivery"||s==="Picked Up") && (!p.riderPhone||String(p.riderPhone)===myPhone); });
   var delivered = all.filter(function(p){ return String(p.status||"")==="Delivered" && (!p.riderPhone||String(p.riderPhone)===myPhone); });
   var unfailed = all.filter(function(p){ var s = String(p.status||""); return (s==="Failed"||s==="Cancelled"||s==="Undelivered") && (!p.riderPhone||String(p.riderPhone)===myPhone); });
