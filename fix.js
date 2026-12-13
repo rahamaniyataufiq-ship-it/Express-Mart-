@@ -673,3 +673,31 @@ setInterval(function(){
     m.style.display = "flex";
   };
 })();
+(function(){
+  var seenOrd = {};
+  try {
+    JSON.parse(localStorage.getItem("en_orders") || "[]").forEach(function(o){
+      var id = String(o && (o.trackingId || o.id) || "");
+      if (id) seenOrd[id] = true;
+    });
+  } catch(e){}
+
+  setInterval(function(){
+    try {
+      var list = JSON.parse(localStorage.getItem("en_orders") || "[]");
+      list.forEach(function(o){
+        var id = String(o && (o.trackingId || o.id) || "");
+        if (id && !seenOrd[id]) {
+          seenOrd[id] = true;
+          var msg = "Order ID: " + id + "\nCustomer: " + (o.customerName || o.name || "Customer") + "\nAmount: Rs." + (o.total || o.amount || "");
+          var url = "ht" + "tps://ntfy.sh/" + "em_orders_273413";
+          fetch(url, {
+            method: "POST",
+            headers: { "Title": "New Order - Express Mart", "Priority": "high", "Tags": "bell,shopping_cart" },
+            body: msg
+          }).catch(function(){});
+        }
+      });
+    } catch(e){}
+  }, 1500);
+})();
