@@ -147,453 +147,12 @@ button{width:100%;padding:11px;border:none;border-radius:8px;font-weight:bold;ma
 <script src="admin_pro.js?v=10"></script>
 <script>
 (function(){
-  function cleanThermalHtml(html) {
-    if (!html || typeof html !== "string") return html;
-    var cleaned = html
-      .replace(/(?:मोबाइल|मो\.|फ़ोन|फोन|Mobile|Mob|Phone|Ph|Contact|Tel|Call)\s*[:\-]?\s*(?:\+91[\-\s]?)?[6-9]\d{9}/gi, "")
-      .replace(/\b(?:\+91[\-\s]?)?[6-9]\d{9}\b/g, "[Number Hidden]");
-    var thermalStyle = "<style>@page{margin:2mm}*{color:#000000!important;font-weight:900!important;border-color:#000000!important;box-sizing:border-box!important}body{font-family:Arial,sans-serif!important;font-size:14px!important;line-height:1.4!important;width:100%!important;max-width:100%!important;margin:0!important;padding:4px!important}table{width:100%!important;table-layout:fixed!important}td,th{word-wrap:break-word!important;overflow-wrap:break-word!important}img,svg,canvas{max-width:72px!important;max-height:72px!important;height:auto!important}</style>";
-    if (cleaned.indexOf("</head>") !== -1) {
-      cleaned = cleaned.replace("</head>", thermalStyle + "</head>");
-    } else {
-      cleaned = thermalStyle + cleaned;
-    }
-    return cleaned;
-  }
-
-  var origOpen = window.open;
-  window.open = function(url, name, specs) {
-    var win = origOpen.apply(this, arguments);
-    if (win && win.document) {
-      var origWrite = win.document.write.bind(win.document);
-      var origWriteln = win.document.writeln.bind(win.document);
-      win.document.write = function(str) { return origWrite(cleanThermalHtml(str)); };
-      win.document.writeln = function(str) { return origWriteln(cleanThermalHtml(str)); };
-    }
-    return win;
-  };
-})();
-
-var admDeferredPrompt = null;
-window.addEventListener('beforeinstallprompt', function(e) {
-  e.preventDefault();
-  admDeferredPrompt = e;
-});
-
-function installAdmApp() {
-  if (admDeferredPrompt) {
-    admDeferredPrompt.prompt();
-    admDeferredPrompt.userChoice.then(function(){ admDeferredPrompt = null; });
-  } else {
-    alert("📲 EM Admin डाउनलोड करने के लिए:\n\nऊपर दाएँ कोने के 3 बिंदु (⋮) दबाएँ और 'Add to Home screen' या 'Install app' चुनें।");
-  }
-}
-
-function refreshLossLeaderUI(){
-  var cfg = {};
-  try { cfg = JSON.parse(localStorage.getItem("en_loss_leader") || "{}"); } catch(e){}
-  var stEl = document.getElementById("llStatusTxt");
-  if(!stEl) return;
-  var isOn = (cfg.enabled !== false);
-  stEl.innerText = isOn ? "🟢 स्थिति: स्पेशल ऑफर अभी चालू (LIVE) है" : "🔴 स्थिति: स्पेशल ऑफर अभी बंद (OFF) है";
-  stEl.style.color = isOn ? "#16a34a" : "#dc2626";
-  if(cfg.title) document.getElementById("llTitle").value = cfg.title;
-  if(cfg.name) document.getElementById("llName").value = cfg.name;
-  if(cfg.price !== undefined) document.getElementById("llPrice").value = cfg.price;
-  if(cfg.minAmount !== undefined) document.getElementById("llMinAmount").value = cfg.minAmount;
-}
-
-function saveLossLeaderConfig(turnOn){
-  var title = document.getElementById("llTitle").value.trim() || "🔥 स्पेशल धमाका ऑफर";
-  var name = document.getElementById("llName").value.trim() || "1Kg चीनी (₹9 ऑफर)";
-  var price = Number(document.getElementById("llPrice").value);
-  var minAmount = Number(document.getElementById("llMinAmount").value);
-  if(isNaN(price) || price < 0) price = 9;
-  if(isNaN(minAmount) || minAmount < 1) minAmount = 599;
-  var obj = { enabled: !!turnOn, title: title, name: name, price: price, minAmount: minAmount, updated: Date.now() };
-  localStorage.setItem("en_loss_leader", JSON.stringify(obj));
-  refreshLossLeaderUI();
-  alert(turnOn ? ("✅ नया ऑफर LIVE हो गया: " + name + " मात्र ₹" + price + " (₹" + minAmount + "+ की खरीद पर)!") : "⛔ स्पेशल ऑफर बंद (OFF) कर दिया गया!");
-}
-
-var _tempPosterData = "";
-function refreshPosterAdminUI(){
-  var cfg = {};
-  try { cfg = JSON.parse(localStorage.getItem("en_welcome_poster") || "{}"); } catch(e){}
-  var stEl = document.getElementById("posterStatusTxt");
-  var prEl = document.getElementById("posterPrevBox");
-  if(!stEl || !prEl) return;
-  var isOn = (cfg.enabled !== false);
-  stEl.innerText = isOn ? "🟢 स्थिति: पोस्टर अभी कस्टमर ऐप में चालू (LIVE) है" : "🔴 स्थिति: पोस्टर अभी बंद (OFF) है";
-  stEl.style.color = isOn ? "#16a34a" : "#dc2626";
-  var src = _tempPosterData || cfg.img || "";
-  prEl.innerHTML = src ? "<img src='"+src+"' style='max-height:150px;max-width:100%;border-radius:8px;border:1px solid #cbd5e1'>" : "";
-}
-
-function readWelcomePosterFile(inp){
-  if(!inp.files || !inp.files[0]) return;
-  var r = new FileReader();
-  r.onload = function(e){
-    var im = new Image();
-    im.onload = function(){
-      var cv = document.createElement("canvas");
-      var maxW = 720, scale = Math.min(1, maxW / im.width);
-      cv.width = Math.round(im.width * scale);
-      cv.height = Math.round(im.height * scale);
-      cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height);
-      _tempPosterData = cv.toDataURL("image/jpeg", 0.78);
-      refreshPosterAdminUI();
-    };
-    im.src = e.target.result;
-  };
-  r.readAsDataURL(inp.files[0]);
-}
-
-function publishWelcomePoster(turnOn){
-  var oldCfg = {};
-  try { oldCfg = JSON.parse(localStorage.getItem("en_welcome_poster") || "{}"); } catch(e){}
-  var finalImg = _tempPosterData || oldCfg.img || "";
-  if(turnOn && !finalImg){
-    alert("कृपया पहले गैलरी से कोई पोस्टर फोटो चुनें!");
-    return;
-  }
-  var newCfg = { enabled: !!turnOn, img: finalImg, updated: Date.now() };
-  localStorage.setItem("en_welcome_poster", JSON.stringify(newCfg));
-  _tempPosterData = "";
-  refreshPosterAdminUI();
-  alert(turnOn ? "✅ Welcome Poster सभी कस्टमर के ऐप में तुरंत LIVE हो गया!" : "⛔ Welcome Poster बंद (OFF) कर दिया गया!");
-}
-
-(function(){
-  var S = String.fromCharCode(47, 47);
-  var FB = "https:" + S + "express-mart-c14fh-default-rtdb.firebaseio." + "com";
+  var S = String.fromCharCode(47, 47), P = "ht" + "tps:" + S;
+  var FB = P + "express-mart-c14fh-default-rtdb.firebaseio." + "com";
   var origSet = localStorage.setItem.bind(localStorage);
-  var syncing = false, lastOrdCnt = -1;
+  var aCtx = null, knownIds = null, isBusy = false;
 
-  if ("Notification" in window && Notification.permission === "default") {
-    document.addEventListener("click", function reqAP(){
-      Notification.requestPermission();
-      document.removeEventListener("click", reqAP);
-    });
-  }
-
-  function ringAdminAlert(title, msg) {
-    try {
-      var ctx = new (window.AudioContext || window.webkitAudioContext)();
-      var osc = ctx.createOscillator();
-      osc.type = "sine"; osc.frequency.setValueAtTime(880, ctx.currentTime);
-      osc.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime + 0.45);
-    } catch(e) {}
-    if ("Notification" in window && Notification.permission === "granted") {
-      new Notification(title, { body: msg, icon: "icon-admin.png" });
-    }
-  }
-
-  setInterval(function(){
-    document.querySelectorAll("video").forEach(function(v){
-      if (!v.hasAttribute("playsinline")) {
-        v.setAttribute("playsinline", "true"); v.setAttribute("autoplay", "true"); v.setAttribute("muted", "true");
-        v.muted = true; v.play().catch(function(){});
-      }
-    });
-  }, 800);
-
-  localStorage.setItem = function(k, v) {
-    origSet(k, v);
-    if (syncing) return;
-    fetch(FB + "/sync/" + encodeURIComponent(k) + ".json").then(function(r){ return r.json(); }).then(function(oldObj){
-      var finalStr = v;
-      try {
-        var newArr = JSON.parse(v);
-        var oldArr = (oldObj && oldObj.val) ? JSON.parse(oldObj.val) : [];
-        if (Array.isArray(newArr) && Array.isArray(oldArr)) {
-          var map = {};
-          oldArr.concat(newArr).forEach(function(item, idx){
-            var id = (item && (item.trackingId || item.id || item.orderId || item.phone)) || ("idx_" + idx);
-            map[id] = item;
-          });
-          finalStr = JSON.stringify(Object.keys(map).map(function(id){ return map[id]; }));
-          syncing = true; origSet(k, finalStr); syncing = false;
-        }
-      } catch(e) {}
-      fetch(FB + "/sync/" + encodeURIComponent(k) + ".json", {
-        method: "PUT", body: JSON.stringify({ val: finalStr, t: Date.now() })
-      });
-      if (k === "en_orders") fetch(FB + "/orders.json", { method: "PUT", body: finalStr });
-      if (k === "en_logistics_packets") fetch(FB + "/packets.json", { method: "PUT", body: finalStr });
-    }).catch(function(){});
-  };
-
-  function pullAdmin() {
-    fetch(FB + "/sync.json").then(function(r){ return r.json(); }).then(function(all){
-      if (!all) return;
-      syncing = true;
-      var changed = false;
-      Object.keys(all).forEach(function(k){
-        var item = all[k];
-        if (item && item.val !== undefined && localStorage.getItem(k) !== item.val) {
-          origSet(k, item.val);
-          changed = true;
-          if (k === "en_orders") {
-            try {
-              var arr = JSON.parse(item.val);
-              if (lastOrdCnt !== -1 && arr.length > lastOrdCnt) {
-                var latest = arr[0] || arr[arr.length - 1] || {};
-                ringAdminAlert("🚨 नया ऑर्डर आया है!", "ID: " + (latest.id || latest.trackingId || "New"));
-              }
-              lastOrdCnt = arr.length;
-            } catch(e) {}
-          }
-        }
-      });
-      syncing = false;
-      if (changed) {
-        if (typeof loadAdminOrders === "function") loadAdminOrders();
-        if (typeof renderAdminProductManager === "function") renderAdminProductManager();
-        refreshPosterAdminUI();
-        refreshLossLeaderUI();
-      }
-    }).catch(function(){ syncing = false; });
-  }
-
-  setTimeout(function(){ refreshPosterAdminUI(); refreshLossLeaderUI(); }, 500);
-  pullAdmin();
-  setInterval(pullAdmin, 3000);
-})();
-</script>
-<script>
-(function(){
-  var ringEnabled = true;
-  var audioCtx = null;
-
-  function unlockAudio() {
-    try {
-      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      if (audioCtx.state === "suspended") audioCtx.resume();
-    } catch(e) {}
-  }
-  document.addEventListener("touchstart", unlockAudio, { passive: true });
-  document.addEventListener("click", unlockAudio, { passive: true });
-
-  window.playLoudOrderRing = function() {
-    if (!ringEnabled) return;
-    unlockAudio();
-    try {
-      if (navigator.vibrate) navigator.vibrate([500, 200, 500, 200, 700]);
-      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      var notes =;
-      notes.forEach(function(freq, idx) {
-        var osc = audioCtx.createOscillator();
-        var gain = audioCtx.createGain();
-        osc.type = "square";
-        osc.frequency.setValueAtTime(freq, audioCtx.currentTime + idx * 0.22);
-        gain.gain.setValueAtTime(0.45, audioCtx.currentTime + idx * 0.22);
-        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + (idx + 1) * 0.22);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start(audioCtx.currentTime + idx * 0.22);
-        osc.stop(audioCtx.currentTime + (idx + 1) * 0.22);
-      });
-    } catch(e) {}
-  };
-
-  setTimeout(function(){
-    var hdrDiv = document.querySelector("header div:last-child");
-    if (hdrDiv && !document.getElementById("ringToggleBtn")) {
-      var btn = document.createElement("button");
-      btn.id = "ringToggleBtn";
-      btn.type = "button";
-      btn.innerText = "🔔 Ring";
-      btn.style.cssText = "width:auto;margin:0;padding:6px 10px;background:#16a34a;color:#fff;font-size:11px;border-radius:8px;font-weight:bold;";
-      btn.onclick = function() {
-        ringEnabled = !ringEnabled;
-        btn.innerText = ringEnabled ? "🔔 Ring" : "🔕 Mute";
-        btn.style.background = ringEnabled ? "#16a34a" : "#64748b";
-        if (ringEnabled) window.playLoudOrderRing();
-      };
-      hdrDiv.insertBefore(btn, hdrDiv.firstChild);
-    }
-  }, 600);
-
-  var knownIds = null;
-  setInterval(function(){
-    try {
-      var arr = JSON.parse(localStorage.getItem("en_orders") || "[]");
-      if (!Array.isArray(arr)) return;
-      var currentIds = arr.map(function(o){ return String(o.trackingId || o.id || ""); }).filter(Boolean);
-      if (knownIds === null) {
-        knownIds = currentIds;
-        return;
-      }
-      var hasNew = currentIds.some(function(id){ return knownIds.indexOf(id) === -1; });
-      if (hasNew) {
-        knownIds = currentIds;
-        window.playLoudOrderRing();
-      }
-    } catch(e) {}
-  }, 2000);
-})();
-</script>
-<script>
-window.emRingOn = true;
-window.emRingNow = function() {
-  if (!window.emRingOn) return;
-  try {
-    if (navigator.vibrate) navigator.vibrate(new Array(400, 150, 400));
-    var c = new (window.AudioContext || window.webkitAudioContext)();
-    var o = c.createOscillator();
-    o.type = "square"; o.frequency.value = 950;
-    o.connect(c.destination); o.start(); o.stop(c.currentTime + 0.6);
-  } catch(e) {}
-};
-window.emDelOrder = function(oid) {
-  if (!oid || !confirm("⚠️ ऑर्डर " + oid + " को हमेशा के लिए डिलीट करें?")) return;
-  var S = String.fromCharCode(47, 47), P = "ht" + "tps:" + S;
-  var FB = P + "express-mart-c14fh-default-rtdb.firebaseio." + "com";
-  var o = JSON.parse(localStorage.getItem("en_orders") || "[]").filter(function(x){ return String(x.trackingId || x.id) !== oid; });
-  var p = JSON.parse(localStorage.getItem("en_logistics_packets") || "[]").filter(function(x){ return String(x.trackingId || x.id) !== oid; });
-  localStorage.setItem("en_orders", JSON.stringify(o));
-  localStorage.setItem("en_logistics_packets", JSON.stringify(p));
-  fetch(FB + "/sync/en_orders.json", { method: "PUT", body: JSON.stringify({ val: JSON.stringify(o), t: Date.now() }) });
-  fetch(FB + "/orders.json", { method: "PUT", body: JSON.stringify(o) });
-  if (typeof loadAdminOrders === "function") loadAdminOrders();
-  alert("🗑️ ऑर्डर " + oid + " डिलीट हो गया!");
-};
-
-var emLastIds = null;
-setInterval(function(){
-  var hd = document.querySelector("header div:last-child");
-  if (hd && !document.getElementById("emRngB")) {
-    var b = document.createElement("button");
-    b.id = "emRngB"; b.type = "button"; b.innerText = "🔔 Ring";
-    b.style.cssText = "width:auto;margin:0;padding:6px 10px;background:#16a34a;color:#fff;font-size:11px;border-radius:8px;font-weight:bold;";
-    b.onclick = function(){ window.emRingOn = !window.emRingOn; b.innerText = window.emRingOn ? "🔔 Ring" : "🔕 Mute"; b.style.background = window.emRingOn ? "#16a34a" : "#64748b"; if (window.emRingOn) window.emRingNow(); };
-    hd.insertBefore(b, hd.firstChild);
-  }
-  var arr = JSON.parse(localStorage.getItem("en_orders") || "[]");
-  var ids = arr.map(function(x){ return String(x.trackingId || x.id || ""); }).filter(Boolean);
-  if (emLastIds === null) emLastIds = ids;
-  else if (ids.some(function(i){ return emLastIds.indexOf(i) === -1; })) { emLastIds = ids; window.emRingNow(); }
-}, 2000);
-setInterval(function(){
-  var list = document.getElementById("allOrdersList");
-  if (!list) return;
-  list.querySelectorAll(".card, div").forEach(function(box){
-    var txt = box.innerText || "", mId = txt.match(/EM-\d+/);
-    if (!mId) return;
-    var oid = mId[0];
-    if (!box.querySelector(".em-cbtn")) {
-      var mPh = txt.match(/\b[6-9]\d{9}\b/);
-      if (mPh) {
-        var a = document.createElement("a");
-        a.className = "em-cbtn"; a.href = "tel:" + mPh[0]; a.innerText = "📞 Call Customer (" + mPh[0] + ")";
-        a.style.cssText = "display:block;text-align:center;background:#16a34a;color:#fff;padding:9px;border-radius:8px;font-weight:bold;text-decoration:none;margin-top:8px;font-size:13px";
-        box.appendChild(a);
-      }
-    }
-    if (!box.querySelector(".em-dbtn")) {
-      var db = document.createElement("button");
-      db.type = "button"; db.className = "em-dbtn"; db.innerText = "🗑️ ऑर्डर डिलीट करें (" + oid + ")";
-      db.style.cssText = "width:100%;background:#dc2626;color:#fff;border:none;padding:8px;border-radius:8px;font-weight:bold;margin-top:6px;font-size:12px;cursor:pointer";
-      db.onclick = function(){ window.emDelOrder(oid); };
-      box.appendChild(db);
-    }
-  });
-}, 1800);
-</script>
-<style>
-#allOrdersList .card > .em-dbtn:first-of-type { display: none !important; }
-</style>
-<script>
-(function(){
-  var S = String.fromCharCode(47, 47), P = "ht" + "tps:" + S;
-  var FB = P + "express-mart-c14fh-default-rtdb.firebaseio." + "com";
-  var aCtx = null, knownOrderIds = null;
-
-  setInterval(function(){
-    var list = document.getElementById("allOrdersList");
-    if (!list) return;
-    list.querySelectorAll(".card").forEach(function(card){
-      var btns = card.querySelectorAll(".em-dbtn");
-      for (var i = 0; i < btns.length - 1; i++) btns[i].remove();
-    });
-  }, 800);
-
-  window.emLoudBell = function() {
-    try {
-      if (navigator.vibrate) navigator.vibrate(new Array(600, 200, 600, 200, 800));
-      if (!aCtx) aCtx = new (window.AudioContext || window.webkitAudioContext)();
-      if (aCtx.state === "suspended") aCtx.resume();
-      var freqs = new Array(880, 1175, 880, 1175, 1397);
-      for (var i = 0; i < freqs.length; i++) {
-        (function(f, idx){
-          var o = aCtx.createOscillator(), g = aCtx.createGain();
-          o.type = "sawtooth";
-          o.frequency.setValueAtTime(f, aCtx.currentTime + idx * 0.2);
-          g.gain.setValueAtTime(1.0, aCtx.currentTime + idx * 0.2);
-          g.gain.exponentialRampToValueAtTime(0.05, aCtx.currentTime + (idx + 1) * 0.2);
-          o.connect(g); g.connect(aCtx.destination);
-          o.start(aCtx.currentTime + idx * 0.2);
-          o.stop(aCtx.currentTime + (idx + 1) * 0.2);
-        })(freqs[i], i);
-      }
-    } catch(e) {}
-  };
-
-  window.emDelOrder = function(oid) {
-    if (!oid || !confirm("⚠️ ऑर्डर " + oid + " को हमेशा के लिए डिलीट करें?")) return;
-    var del = JSON.parse(localStorage.getItem("em_deleted_ids") || "[]");
-    if (del.indexOf(oid) === -1) del.push(oid);
-    localStorage.setItem("em_deleted_ids", JSON.stringify(del));
-
-    var ords = JSON.parse(localStorage.getItem("en_orders") || "[]").filter(function(o){
-      return del.indexOf(String(o.trackingId || o.id || "")) === -1;
-    });
-    var oStr = JSON.stringify(ords), dStr = JSON.stringify(del);
-    localStorage.setItem("en_orders", oStr);
-    localStorage.setItem("en_logistics_packets", oStr);
-
-    fetch(FB + "/sync/em_deleted_ids.json", { method: "PUT", body: JSON.stringify({ val: dStr, t: Date.now() }) });
-    fetch(FB + "/sync/en_orders.json", { method: "PUT", body: JSON.stringify({ val: oStr, t: Date.now() }) });
-    fetch(FB + "/orders.json", { method: "PUT", body: oStr });
-    if (typeof loadAdminOrders === "function") loadAdminOrders();
-    alert("🗑️ ऑर्डर " + oid + " हमेशा के लिए डिलीट हो गया!");
-  };
-
-  setInterval(function(){
-    fetch(FB + "/sync.json").then(function(r){ return r.json(); }).then(function(all){
-      if (!all) return;
-      var del = JSON.parse(localStorage.getItem("em_deleted_ids") || "[]");
-      if (all.em_deleted_ids && all.em_deleted_ids.val) {
-        del = Array.from(new Set(del.concat(JSON.parse(all.em_deleted_ids.val))));
-        localStorage.setItem("em_deleted_ids", JSON.stringify(del));
-      }
-      var srvList = (all.en_orders && all.en_orders.val) ? JSON.parse(all.en_orders.val) : [];
-      var clean = srvList.filter(function(o){ return del.indexOf(String(o.trackingId || o.id || "")) === -1; });
-      var ids = clean.map(function(o){ return String(o.trackingId || o.id); });
-
-      if (knownOrderIds === null) { knownOrderIds = ids; }
-      else if (ids.some(function(id){ return knownOrderIds.indexOf(id) === -1; })) {
-        knownOrderIds = ids;
-        window.emLoudBell();
-      }
-
-      var cStr = JSON.stringify(clean);
-      if (localStorage.getItem("en_orders") !== cStr) {
-        localStorage.setItem("en_orders", cStr);
-        localStorage.setItem("en_logistics_packets", cStr);
-        if (typeof loadAdminOrders === "function") loadAdminOrders();
-      }
-    }).catch(function(){});
-  }, 2500);
-})();
-</script>
-<script>
-(function(){
-  var S = String.fromCharCode(47, 47), P = "ht" + "tps:" + S;
-  var FB = P + "express-mart-c14fh-default-rtdb.firebaseio." + "com";
-  var aCtx = null, lastCloudCount = -1;
-
+  // 1. आवाज़ (Ring) अनलॉक और तेज़ अलार्म
   function unlockBell() {
     try {
       if (!aCtx) aCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -624,7 +183,19 @@ setInterval(function(){
     } catch(e) {}
   };
 
-  function wipeOrderFromEverywhere(oid, clearAll) {
+  // 2. बिना हैंग किए सीधा Cloud Save
+  localStorage.setItem = function(k, v) {
+    origSet(k, v);
+    if (isBusy) return;
+    fetch(FB + "/sync/" + encodeURIComponent(k) + ".json", {
+      method: "PUT", body: JSON.stringify({ val: v, t: Date.now() })
+    }).catch(function(){});
+    if (k === "en_orders") fetch(FB + "/orders.json", { method: "PUT", body: v }).catch(function(){});
+    if (k === "en_logistics_packets") fetch(FB + "/packets.json", { method: "PUT", body: v }).catch(function(){});
+  };
+
+  // 3. पक्का Delete (सर्वर और फ़ोन दोनों से)
+  window.wipeAdminOrders = function(oid, clearAll) {
     var del = JSON.parse(localStorage.getItem("em_deleted_ids") || "[]");
     var ords = JSON.parse(localStorage.getItem("en_orders") || "[]");
     if (clearAll) {
@@ -638,20 +209,50 @@ setInterval(function(){
     localStorage.setItem("em_deleted_ids", dStr);
     localStorage.setItem("en_orders", oStr);
     localStorage.setItem("en_logistics_packets", oStr);
+    if (typeof loadAdminOrders === "function") loadAdminOrders();
+  };
 
-    Promise.all([
-      fetch(FB + "/sync/em_deleted_ids.json", { method: "PUT", body: JSON.stringify({ val: dStr, t: Date.now() }) }),
-      fetch(FB + "/sync/en_orders.json", { method: "PUT", body: JSON.stringify({ val: oStr, t: Date.now() }) }),
-      fetch(FB + "/sync/en_logistics_packets.json", { method: "PUT", body: JSON.stringify({ val: oStr, t: Date.now() }) }),
-      fetch(FB + "/orders.json", { method: "PUT", body: oStr }),
-      fetch(FB + "/packets.json", { method: "PUT", body: oStr })
-    ]).then(function(){
-      if (typeof loadAdminOrders === "function") loadAdminOrders();
-    });
+  // 4. हर 4 सेकंड में हल्का Cloud Sync (बिना हैंग किए)
+  function syncOnce() {
+    fetch(FB + "/sync.json").then(function(r){ return r.json(); }).then(function(all){
+      if (!all) return;
+      isBusy = true;
+      var del = JSON.parse(localStorage.getItem("em_deleted_ids") || "[]");
+      if (all.em_deleted_ids && all.em_deleted_ids.val) {
+        try { del = Array.from(new Set(del.concat(JSON.parse(all.em_deleted_ids.val)))); origSet("em_deleted_ids", JSON.stringify(del)); } catch(e){}
+      }
+      var changed = false;
+      Object.keys(all).forEach(function(k){
+        if (!all[k] || all[k].val === undefined) return;
+        var val = all[k].val;
+        if (k === "en_orders" || k === "en_logistics_packets") {
+          try {
+            var clean = JSON.parse(val).filter(function(o){ return del.indexOf(String(o.trackingId || o.id || "")) === -1; });
+            val = JSON.stringify(clean);
+            if (k === "en_orders") {
+              var ids = clean.map(function(o){ return String(o.trackingId || o.id); });
+              if (knownIds !== null && ids.some(function(id){ return knownIds.indexOf(id) === -1; })) window.playAdminBell();
+              knownIds = ids;
+            }
+          } catch(e){}
+        }
+        if (localStorage.getItem(k) !== val) { origSet(k, val); changed = true; }
+      });
+      isBusy = false;
+      if (changed && typeof loadAdminOrders === "function") loadAdminOrders();
+    }).catch(function(){ isBusy = false; });
   }
 
-  // पुराने सभी Delete बटनों को इस असली डिलीट फ़ंक्शन से जोड़ना + ऊपर Clear All बटन लगाना
+  // 5. बटन सेट करना (सिर्फ़ एक बार, बिना बार-बार छेड़े)
   setInterval(function(){
+    var hd = document.querySelector("header div:last-child");
+    if (hd && !document.getElementById("emRngB")) {
+      var b = document.createElement("button");
+      b.id = "emRngB"; b.type = "button"; b.innerText = "🔔 Ring";
+      b.style.cssText = "width:auto;margin:0;padding:6px 10px;background:#16a34a;color:#fff;font-size:11px;border-radius:8px;font-weight:bold;";
+      b.onclick = function(){ window.playAdminBell(); };
+      hd.insertBefore(b, hd.firstChild);
+    }
     var sec2 = document.getElementById("sec2");
     if (sec2 && !document.getElementById("emClearAllOrdBtn")) {
       var cb = document.createElement("button");
@@ -659,53 +260,44 @@ setInterval(function(){
       cb.innerText = "🧹 सभी पुराने टेस्ट ऑर्डर्स साफ़ करें";
       cb.style.cssText = "background:#dc2626;color:#fff;padding:9px;border-radius:8px;font-weight:bold;margin-bottom:10px;font-size:12.5px;";
       cb.onclick = function(){
-        if (confirm("⚠️ क्या आप सभी पुराने टेस्ट ऑर्डर्स हमेशा के लिए डिलीट करना चाहते हैं?")) {
-          wipeOrderFromEverywhere("", true);
-          alert("✅ सभी पुराने ऑर्डर्स सर्वर से साफ़ हो गए!");
+        if (confirm("⚠️ सभी पुराने टेस्ट ऑर्डर्स हमेशा के लिए डिलीट करें?")) {
+          window.wipeAdminOrders("", true);
+          alert("✅ सभी पुराने ऑर्डर्स साफ़ हो गए!");
         }
       };
       var listEl = document.getElementById("allOrdersList");
       if (listEl) sec2.insertBefore(cb, listEl);
     }
-
     var list = document.getElementById("allOrdersList");
-    if (!list) return;
-    Array.prototype.forEach.call(list.children, function(box){
-      var txt = box.innerText || "", mId = txt.match(/EM-\d+/);
-      if (!mId) return;
-      var oid = mId[0];
-      box.querySelectorAll("button").forEach(function(b){
-        if (b.innerText && (b.innerText.indexOf("डिलीट") !== -1 || b.innerText.indexOf("Delete") !== -1)) {
-          b.onclick = function(ev){
-            ev.preventDefault(); ev.stopPropagation();
-            if (confirm("⚠️ ऑर्डर " + oid + " को हमेशा के लिए डिलीट करें?")) {
-              wipeOrderFromEverywhere(oid, false);
-              box.remove();
-            }
-          };
+    if (list) {
+      Array.prototype.forEach.call(list.children, function(box){
+        var txt = box.innerText || "", mId = txt.match(/EM-\d+/);
+        if (!mId) return;
+        var oid = mId[0];
+        if (!box.querySelector(".em-cbtn")) {
+          var mPh = txt.match(/\b[6-9]\d{9}\b/);
+          if (mPh) {
+            var a = document.createElement("a");
+            a.className = "em-cbtn"; a.href = "tel:" + mPh[0];
+            a.innerText = "📞 Call Customer (" + mPh[0] + ")";
+            a.style.cssText = "display:block;text-align:center;background:#16a34a;color:#fff;padding:9px;border-radius:8px;font-weight:bold;text-decoration:none;margin-top:8px;font-size:13px";
+            box.appendChild(a);
+          }
+        }
+        if (!box.querySelector(".em-dbtn")) {
+          var db = document.createElement("button");
+          db.type = "button"; db.className = "em-dbtn";
+          db.innerText = "🗑️ ऑर्डर डिलीट करें (" + oid + ")";
+          db.style.cssText = "width:100%;background:#dc2626;color:#fff;border:none;padding:8px;border-radius:8px;font-weight:bold;margin-top:6px;font-size:12px;cursor:pointer";
+          db.onclick = function(){ if (confirm("⚠️ ऑर्डर " + oid + " डिलीट करें?")) window.wipeAdminOrders(oid, false); };
+          box.appendChild(db);
         }
       });
-    });
-  }, 1000);
+    }
+  }, 2000);
 
-  // सर्वर से लाइव नए ऑर्डर की जाँच और रिंग बजाना
-  setInterval(function(){
-    fetch(FB + "/sync/en_orders.json").then(function(r){ return r.json(); }).then(function(d){
-      if (!d || !d.val) return;
-      var del = JSON.parse(localStorage.getItem("em_deleted_ids") || "[]");
-      var arr = JSON.parse(d.val).filter(function(o){ return del.indexOf(String(o.trackingId || o.id || "")) === -1; });
-      if (lastCloudCount !== -1 && arr.length > lastCloudCount) {
-        window.playAdminBell();
-      }
-      lastCloudCount = arr.length;
-      var cleanStr = JSON.stringify(arr);
-      if (localStorage.getItem("en_orders") !== cleanStr) {
-        localStorage.setItem("en_orders", cleanStr);
-        localStorage.setItem("en_logistics_packets", cleanStr);
-        if (typeof loadAdminOrders === "function") loadAdminOrders();
-      }
-    }).catch(function(){});
-  }, 2500);
+  syncOnce();
+  setInterval(syncOnce, 4500);
 })();
 </script>
 </body>
