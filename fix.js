@@ -1,4 +1,36 @@
 (function(){
+  // 1. RAM Cache: बार-बार फ़ोन की मेमोरी पढ़ने से होने वाला हैंग बंद
+  var _ram = {};
+  var _get = localStorage.getItem.bind(localStorage);
+  var _set = localStorage.setItem.bind(localStorage);
+  localStorage.getItem = function(k) {
+    if (_ram[k] === undefined) _ram[k] = _get(k);
+    return _ram[k];
+  };
+  localStorage.setItem = function(k, v) {
+    _ram[k] = String(v);
+    return _set(k, v);
+  };
+
+  // 2. Scroll Pause: स्क्रॉल करते समय सभी भारी बैकग्राउंड कोड रोकना
+  var isScrolling = false, scTimer = null;
+  window.addEventListener("scroll", function(){
+    isScrolling = true;
+    clearTimeout(scTimer);
+    scTimer = setTimeout(function(){ isScrolling = false; }, 600);
+  }, { passive: true });
+
+  var _si = window.setInterval;
+  window.setInterval = function(fn, ms) {
+    var s = String(fn || "");
+    if (s.indexOf("cssText +=") !== -1 || s.indexOf("syncStoreFromCloud") !== -1) return 0;
+    return _si(function(){
+      if (!isScrolling && !document.hidden) { try { fn(); } catch(e){} }
+    }, Math.max(Number(ms) || 2000, 2500));
+  };
+})();
+
+(function(){
   var _si = window.setInterval;
   window.setInterval = function(fn, ms) {
     var s = String(fn || "");
