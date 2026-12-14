@@ -503,5 +503,43 @@ setTimeout(function(){
   }, true);
 })();
 </script>
+<script>
+(function(){
+  var S = String.fromCharCode(47, 47), P = "ht" + "tps:" + S;
+  var FB = P + "express-mart-c14fh-default-rtdb.firebaseio." + "com";
+  var keys = new Array("em_custom_products", "em_prod_imgs", "em_stock_map", "en_loss_leader", "en_welcome_poster");
+
+  setInterval(function(){
+    var s3 = document.getElementById("sec3");
+    if (!s3 || document.getElementById("emForceCloudBtn")) return;
+    var b = document.createElement("button");
+    b.id = "emForceCloudBtn";
+    b.type = "button";
+    b.innerText = "☁️ सभी फ़ोन पर सामान अभी LIVE करें";
+    b.style.cssText = "background:#7c3aed;color:#fff;padding:12px;border-radius:10px;font-weight:bold;margin-bottom:12px;font-size:14px;";
+    b.onclick = function() {
+      b.innerText = "⏳ अपलोड हो रहा है...";
+      Promise.all(keys.map(function(k){
+        var v = localStorage.getItem(k) || "";
+        if (!v) return Promise.resolve("skip");
+        return fetch(FB + "/sync/" + k + ".json", {
+          method: "PUT",
+          body: JSON.stringify({ val: v, t: Date.now() })
+        }).then(function(r){
+          if (!r.ok) throw new Error("HTTP " + r.status);
+          return "ok";
+        });
+      })).then(function(){
+        b.innerText = "☁️ सभी फ़ोन पर सामान अभी LIVE करें";
+        alert("✅ सभी सामान और फ़ोटो ऑनलाइन सर्वर पर सेव हो गए! अब दूसरे फ़ोन में कस्टमर ऐप रिफ्रेश करें।");
+      }).catch(function(err){
+        b.innerText = "☁️ सभी फ़ोन पर सामान अभी LIVE करें";
+        alert("❌ सर्वर एरर: " + err.message);
+      });
+    };
+    s3.insertBefore(b, s3.firstChild);
+  }, 1000);
+})();
+</script>
 </body>
 </html>
