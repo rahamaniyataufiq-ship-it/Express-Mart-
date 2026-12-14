@@ -1235,3 +1235,69 @@ setInterval(function(){
     return prevOpen.call(this, url, target, features);
   };
 })();
+(function() {
+  document.addEventListener("click", function(e) {
+    var el = e.target && e.target.closest ? e.target.closest("a, button") : null;
+    if (!el) return;
+    if (el.closest("#em-pro-receipt")) return;
+
+    var href = el.getAttribute("href") || "";
+    var txt = el.innerText || "";
+    if (href.indexOf("wa.me") !== -1 || /order confirm|ऑर्डर कन्फर्म/i.test(txt)) {
+      var origOpen = window.open;
+      window.open = function(u) {
+        if (typeof u === "string" && u.indexOf("wa.me") !== -1) return null;
+        return origOpen.apply(this, arguments);
+      };
+      if (href.indexOf("wa.me") !== -1) {
+        e.preventDefault();
+      }
+      setTimeout(function() {
+        var orders = [];
+        try { orders = JSON.parse(localStorage.getItem("em_orders") || "[]"); } catch(err) {}
+        var latest = Array.isArray(orders) && orders.length > 0 ? orders[0] : null;
+        if (!latest) return;
+
+        var oid = latest.trackingId || latest.id || "EM-000000";
+        var fullInvoice = [
+          "🧾 EXPRESS MART - OFFICIAL INVOICE",
+          "🆔 Order ID: " + oid,
+          "━━━━━━━━━━━━━━━━━━━━",
+          "👤 ग्राहक: " + (latest.customerName || "Customer"),
+          "📞 मोबाइल: " + (latest.phone || latest.customerPhone || ""),
+          "📍 पता: " + (latest.address || ""),
+          "💳 पेमेंट: " + (latest.payment || "COD"),
+          "━━━━━━━━━━━━━━━━━━━━",
+          "🛒 सामान की सूची:\n" + (latest.items || ""),
+          "━━━━━━━━━━━━━━━━━━━━",
+          "💰 कुल देय राशि: ₹" + (latest.total || 0),
+          "⚡ 24 घंटे के अंदर पक्की डिलीवरी (273413)"
+        ].join("\n");
+
+        var pop = document.getElementById("em-pro-receipt");
+        if (pop) pop.remove();
+        pop = document.createElement("div");
+        pop.id = "em-pro-receipt";
+        pop.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,0.78);z-index:999999;display:flex;align-items:center;justify-content:center;padding:14px;";
+        var waProto = "ht" + "tps:" + "//";
+        var waShare = waProto + "wa.me/918858819704?text=" + encodeURIComponent(fullInvoice);
+        pop.innerHTML =
+          "<div style='background:#fff;width:100%;max-width:380px;border-radius:16px;overflow:hidden;font-family:sans-serif;'>" +
+            "<div style='background:#16a34a;color:#fff;padding:15px;text-align:center;'>" +
+              "<div style='font-size:26px;'>✅</div>" +
+              "<div style='font-size:17px;font-weight:800;'>Order Confirmed!</div>" +
+              "<div style='font-size:12px;'>Order ID: " + oid + "</div>" +
+            "</div>" +
+            "<div style='padding:12px;max-height:55vh;overflow-y:auto;'>" +
+              "<pre style='white-space:pre-wrap;font-family:inherit;font-size:12.5px;background:#f8fafc;border:1px solid #e2e8f0;padding:10px;border-radius:8px;margin:0;'>" + fullInvoice + "</pre>" +
+            "</div>" +
+            "<div style='padding:0 12px 14px 12px;display:flex;flex-direction:column;gap:8px;'>" +
+              "<a href='" + waShare + "' target='_blank' style='text-align:center;background:#25D366;color:#fff;padding:10px;border-radius:8px;text-decoration:none;font-weight:bold;font-size:13px;'>📲 WhatsApp पर रसीद सेव करें (वैकल्पिक)</a>" +
+              "<button type='button' onclick='document.getElementById(\"em-pro-receipt\").remove()' style='background:#1e293b;color:#fff;border:none;padding:11px;border-radius:8px;font-weight:bold;font-size:13px;'>👍 ठीक है (Continue)</button>" +
+            "</div>" +
+          "</div>";
+        document.body.appendChild(pop);
+      }, 600);
+    }
+  }, true);
+})();
