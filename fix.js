@@ -1196,3 +1196,42 @@ setInterval(function(){
     };
   }
 })();
+(function() {
+  var lastCartSnap = [];
+  var lastBillSnap = { subtotal: 0, discount: 0, deliveryCharge: 0, finalTotal: 0 };
+
+  setInterval(function() {
+    if (typeof smartCart !== "undefined" && Array.isArray(smartCart) && smartCart.length > 0) {
+      lastCartSnap = JSON.parse(JSON.stringify(smartCart));
+      if (typeof calculateBillDetails === "function") {
+        lastBillSnap = calculateBillDetails();
+      }
+    }
+  }, 300);
+
+  var prevOpen = window.open;
+  window.open = function(url, target, features) {
+    try {
+      if (typeof url === "string" && url.indexOf("wa.me") !== -1 && url.indexOf("OFFICIAL%20INVOICE") !== -1) {
+        var txt = decodeURIComponent(url.split("text=")[1] || "");
+        if (txt.indexOf("₹0*") !== -1 && lastCartSnap.length > 0) {
+          var itemLines = lastCartSnap.map(function(it, idx) {
+            var sr = it.sr || it.serial || it.sn || "";
+            var srTag = sr && String(it.name || "").indexOf(sr) === -1 ? "(" + sr + ") " : "";
+            var opt = [it.size, it.color].filter(Boolean).join(", ");
+            return (idx + 1) + ". " + srTag + it.name + (opt ? " [" + opt + "]" : "") + " × " + (it.qty || 1) + " = ₹" + ((it.price || 0) * (it.qty || 1));
+          }).join("\n");
+
+          txt = txt.replace("🛒 *सामान की पूरी सूची:*", "🛒 *सामान की पूरी सूची:*\n" + itemLines);
+          txt = txt.replace("📦 *सामान का कुल मूल्य:* ₹0", "📦 *सामान का कुल मूल्य:* ₹" + lastBillSnap.subtotal);
+          txt = txt.replace("💰 *कुल देय राशि (Grand Total): ₹0*", "💰 *कुल देय राशि (Grand Total): ₹" + lastBillSnap.finalTotal + "*");
+          if (lastBillSnap.deliveryCharge > 0) {
+            txt = txt.replace("🚚 *डिलीवरी चार्ज:* FREE (₹0)", "🚚 *डिलीवरी चार्ज:* +₹" + lastBillSnap.deliveryCharge);
+          }
+          url = url.split("?")[0] + "?text=" + encodeURIComponent(txt);
+        }
+      }
+    } catch(e) {}
+    return prevOpen.call(this, url, target, features);
+  };
+})();
