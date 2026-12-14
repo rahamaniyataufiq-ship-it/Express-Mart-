@@ -792,3 +792,26 @@ setInterval(function(){
   syncStoreFromCloud();
   setInterval(syncStoreFromCloud, 8000);
 })();
+(function(){
+  // 1. सभी पुराने भारी setInterval लूप को बंद करना (ताकि फ़ोन बिल्कुल हैंग न हो)
+  var maxId = setInterval(function(){}, 99999);
+  for (var i = 1; i <= maxId; i++) { clearInterval(i); }
+
+  // 2. सिर्फ़ 1 हल्का लूप (हर 1.5 सेकंड में ज़रूरी UI सेट करने के लिए)
+  setInterval(function(){
+    var bn = document.getElementById("boxNormal");
+    if (bn) {
+      var bTag = bn.querySelector("b");
+      if (bTag && bTag.textContent.indexOf("Normal Order") !== -1) bTag.textContent = "🛍️ Shopping Store";
+    }
+    var bg = document.getElementById("boxGrocery"), chini = document.querySelector(".chini-bar");
+    if (bg && chini) {
+      var isGroc = bg.classList.contains("act-grocery");
+      chini.style.display = isGroc ? "flex" : "none";
+    }
+    var mainEl = document.getElementById("main");
+    var hasOrders = mainEl && mainEl.innerText.indexOf("My Orders") !== -1;
+    var strip = document.getElementById("emBudgetStrip");
+    if (strip) strip.style.display = hasOrders ? "none" : "grid";
+  }, 1500);
+})();
