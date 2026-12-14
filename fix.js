@@ -833,3 +833,14 @@ setInterval(function(){
   syncStoreFromCloud();
 
 })();
+(function(){
+  var s = document.createElement("style");
+  s.textContent = "body:not(.em-groc-on) .chini-bar{display:none!important}";
+  document.head.appendChild(s);
+  function syncGrocClass() {
+    var bg = document.getElementById("boxGrocery");
+    if (bg) document.body.classList.toggle("em-groc-on", bg.classList.contains("act-grocery"));
+  }
+  document.addEventListener("click", function(){ setTimeout(syncGrocClass, 80); });
+  syncGrocClass();
+})();
