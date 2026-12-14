@@ -844,3 +844,110 @@ setInterval(function(){
   document.addEventListener("click", function(){ setTimeout(syncGrocClass, 80); });
   syncGrocClass();
 })();
+(function() {
+  // 1. Grocery Tagging & ₹199 Delivery Charge Logic
+  document.addEventListener("click", function(e) {
+    var btn = e.target && e.target.closest ? e.target.closest("button") : null;
+    if (!btn) return;
+    var bg = document.getElementById("boxGrocery");
+    var inGroceryTab = bg && bg.classList.contains("act-grocery");
+    if (inGroceryTab && typeof smartCart !== "undefined" && Array.isArray(smartCart)) {
+      setTimeout(function() {
+        var changed = false;
+        smartCart.forEach(function(item) {
+          if (item && item.isGrocery === undefined) {
+            item.isGrocery = true;
+            changed = true;
+          }
+        });
+        if (changed) localStorage.setItem("em_smart_cart", JSON.stringify(smartCart));
+      }, 60);
+    }
+  }, true);
+
+  function isGroceryCart() {
+    if (typeof smartCart === "undefined" || !Array.isArray(smartCart) || smartCart.length === 0) return false;
+    var prods = [];
+    try { prods = JSON.parse(localStorage.getItem("em_custom_products") || "[]"); } catch(e) {}
+    return smartCart.some(function(item) {
+      if (!item) return false;
+      if (item.isGrocery === true || item.isChiniOffer === true) return true;
+      var p = prods.find(function(x) { return String(x.id) === String(item.id) || x.name === item.name; });
+      if (p) {
+        var cat = String(p.category || p.cat || p.section || p.type || "").toLowerCase();
+        if (cat.indexOf("groc") !== -1 || cat.indexOf("ration") !== -1 || cat.indexOf("kirana") !== -1 || cat.indexOf("food") !== -1) return true;
+      }
+      var nm = String(item.name || "").toLowerCase();
+      return /chini|sugar|atta|chawal|rice|dal|oil|tel|namak|salt|masala|chai|tea|biscuit|soap|sabun|surf|detergent|ghee|besan|maida|suji|poha|maggi|noodle/.test(nm);
+    });
+  }
+
+  if (typeof calculateBillDetails === "function" && !window._emDelivFeePatched) {
+    window._emDelivFeePatched = true;
+    var origCalc = calculateBillDetails;
+    window.calculateBillDetails = function() {
+      var bill = origCalc.apply(this, arguments);
+      var delivFee = (isGroceryCart() && bill.subtotal > 0 && bill.subtotal <= 199) ? 19 : 0;
+      bill.deliveryCharge = delivFee;
+      bill.finalTotal = bill.finalTotal + delivFee;
+      return bill;
+    };
+  }
+
+  if (typeof renderSmartCartModal === "function" && !window._emDelivUiPatched) {
+    window._emDelivUiPatched = true;
+    var origRender = renderSmartCartModal;
+    window.renderSmartCartModal = function() {
+      origRender.apply(this, arguments);
+      var modal = document.getElementById("em-cart-drawer");
+      if (!modal) return;
+      var bill = calculateBillDetails();
+      var box = modal.querySelector("div[style*='f0fdf4']");
+      if (box && !document.getElementById("em-deliv-line") && isGroceryCart()) {
+        var row = document.createElement("div");
+        row.id = "em-deliv-line";
+        row.style.cssText = "font-size:12px;margin-top:3px;font-weight:bold;color:" + (bill.deliveryCharge > 0 ? "#dc2626" : "#16a34a") + ";";
+        row.innerText = bill.deliveryCharge > 0
+          ? "🚚 Grocery Delivery Charge (₹199 तक): +₹19 (₹" + (200 - bill.subtotal) + " और जोड़ें, Free Delivery पाएं)"
+          : "🚚 Grocery Delivery Charge: FREE";
+        var totalLine = box.lastElementChild;
+        if (totalLine) box.insertBefore(row, totalLine);
+      }
+    };
+  }
+
+  // 2. 24-Hour Express Delivery Badge & Product Description on Cards
+  function enhanceProductCards() {
+    var prods = [];
+    try { prods = JSON.parse(localStorage.getItem("em_custom_products") || "[]"); } catch(e) {}
+    var cards = document.querySelectorAll("#main > div, .prod-card, .product-card, [data-prod-id]");
+    cards.forEach(function(card) {
+      if (card.querySelector(".em-24hr-badge")) return;
+      var addBtn = Array.from(card.querySelectorAll("button")).find(function(b) {
+        return /add|कार्ट|जोड़ें|buy|खरीदें/i.test(b.innerText || "");
+      });
+      if (!addBtn) return;
+
+      var badge = document.createElement("div");
+      badge.className = "em-24hr-badge";
+      badge.style.cssText = "font-size:11px;color:#15803d;background:#f0fdf4;border:1px solid #bbf7d0;padding:3px 6px;border-radius:5px;margin:4px 0;font-weight:600;display:inline-block;";
+      badge.innerText = "⚡ 24 घंटे के अंदर पक्की डिलीवरी (273413)";
+      addBtn.parentNode.insertBefore(badge, addBtn);
+
+      var cardText = (card.innerText || "").toLowerCase();
+      var matched = prods.find(function(p) {
+        return p && p.name && cardText.indexOf(String(p.name).toLowerCase().slice(0, 18)) !== -1;
+      });
+      var descText = matched && (matched.description || matched.desc);
+      if (descText && !card.querySelector(".em-card-desc")) {
+        var dEl = document.createElement("div");
+        dEl.className = "em-card-desc";
+        dEl.style.cssText = "font-size:11px;color:#475569;margin:3px 0 5px 0;line-height:1.35;background:#f8fafc;padding:4px 6px;border-radius:4px;";
+        dEl.innerText = "📝 " + descText;
+        addBtn.parentNode.insertBefore(dEl, badge);
+      }
+    });
+  }
+
+  setInterval(enhanceProductCards, 900);
+})();
