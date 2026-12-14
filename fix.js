@@ -951,3 +951,33 @@ setInterval(function(){
 
   setInterval(enhanceProductCards, 900);
 })();
+(function() {
+  setInterval(function() {
+    var prods = [];
+    try { prods = JSON.parse(localStorage.getItem("em_custom_products") || "[]"); } catch(e) {}
+    document.querySelectorAll("button").forEach(function(btn) {
+      if (!/add to cart|कार्ट|जोड़ें/i.test(btn.innerText || "")) return;
+      var card = btn.parentNode;
+      if (!card || card.querySelector(".em-24hr-badge")) return;
+
+      var badge = document.createElement("div");
+      badge.className = "em-24hr-badge";
+      badge.style.cssText = "font-size:11px;color:#15803d;background:#f0fdf4;border:1px solid #bbf7d0;padding:3px 6px;border-radius:5px;margin:4px 0;font-weight:600;display:inline-block;";
+      badge.innerText = "⚡ 24 घंटे के अंदर पक्की डिलीवरी (273413)";
+      card.insertBefore(badge, btn);
+
+      var cardText = (card.innerText || "").toLowerCase();
+      var matched = prods.find(function(p) {
+        return p && p.name && cardText.indexOf(String(p.name).toLowerCase().slice(0, 18)) !== -1;
+      });
+      var descText = matched && (matched.description || matched.desc);
+      if (descText && !card.querySelector(".em-card-desc")) {
+        var dEl = document.createElement("div");
+        dEl.className = "em-card-desc";
+        dEl.style.cssText = "font-size:11px;color:#475569;margin:3px 0 5px 0;line-height:1.35;background:#f8fafc;padding:4px 6px;border-radius:4px;";
+        dEl.innerText = "📝 " + descText;
+        card.insertBefore(dEl, badge);
+      }
+    });
+  }, 800);
+})();
