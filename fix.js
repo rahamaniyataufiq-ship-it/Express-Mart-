@@ -981,3 +981,85 @@ setInterval(function(){
     });
   }, 800);
 })();
+(function() {
+  var ADMIN_WA = "918858819704";
+
+  // 1. Auto-save & Auto-fill Customer Name & Address
+  setInterval(function() {
+    var modal = document.getElementById("em-cart-drawer");
+    if (!modal) return;
+    var nameInp = modal.querySelector("input[placeholder*='Naam'], input[placeholder*='नाम']");
+    var addrInp = modal.querySelector("input[placeholder*='Pata'], input[placeholder*='पता'], textarea");
+    if (nameInp && !nameInp.dataset.emSavedInit) {
+      nameInp.dataset.emSavedInit = "1";
+      var sn = localStorage.getItem("em_cust_name");
+      if (sn && !nameInp.value) nameInp.value = sn;
+      nameInp.addEventListener("input", function() {
+        localStorage.setItem("em_cust_name", nameInp.value);
+      });
+    }
+    if (addrInp && !addrInp.dataset.emSavedInit) {
+      addrInp.dataset.emSavedInit = "1";
+      var sa = localStorage.getItem("em_cust_addr");
+      if (sa && !addrInp.value) addrInp.value = sa;
+      addrInp.addEventListener("input", function() {
+        localStorage.setItem("em_cust_addr", addrInp.value);
+      });
+    }
+  }, 600);
+
+  // 2. Full Big WhatsApp Invoice Receipt on Order Confirm
+  document.addEventListener("click", function(e) {
+    var btn = e.target && e.target.closest ? e.target.closest("button") : null;
+    if (!btn) return;
+    if (!/order confirm|ऑर्डर कन्फर्म/i.test(btn.innerText || "")) return;
+
+    var modal = document.getElementById("em-cart-drawer");
+    if (!modal || typeof smartCart === "undefined" || !smartCart.length) return;
+
+    var nameInp = modal.querySelector("input[placeholder*='Naam'], input[placeholder*='नाम']");
+    var phoneInp = modal.querySelector("input[type='tel'], input[value*='8858'], input[placeholder*='Mobile'], input[placeholder*='Number']");
+    var addrInp = modal.querySelector("input[placeholder*='Pata'], input[placeholder*='पता'], textarea");
+    var paySel = modal.querySelector("select");
+
+    var cName = (nameInp && nameInp.value.trim()) || localStorage.getItem("em_cust_name") || "Customer";
+    var cPhone = (phoneInp && phoneInp.value.trim()) || localStorage.getItem("em_user_phone") || "";
+    var cAddr = (addrInp && addrInp.value.trim()) || localStorage.getItem("em_cust_addr") || "";
+    var payMode = (paySel && paySel.value) || "Cash on Delivery (COD)";
+
+    if (!cName || !cAddr) return;
+    localStorage.setItem("em_cust_name", cName);
+    localStorage.setItem("em_cust_addr", cAddr);
+
+    var bill = typeof calculateBillDetails === "function" ? calculateBillDetails() : { subtotal: 0, discount: 0, deliveryCharge: 0, finalTotal: 0 };
+    var lines = [];
+    lines.push("🧾 *EXPRESS MART - NEW ORDER INVOICE*");
+    lines.push("━━━━━━━━━━━━━━━━━━━━");
+    lines.push("👤 *ग्राहक:* " + cName);
+    lines.push("📞 *मोबाइल:* " + cPhone);
+    lines.push("📍 *पूरा पता:* " + cAddr);
+    lines.push("💳 *पेमेंट:* " + payMode);
+    lines.push("━━━━━━━━━━━━━━━━━━━━");
+    lines.push("🛒 *ऑर्डर किए गए सामान:*");
+
+    smartCart.forEach(function(it, idx) {
+      var opt = [it.size, it.color].filter(Boolean).join(", ");
+      var itemLine = (idx + 1) + ". " + it.name + (opt ? " [" + opt + "]" : "") + " x" + (it.qty || 1) + " = ₹" + ((it.price || 0) * (it.qty || 1));
+      lines.push(itemLine);
+    });
+
+    lines.push("━━━━━━━━━━━━━━━━━━━━");
+    lines.push("📦 *सामान का कुल:* ₹" + bill.subtotal);
+    if (bill.discount > 0) lines.push("🎁 *First Order छूट:* -₹" + bill.discount);
+    lines.push("🚚 *डिलीवरी चार्ज:* " + (bill.deliveryCharge > 0 ? "+₹" + bill.deliveryCharge : "FREE (₹0)"));
+    lines.push("💰 *कुल देय राशि (Total): ₹" + bill.finalTotal + "*");
+    lines.push("━━━━━━━━━━━━━━━━━━━━");
+    lines.push("⚡ _24 घंटे के अंदर पक्की डिलीवरी (Kauriram 273413)_");
+
+    var waProto = "https:" + "//";
+    var waUrl = waProto + "wa.me/" + ADMIN_WA + "?text=" + encodeURIComponent(lines.join("\n"));
+    setTimeout(function() {
+      window.open(waUrl, "_blank");
+    }, 350);
+  }, true);
+})();
