@@ -1,3 +1,12 @@
+(function(){
+  var _si = window.setInterval;
+  window.setInterval = function(fn, ms) {
+    var s = String(fn || "");
+    if (s.indexOf("cssText +=") !== -1 || s.indexOf("syncStoreFromCloud") !== -1) return 0;
+    return _si(fn, Math.max(Number(ms) || 1000, 1500));
+  };
+})();
+
 var DB_URL = ""; // Apna Firebase link yahan daalein (optional)
 
 function syncCloudOrder(o) {
