@@ -569,5 +569,86 @@ setTimeout(function(){
   };
 })();
 </script>
+<script>
+(function() {
+  var pendingDesc = "";
+
+  function setupAdminFormEnhancements() {
+    var sec3 = document.getElementById("sec3");
+    if (!sec3) return;
+
+    var inputs = sec3.querySelectorAll("input");
+    var sizeInp = null, colorInp = null, saveBtn = null;
+    inputs.forEach(function(inp) {
+      var ph = (inp.placeholder || "").toLowerCase();
+      if (ph.indexOf("size") !== -1) sizeInp = inp;
+      if (ph.indexOf("color") !== -1) colorInp = inp;
+    });
+
+    var btns = sec3.querySelectorAll("button");
+    btns.forEach(function(b) {
+      if ((b.innerText || "").indexOf("सेव करें") !== -1 && !b.id) saveBtn = b;
+    });
+
+    if (sizeInp && !document.getElementById("em-size-presets")) {
+      var sBar = document.createElement("div");
+      sBar.id = "em-size-presets";
+      sBar.style.cssText = "display:flex;flex-wrap:wrap;gap:5px;margin:-4px 0 8px 0;";
+      ["S, M, L, XL", "Free Size", "6, 7, 8, 9, 10", "500g, 1Kg"].forEach(function(val) {
+        var chip = document.createElement("button");
+        chip.type = "button";
+        chip.innerText = "+ " + val;
+        chip.style.cssText = "font-size:11px;padding:3px 7px;border-radius:5px;border:1px solid #cbd5e1;background:#f8fafc;color:#334155;";
+        chip.onclick = function() { sizeInp.value = val; };
+        sBar.appendChild(chip);
+      });
+      sizeInp.parentNode.insertBefore(sBar, sizeInp.nextSibling);
+    }
+
+    if (colorInp && !document.getElementById("em-color-presets")) {
+      var cBar = document.createElement("div");
+      cBar.id = "em-color-presets";
+      cBar.style.cssText = "display:flex;flex-wrap:wrap;gap:5px;margin:-4px 0 8px 0;";
+      ["Black, White", "Red, Blue, Black", "Multicolor", "Silver, Gold"].forEach(function(val) {
+        var chip = document.createElement("button");
+        chip.type = "button";
+        chip.innerText = "+ " + val;
+        chip.style.cssText = "font-size:11px;padding:3px 7px;border-radius:5px;border:1px solid #cbd5e1;background:#f8fafc;color:#334155;";
+        chip.onclick = function() { colorInp.value = val; };
+        cBar.appendChild(chip);
+      });
+      colorInp.parentNode.insertBefore(cBar, colorInp.nextSibling);
+    }
+
+    if (saveBtn && !document.getElementById("em-prod-desc")) {
+      var descBox = document.createElement("textarea");
+      descBox.id = "em-prod-desc";
+      descBox.rows = 2;
+      descBox.placeholder = "📝 सामान की पूरी जानकारी / Description लिखें (जैसे: 100% कॉटन, शुद्ध क्वालिटी, 24 घंटे में डिलीवरी)";
+      descBox.style.cssText = "width:100%;padding:9px;margin:6px 0;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;box-sizing:border-box;font-family:inherit;";
+      saveBtn.parentNode.insertBefore(descBox, saveBtn);
+
+      saveBtn.addEventListener("click", function() {
+        pendingDesc = (descBox.value || "").trim();
+        setTimeout(function() {
+          if (!pendingDesc) return;
+          try {
+            var list = JSON.parse(localStorage.getItem("em_custom_products") || "[]");
+            if (Array.isArray(list) && list.length > 0) {
+              list[0].description = pendingDesc;
+              list[0].desc = pendingDesc;
+              localStorage.setItem("em_custom_products", JSON.stringify(list));
+              descBox.value = "";
+              pendingDesc = "";
+            }
+          } catch(e) {}
+        }, 250);
+      }, true);
+    }
+  }
+
+  setInterval(setupAdminFormEnhancements, 800);
+})();
+</script>
 </body>
 </html>
