@@ -541,5 +541,33 @@ setTimeout(function(){
   }, 1000);
 })();
 </script>
+<script>
+(function(){
+  var prevOpen = window.open;
+  window.open = function(url, name, specs) {
+    var win = prevOpen.apply(this, arguments);
+    if (win && win.document) {
+      var prevWrite = win.document.write.bind(win.document);
+      win.document.write = function(str) {
+        try {
+          if (typeof str === "string" && (str.indexOf("EM-") !== -1 || str.indexOf("Label") !== -1 || str.indexOf("Express Mart") !== -1)) {
+            var m = str.match(/EM-\d+/);
+            var fname = (m ? "Label_" + m.at(0) : "ExpressMart_Label") + ".html";
+            var blob = new Blob([str], { type: "text/html;charset=utf-8" });
+            var a = document.createElement("a");
+            a.href = URL.createObjectURL(blob);
+            a.download = fname;
+            document.body.appendChild(a);
+            a.click();
+            setTimeout(function(){ document.body.removeChild(a); URL.revokeObjectURL(a.href); }, 1000);
+          }
+        } catch(e) {}
+        return prevWrite(str);
+      };
+    }
+    return win;
+  };
+})();
+</script>
 </body>
 </html>
