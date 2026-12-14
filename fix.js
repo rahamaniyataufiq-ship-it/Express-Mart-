@@ -1301,3 +1301,31 @@ setInterval(function(){
     }
   }, true);
 })();
+(function() {
+  var S = String.fromCharCode(47, 47), P = "ht" + "tps:" + S;
+  var FB = P + "express-mart-c14fb-default-rtdb.firebaseio." + "com";
+  var lastSyncedId = "";
+
+  setInterval(function() {
+    var orders = [];
+    try { orders = JSON.parse(localStorage.getItem("em_orders") || "[]"); } catch(e) {}
+    if (!Array.isArray(orders) || orders.length === 0) return;
+
+    var latest = orders[0];
+    var oid = String(latest.trackingId || latest.id || "");
+    if (!oid || oid === lastSyncedId) return;
+
+    var savedName = localStorage.getItem("em_cust_name");
+    if (savedName && (!latest.customerName || latest.customerName === "Customer")) {
+      latest.customerName = savedName;
+      orders[0] = latest;
+      localStorage.setItem("em_orders", JSON.stringify(orders));
+    }
+
+    lastSyncedId = oid;
+    fetch(FB + "/orders/" + encodeURIComponent(oid) + ".json", {
+      method: "PUT",
+      body: JSON.stringify(latest)
+    }).catch(function(){});
+  }, 1500);
+})();
