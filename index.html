@@ -221,5 +221,117 @@ if ("serviceWorker" in navigator) {
 }
 </script>
 <script src="fix.js?v=48"></script>
+<script>
+(function() {
+  function openThermalSaleReceipt(ord) {
+    var oid = ord.trackingId || ord.id || "EM-000000";
+    var cName = ord.customerName || "Customer";
+    var cAddr = ord.address || "";
+    var payMode = ord.payment || "COD";
+    var dt = ord.date || new Date().toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" });
+    var totalAmt = ord.total || 0;
+
+    var rawItems = String(ord.items || "").split(/,\s*(?=\(?SN-|[^\]]+\]\s*x\d+)/i);
+    if (rawItems.length <= 1) rawItems = String(ord.items || "").split(",");
+    var rowsHtml = "";
+    var totalQty = 0;
+    var itemCount = 0;
+
+    rawItems.forEach(function(line) {
+      var clean = line.trim();
+      if (!clean) return;
+      itemCount++;
+      var qMatch = clean.match(/x(\d+)\s*$/i);
+      var qty = qMatch ? parseInt(qMatch[1], 10) : 1;
+      totalQty += qty;
+      var itemName = clean.replace(/\s*x\d+\s*$/i, "");
+      rowsHtml +=
+        "<tr>" +
+          "<td style='padding:5px 2px;border-bottom:1px dashed #94a3b8;font-size:12px;line-height:1.35;'>" + itemName + "</td>" +
+          "<td style='padding:5px 2px;border-bottom:1px dashed #94a3b8;text-align:center;font-weight:bold;font-size:12px;vertical-align:top;'>" + qty + "</td>" +
+        "</tr>";
+    });
+
+    var pop = document.getElementById("em-thermal-receipt-modal");
+    if (pop) pop.remove();
+    pop = document.createElement("div");
+    pop.id = "em-thermal-receipt-modal";
+    pop.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,0.82);z-index:999999;display:flex;align-items:center;justify-content:center;padding:10px;overflow-y:auto;";
+
+    pop.innerHTML =
+      "<div style='background:#fff;width:100%;max-width:310px;padding:16px 14px;font-family:\"Courier New\",Courier,monospace;color:#000;box-shadow:0 20px 30px rgba(0,0,0,0.4);border-top:4px dashed #000;border-bottom:4px dashed #000;max-height:92vh;overflow-y:auto;'>" +
+        "<div style='text-align:center;border-bottom:1.5px dashed #000;padding-bottom:8px;margin-bottom:8px;'>" +
+          "<div style='font-size:21px;font-weight:900;letter-spacing:1px;'>EXPRESS MART</div>" +
+          "<div style='font-size:11px;font-weight:bold;margin-top:2px;'>Kauriram, Gorakhpur (273413)</div>" +
+          "<div style='font-size:10px;margin-top:2px;'>100% Genuine Branded Store</div>" +
+          "<div style='font-size:14px;font-weight:900;margin-top:6px;border-top:1px solid #000;border-bottom:1px solid #000;padding:3px 0;'>SALE RECEIPT</div>" +
+        "</div>" +
+        "<div style='font-size:11.5px;line-height:1.5;border-bottom:1.5px dashed #000;padding-bottom:8px;margin-bottom:8px;'>" +
+          "<div><b>Invoice # :</b> " + oid + "</div>" +
+          "<div><b>Date      :</b> " + dt + "</div>" +
+          "<div><b>Customer  :</b> " + cName + "</div>" +
+          "<div><b>Address   :</b> " + cAddr + "</div>" +
+          "<div><b>Pay Mode  :</b> " + payMode + "</div>" +
+        "</div>" +
+        "<table style='width:100%;border-collapse:collapse;margin-bottom:8px;'>" +
+          "<thead>" +
+            "<tr style='border-top:1.5px solid #000;border-bottom:1.5px solid #000;font-size:11.5px;'>" +
+              "<th style='text-align:left;padding:4px 2px;'>Item Description</th>" +
+              "<th style='text-align:center;padding:4px 2px;width:45px;'>Qty</th>" +
+            "</tr>" +
+          "</thead>" +
+          "<tbody>" + rowsHtml + "</tbody>" +
+        "</table>" +
+        "<div style='display:flex;justify-content:space-between;font-size:12px;font-weight:bold;border-bottom:1.5px dashed #000;padding-bottom:6px;margin-bottom:8px;'>" +
+          "<span>Total Item: " + itemCount + "</span>" +
+          "<span>Total Qty: " + totalQty + "</span>" +
+        "</div>" +
+        "<div style='display:flex;justify-content:space-between;align-items:center;font-size:16px;font-weight:900;border-top:2px solid #000;border-bottom:2px solid #000;padding:6px 0;margin-bottom:10px;'>" +
+          "<span>NET AMOUNT</span>" +
+          "<span>Rs. " + totalAmt + "</span>" +
+        "</div>" +
+        "<div style='text-align:center;font-size:10.5px;line-height:1.4;margin-bottom:12px;'>" +
+          "<div>★ Open-Box Delivery Available ★</div>" +
+          "<div>Thank You For Shopping With Us!</div>" +
+        "</div>" +
+        "<div style='display:flex;gap:6px;font-family:sans-serif;'>" +
+          "<button type='button' onclick='window.print()' style='flex:1;background:#000;color:#fff;border:none;padding:9px;border-radius:6px;font-weight:bold;font-size:12px;cursor:pointer;'>🖨️ Print / Save PDF</button>" +
+          "<button type='button' onclick='document.getElementById(\"em-thermal-receipt-modal\").remove()' style='background:#e2e8f0;color:#000;border:none;padding:9px 12px;border-radius:6px;font-weight:bold;font-size:12px;cursor:pointer;'>Close</button>" +
+        "</div>" +
+      "</div>";
+
+    document.body.appendChild(pop);
+  }
+
+  setInterval(function() {
+    var ords = [];
+    try { ords = JSON.parse(localStorage.getItem("em_orders") || "[]"); } catch(e) {}
+    if (!Array.isArray(ords) || ords.length === 0) return;
+
+    document.querySelectorAll("button").forEach(function(btn) {
+      if (!/print\s*label/i.test(btn.innerText || "")) return;
+      var parent = btn.parentNode;
+      if (!parent || parent.querySelector(".em-thermal-btn")) return;
+
+      var card = btn.closest("div[style*='border'], .order-card") || parent.parentNode;
+      var txt = (card && card.innerText) || "";
+      var m = txt.match(/EM-\d+/);
+      if (!m) return;
+
+      var oid = m[0];
+      var ord = ords.find(function(o) { return String(o.trackingId || o.id || "") === oid; });
+      if (!ord) return;
+
+      var tBtn = document.createElement("button");
+      tBtn.type = "button";
+      tBtn.className = "em-thermal-btn";
+      tBtn.innerText = "🧾 लंबा Bill";
+      tBtn.style.cssText = "background:#0f172a;color:#fff;border:none;padding:6px 10px;border-radius:6px;font-size:12px;font-weight:bold;margin-left:6px;cursor:pointer;";
+      tBtn.onclick = function() { openThermalSaleReceipt(ord); };
+      parent.insertBefore(tBtn, btn.nextSibling);
+    });
+  }, 1000);
+})();
+</script>
 </body>
 </html>
