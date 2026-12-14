@@ -472,5 +472,16 @@ pullCloudNow();
   }, 2000);
 })();
 </script>
+<script>
+setInterval(function(){
+  document.querySelectorAll(".em-ret-ui").forEach(function(el){
+    var p = el.parentElement;
+    if (!p) return;
+    if (p.querySelector("#scanIdIn") || p.querySelectorAll(".em-ret-ui").length > 1) {
+      el.style.display = "none";
+    }
+  });
+}, 500);
+</script>
 </body>
 </html>
