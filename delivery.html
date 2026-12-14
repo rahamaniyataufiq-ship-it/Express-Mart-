@@ -489,5 +489,36 @@ setInterval(function(){
   });
 }, 300);
 </script>
+<script>
+(function(){
+  // 1. केवल पैकेट कार्ड वाला Return बॉक्स रखना, ऊपर के दोनों फालतू बॉक्स तुरंत हटाना
+  setInterval(function(){
+    document.querySelectorAll(".em-ret-ui").forEach(function(el){
+      var p = el.parentElement;
+      if (!p) return;
+      if (p.querySelector("input") || p.querySelectorAll(".em-ret-ui").length > 1) {
+        el.remove();
+      }
+    });
+  }, 250);
+
+  // 2. राइडर ऐप से भी "github.io says" हटाकर साफ "Express Mart Rider" पॉप-अप लगाना
+  window.alert = function(msg) {
+    var m = document.getElementById("emRiderAlert");
+    if (!m) {
+      m = document.createElement("div");
+      m.id = "emRiderAlert";
+      m.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,0.65);z-index:999999;display:flex;align-items:center;justify-content:center;padding:16px;";
+      m.innerHTML = "<div style='background:#fff;width:100%;max-width:330px;border-radius:14px;overflow:hidden;box-shadow:0 10px 25px rgba(0,0,0,0.3)'>" +
+        "<div style='background:#0f172a;color:#facc15;padding:10px 14px;font-weight:bold;font-size:14px'>🛵 Express Mart Rider</div>" +
+        "<div id='emRiderAlertTxt' style='padding:16px 14px;font-size:13.5px;color:#0f172a;line-height:1.5;white-space:pre-line'></div>" +
+        "<div style='padding:0 14px 14px'><button type='button' onclick=\"document.getElementById('emRiderAlert').style.display='none'\" style='width:100%;background:#16a34a;color:#fff;border:none;padding:10px;border-radius:8px;font-weight:bold;font-size:14px'>OK</button></div></div>";
+      document.body.appendChild(m);
+    }
+    document.getElementById("emRiderAlertTxt").textContent = String(msg || "");
+    m.style.display = "flex";
+  };
+})();
+</script>
 </body>
 </html>
