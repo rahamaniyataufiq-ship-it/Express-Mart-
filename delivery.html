@@ -482,6 +482,12 @@ setInterval(function(){
     }
   });
 }, 500);
+<script>
+setInterval(function(){
+  document.querySelectorAll(".em-ret-ui").forEach(function(el){
+    if (el.parentElement && el.parentElement.querySelectorAll(".em-ret-ui").length > 1) el.remove();
+  });
+}, 300);
 </script>
 </body>
 </html>
