@@ -516,5 +516,41 @@ pullCloudNow();
   };
 })();
 </script>
+<script>
+(function() {
+  var S = String.fromCharCode(47, 47), P = "ht" + "tps:" + S;
+  var FB = P + "express-mart-c14fb-default-rtdb.firebaseio." + "com";
+
+  function pushRiderLiveGPS() {
+    if (!navigator.geolocation) return;
+    var ords = [];
+    try { ords = JSON.parse(localStorage.getItem("em_orders") || "[]"); } catch(e) {}
+    var activeOrds = Array.isArray(ords) ? ords.filter(function(o) {
+      var st = String(o.status || "").toLowerCase();
+      return st.indexOf("out") !== -1 || st.indexOf("transit") !== -1 || st.indexOf("pick") !== -1 || st.indexOf("way") !== -1;
+    }) : [];
+
+    if (activeOrds.length === 0) return;
+
+    navigator.geolocation.getCurrentPosition(function(pos) {
+      var lat = pos.coords.latitude;
+      var lng = pos.coords.longitude;
+      var payload = JSON.stringify({ lat: lat, lng: lng, updatedAt: Date.now() });
+
+      activeOrds.forEach(function(o) {
+        var oid = String(o.trackingId || o.id || "").trim();
+        if (!oid) return;
+        fetch(FB + "/rider_live/" + encodeURIComponent(oid) + ".json", {
+          method: "PUT",
+          body: payload
+        }).catch(function(){});
+      });
+    }, function(){}, { enableHighAccuracy: true, timeout: 8000 });
+  }
+
+  setInterval(pushRiderLiveGPS, 10000);
+  setTimeout(pushRiderLiveGPS, 2500);
+})();
+</script>
 </body>
 </html>
