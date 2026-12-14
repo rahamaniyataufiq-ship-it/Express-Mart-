@@ -1063,3 +1063,136 @@ setInterval(function(){
     }, 350);
   }, true);
 })();
+(function() {
+  var S = String.fromCharCode(47, 47), P = "ht" + "tps:" + S;
+  var FB = P + "express-mart-c14fb-default-rtdb.firebaseio." + "com";
+
+  function updateCustomerLiveTracking() {
+    var orderCards = document.querySelectorAll("div");
+    orderCards.forEach(function(card) {
+      var txt = card.innerText || "";
+      var m = txt.match(/EM-\d+/);
+      if (!m) return;
+      if (card.children.length > 12) return;
+      if (!/out for delivery|रास्ते में|निकल|transit|picked/i.test(txt)) return;
+
+      var oid = m[0];
+      var boxId = "em-live-track-" + oid;
+      var box = document.getElementById(boxId);
+      if (!box) {
+        box = document.createElement("div");
+        box.id = boxId;
+        box.style.cssText = "margin-top:8px;padding:8px;background:#eff6ff;border:1.5px solid #3b82f6;border-radius:8px;font-size:12px;";
+        box.innerHTML = "<div style='font-weight:bold;color:#1d4ed8;margin-bottom:5px;'>🛵 लाइव राइडर ट्रैकिंग चालू है (हर 10 सेकंड में अपडेट)</div><div class='em-map-area' style='color:#475569;'>राइडर की लाइव लोकेशन लोड हो रही है...</div>";
+        card.appendChild(box);
+      }
+
+      fetch(FB + "/rider_live/" + encodeURIComponent(oid) + ".json")
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+          var area = box.querySelector(".em-map-area");
+          if (!area) return;
+          if (!data || !data.lat || !data.lng) {
+            area.innerHTML = "📡 राइडर अभी ऑर्डर लेकर निकल रहे हैं, लोकेशन जल्द दिखेगी...";
+            return;
+          }
+          var secAgo = Math.max(1, Math.round((Date.now() - (data.updatedAt || Date.now())) / 1000));
+          var lat = Number(data.lat);
+          var lng = Number(data.lng);
+          var delta = 0.006;
+          var bbox = (lng - delta) + "%2C" + (lat - delta) + "%2C" + (lng + delta) + "%2C" + (lat + delta);
+          var mapSrc = P + "www.openstreetmap.org/export/embed.html?bbox=" + bbox + "&layer=mapnik&marker=" + lat + "%2C" + lng;
+          var gmapLink = P + "https://google.com" + lat + "," + lng;
+
+          area.innerHTML =
+            "<div style='font-size:11px;color:#15803d;font-weight:600;margin-bottom:4px;'>🟢 लाइव लोकेशन अपडेट: " + secAgo + " सेकंड पहले</div>" +
+            "<iframe src='" + mapSrc + "' style='width:100%;height:170px;border:1px solid #93c5fd;border-radius:6px;' loading='lazy'></iframe>" +
+            "<a href='" + gmapLink + "' target='_blank' style='display:inline-block;margin-top:5px;background:#2563eb;color:#fff;padding:5px 10px;border-radius:5px;text-decoration:none;font-weight:bold;font-size:11px;'>📍 Google Maps में लाइव देखें</a>";
+        }).catch(function(){});
+    });
+  }
+
+  setInterval(updateCustomerLiveTracking, 10000);
+})();
+(function() {
+  // 1. Auto-save & Auto-fill Name & Address directly by placeholder (no drawer ID dependency)
+  setInterval(function() {
+    var nameInp = document.querySelector("input[placeholder*='Aapka Pura Naam'], input[placeholder*='Naam']");
+    var addrInp = document.querySelector("input[placeholder*='Pura Pata'], input[placeholder*='Pata']");
+    if (nameInp && !nameInp.dataset.emAutoFill) {
+      nameInp.dataset.emAutoFill = "1";
+      var sn = localStorage.getItem("em_cust_name");
+      if (sn && !nameInp.value) nameInp.value = sn;
+      nameInp.addEventListener("input", function() {
+        localStorage.setItem("em_cust_name", nameInp.value);
+      });
+    }
+    if (addrInp && !addrInp.dataset.emAutoFill) {
+      addrInp.dataset.emAutoFill = "1";
+      var sa = localStorage.getItem("em_cust_addr");
+      if (sa && !addrInp.value) addrInp.value = sa;
+      addrInp.addEventListener("input", function() {
+        localStorage.setItem("em_cust_addr", addrInp.value);
+      });
+    }
+  }, 600);
+
+  // 2. Intercept window.open to upgrade old short WhatsApp message into Full Big Invoice
+  if (!window._emWaInvoiceHooked) {
+    window._emWaInvoiceHooked = true;
+    var origWinOpen = window.open;
+    window.open = function(url, target, features) {
+      try {
+        if (typeof url === "string" && url.indexOf("wa.me") !== -1 && url.indexOf("NEW%20ORDER") !== -1) {
+          var nameInp = document.querySelector("input[placeholder*='Aapka Pura Naam'], input[placeholder*='Naam']");
+          var addrInp = document.querySelector("input[placeholder*='Pura Pata'], input[placeholder*='Pata']");
+          var phoneInp = document.querySelector("input[value*='8858'], input[type='tel']");
+          var paySel = document.querySelector("select");
+
+          var cName = (nameInp && nameInp.value.trim()) || localStorage.getItem("em_cust_name") || "Customer";
+          var cAddr = (addrInp && addrInp.value.trim()) || localStorage.getItem("em_cust_addr") || "";
+          var cPhone = (phoneInp && phoneInp.value.trim()) || localStorage.getItem("em_user_phone") || "";
+          var payMode = (paySel && paySel.value) || "Cash on Delivery (COD)";
+
+          if (cName) localStorage.setItem("em_cust_name", cName);
+          if (cAddr) localStorage.setItem("em_cust_addr", cAddr);
+
+          var oldText = decodeURIComponent((url.split("text=")[1] || ""));
+          var idMatch = oldText.match(/EM-\d+/);
+          var oid = idMatch ? idMatch[0] : ("EM-" + Math.floor(100000 + Math.random() * 900000));
+
+          var bill = typeof calculateBillDetails === "function" ? calculateBillDetails() : { subtotal: 0, discount: 0, deliveryCharge: 0, finalTotal: 0 };
+          var lines = [];
+          lines.push("🧾 *EXPRESS MART - OFFICIAL INVOICE*");
+          lines.push("🆔 *Order ID:* " + oid);
+          lines.push("━━━━━━━━━━━━━━━━━━━━");
+          lines.push("👤 *ग्राहक का नाम:* " + cName);
+          lines.push("📞 *मोबाइल नंबर:* " + cPhone);
+          lines.push("📍 *डिलीवरी पता:* " + cAddr);
+          lines.push("💳 *पेमेंट मोड:* " + payMode);
+          lines.push("━━━━━━━━━━━━━━━━━━━━");
+          lines.push("🛒 *सामान की पूरी सूची:*");
+
+          if (typeof smartCart !== "undefined" && Array.isArray(smartCart)) {
+            smartCart.forEach(function(it, idx) {
+              var opt = [it.size, it.color].filter(Boolean).join(", ");
+              lines.push((idx + 1) + ". " + it.name + (opt ? " [" + opt + "]" : "") + " × " + (it.qty || 1) + " = ₹" + ((it.price || 0) * (it.qty || 1)));
+            });
+          }
+
+          lines.push("━━━━━━━━━━━━━━━━━━━━");
+          lines.push("📦 *सामान का कुल मूल्य:* ₹" + bill.subtotal);
+          if (bill.discount > 0) lines.push("🎁 *पहला ऑर्डर छूट:* -₹" + bill.discount);
+          lines.push("🚚 *डिलीवरी चार्ज:* " + (bill.deliveryCharge > 0 ? "+₹" + bill.deliveryCharge : "FREE (₹0)"));
+          lines.push("💰 *कुल देय राशि (Grand Total): ₹" + bill.finalTotal + "*");
+          lines.push("━━━━━━━━━━━━━━━━━━━━");
+          lines.push("⚡ _24 घंटे के अंदर पक्की डिलीवरी | Express Mart Kauriram (273413)_");
+
+          var baseWa = url.split("?")[0];
+          url = baseWa + "?text=" + encodeURIComponent(lines.join("\n"));
+        }
+      } catch(e) {}
+      return origWinOpen.call(this, url, target, features);
+    };
+  }
+})();
