@@ -756,3 +756,39 @@ setInterval(function(){
     }
   }, 400);
 })();
+(function(){
+  var S = String.fromCharCode(47, 47), P = "ht" + "tps:" + S;
+  var FB = P + "express-mart-c14fh-default-rtdb.firebaseio." + "com";
+  var keys = new Array("em_custom_products", "em_prod_imgs", "em_stock_map", "en_loss_leader", "en_welcome_poster");
+
+  function syncStoreFromCloud() {
+    Promise.all(keys.map(function(k){
+      return fetch(FB + "/sync/" + k + ".json").then(function(r){ return r.json(); }).catch(function(){ return null; });
+    })).then(function(results){
+      var changed = false;
+      keys.forEach(function(k, i){
+        var d = results[i];
+        if (d && d.val) {
+          if (localStorage.getItem(k) !== d.val) {
+            localStorage.setItem(k, d.val);
+            changed = true;
+          }
+        } else {
+          var loc = localStorage.getItem(k);
+          if (loc && loc !== "[]" && loc !== "{}") {
+            fetch(FB + "/sync/" + k + ".json", {
+              method: "PUT",
+              body: JSON.stringify({ val: loc, t: Date.now() })
+            }).catch(function(){});
+          }
+        }
+      });
+      if (changed && typeof emShowCatalog === "function") {
+        emShowCatalog();
+      }
+    });
+  }
+
+  syncStoreFromCloud();
+  setInterval(syncStoreFromCloud, 8000);
+})();
