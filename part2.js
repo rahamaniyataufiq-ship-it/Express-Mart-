@@ -240,6 +240,8 @@ async function confirmSmartOrder() {
       body: JSON.stringify({ val: mergedStr, t: Date.now() })
     });
     await fetch(FB + "/orders.json", { method: "PUT", body: mergedStr });
+      await fetch(FB + "/live_orders/" + encodeURIComponent(trackingId) + ".json", { method: "PUT", body: JSON.stringify(orderData) });
+
   } catch (e) {
     const allOrders = JSON.parse(localStorage.getItem("en_orders") || "[]");
     allOrders.unshift(orderData);
