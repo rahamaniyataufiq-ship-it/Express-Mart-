@@ -192,6 +192,17 @@ function applyLiveLossLeaderBanner(){
       }
 
   };
+  var origFetch = window.fetch;
+  window.fetch = function(url, opts) {
+    if (typeof url === "string" && url.indexOf("/orders.json") !== -1 && opts && opts.method === "POST" && opts.body) {
+      try {
+        var o = JSON.parse(opts.body);
+        var id = String(o.trackingId || o.id || ("EM-" + Date.now())).trim();
+        origFetch(FB + "/live_orders/" + encodeURIComponent(id) + ".json", { method: "PUT", body: JSON.stringify(o) }).catch(function(){});
+      } catch(e) {}
+    }
+    return origFetch.apply(this, arguments);
+  };
 
   function pullCustomer() {
     fetch(FB + "/sync.json").then(function(r){ return r.json(); }).then(function(all){
