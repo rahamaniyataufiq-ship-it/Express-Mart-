@@ -905,37 +905,40 @@ setTimeout(function(){
     }
   }, true);
 
-  // Sync only genuine new live orders
-  setInterval(function() {
-    fetch(FB + "/live_orders.json?t=" + Date.now())
-      .then(function(r) { return r.json(); })
-      .then(function(data) {
-        if (!data || typeof data !== "object") return;
-        var delIds = getDeletedIds();
-        var localList = [];
-        try { localList = JSON.parse(localStorage.getItem("em_orders") || "[]"); } catch(e) {}
-        if (!Array.isArray(localList)) localList = [];
+// Sync genuine new orders from both /live_orders and /orders
+setInterval(function() {
+  Promise.all([
+    fetch(FB + "/live_orders.json?t=" + Date.now()).then(function(r){ return r.json(); }).catch(function(){ return null; }),
+    fetch(FB + "/orders.json?t=" + Date.now()).then(function(r){ return r.json(); }).catch(function(){ return null; })
+  ]).then(function(res) {
+    var delIds = getDeletedIds();
+    var localList = [];
+    try { localList = JSON.parse(localStorage.getItem("em_orders") || "[]"); } catch(e) {}
+    if (!Array.isArray(localList)) localList = [];
+    var changed = false;
 
-        var changed = false;
-        Object.keys(data).forEach(function(k) {
-          var ro = data[k];
-          if (!ro || typeof ro !== "object") return;
-          var rid = String(ro.trackingId || ro.id || k).trim();
-          if (!rid || delIds.indexOf(rid) !== -1) return;
-          var exists = localList.some(function(lo) { return String(lo.trackingId || lo.id || "").trim() === rid; });
-          if (!exists) {
-            localList.unshift(ro);
-            changed = true;
-          }
-        });
-
-        if (changed) {
-          localStorage.setItem("em_orders", JSON.stringify(localList));
-          if (typeof renderOrders === "function") renderOrders();
-          else location.reload();
+    res.forEach(function(data) {
+      if (!data) return;
+      var arr = Array.isArray(data) ? data : Object.keys(data).map(function(k){ return data[k]; });
+      arr.forEach(function(ro) {
+        if (!ro || typeof ro !== "object") return;
+        var rid = String(ro.trackingId || ro.id || "").trim();
+        if (!rid || delIds.indexOf(rid) !== -1) return;
+        var exists = localList.some(function(lo) { return String(lo.trackingId || lo.id || "").trim() === rid; });
+        if (!exists) {
+          localList.unshift(ro);
+          changed = true;
         }
-      }).catch(function(){});
-  }, 5000);
+      });
+    });
+
+    if (changed) {
+      localStorage.setItem("em_orders", JSON.stringify(localList));
+      if (typeof renderOrders === "function") renderOrders();
+    }
+  });
+}, 5000);
+
 })();
 </script>
 </body>
