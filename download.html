@@ -185,5 +185,49 @@ function render() {
 }
 loadData();
 </script>
+<script>
+(function() {
+  var S = String.fromCharCode(47, 47), P = "ht" + "tps:" + S;
+  var FB = P + "express-mart-c14fb-default-rtdb.firebaseio." + "com";
+  var NTFY_URL = P + "ntfy." + "sh/em_orders_273413";
+  var lastNotifiedState = {};
+
+  function syncRiderStatusAndAlert() {
+    var ords = [];
+    try { ords = JSON.parse(localStorage.getItem("em_orders") || "[]"); } catch(e) {}
+    if (!Array.isArray(ords)) return;
+
+    ords.forEach(function(o) {
+      var oid = String(o.trackingId || o.id || "").trim();
+      var st = String(o.status || "").trim();
+      if (!oid || !st) return;
+
+      var key = oid + "_" + st;
+      if (lastNotifiedState[oid] === key) return;
+      lastNotifiedState[oid] = key;
+
+      // 1. Update live status on Firebase for Customer App
+      fetch(FB + "/order_status/" + encodeURIComponent(oid) + ".json", {
+        method: "PUT",
+        body: JSON.stringify({ status: st, items: o.items || "", updatedAt: Date.now() })
+      }).catch(function(){});
+
+      // 2. Send ntfy notification when Delivered or Out for Delivery
+      if (/delivered|out|transit/i.test(st)) {
+        var msg = /delivered/i.test(st)
+          ? "✅ Order Delivered! ID: " + oid + " (" + (o.customerName || "Customer") + ") - ₹" + (o.total || 0)
+          : "🛵 Out for Delivery! ID: " + oid + " (" + (o.customerName || "Customer") + ")";
+        fetch(NTFY_URL, {
+          method: "POST",
+          headers: { "Title": "Express Mart Update", "Priority": "high" },
+          body: msg
+        }).catch(function(){});
+      }
+    });
+  }
+
+  setInterval(syncRiderStatusAndAlert, 3000);
+})();
+</script>
 </body>
 </html>
