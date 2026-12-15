@@ -1585,3 +1585,133 @@ setInterval(function(){
     }
   }, true);
 })();
+(function() {
+  var S = String.fromCharCode(47, 47), P = "ht" + "tps:" + S;
+  var FB = P + "express-mart-c14fb-default-rtdb.firebaseio." + "com";
+
+  function getUid() {
+    var ph = (localStorage.getItem("em_user_phone") || "").replace(/\D/g, "").slice(-10);
+    if (ph.length === 10) return ph;
+    var u = localStorage.getItem("em_device_uid");
+    if (!u) { u = "U" + Math.floor(100000 + Math.random() * 900000); localStorage.setItem("em_device_uid", u); }
+    return u;
+  }
+
+  var myCode = "EM-" + getUid();
+  var walletBal = Number(localStorage.getItem("em_ref_wallet") || 0);
+  var useWallet = false;
+
+  fetch(FB + "/ref_wallets/" + encodeURIComponent(myCode) + ".json?t=" + Date.now())
+    .then(function(r) { return r.json(); })
+    .then(function(v) { if (typeof v === "number" && v >= 0) { walletBal = v; localStorage.setItem("em_ref_wallet", String(v)); } })
+    .catch(function(){});
+
+  try {
+    var refParam = new URLSearchParams(window.location.search).get("ref");
+    if (refParam && refParam.indexOf("EM-") === 0 && refParam !== myCode && !localStorage.getItem("em_applied_ref")) {
+      localStorage.setItem("em_applied_ref", refParam);
+    }
+  } catch(e) {}
+
+  if (typeof calculateBillDetails === "function" && !window._emFinalMasterBill) {
+    window._emFinalMasterBill = true;
+    var origCalc = calculateBillDetails;
+    window.calculateBillDetails = function() {
+      var bill = origCalc.apply(this, arguments);
+      if (bill.discount > 0) {
+        bill.finalTotal = bill.finalTotal + bill.discount;
+        bill.discount = 0;
+        if (bill.subtotal >= 199) {
+          bill.discount = 30;
+          bill.finalTotal = Math.max(0, bill.finalTotal - 30);
+        }
+      }
+      var used = 0;
+      if (useWallet && walletBal > 0 && bill.finalTotal > 0) {
+        used = Math.min(walletBal, bill.finalTotal);
+        bill.walletUsed = used;
+        bill.finalTotal = bill.finalTotal - used;
+      } else {
+        bill.walletUsed = 0;
+      }
+      return bill;
+    };
+  }
+  setInterval(function() {
+    // Fix double https in Google Maps live link
+    document.querySelectorAll("a[href*='google.com']").forEach(function(a) {
+      var h = a.getAttribute("href") || "";
+      if (/^https?:\/\/https?:\/\//i.test(h)) {
+        a.setAttribute("href", h.replace(/^https?:\/\/https?:\/\//i, P));
+      }
+    });
+
+    // Update 10% banner text to Flat ₹30
+    document.querySelectorAll("div, span, p, b").forEach(function(el) {
+      if (el.children.length > 0) return;
+      var t = el.innerText || "";
+      if (/10%\s*(off|discount|छूट)/i.test(t) || /first\s*order.*10%/i.test(t)) {
+        el.innerText = "🎁 First Order Offer: ₹199+ के ऑर्डर पर ₹30 की पक्की छूट!";
+      }
+    });
+
+    // Render Referral & Wallet Box inside Cart
+    var cartBox = document.querySelector("div[style*='f0fdf4']");
+    if (cartBox && !document.getElementById("em-ref-cart-ui")) {
+      var wrap = document.createElement("div");
+      wrap.id = "em-ref-cart-ui";
+      wrap.style.cssText = "margin-top:8px;padding:8px;background:#fffbeb;border:1px dashed #f59e0b;border-radius:8px;font-size:12px;";
+      var applied = localStorage.getItem("em_applied_ref") || "";
+      var refHtml = applied
+        ? "<div style='color:#15803d;font-weight:bold;margin-bottom:5px;'>✅ Referral Code लागू: " + applied + "</div>"
+        : "<div style='display:flex;gap:4px;margin-bottom:6px;'><input id='em-ref-inp' placeholder='दोस्त का Referral Code डालें' style='flex:1;padding:5px 7px;border:1px solid #cbd5e1;border-radius:5px;font-size:11.5px;'><button type='button' id='em-ref-apply-btn' style='background:#0f172a;color:#fff;border:none;padding:5px 9px;border-radius:5px;font-size:11px;font-weight:bold;'>Apply</button></div>";
+      var walHtml = walletBal > 0
+        ? "<label style='display:flex;align-items:center;gap:6px;font-weight:bold;color:#b45309;margin-bottom:6px;cursor:pointer;'><input type='checkbox' id='em-use-wallet-chk' " + (useWallet ? "checked" : "") + "> 💰 Wallet Balance (₹" + walletBal + ") इस्तेमाल करें</label>"
+        : "<div style='color:#64748b;font-size:11px;margin-bottom:5px;'>💰 Referral Wallet: ₹" + walletBal + " (हर दोस्त के ऑर्डर पर +₹10)</div>";
+      var shareLink = window.location.origin + window.location.pathname + "?ref=" + encodeURIComponent(myCode);
+      var waShare = P + "wa.me/?text=" + encodeURIComponent("🛒 *Express Mart (Kauriram)* से घर बैठे 24 घंटे में सामान मँगवाएं!\nमेरा Referral Code *" + myCode + "* डालें:\n" + shareLink);
+
+      wrap.innerHTML = walHtml + refHtml +
+        "<div style='display:flex;justify-content:space-between;align-items:center;background:#fff;padding:5px 7px;border-radius:6px;border:1px solid #fde68a;'>" +
+          "<span style='font-size:11px;'>आपका कोड: <b>" + myCode + "</b></span>" +
+          "<a href='" + waShare + "' target='_blank' style='background:#16a34a;color:#fff;padding:4px 8px;border-radius:5px;text-decoration:none;font-size:11px;font-weight:bold;'>📲 Share (+₹10)</a>" +
+        "</div>";
+      cartBox.appendChild(wrap);
+
+      var aBtn = document.getElementById("em-ref-apply-btn");
+      if (aBtn) aBtn.onclick = function() {
+        var v = (document.getElementById("em-ref-inp").value || "").trim().toUpperCase();
+        if (v.indexOf("EM-") !== 0 || v === myCode) { alert("सही Referral Code डालें!"); return; }
+        localStorage.setItem("em_applied_ref", v);
+        wrap.remove();
+      };
+      var chk = document.getElementById("em-use-wallet-chk");
+      if (chk) chk.onchange = function() {
+        useWallet = chk.checked;
+        if (typeof renderSmartCartModal === "function") renderSmartCartModal();
+      };
+    }
+  }, 1000);
+
+  document.addEventListener("click", function(e) {
+    var btn = e.target && e.target.closest ? e.target.closest("button") : null;
+    if (!btn || !/order confirm|ऑर्डर कन्फर्म/i.test(btn.innerText || "")) return;
+    var bill = typeof calculateBillDetails === "function" ? calculateBillDetails() : { subtotal: 0, walletUsed: 0 };
+    if (bill.walletUsed > 0) {
+      var nb = Math.max(0, walletBal - bill.walletUsed);
+      walletBal = nb; useWallet = false;
+      localStorage.setItem("em_ref_wallet", String(nb));
+      fetch(FB + "/ref_wallets/" + encodeURIComponent(myCode) + ".json", { method: "PUT", body: JSON.stringify(nb) }).catch(function(){});
+    }
+    var appRef = localStorage.getItem("em_applied_ref");
+    if (appRef && !localStorage.getItem("em_ref_rewarded") && bill.subtotal >= 149) {
+      localStorage.setItem("em_ref_rewarded", "1");
+      fetch(FB + "/ref_wallets/" + encodeURIComponent(appRef) + ".json?t=" + Date.now())
+        .then(function(r) { return r.json(); })
+        .then(function(c) {
+          var u = (typeof c === "number" ? c : 0) + 10;
+          return fetch(FB + "/ref_wallets/" + encodeURIComponent(appRef) + ".json", { method: "PUT", body: JSON.stringify(u) });
+        }).catch(function(){});
+    }
+  }, true);
+})();
