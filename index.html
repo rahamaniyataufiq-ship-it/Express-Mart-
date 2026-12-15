@@ -58,7 +58,7 @@ select,input{width:100%;padding:6px;margin-top:5px;border:1px solid #ccc;border-
   </div>
   <input class="search" id="q" oninput="emShowCatalog()" placeholder="Search Shirt, Shoes, Grocery in Kauriram...">
 </header>
-<div class="offer-strip" id="firstOrderBanner">🎉 धमाका ऑफर: पहले ऑर्डर पर सीधे 10% की असली छूट!</div>
+<div class="offer-strip" id="firstOrderBanner">🎉 First Order Offer: ₹199+ के ऑर्डर पर ₹30 की पक्की छूट!</div>
 <div class="step-boxes">
   <div class="step-box act-normal" id="boxNormal" onclick="emSetSection('normal')"><b>🛍️ Normal Order</b><div style="font-size:11px;margin-top:3px">कपड़े, जूते, इलेक्ट्रॉनिक्स</div></div>
   <div class="step-box" id="boxGrocery" onclick="emSetSection('grocery')"><b>🥦 Grocery Store</b><div style="font-size:11px;margin-top:3px">किराना, आटा, तेल, दाल</div></div>
@@ -170,29 +170,55 @@ function applyLiveLossLeaderBanner(){
     }
   }
   setTimeout(showAutoDownloadBanner, 1200);
-// ऊपर हेडर में हल्का Refer (₹10) बटन जोड़ें
+// हेडर में Live Wallet बैलेंस + Refer पॉपअप
 function showHeaderReferBtn() {
   var topRow = document.querySelector(".top-row div:last-child");
-  if (topRow && !document.getElementById("emHeaderRefBtn")) {
-    var rb = document.createElement("button");
+  if (!topRow) return;
+  var rb = document.getElementById("emHeaderRefBtn");
+  if (!rb) {
+    rb = document.createElement("button");
     rb.id = "emHeaderRefBtn";
     rb.type = "button";
-    rb.innerText = "🎁 Refer (₹10)";
-    rb.style.cssText = "background:#f59e0b;color:#fff;border:none;padding:5px 8px;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer;margin-right:4px;";
-    rb.onclick = function() {
-      var code = typeof myCode !== "undefined" ? myCode : (localStorage.getItem("em_my_ref") || "EMNEW");
-      var link = window.location.origin + window.location.pathname + "?ref=" + encodeURIComponent(code);
-      var msg = "Express Mart (Kauriram) से घर बैठे 24 घंटे में सामान मँगवाएं! मेरे लिंक से ऑर्डर करें और पाएँ ₹30 की पक्की छूट:\n" + link;
+    rb.style.cssText = "background:#f59e0b;color:#fff;border:none;padding:5px 8px;border-radius:8px;font-size:11px;font-weight:800;cursor:pointer;margin-right:4px;box-shadow:0 2px 5px rgba(0,0,0,0.2);";
+    topRow.insertBefore(rb, topRow.firstChild);
+  }
+  var w = (typeof walletBal !== "undefined" ? walletBal : Number(localStorage.getItem("em_wallet") || 0));
+  rb.innerText = w > 0 ? ("🎁 ₹" + w + " Wallet") : "🎁 Refer (₹10)";
+
+  rb.onclick = function() {
+    var code = (typeof myCode !== "undefined" && myCode) ? myCode : (localStorage.getItem("em_my_ref") || ("EM" + Math.floor(1000 + Math.random()*9000)));
+    localStorage.setItem("em_my_ref", code);
+    var bal = (typeof walletBal !== "undefined" ? walletBal : Number(localStorage.getItem("em_wallet") || 0));
+    var link = window.location.origin + window.location.pathname + "?ref=" + encodeURIComponent(code);
+    var msg = "Express Mart (Kauriram) से घर बैठे 24 घंटे में सामान मँगवाएं! मेरे लिंक से ऑर्डर करें और पाएँ ₹30 की पक्की छूट:\n" + link;
+
+    var old = document.getElementById("emRefModal");
+    if (old) old.remove();
+    var m = document.createElement("div");
+    m.id = "emRefModal";
+    m.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:99999;display:flex;align-items:center;justify-content:center;padding:15px;";
+    m.innerHTML = '<div style="background:#fff;border-radius:14px;padding:18px;max-width:340px;width:100%;text-align:center;box-shadow:0 10px 25px rgba(0,0,0,0.3);">' +
+      '<div style="font-size:18px;font-weight:800;color:#1e3a8a;">🎁 Refer & Earn Wallet</div>' +
+      '<div style="margin:12px 0;padding:12px;background:#fef3c7;border:1px dashed #f59e0b;border-radius:10px;">' +
+        '<div style="font-size:12px;color:#92400e;">आपका कुल वॉलेट बैलेंस</div>' +
+        '<div style="font-size:28px;font-weight:900;color:#16a34a;">₹' + bal + '</div>' +
+        '<div style="font-size:11px;color:#78350f;margin-top:4px;">आपका कोड: <b>' + code + '</b> (हर दोस्त के ऑर्डर पर ₹10 पाएं)</div>' +
+      '</div>' +
+      '<button id="emShareNowBtn" style="width:100%;background:#16a34a;color:#fff;border:none;padding:11px;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;margin-bottom:8px;">📲 WhatsApp पर लिंक शेयर करें</button>' +
+      '<button onclick="document.getElementById(\'emRefModal\').remove()" style="width:100%;background:#e5e7eb;color:#374151;border:none;padding:8px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;">बंद करें</button>' +
+    '</div>';
+    document.body.appendChild(m);
+    document.getElementById("emShareNowBtn").onclick = function() {
       if (navigator.share) {
         navigator.share({ title: "Express Mart", text: msg }).catch(function(){});
       } else {
-        window.open("https://wa.me" + encodeURIComponent(msg), "_blank");
+        window.open("https:" + "https://wa.me" + encodeURIComponent(msg), "_blank");
       }
     };
-    topRow.insertBefore(rb, topRow.firstChild);
-  }
+  };
 }
-setTimeout(showHeaderReferBtn, 1300);
+setTimeout(showHeaderReferBtn, 1200);
+setInterval(showHeaderReferBtn, 4000);
 
   localStorage.setItem = function(k, v) {
     origSet(k, v);
@@ -243,6 +269,6 @@ if ("serviceWorker" in navigator) {
   });
 }
 </script>
-<script src="fix.js?v=60"></script>
+<script src="fix.js?v=61"></script>
 </body>
 </html>
