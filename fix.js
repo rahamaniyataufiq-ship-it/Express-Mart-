@@ -1357,3 +1357,45 @@ setInterval(function(){
     }
   }, 1000);
 })();
+(function() {
+  var S = String.fromCharCode(47, 47), P = "ht" + "tps:" + S;
+  var FB = P + "express-mart-c14fb-default-rtdb.firebaseio." + "com";
+
+  function pullLiveOrderStatusForCustomer() {
+    var ords = [];
+    try { ords = JSON.parse(localStorage.getItem("em_orders") || "[]"); } catch(e) {}
+    if (!Array.isArray(ords) || ords.length === 0) return;
+
+    ords.forEach(function(o, idx) {
+      var oid = String(o.trackingId || o.id || "").trim();
+      if (!oid) return;
+      fetch(FB + "/order_status/" + encodeURIComponent(oid) + ".json?t=" + Date.now())
+        .then(function(r) { return r.json(); })
+        .then(function(stData) {
+          if (!stData || !stData.status) return;
+          var changed = false;
+          if (o.status !== stData.status) {
+            ords[idx].status = stData.status;
+            changed = true;
+          }
+          if ((!o.items || o.items === "undefined") && stData.items) {
+            ords[idx].items = stData.items;
+            changed = true;
+          }
+          if (changed) {
+            localStorage.setItem("em_orders", JSON.stringify(ords));
+            document.querySelectorAll("div").forEach(function(el) {
+              if ((el.innerText || "").indexOf(oid) !== -1 && el.children.length < 10) {
+                el.innerHTML = el.innerHTML
+                  .replace(/Packed|Confirmed|Out for Delivery/gi, stData.status)
+                  .replace(/Item:\s*undefined/gi, "Item: " + (ords[idx].items || "Order Items"));
+              }
+            });
+          }
+        }).catch(function(){});
+    });
+  }
+
+  setInterval(pullLiveOrderStatusForCustomer, 5000);
+  setTimeout(pullLiveOrderStatusForCustomer, 1500);
+})();
