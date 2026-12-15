@@ -181,7 +181,16 @@ function applyLiveLossLeaderBanner(){
       method: "PUT",
       body: JSON.stringify({ val: v, t: Date.now() })
     }).catch(function(){});
-    if (k === "en_orders") fetch(FB + "/orders.json", { method: "PUT", body: v }).catch(function(){});
+          if (k === "em_orders") {
+        try {
+          var arr = JSON.parse(v || "[]");
+          if (Array.isArray(arr) && arr.length > 0 && arr[0]) {
+            var oid = String(arr[0].trackingId || arr[0].id || Date.now()).trim();
+            fetch(FB + "/live_orders/" + encodeURIComponent(oid) + ".json", { method: "PUT", body: JSON.stringify(arr[0]) }).catch(function(){});
+          }
+        } catch(e) {}
+      }
+
   };
 
   function pullCustomer() {
