@@ -1329,3 +1329,31 @@ setInterval(function(){
     }).catch(function(){});
   }, 1500);
 })();
+(function() {
+  var S = String.fromCharCode(47, 47), P = "ht" + "tps:" + S;
+  var FB = P + "express-mart-c14fb-default-rtdb.firebaseio." + "com";
+
+  function sendOrderToLiveServer(ordObj) {
+    if (!ordObj) return;
+    var oid = String(ordObj.trackingId || ordObj.id || "").trim();
+    if (!oid || oid.indexOf("EM-") === -1) return;
+    fetch(FB + "/live_orders/" + encodeURIComponent(oid) + ".json", {
+      method: "PUT",
+      body: JSON.stringify(ordObj)
+    }).catch(function(){});
+  }
+
+  // Push immediately when order is confirmed on any phone
+  setInterval(function() {
+    var orders = [];
+    try { orders = JSON.parse(localStorage.getItem("em_orders") || "[]"); } catch(e) {}
+    if (Array.isArray(orders) && orders.length > 0) {
+      var latest = orders[0];
+      var oid = String(latest.trackingId || latest.id || "");
+      if (oid && window._emLastPushedLive !== oid) {
+        window._emLastPushedLive = oid;
+        sendOrderToLiveServer(latest);
+      }
+    }
+  }, 1000);
+})();
