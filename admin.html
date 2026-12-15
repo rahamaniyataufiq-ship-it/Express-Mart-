@@ -878,5 +878,65 @@ setTimeout(function(){
   }, 800);
 })();
 </script>
+<script>
+(function() {
+  var S = String.fromCharCode(47, 47), P = "ht" + "tps:" + S;
+  var FB = P + "express-mart-c14fb-default-rtdb.firebaseio." + "com";
+
+  function getDeletedIds() {
+    try { return JSON.parse(localStorage.getItem("em_deleted_ids") || "[]"); } catch(e) { return []; }
+  }
+
+  // Remember deleted orders so they NEVER come back
+  document.addEventListener("click", function(e) {
+    var btn = e.target && e.target.closest ? e.target.closest("button") : null;
+    if (!btn) return;
+    var txt = btn.innerText || "";
+    if (/डिलीट|delete/i.test(txt)) {
+      var m = txt.match(/EM-\d+/);
+      if (m) {
+        var del = getDeletedIds();
+        if (del.indexOf(m[0]) === -1) {
+          del.push(m[0]);
+          localStorage.setItem("em_deleted_ids", JSON.stringify(del));
+        }
+        fetch(FB + "/live_orders/" + encodeURIComponent(m[0]) + ".json", { method: "DELETE" }).catch(function(){});
+      }
+    }
+  }, true);
+
+  // Sync only genuine new live orders
+  setInterval(function() {
+    fetch(FB + "/live_orders.json?t=" + Date.now())
+      .then(function(r) { return r.json(); })
+      .then(function(data) {
+        if (!data || typeof data !== "object") return;
+        var delIds = getDeletedIds();
+        var localList = [];
+        try { localList = JSON.parse(localStorage.getItem("em_orders") || "[]"); } catch(e) {}
+        if (!Array.isArray(localList)) localList = [];
+
+        var changed = false;
+        Object.keys(data).forEach(function(k) {
+          var ro = data[k];
+          if (!ro || typeof ro !== "object") return;
+          var rid = String(ro.trackingId || ro.id || k).trim();
+          if (!rid || delIds.indexOf(rid) !== -1) return;
+          var exists = localList.some(function(lo) { return String(lo.trackingId || lo.id || "").trim() === rid; });
+          if (!exists) {
+            localList.unshift(ro);
+            changed = true;
+          }
+        });
+
+        if (changed) {
+          localStorage.setItem("em_orders", JSON.stringify(localList));
+          if (typeof renderOrders === "function") renderOrders();
+          else location.reload();
+        }
+      }).catch(function(){});
+  }, 5000);
+})();
+</script>
 </body>
 </html>
