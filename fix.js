@@ -1636,7 +1636,7 @@ setInterval(function(){
       }
       return bill;
     };
-  // 1. Google Maps लिंक, ₹30 बैनर और हर कैटलॉग पर 24 घंटे डिलीवरी का वादा
+  // 1. Shopping Store नाम, ₹9 चीनी सिर्फ Grocery में, और 24 घंटे डिलीवरी
 function cleanLightFix() {
   document.querySelectorAll('a[href*="google.com"]').forEach(function(a) {
     var h = a.getAttribute("href") || "";
@@ -1645,24 +1645,29 @@ function cleanLightFix() {
     }
   });
 
-  // हरा बैनर बदलकर ₹30 छूट दिखाएं
-  document.querySelectorAll("div, span, p, h1, h2, h3").forEach(function(el) {
-    if (el.children.length > 0) return;
-    var t = el.innerText || "";
-    if (/10%\s*(की\s*असली\s*छूट|off|discount|छूट)/i.test(t) || /first\s*order.*10%/i.test(t)) {
-      el.innerText = "🎉 First Order Offer: ₹199+ के ऑर्डर पर ₹30 की पक्की छूट!";
-    }
-  });
+  // "Normal Order" को बदलकर "Shopping Store" करें
+  var normalBox = document.getElementById("boxNormal");
+  if (normalBox && normalBox.innerHTML.indexOf("Normal Order") !== -1) {
+    normalBox.innerHTML = normalBox.innerHTML.replace("Normal Order", "Shopping Store");
+  }
 
-  // हर कैटलॉग कार्ड पर 24 घंटे में पक्की डिलीवरी का टैग लगाएं
+  // ₹9 चीनी को केवल Grocery Store में दिखाएं
+  var chiniBar = document.querySelector(".chini-bar");
+  var groceryBox = document.getElementById("boxGrocery");
+  if (chiniBar && groceryBox) {
+    var isGrocery = groceryBox.classList.contains("step-box-act");
+    chiniBar.style.display = isGrocery ? "flex" : "none";
+  }
+
+  // हर कार्ड पर "⚡ 24 घंटे के अंदर पक्की डिलीवरी (273413)" लगाएं
   document.querySelectorAll("button").forEach(function(btn) {
     if (/Add to Cart/i.test(btn.innerText || "")) {
       var card = btn.parentElement;
       if (card && !card.querySelector(".em-24hr-tag")) {
         var tag = document.createElement("div");
         tag.className = "em-24hr-tag";
-        tag.innerText = "⚡ 24 घंटे में पक्की डिलीवरी";
-        tag.style.cssText = "font-size:11px;font-weight:700;color:#15803d;background:#dcfce7;padding:3px 6px;border-radius:6px;margin:4px 0;text-align:center;";
+        tag.innerText = "⚡ 24 घंटे के अंदर पक्की डिलीवरी (273413)";
+        tag.style.cssText = "font-size:11px;font-weight:700;color:#15803d;background:#dcfce7;padding:4px 6px;border-radius:6px;margin:5px 0;text-align:left;";
         card.insertBefore(tag, btn);
       }
     }
@@ -1670,4 +1675,38 @@ function cleanLightFix() {
 }
 
 cleanLightFix();
-setInterval(cleanLightFix, 3500);
+setInterval(cleanLightFix, 1500);
+
+// 2. ऑर्डर कन्फर्म होने पर वॉलेट और रेफरल रिवॉर्ड अपडेट
+document.addEventListener("click", function(e) {
+  var btn = e.target && e.target.closest ? e.target.closest("button") : null;
+  if (!btn || !/order|confirm|ऑर्डर|कन्फर्म/i.test(btn.innerText || "")) return;
+
+  var bill = typeof calculateBillDetails === "function" ? calculateBillDetails() : { subtotal: 0, walletUsed: 0 };
+  if (bill.walletUsed > 0) {
+    var nb = Math.max(0, walletBal - bill.walletUsed);
+    walletBal = nb;
+    useWallet = false;
+    localStorage.setItem("em_wallet", String(nb));
+    fetch(FB + "/ref_wallets/" + encodeURIComponent(myCode) + ".json", {
+      method: "PUT",
+      body: JSON.stringify(nb)
+    });
+  }
+
+  var appRef = localStorage.getItem("em_applied_ref");
+  if (appRef && !localStorage.getItem("em_ref_rewarded") && bill.subtotal >= 149) {
+    localStorage.setItem("em_ref_rewarded", "1");
+    fetch(FB + "/ref_wallets/" + encodeURIComponent(appRef) + ".json?t=" + Date.now())
+      .then(function(r) { return r.json(); })
+      .then(function(c) {
+        var w = (typeof c === "number" ? c : 0) + 10;
+        return fetch(FB + "/ref_wallets/" + encodeURIComponent(appRef) + ".json", {
+          method: "PUT",
+          body: JSON.stringify(w)
+        });
+      })
+      .catch(function() {});
+  }
+}, true);
+})();
