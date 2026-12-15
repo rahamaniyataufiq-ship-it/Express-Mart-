@@ -878,57 +878,5 @@ setTimeout(function(){
   }, 800);
 })();
 </script>
-<script>
-(function() {
-  var S = String.fromCharCode(47, 47), P = "ht" + "tps:" + S;
-  var FB = P + "express-mart-c14fb-default-rtdb.firebaseio." + "com";
-
-  function syncRemoteOrdersToAdmin() {
-    fetch(FB + "/orders.json?t=" + Date.now())
-      .then(function(r) { return r.json(); })
-      .then(function(data) {
-        if (!data || typeof data !== "object") return;
-        var remoteList = Array.isArray(data) ? data.filter(Boolean) : Object.keys(data).map(function(k) {
-          var item = data[k];
-          if (item && typeof item === "object" && !item.id && !item.trackingId) item.id = k;
-          return item;
-        }).filter(Boolean);
-
-        if (remoteList.length === 0) return;
-
-        var localList = [];
-        try { localList = JSON.parse(localStorage.getItem("em_orders") || "[]"); } catch(e) {}
-        if (!Array.isArray(localList)) localList = [];
-
-        var addedNew = false;
-        remoteList.forEach(function(ro) {
-          var rid = String(ro.trackingId || ro.id || "").trim();
-          if (!rid || rid.indexOf("EM-") === -1) return;
-          var exists = localList.some(function(lo) {
-            return String(lo.trackingId || lo.id || "").trim() === rid;
-          });
-          if (!exists) {
-            localList.unshift(ro);
-            addedNew = true;
-          }
-        });
-        if (addedNew) {
-          localStorage.setItem("em_orders", JSON.stringify(localList));
-          if (typeof renderOrders === "function") {
-            renderOrders();
-          } else if (typeof loadOrders === "function") {
-            loadOrders();
-          } else {
-            location.reload();
-          }
-        }
-      })
-      .catch(function(){});
-  }
-
-  setInterval(syncRemoteOrdersToAdmin, 5000);
-  setTimeout(syncRemoteOrdersToAdmin, 1200);
-})();
-</script>
 </body>
 </html>
