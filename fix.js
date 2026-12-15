@@ -1443,3 +1443,25 @@ setInterval(function(){
   setInterval(fetchAllCustomerUpdates, 6000);
   setTimeout(fetchAllCustomerUpdates, 1500);
 })();
+(function() {
+  setInterval(function() {
+    document.querySelectorAll("div").forEach(function(card) {
+      var txt = card.innerText || "";
+      if (txt.indexOf("Delivery Date") === -1 || card.querySelectorAll("div").length > 16) return;
+      var firstLine = (txt.split("\n")[0] || "").trim();
+      var actuallyDelivered = /•\s*Delivered/i.test(firstLine);
+
+      var okTag = card.querySelector(".em-ok-tag");
+      var btns = Array.from(card.querySelectorAll("button")).filter(function(b) {
+        return /return|replacement/i.test(b.innerText || "");
+      });
+
+      if (!actuallyDelivered) {
+        if (okTag) okTag.remove();
+        btns.forEach(function(b) { b.style.display = "none"; });
+      } else {
+        btns.forEach(function(b) { b.style.display = ""; });
+      }
+    });
+  }, 800);
+})();
