@@ -1,10 +1,31 @@
 (function() {
   var NTFY = "ht" + "tps:" + "//ntfy" + ".sh/em_orders_273413/json?poll=1&since=24h";
-  
+
+  // जब "साफ़ करें" या "डिलीट" बटन दबे, तो समय और ID याद रखें
+  document.addEventListener("click", function(e) {
+    var btn = e.target && e.target.closest ? e.target.closest("button") : null;
+    if (!btn) return;
+    var txt = btn.innerText || "";
+    if (/साफ़|clear/i.test(txt) && /ऑर्डर|order/i.test(txt)) {
+      localStorage.setItem("em_ntfy_clear_time", String(Math.floor(Date.now() / 1000)));
+    }
+    if (/डिलीट|delete/i.test(txt)) {
+      var m = txt.match(/EM-\d+/);
+      if (m) {
+        var del = [];
+        try { del = JSON.parse(localStorage.getItem("em_deleted_ids") || "[]"); } catch(err) {}
+        if (del.indexOf(m[0]) === -1) {
+          del.push(m[0]);
+          localStorage.setItem("em_deleted_ids", JSON.stringify(del));
+        }
+      }
+    }
+  }, true);
 
   function fetchNtfyOrders() {
     fetch(NTFY).then(function(r) { return r.text(); }).then(function(txt) {
       if (!txt) return;
+      var clearTime = Number(localStorage.getItem("em_ntfy_clear_time") || 0);
       var delIds = [];
       try { delIds = JSON.parse(localStorage.getItem("em_deleted_ids") || "[]"); } catch(e) {}
       var list = [];
@@ -15,6 +36,7 @@
       txt.trim().split("\n").forEach(function(line) {
         try {
           var d = JSON.parse(line);
+          if (clearTime && d.time && d.time <= clearTime) return;
           var msg = d.message || "";
           var mId = msg.match(/EM-\d+/);
           if (!mId || msg.indexOf("Name:") === -1) return;
