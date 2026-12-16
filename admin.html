@@ -887,23 +887,33 @@ setTimeout(function(){
     try { return JSON.parse(localStorage.getItem("em_deleted_ids") || "[]"); } catch(e) { return []; }
   }
 
-  // Remember deleted orders so they NEVER come back
-  document.addEventListener("click", function(e) {
-    var btn = e.target && e.target.closest ? e.target.closest("button") : null;
-    if (!btn) return;
-    var txt = btn.innerText || "";
-    if (/डिलीट|delete/i.test(txt)) {
-      var m = txt.match(/EM-\d+/);
-      if (m) {
-        var del = getDeletedIds();
-        if (del.indexOf(m[0]) === -1) {
-          del.push(m[0]);
-          localStorage.setItem("em_deleted_ids", JSON.stringify(del));
-        }
-        fetch(FB + "/live_orders/" + encodeURIComponent(m[0]) + ".json", { method: "DELETE" }).catch(function(){});
+  // डिलीट या "साफ़ करें" दबाने पर Firebase से भी हमेशा के लिए हटाएं
+document.addEventListener("click", function(e) {
+  var btn = e.target && e.target.closest ? e.target.closest("button") : null;
+  if (!btn) return;
+  var txt = btn.innerText || "";
+
+  // 1. अगर "सभी पुराने टेस्ट ऑर्डर्स साफ़ करें" दबाया जाए
+  if (/साफ़|clear/i.test(txt) && /ऑर्डर|order/i.test(txt)) {
+    fetch(FB + "/live_orders.json", { method: "DELETE" }).catch(function(){});
+    localStorage.setItem("em_orders", "[]");
+    return;
+  }
+
+  // 2. अगर किसी एक ऑर्डर का "डिलीट" बटन दबाया जाए
+  if (/डिलीट|delete/i.test(txt)) {
+    var m = txt.match(/EM-\d+/);
+    if (m) {
+      var del = getDeletedIds();
+      if (del.indexOf(m[0]) === -1) {
+        del.push(m[0]);
+        localStorage.setItem("em_deleted_ids", JSON.stringify(del));
       }
+      fetch(FB + "/live_orders/" + encodeURIComponent(m[0]) + ".json", { method: "DELETE" }).catch(function(){});
     }
-  }, true);
+  }
+}, true);
+
 // Sync only genuine new live orders
 setInterval(function() {
   fetch(FB + "/live_orders.json?t=" + Date.now())
