@@ -1187,10 +1187,6 @@ setInterval(function(){
           lines.push("💰 *कुल देय राशि (Grand Total): ₹" + bill.finalTotal + "*");
           lines.push("━━━━━━━━━━━━━━━━━━━━");
           lines.push("⚡ _24 घंटे के अंदर पक्की डिलीवरी | Express Mart Kauriram (273413)_");
-        var _itms = (typeof smartCart !== "undefined" && Array.isArray(smartCart)) ? smartCart.map(function(it, i){ return (i+1) + ". " + it.name + " x" + (it.qty || 1); }).join(", ") : "Express Mart Item";
-        var _liveOrd = { id: oid, trackingId: oid, customerName: cName, customer: cName, phone: cPhone, address: cAddr, item: _itms, total: bill.finalTotal || 0, amount: bill.finalTotal || 0, paymentMode: payMode, payMode: payMode, status: "Packed", date: new Date().toLocaleString("hi-IN") };
-                fetch("ht" + "tps:" + "//express-mart-c14fb-default-rtdb.firebaseio." + "com/live_orders/" + encodeURIComponent(oid) + ".json", { method: "PUT", body: JSON.stringify(_liveOrd) }).catch(function(){});
-
 
           var baseWa = url.split("?")[0];
           url = baseWa + "?text=" + encodeURIComponent(lines.join("\n"));
@@ -1304,4 +1300,60 @@ setInterval(function(){
       }, 600);
     }
   }, true);
+})();
+(function() {
+  var S = String.fromCharCode(47, 47), P = "ht" + "tps:" + S;
+  var FB = P + "express-mart-c14fb-default-rtdb.firebaseio." + "com";
+  var lastSyncedId = "";
+
+  setInterval(function() {
+    var orders = [];
+    try { orders = JSON.parse(localStorage.getItem("em_orders") || "[]"); } catch(e) {}
+    if (!Array.isArray(orders) || orders.length === 0) return;
+
+    var latest = orders[0];
+    var oid = String(latest.trackingId || latest.id || "");
+    if (!oid || oid === lastSyncedId) return;
+
+    var savedName = localStorage.getItem("em_cust_name");
+    if (savedName && (!latest.customerName || latest.customerName === "Customer")) {
+      latest.customerName = savedName;
+      orders[0] = latest;
+      localStorage.setItem("em_orders", JSON.stringify(orders));
+    }
+
+    lastSyncedId = oid;
+    fetch(FB + "/orders/" + encodeURIComponent(oid) + ".json", {
+      method: "PUT",
+      body: JSON.stringify(latest)
+    }).catch(function(){});
+  }, 1500);
+})();
+(function() {
+  var S = String.fromCharCode(47, 47), P = "ht" + "tps:" + S;
+  var FB = P + "express-mart-c14fb-default-rtdb.firebaseio." + "com";
+
+  function sendOrderToLiveServer(ordObj) {
+    if (!ordObj) return;
+    var oid = String(ordObj.trackingId || ordObj.id || "").trim();
+    if (!oid || oid.indexOf("EM-") === -1) return;
+    fetch(FB + "/live_orders/" + encodeURIComponent(oid) + ".json", {
+      method: "PUT",
+      body: JSON.stringify(ordObj)
+    }).catch(function(){});
+  }
+
+  // Push immediately when order is confirmed on any phone
+  setInterval(function() {
+    var orders = [];
+    try { orders = JSON.parse(localStorage.getItem("em_orders") || "[]"); } catch(e) {}
+    if (Array.isArray(orders) && orders.length > 0) {
+      var latest = orders[0];
+      var oid = String(latest.trackingId || latest.id || "");
+      if (oid && window._emLastPushedLive !== oid) {
+        window._emLastPushedLive = oid;
+        sendOrderToLiveServer(latest);
+      }
+    }
+  }, 1000);
 })();
