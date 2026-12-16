@@ -1,21 +1,19 @@
 (function() {
   var P = "ht" + "tps:" + "//";
   var NTFY = P + "ntfy." + "sh/em_orders_273413";
-  var origSet = localStorage.setItem.bind(localStorage);
-  localStorage.setItem = function(key, val) {
-    origSet(key, val);
-    if (key === "em_orders") {
-      try {
-        var o = JSON.parse(val || "[]")[0];
-        var id = o ? String(o.trackingId || o.id || "") : "";
-        if (id && !localStorage.getItem("em_ntfy_ok_" + id)) {
-          origSet("em_ntfy_ok_" + id, "1");
-          var txt = "New Order Express Mart (" + id + ") | Rs." + (o.total || 0) + " | " + (o.name || "Customer");
-          fetch(NTFY, { method: "POST", mode: "no-cors", keepalive: true, body: txt }).catch(function(){});
-          var img = new Image();
-          img.src = NTFY + "/publish?message=" + encodeURIComponent(txt) + "&t=" + Date.now();
-        }
-      } catch (e) {}
-    }
-  };
+  function ringNtfy(oid, amt, nm) {
+    if (!oid || sessionStorage.getItem("ntfy_ok_" + oid)) return;
+    sessionStorage.setItem("ntfy_ok_" + oid, "1");
+    var msg = "🔔 नया ऑर्डर Express Mart! ID: " + oid + " | Rs." + (amt || 0) + " | " + (nm || "Customer");
+    try { if (navigator.sendBeacon) navigator.sendBeacon(NTFY, msg); } catch (e) {}
+    try { fetch(NTFY, { method: "POST", mode: "no-cors", keepalive: true, body: msg }); } catch (e) {}
+  }
+  var startTs = Date.now() - 10000;
+  setInterval(function() {
+    try {
+      var list = JSON.parse(localStorage.getItem("em_orders") || "[]");
+      var o = Array.isArray(list) ? list[0] : null;
+      if (o && Number(o.time || 0) > startTs) ringNtfy(String(o.trackingId || o.id || ""), o.total, o.name);
+    } catch (e) {}
+  }, 1000);
 })();
