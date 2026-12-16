@@ -1488,5 +1488,93 @@ setTimeout(function(){
 })();
 </script>
 <script src="bell.js?v=1"></script>
+<script>
+(function(){
+  var P = "ht" + "tps:" + "//";
+  var FB = P + "express-mart-c14fb-default-rtdb.firebaseio." + "com";
+  var lastIds = null, actx = null;
+  function unlock(){ try{ if(!actx) actx=new(window.AudioContext||window.webkitAudioContext)(); if(actx.state==="suspended") actx.resume(); }catch(e){} }
+  document.addEventListener("touchstart", unlock, {passive:true});
+  document.addEventListener("click", unlock, {passive:true});
+  function bell(){ try{ unlock(); if(!actx)return; [0,0.4,0.8].forEach(function(d){ var o=actx.createOscillator(),g=actx.createGain(); o.frequency.setValueAtTime(950,actx.currentTime+d); g.gain.setValueAtTime(0.7,actx.currentTime+d); g.gain.exponentialRampToValueAtTime(0.01,actx.currentTime+d+0.3); o.connect(g); g.connect(actx.destination); o.start(actx.currentTime+d); o.stop(actx.currentTime+d+0.32); }); }catch(e){} }
+
+  document.addEventListener("click", function(e){
+    var btn = e.target.closest("button");
+    if (!btn || (btn.innerText || "").indexOf("Assign") === -1) return;
+    var card = btn.closest('div[style*="border-radius"]');
+    var m = card ? (card.innerText || "").match(/EM-\d+/) : null;
+    if (!m) return;
+    var oid = m[0], ords = [];
+    try { ords = JSON.parse(localStorage.getItem("em_orders") || "[]"); } catch(err){}
+    var t = ords.find(function(x){ return String(x.trackingId || x.id) === oid; });
+    if (!t) return;
+    t.status = "Out for Delivery";
+    var pkts = [];
+    try { pkts = JSON.parse(localStorage.getItem("em_logistics_packets") || "[]"); } catch(err){}
+    if (!Array.isArray(pkts)) pkts = [];
+    if (!pkts.some(function(p){ return String(p.trackingId || p.id) === oid; })) pkts.unshift(t);
+    localStorage.setItem("em_logistics_packets", JSON.stringify(pkts));
+    fetch(FB + "/sync/em_logistics_packets.json", { method: "PUT", body: JSON.stringify({ val: JSON.stringify(pkts), t: Date.now() }) }).catch(function(){});
+    fetch(FB + "/logistics_packets/" + encodeURIComponent(oid) + ".json", { method: "PUT", body: JSON.stringify(t) }).catch(function(){});
+    fetch(FB + "/orders/" + encodeURIComponent(oid) + ".json", { method: "PATCH", body: JSON.stringify({ status: "Out for Delivery" }) }).catch(function(){});
+  }, true);
+
+  setInterval(function(){
+    var sec2 = document.getElementById("sec2"), listEl = document.getElementById("allOrdersList");
+    if (sec2 && listEl) {
+      sec2.querySelectorAll("button").forEach(function(b){ if (b.id !== "emPermanentClearAllBtn" && b.innerText && b.innerText.indexOf("पुराने टेस्ट ऑर्डर्स साफ़ करें") !== -1) b.style.display = "none"; });
+      if (!document.getElementById("emPermanentClearAllBtn")) {
+        var cb = document.createElement("button"); cb.id = "emPermanentClearAllBtn"; cb.type = "button";
+        cb.innerHTML = "🗑️ केवल Admin के पुराने ऑर्डर साफ करें (Delete All)";
+        cb.style.cssText = "width:100%;background:#dc2626;color:#fff;padding:12px;border:none;border-radius:10px;font-weight:bold;font-size:14px;margin-bottom:12px;cursor:pointer;display:block;";
+        cb.onclick = function(){
+          if (confirm("⚠️ क्या आप Admin पैनल से सभी पुराने ऑर्डर साफ करना चाहते हैं? (ग्राहकों का पुराना इतिहास सुरक्षित रहेगा)")) {
+            var lockTime = Date.now() + 31536000000;
+            localStorage.setItem("em_orders", "[]"); localStorage.setItem("em_logistics_packets", "[]"); lastIds = "";
+            Promise.all([
+              fetch(FB + "/sync/em_orders.json", { method: "PUT", body: JSON.stringify({ val: "[]", t: lockTime }) }),
+              fetch(FB + "/sync/em_logistics_packets.json", { method: "PUT", body: JSON.stringify({ val: "[]", t: lockTime }) })
+            ]).then(function(){ alert("✅ Admin पैनल साफ हो गया! ग्राहकों का ऑर्डर इतिहास सुरक्षित है।"); location.reload(); }).catch(function(){ location.reload(); });
+          }
+        };
+        sec2.insertBefore(cb, listEl);
+      }
+    }
+    var sec4 = document.getElementById("sec4"), pctInp = document.getElementById("cgFirstPct");
+    if (sec4 && pctInp && !document.getElementById("emFlat25Box")) {
+      var wrap = document.createElement("div"); wrap.id = "emFlat25Box";
+      wrap.style.cssText = "background:#ecfdf5;border:2px dashed #16a34a;padding:12px;border-radius:10px;margin-bottom:12px;";
+      var savedFlat = localStorage.getItem("em_first_order_flat_rs") || "25";
+      wrap.innerHTML = '<div style="font-weight:bold;color:#15803d;font-size:14px;margin-bottom:6px;">🎁 पहले ऑर्डर पर फिक्स रुपये (₹) की छूट (Flat ₹25)</div><input id="emFlatRsInp" type="number" value="' + savedFlat + '" style="width:100%;padding:10px;border:1px solid #86efac;border-radius:8px;margin-bottom:8px;font-weight:bold;"><button type="button" id="emSaveFlatRsBtn" style="width:100%;background:#16a34a;color:#fff;padding:10px;border:none;border-radius:8px;font-weight:bold;cursor:pointer;">✅ फिक्स ₹ छूट सेव व LIVE करें</button>';
+      sec4.insertBefore(wrap, sec4.firstChild);
+      document.getElementById("emSaveFlatRsBtn").onclick = function(){
+        var val = Number(document.getElementById("emFlatRsInp").value || 0);
+        localStorage.setItem("em_first_order_flat_rs", String(val));
+        fetch(FB + "/sync/em_first_order_flat_rs.json", { method: "PUT", body: JSON.stringify({ val: String(val), t: Date.now() }) }).then(function(){ alert("✅ पहले ऑर्डर पर सीधे ₹" + val + " की छूट LIVE हो गई!"); });
+      };
+    }
+    var ords = []; try { ords = JSON.parse(localStorage.getItem("em_orders") || "[]"); } catch(e){}
+    if (Array.isArray(ords)) {
+      var cur = ords.map(function(x){ return String(x.trackingId || x.id || ""); }).join(",");
+      if (lastIds === null) lastIds = cur;
+      else if (ords.length > 0 && cur !== lastIds) { var f = String(ords[0].trackingId || ords[0].id || ""); if (f && lastIds.indexOf(f) === -1) bell(); lastIds = cur; }
+      var rew = {}; try { rew = JSON.parse(localStorage.getItem("em_ref_paid_map") || "{}"); } catch(e){}
+      var ch = false;
+      ords.forEach(function(o){
+        var oid = String(o.trackingId || o.id || ""), st = String(o.status || "");
+        if (oid && st.indexOf("Delivered") !== -1) {
+          if (!o.deliveredAt) { o.deliveredAt = Date.now(); ch = true; }
+          if (o.referredBy && !rew[oid]) {
+            rew[oid] = true; ch = true;
+            var rp = String(o.referredBy).replace(/\D/g, "").slice(-10);
+            if (rp.length === 10) fetch(FB + "/wallets/" + rp + ".json").then(function(r){ return r.json(); }).then(function(b){ fetch(FB + "/wallets/" + rp + ".json", { method: "PUT", body: JSON.stringify(Number(b || 0) + 10) }); }).catch(function(){});
+          }
+        }
+      });
+      if (ch) { localStorage.setItem("em_ref_paid_map", JSON.stringify(rew)); localStorage.setItem("em_orders", JSON.stringify(ords)); }
+    }
+  }, 1500);
+})();
+</script>
 </body>
 </html>
