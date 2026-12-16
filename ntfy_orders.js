@@ -1,7 +1,6 @@
 (function() {
   var NTFY = "ht" + "tps:" + "//ntfy" + ".sh/em_orders_273413/json?poll=1&since=24h";
 
-  // जब "साफ़ करें" या "डिलीट" बटन दबे, तो समय और ID याद रखें
   document.addEventListener("click", function(e) {
     var btn = e.target && e.target.closest ? e.target.closest("button") : null;
     if (!btn) return;
@@ -45,11 +44,16 @@
           var exists = list.some(function(o) { return String(o.trackingId || o.id || "").trim() === rid; });
           if (!exists) {
             var mName = msg.match(/Name:\s*([^\n]+)/i);
+            var mAddr = msg.match(/(?:Address|Addr|पता):\s*([^\n]+)/i);
+            var mItem = msg.match(/(?:Items?|Product|सामान):\s*([^\n]+)/i);
             var mTot = msg.match(/Rs\.?\s*(\d+)/i);
             list.unshift({
               id: rid, trackingId: rid,
               customerName: mName ? mName[1].trim() : "Customer",
               customer: mName ? mName[1].trim() : "Customer",
+              phone: "",
+              address: mAddr ? mAddr[1].trim() : "",
+              item: mItem ? mItem[1].trim() : "",
               total: mTot ? Number(mTot[1]) : 0,
               amount: mTot ? Number(mTot[1]) : 0,
               status: "Packed", payMode: "COD",
