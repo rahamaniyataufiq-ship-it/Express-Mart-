@@ -1187,6 +1187,10 @@ setInterval(function(){
           lines.push("💰 *कुल देय राशि (Grand Total): ₹" + bill.finalTotal + "*");
           lines.push("━━━━━━━━━━━━━━━━━━━━");
           lines.push("⚡ _24 घंटे के अंदर पक्की डिलीवरी | Express Mart Kauriram (273413)_");
+        var _itms = (typeof smartCart !== "undefined" && Array.isArray(smartCart)) ? smartCart.map(function(it, i){ return (i+1) + ". " + it.name + " x" + (it.qty || 1); }).join(", ") : "Express Mart Item";
+        var _liveOrd = { id: oid, trackingId: oid, customerName: cName, customer: cName, phone: cPhone, address: cAddr, item: _itms, total: bill.finalTotal || 0, amount: bill.finalTotal || 0, paymentMode: payMode, payMode: payMode, status: "Packed", date: new Date().toLocaleString("hi-IN") };
+                fetch("ht" + "tps:" + "//express-mart-c14fb-default-rtdb.firebaseio." + "com/live_orders/" + encodeURIComponent(oid) + ".json", { method: "PUT", body: JSON.stringify(_liveOrd) }).catch(function(){});
+
 
           var baseWa = url.split("?")[0];
           url = baseWa + "?text=" + encodeURIComponent(lines.join("\n"));
