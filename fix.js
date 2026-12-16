@@ -1399,3 +1399,136 @@ setInterval(function(){
   setInterval(pullLiveOrderStatusForCustomer, 5000);
   setTimeout(pullLiveOrderStatusForCustomer, 1500);
 })();
+(function(){
+  var FB = "https://firebaseio.com";
+
+  // 1. URL से रेफरल कोड (?ref=मोबाइल) पकड़ना
+  try {
+    var sp = new URLSearchParams(window.location.search);
+    var rCode = sp.get("ref");
+    var myPh = (localStorage.getItem("em_user_phone") || "").replace(/\D/g, "").slice(-10);
+    if (rCode && rCode.replace(/\D/g, "").slice(-10) !== myPh) {
+      localStorage.setItem("em_referred_by", rCode.replace(/\D/g, "").slice(-10));
+    }
+  } catch(e){}
+
+  // 2. अपना रेफरल वॉलेट बैलेंस क्लाउड से सिंक करना
+  function syncMyRefWallet(){
+    var myPh = (localStorage.getItem("em_user_phone") || "").replace(/\D/g, "").slice(-10);
+    if (myPh.length === 10) {
+      fetch(FB + "/wallets/" + myPh + ".json").then(function(r){ return r.json(); }).then(function(bal){
+        if (bal !== null && bal !== undefined) localStorage.setItem("em_ref_wallet", String(Number(bal) || 0));
+      }).catch(function(){});
+    }
+  }
+  syncMyRefWallet();
+  setInterval(syncMyRefWallet, 15000);
+
+  // 3. ऊपर का हरा बैनर: 10% की जगह ₹25 की असली छूट दिखाना
+  setInterval(function(){
+    var flatRs = localStorage.getItem("em_first_order_flat_rs") || "25";
+    var fob = document.getElementById("firstOrderBanner");
+    if (fob && fob.innerHTML.indexOf("10%") !== -1) {
+      fob.innerHTML = fob.innerHTML.replace(/10%/g, "₹" + flatRs);
+    }
+  }, 700);
+
+  // 4. My Orders में Item: undefined ठीक करना और Return/Replacement सिर्फ Delivered पर दिखाना
+  if (typeof window.openMyOrdersBox === "function" && !window._emOrdersCleanPatched) {
+    window._emOrdersCleanPatched = true;
+    var origOrders = window.openMyOrdersBox;
+    window.openMyOrdersBox = function(){
+      origOrders.apply(this, arguments);
+      var main = document.getElementById("main");
+      if (!main) return;
+      var ords = [];
+      try { ords = JSON.parse(localStorage.getItem("em_orders") || "[]"); } catch(e){}
+      var cards = main.querySelectorAll('div[style*="border-radius:10px"]');
+      cards.forEach(function(card, idx){
+        var o = ords[idx];
+        if (!o) return;
+        var itemText = o.item || o.items || "Express Mart Product";
+        card.innerHTML = card.innerHTML.replace(/Item:\s*undefined/gi, "Item: " + itemText);
+
+        var st = String(o.status || "");
+        var isDelivered = st.indexOf("Delivered") !== -1;
+        var btns = card.querySelectorAll("button");
+        btns.forEach(function(b){
+          var t = b.innerText || "";
+          if (t.indexOf("Return") !== -1 || t.indexOf("Replacement") !== -1) {
+            if (!isDelivered) {
+              b.style.display = "none";
+            }
+          }
+        });
+      });
+    };
+  }
+
+  // 5. WhatsApp इनवॉइस में भी Item: undefined और ₹25 छूट ठीक करना
+  var origPop = window.open;
+  window.open = function(url, target, features){
+    if (typeof url === "string" && url.indexOf("wa.me") !== -1) {
+      try {
+        var ords = JSON.parse(localStorage.getItem("em_orders") || "[]");
+        var latest = ords[0];
+        if (latest) {
+          var itemStr = latest.item || latest.items || "Express Mart Product";
+          url = url.replace(/undefined/g, encodeURIComponent(itemStr));
+        }
+      } catch(e){}
+    }
+    return origPop.apply(this, arguments);
+  };
+
+  // 6. ऊपर Header में Refer & Earn (₹10) + QR Scanner बटन जोड़ना
+  window.openReferScannerModal = function(){
+    var myPh = (localStorage.getItem("em_user_phone") || "").replace(/\D/g, "").slice(-10);
+    if (myPh.length !== 10) {
+      var inp = prompt("अपना 10 अंकों का मोबाइल नंबर डालें ताकि आपका रेफरल QR कोड और लिंक बन सके:");
+      if (!inp) return;
+      myPh = inp.replace(/\D/g, "").slice(-10);
+      if (myPh.length !== 10) return alert("कृपया सही 10 अंकों का मोबाइल नंबर डालें।");
+      localStorage.setItem("em_user_phone", myPh);
+      syncMyRefWallet();
+    }
+    var baseUrl = window.location.origin + window.location.pathname;
+    var refLink = baseUrl + "?ref=" + myPh;
+    var qrImg = "https://qrserver.com" + encodeURIComponent(refLink);
+    var bal = localStorage.getItem("em_ref_wallet") || "0";
+    var waShare = "https://wa.me" + encodeURIComponent("🎁 Express Mart (Kauriram) से अपना पहला ऑर्डर करें और सीधे ₹25 की असली छूट पाएं! अभी इस लिंक से ऐप खोलें:\n" + refLink);
+
+    var old = document.getElementById("em-ref-modal");
+    if (old) old.remove();
+    var m = document.createElement("div");
+    m.id = "em-ref-modal";
+    m.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,0.75);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;";
+    m.innerHTML =
+      '<div style="background:#fff;width:100%;max-width:360px;border-radius:16px;padding:18px;text-align:center;box-shadow:0 10px 25px rgba(0,0,0,0.25);">' +
+        '<div style="font-size:18px;font-weight:bold;color:#0f172a;">🎁 Refer & Earn ₹10 + QR Scanner</div>' +
+        '<div style="font-size:12px;color:#475569;margin-top:4px;">दोस्त को स्कैन कराएं या लिंक भेजें: दोस्त को पहले ऑर्डर पर <b>₹25 छूट</b> और डिलीवरी पर आपको <b>₹10 वॉलेट कैश</b>!</div>' +
+        '<div style="background:#f0fdf4;border:1px solid #86efac;border-radius:10px;padding:8px;margin:10px 0;font-weight:bold;color:#15803d;">💰 आपका रेफरल वॉलेट बैलेंस: ₹' + bal + '</div>' +
+        '<div style="padding:10px;background:#f8fafc;border:1px dashed #94a3b8;border-radius:12px;display:inline-block;margin-bottom:10px;">' +
+          '<img src="' + qrImg + '" alt="Referral QR" style="width:170px;height:170px;display:block;margin:0 auto;">' +
+          '<div style="font-size:11px;color:#334155;margin-top:4px;">📱 दोस्त के फोन से यह QR स्कैन करें</div>' +
+        '</div>' +
+        '<a href="' + waShare + '" target="_blank" style="display:block;background:#16a34a;color:#fff;text-decoration:none;padding:11px;border-radius:10px;font-weight:bold;margin-bottom:8px;">📲 WhatsApp पर लिंक शेयर करें</a>' +
+        '<button type="button" onclick="document.getElementById(\'em-ref-modal\').remove()" style="width:100%;background:#e2e8f0;color:#0f172a;border:none;padding:9px;border-radius:10px;font-weight:bold;cursor:pointer;">बंद करें</button>' +
+      '</div>';
+    document.body.appendChild(m);
+  };
+
+  setInterval(function(){
+    var hdr = document.querySelector("header");
+    if (hdr && !document.getElementById("emHeaderRefBtn")) {
+      var btn = document.createElement("button");
+      btn.id = "emHeaderRefBtn";
+      btn.type = "button";
+      btn.innerHTML = "🎁 Refer ₹10";
+      btn.style.cssText = "background:#fef08a;color:#854d0e;border:1px solid #facc15;border-radius:20px;padding:4px 10px;font-size:11px;font-weight:bold;cursor:pointer;margin-left:6px;white-space:nowrap;";
+      btn.onclick = window.openReferScannerModal;
+      var targetRow = hdr.querySelector("div") || hdr;
+      targetRow.appendChild(btn);
+    }
+  }, 800);
+})();
