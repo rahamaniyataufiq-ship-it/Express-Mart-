@@ -41,24 +41,35 @@
           if (!mId || msg.indexOf("Name:") === -1) return;
           var rid = mId[0];
           if (delIds.indexOf(rid) !== -1) return;
-          var exists = list.some(function(o) { return String(o.trackingId || o.id || "").trim() === rid; });
-          if (!exists) {
-            var mName = msg.match(/Name:\s*([^\n]+)/i);
-            var mAddr = msg.match(/(?:Address|Addr|पता):\s*([^\n]+)/i);
-            var mItem = msg.match(/(?:Items?|Product|सामान):\s*([^\n]+)/i);
-            var mTot = msg.match(/Rs\.?\s*(\d+)/i);
+
+          var mName = msg.match(/Name:\s*([^\n]+)/i);
+          var mAddr = msg.match(/(?:Address|Addr|पता):\s*([^\n]+)/i);
+          var mItem = msg.match(/(?:Items?|Product|सामान):\s*([^\n]+)/i);
+          var mTot = msg.match(/Rs\.?\s*(\d+)/i);
+
+          var addrVal = mAddr ? mAddr[1].trim() : "";
+          var itemVal = mItem ? mItem[1].trim() : "";
+
+          var existing = list.find(function(o) { return String(o.trackingId || o.id || "").trim() === rid; });
+          if (!existing) {
             list.unshift({
               id: rid, trackingId: rid,
               customerName: mName ? mName[1].trim() : "Customer",
               customer: mName ? mName[1].trim() : "Customer",
               phone: "",
-              address: mAddr ? mAddr[1].trim() : "",
-              item: mItem ? mItem[1].trim() : "",
+              address: addrVal,
+              addr: addrVal,
+              item: itemVal,
+              items: itemVal,
               total: mTot ? Number(mTot[1]) : 0,
               amount: mTot ? Number(mTot[1]) : 0,
               status: "Packed", payMode: "COD",
               date: new Date((d.time || Date.now()/1000) * 1000).toLocaleString("hi-IN")
             });
+            changed = true;
+          } else if ((addrVal && !existing.address) || (itemVal && !existing.item)) {
+            if (addrVal) { existing.address = addrVal; existing.addr = addrVal; }
+            if (itemVal) { existing.item = itemVal; existing.items = itemVal; }
             changed = true;
           }
         } catch(e) {}
