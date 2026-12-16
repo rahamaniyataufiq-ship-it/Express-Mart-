@@ -1344,5 +1344,148 @@ setTimeout(function(){
   }, 800);
 })();
 </script>
+<script>
+(function(){
+  var P = "ht" + "tps:" + "//";
+  var FB = P + "express-mart-c14fb-default-rtdb.firebaseio." + "com";
+  var lastKnownIds = null;
+  var audioCtx = null;
+
+  // मोबाइल ब्राउज़र में पहली बार स्क्रीन छूते ही घंटी की आवाज़ अनलॉक करना
+  function unlockAdminAudio(){
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+    } catch(e){}
+  }
+  document.addEventListener("touchstart", unlockAdminAudio, { passive: true });
+  document.addEventListener("click", unlockAdminAudio, { passive: true });
+
+  function ringAdminBell(){
+    try {
+      unlockAdminAudio();
+      if (!audioCtx) return;
+      [0, 0.35, 0.7, 1.05].forEach(function(delay){
+        var osc = audioCtx.createOscillator();
+        var gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(950, audioCtx.currentTime + delay);
+        osc.frequency.setValueAtTime(1250, audioCtx.currentTime + delay + 0.15);
+        gain.gain.setValueAtTime(0.7, audioCtx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + delay + 0.3);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(audioCtx.currentTime + delay);
+        osc.stop(audioCtx.currentTime + delay + 0.32);
+      });
+    } catch(e){}
+  }
+
+  setInterval(function(){
+    var sec2 = document.getElementById("sec2");
+    var listEl = document.getElementById("allOrdersList");
+    if (sec2 && listEl) {
+      sec2.querySelectorAll("button").forEach(function(b){
+        if (b.id !== "emPermanentClearAllBtn" && b.innerText && b.innerText.indexOf("पुराने टेस्ट ऑर्डर्स साफ़ करें") !== -1) {
+          b.style.display = "none";
+        }
+      });
+      if (!document.getElementById("emPermanentClearAllBtn")) {
+        var cb = document.createElement("button");
+        cb.id = "emPermanentClearAllBtn";
+        cb.type = "button";
+        cb.innerHTML = "🗑️ सभी पुराने ऑर्डर हमेशा के लिए साफ करें (Delete All)";
+        cb.style.cssText = "width:100%;background:#dc2626;color:#fff;padding:12px;border:none;border-radius:10px;font-weight:bold;font-size:14px;margin-bottom:12px;cursor:pointer;display:block;";
+        cb.onclick = function(){
+          if (confirm("⚠️ सावधान! क्या आप वाकई सभी पुराने ऑर्डर फोन और क्लाउड दोनों से हमेशा के लिए डिलीट करना चाहते हैं?")) {
+            var lockTime = Date.now() + 31536000000;
+            localStorage.setItem("em_orders", "[]");
+            localStorage.setItem("em_logistics_packets", "[]");
+            lastKnownIds = "";
+            Promise.all([
+              fetch(FB + "/sync/em_orders.json", { method: "PUT", body: JSON.stringify({ val: "[]", t: lockTime }) }),
+              fetch(FB + "/sync/em_logistics_packets.json", { method: "PUT", body: JSON.stringify({ val: "[]", t: lockTime }) }),
+              fetch(FB + "/orders.json", { method: "PUT", body: "{}" }),
+              fetch(FB + "/live_orders.json", { method: "PUT", body: "{}" })
+            ]).then(function(){
+              alert("✅ सभी पुराने ऑर्डर हमेशा के लिए साफ हो गए!");
+              location.reload();
+            }).catch(function(){
+              location.reload();
+            });
+          }
+        };
+        sec2.insertBefore(cb, listEl);
+      }
+    }
+
+    var sec4 = document.getElementById("sec4");
+    var pctInp = document.getElementById("cgFirstPct");
+    if (sec4 && pctInp && !document.getElementById("emFlat25Box")) {
+      var wrap = document.createElement("div");
+      wrap.id = "emFlat25Box";
+      wrap.style.cssText = "background:#ecfdf5;border:2px dashed #16a34a;padding:12px;border-radius:10px;margin-bottom:12px;";
+      var savedFlat = localStorage.getItem("em_first_order_flat_rs") || "25";
+      wrap.innerHTML =
+        '<div style="font-weight:bold;color:#15803d;font-size:14px;margin-bottom:6px;">🎁 पहले ऑर्डर पर फिक्स रुपये (₹) की छूट (Flat ₹25)</div>' +
+        '<input id="emFlatRsInp" type="number" value="' + savedFlat + '" style="width:100%;padding:10px;border:1px solid #86efac;border-radius:8px;margin-bottom:8px;font-weight:bold;">' +
+        '<button type="button" id="emSaveFlatRsBtn" style="width:100%;background:#16a34a;color:#fff;padding:10px;border:none;border-radius:8px;font-weight:bold;cursor:pointer;">✅ फिक्स ₹ छूट सेव व LIVE करें</button>';
+      sec4.insertBefore(wrap, sec4.firstChild);
+
+      document.getElementById("emSaveFlatRsBtn").onclick = function(){
+        var val = Number(document.getElementById("emFlatRsInp").value || 0);
+        localStorage.setItem("em_first_order_flat_rs", String(val));
+        fetch(FB + "/sync/em_first_order_flat_rs.json", {
+          method: "PUT",
+          body: JSON.stringify({ val: String(val), t: Date.now() })
+        }).then(function(){
+          alert("✅ पहले ऑर्डर पर सीधे ₹" + val + " की छूट LIVE हो गई!");
+        });
+      };
+    }
+
+    var ords = [];
+    try { ords = JSON.parse(localStorage.getItem("em_orders") || "[]"); } catch(e){}
+    if (Array.isArray(ords)) {
+      var curIds = ords.map(function(x){ return String(x.trackingId || x.id || ""); }).join(",");
+      if (lastKnownIds === null) {
+        lastKnownIds = curIds;
+      } else if (ords.length > 0 && curIds !== lastKnownIds) {
+        var firstId = String(ords[0].trackingId || ords[0].id || "");
+        if (firstId && lastKnownIds.indexOf(firstId) === -1) {
+          ringAdminBell();
+        }
+        lastKnownIds = curIds;
+      }
+
+      var rewarded = {};
+      try { rewarded = JSON.parse(localStorage.getItem("em_ref_paid_map") || "{}"); } catch(e){}
+      var changed = false;
+      ords.forEach(function(o){
+        var oid = String(o.trackingId || o.id || "");
+        var st = String(o.status || "");
+        if (oid && st.indexOf("Delivered") !== -1) {
+          if (!o.deliveredAt) { o.deliveredAt = Date.now(); changed = true; }
+          if (o.referredBy && !rewarded[oid]) {
+            rewarded[oid] = true;
+            changed = true;
+            var refPhone = String(o.referredBy).replace(/\D/g, "").slice(-10);
+            if (refPhone.length === 10) {
+              fetch(FB + "/wallets/" + refPhone + ".json").then(function(r){ return r.json(); }).then(function(bal){
+                var cur = Number(bal || 0);
+                fetch(FB + "/wallets/" + refPhone + ".json", { method: "PUT", body: JSON.stringify(cur + 10) });
+              }).catch(function(){});
+            }
+          }
+        }
+      });
+      if (changed) {
+        localStorage.setItem("em_ref_paid_map", JSON.stringify(rewarded));
+        localStorage.setItem("em_orders", JSON.stringify(ords));
+      }
+    }
+  }, 1000);
+})();
+</script>
 </body>
 </html>
