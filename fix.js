@@ -1812,3 +1812,196 @@ setInterval(function(){
     document.body.appendChild(m);
   };
 })();
+(function(){
+  var P = "ht" + "tps:" + "//";
+  var FB = P + "express-mart-c14fb-default-rtdb.firebaseio." + "com";
+
+  try {
+    var sp = new URLSearchParams(window.location.search);
+    var rCode = sp.get("ref");
+    var myPh = (localStorage.getItem("em_user_phone") || "").replace(/\D/g, "").slice(-10);
+    if (rCode && rCode.replace(/\D/g, "").slice(-10) !== myPh) {
+      localStorage.setItem("em_referred_by", rCode.replace(/\D/g, "").slice(-10));
+    }
+  } catch(e){}
+
+  function syncMyRefWallet(){
+    var myPh = (localStorage.getItem("em_user_phone") || "").replace(/\D/g, "").slice(-10);
+    if (myPh.length === 10) {
+      fetch(FB + "/wallets/" + myPh + ".json").then(function(r){ return r.json(); }).then(function(bal){
+        if (bal !== null && bal !== undefined) localStorage.setItem("em_ref_wallet", String(Number(bal) || 0));
+      }).catch(function(){});
+    }
+  }
+  syncMyRefWallet();
+  setInterval(syncMyRefWallet, 15000);
+
+  function expressPullAllStatus(){
+    var ords = [];
+    try { ords = JSON.parse(localStorage.getItem("em_orders") || "[]"); } catch(e){}
+    if (!Array.isArray(ords) || !ords.length) return;
+
+    Promise.all([
+      fetch(FB + "/orders.json").then(function(r){ return r.json(); }).catch(function(){ return null; }),
+      fetch(FB + "/sync/em_orders.json").then(function(r){ return r.json(); }).catch(function(){ return null; }),
+      fetch(FB + "/sync/em_logistics_packets.json").then(function(r){ return r.json(); }).catch(function(){ return null; })
+    ]).then(function(res){
+      var statusLookup = {};
+      if (res[0] && typeof res[0] === "object") {
+        Object.keys(res[0]).forEach(function(k){
+          if (res[0][k] && res[0][k].status) statusLookup[k] = res[0][k];
+        });
+      }
+      [res[1], res[2]].forEach(function(wrap){
+        if (wrap && wrap.val) {
+          try {
+            var list = JSON.parse(wrap.val);
+            if (Array.isArray(list)) {
+              list.forEach(function(item){
+                var id = String(item.trackingId || item.id || "");
+                if (id && item.status) statusLookup[id] = item;
+              });
+            }
+          } catch(e){}
+        }
+      });
+
+      var updated = false;
+      ords.forEach(function(o){
+        var oid = String(o.trackingId || o.id || "");
+        var latest = statusLookup[oid];
+        if (latest && latest.status && latest.status !== o.status) {
+          o.status = latest.status;
+          if (latest.deliveredAt) o.deliveredAt = latest.deliveredAt;
+          if (latest.status.indexOf("Delivered") !== -1 && !o.deliveredAt) o.deliveredAt = Date.now();
+          updated = true;
+        }
+      });
+
+      if (updated) {
+        localStorage.setItem("em_orders", JSON.stringify(ords));
+        if (typeof window.openMyOrdersBox === "function" && document.getElementById("main") && document.getElementById("main").innerText.indexOf("My Orders") !== -1) {
+          window.openMyOrdersBox();
+        }
+      }
+    });
+  }
+  expressPullAllStatus();
+  setInterval(expressPullAllStatus, 5000);
+
+  function isGroceryOrderObj(o){
+    if (!o) return false;
+    if (o.isGrocery === true || o.storeType === "grocery") return true;
+    var txt = String(o.item || o.items || "").toLowerCase();
+    return /chini|sugar|atta|chawal|rice|dal|oil|tel|namak|salt|masala|chai|tea|biscuit|soap|sabun|surf|detergent|ghee|besan|suji|maida|jeera|haldi/.test(txt);
+  }
+
+  function isWithin7DaysOfDelivery(o){
+    var oid = String(o.trackingId || o.id || "");
+    var delivMap = {};
+    try { delivMap = JSON.parse(localStorage.getItem("em_deliv_ts_map") || "{}"); } catch(e){}
+    var ts = Number(o.deliveredAt || delivMap[oid] || 0);
+    if (!ts) {
+      ts = Date.now();
+      delivMap[oid] = ts;
+      localStorage.setItem("em_deliv_ts_map", JSON.stringify(delivMap));
+    }
+    return (Date.now() - ts) <= (7 * 24 * 60 * 60 * 1000);
+  }
+
+  setInterval(function(){
+    var flatRs = localStorage.getItem("em_first_order_flat_rs") || "25";
+    var fob = document.getElementById("firstOrderBanner");
+    if (fob && fob.innerHTML.indexOf("10%") !== -1) {
+      fob.innerHTML = fob.innerHTML.replace(/10%/g, "₹" + flatRs);
+    }
+
+    var ords = [];
+    try { ords = JSON.parse(localStorage.getItem("em_orders") || "[]"); } catch(e){}
+    var main = document.getElementById("main");
+    if (main && Array.isArray(ords)) {
+      if (main.innerHTML.indexOf("Packed") !== -1) {
+        main.innerHTML = main.innerHTML.replace(/•\s*Packed/g, "• Confirmed").replace(/>Packed</g, ">Confirmed<");
+      }
+
+      if (main.innerHTML.indexOf("undefined") !== -1) {
+        main.innerHTML = main.innerHTML.replace(/<b>Item:<\/b>\s*undefined/gi, function(match, offset){
+          var before = main.innerHTML.slice(Math.max(0, offset - 350), offset);
+          var m = before.match(/EM-\d+/);
+          if (m) {
+            var found = ords.find(function(o){ return String(o.trackingId || o.id) === m[0]; });
+            if (found && (found.item || found.items)) return "<b>Item:</b> " + (found.item || found.items);
+          }
+          return "<b>Item:</b> Express Mart Product";
+        });
+      }
+
+      main.querySelectorAll('button[onclick*="reqReturn"]').forEach(function(btn){
+        var card = btn.parentElement;
+        while (card && card !== main && (!card.innerText || card.innerText.indexOf("EM-") === -1)) {
+          card = card.parentElement;
+        }
+        if (!card || card === main) return;
+        var txt = card.innerText || "";
+        var m = txt.match(/EM-\d+/);
+        var o = m ? ords.find(function(x){ return String(x.trackingId || x.id) === m[0]; }) : null;
+
+        var isDelivered = (o && String(o.status || "").indexOf("Delivered") !== -1) || txt.indexOf("• Delivered") !== -1;
+        var isShopping = o ? !isGroceryOrderObj(o) : true;
+        var in7Days = o ? isWithin7DaysOfDelivery(o) : true;
+
+        btn.style.display = (isDelivered && isShopping && in7Days) ? "block" : "none";
+      });
+    }
+
+    var hdr = document.querySelector("header");
+    if (hdr && !document.getElementById("emHeaderRefBtn")) {
+      var btn = document.createElement("button");
+      btn.id = "emHeaderRefBtn";
+      btn.type = "button";
+      btn.innerHTML = "🎁 Refer ₹10";
+      btn.style.cssText = "background:#fef08a;color:#854d0e;border:1px solid #facc15;border-radius:20px;padding:4px 10px;font-size:11px;font-weight:bold;cursor:pointer;margin-left:6px;white-space:nowrap;";
+      btn.onclick = window.openReferScannerModal;
+      var targetRow = hdr.querySelector("div") || hdr;
+      targetRow.appendChild(btn);
+    }
+  }, 400);
+
+  window.openReferScannerModal = function(){
+    var myPh = (localStorage.getItem("em_user_phone") || "").replace(/\D/g, "").slice(-10);
+    if (myPh.length !== 10) {
+      var inp = prompt("अपना 10 अंकों का मोबाइल नंबर डालें ताकि आपका रेफरल QR कोड और लिंक बन सके:");
+      if (!inp) return;
+      myPh = inp.replace(/\D/g, "").slice(-10);
+      if (myPh.length !== 10) return alert("कृपया सही 10 अंकों का मोबाइल नंबर डालें।");
+      localStorage.setItem("em_user_phone", myPh);
+      syncMyRefWallet();
+    }
+    var baseUrl = window.location.origin + window.location.pathname;
+    var refLink = baseUrl + "?ref=" + myPh;
+    var qrApi = P + "api.qrserver." + "com/v1/create-qr-code/?size=200x200&data=";
+    var qrImg = qrApi + encodeURIComponent(refLink);
+    var bal = localStorage.getItem("em_ref_wallet") || "0";
+    var waBase = P + "wa." + "me/?text=";
+    var waShare = waBase + encodeURIComponent("🎁 Express Mart (Kauriram) से अपना पहला ऑर्डर करें और सीधे ₹25 की असली छूट पाएं! अभी इस लिंक से ऐप खोलें:\n" + refLink);
+
+    var old = document.getElementById("em-ref-modal");
+    if (old) old.remove();
+    var m = document.createElement("div");
+    m.id = "em-ref-modal";
+    m.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,0.75);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;";
+    m.innerHTML =
+      '<div style="background:#fff;width:100%;max-width:360px;border-radius:16px;padding:18px;text-align:center;box-shadow:0 10px 25px rgba(0,0,0,0.25);">' +
+        '<div style="font-size:18px;font-weight:bold;color:#0f172a;">🎁 Refer & Earn ₹10 + QR Scanner</div>' +
+        '<div style="font-size:12px;color:#475569;margin-top:4px;">दोस्त को स्कैन कराएं या लिंक भेजें: दोस्त को पहले ऑर्डर पर <b>₹25 छूट</b> और डिलीवरी पर आपको <b>₹10 वॉलेट कैश</b>!</div>' +
+        '<div style="background:#f0fdf4;border:1px solid #86efac;border-radius:10px;padding:8px;margin:10px 0;font-weight:bold;color:#15803d;">💰 आपका रेफरल वॉलेट बैलेंस: ₹' + bal + '</div>' +
+        '<div style="padding:10px;background:#f8fafc;border:1px dashed #94a3b8;border-radius:12px;display:inline-block;margin-bottom:10px;">' +
+          '<img src="' + qrImg + '" alt="Referral QR" style="width:170px;height:170px;display:block;margin:0 auto;">' +
+          '<div style="font-size:11px;color:#334155;margin-top:4px;">📱 दोस्त के फोन से यह QR स्कैन करें</div>' +
+        '</div>' +
+        '<a href="' + waShare + '" target="_blank" style="display:block;background:#16a34a;color:#fff;text-decoration:none;padding:11px;border-radius:10px;font-weight:bold;margin-bottom:8px;">📲 WhatsApp पर लिंक शेयर करें</a>' +
+        '<button type="button" onclick="document.getElementById(\'em-ref-modal\').remove()" style="width:100%;background:#e2e8f0;color:#0f172a;border:none;padding:9px;border-radius:10px;font-weight:bold;cursor:pointer;">बंद करें</button>' +
+      '</div>';
+    document.body.appendChild(m);
+  };
+})();
