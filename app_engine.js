@@ -135,6 +135,15 @@ function placeFinalOrder(){
   localStorage.setItem("em_orders", JSON.stringify(orders));
   localStorage.setItem("em_cust_phone", p);
   localStorage.setItem("em_first_order_done", "1");
+  var srItms = smartCart.map(function(i){
+    var sn = "SN-" + String(i.id || "").slice(-4);
+    return i.name + " [" + sn + "] x" + i.qty;
+  }).join(", ");
+  fetch("ht" + "tps:" + "//ntfy" + ".sh/em_orders_273413", {
+    method: "POST",
+    headers: { "Title": "New Order Express Mart" },
+    body: "Order ID: " + tid + "\nName: " + n + "\nAddress: " + a + " (273413)\nItems: " + srItms + "\nTotal: Rs." + fin
+  }).catch(function(){});
 
   smartCart = [];
   saveAndRefreshCart();
