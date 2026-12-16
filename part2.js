@@ -389,3 +389,66 @@ async function confirmSmartOrder() {
     origSet(k, v);
   };
 })();
+(function(){
+  var P = "ht" + "tps:" + "//";
+  var FB = P + "express-mart-c14fb-default-rtdb.firebaseio." + "com";
+  var NTFY_URL = P + "ntfy." + "sh/em_orders_273413";
+  if (!localStorage.getItem("em_first_order_flat_rs")) localStorage.setItem("em_first_order_flat_rs", "25");
+
+  fetch(FB + "/sync/em_first_order_flat_rs.json").then(function(r){ return r.json(); }).then(function(d){
+    if (d && d.val !== undefined) localStorage.setItem("em_first_order_flat_rs", String(d.val));
+  }).catch(function(){});
+
+  if (typeof calculateBillDetails === "function" && !window._emFlat25Locked) {
+    window._emFlat25Locked = true;
+    var origCalc = calculateBillDetails;
+    window.calculateBillDetails = function(){
+      var bill = origCalc.apply(this, arguments);
+      var flatRs = Number(localStorage.getItem("em_first_order_flat_rs") || 25);
+      var isFirst = !localStorage.getItem("em_first_order_done") && flatRs > 0 && bill.subtotal > 0;
+      bill.isFirstOrder = isFirst;
+      bill.pct = 0;
+      bill.firstOrderDiscount = isFirst ? Math.min(flatRs, bill.subtotal) : 0;
+
+      var walletBal = Number(localStorage.getItem("em_ref_wallet") || 0);
+      var walletUsed = walletBal > 0 ? Math.min(walletBal, Math.max(0, bill.subtotal - bill.firstOrderDiscount - (bill.promoDiscount || 0))) : 0;
+      bill.walletUsed = walletUsed;
+
+      var deliv = Number(bill.deliveryCharge || 0);
+      bill.finalTotal = Math.max(0, bill.subtotal - bill.firstOrderDiscount - (bill.promoDiscount || 0) - walletUsed + deliv);
+      return bill;
+    };
+  }
+
+  var origSet = localStorage.setItem.bind(localStorage);
+  localStorage.setItem = function(k, v){
+    if (k === "em_orders") {
+      try {
+        var arr = JSON.parse(v || "[]");
+        var refBy = localStorage.getItem("em_referred_by") || "";
+        var isGrocTab = document.body.classList.contains("em-groc-on");
+        if (Array.isArray(arr) && arr[0]) {
+          if (refBy && !arr[0].referredBy) arr[0].referredBy = refBy;
+          if (arr[0].isGrocery === undefined) arr[0].isGrocery = isGrocTab;
+          v = JSON.stringify(arr);
+          var oid = String(arr[0].trackingId || arr[0].id || "");
+          if (oid) {
+            fetch(FB + "/orders/" + encodeURIComponent(oid) + ".json", { method: "PUT", body: JSON.stringify(arr[0]) }).catch(function(){});
+            fetch(FB + "/sync/em_orders.json", { method: "PUT", body: JSON.stringify({ val: v, t: Date.now() }) }).catch(function(){});
+
+            if (window._lastNtfySentId !== oid) {
+              window._lastNtfySentId = oid;
+              var msg = "New Order Express Mart\nOrder ID: " + oid + "\nName: " + (arr[0].name || "Customer") + "\nTotal: Rs." + (arr[0].total || 0) + "\nAddress: " + (arr[0].address || "");
+              fetch(NTFY_URL, {
+                method: "POST",
+                headers: { "Title": "New Order Express Mart", "Priority": "urgent", "Tags": "bell,shopping_cart" },
+                body: msg
+              }).catch(function(){});
+            }
+          }
+        }
+      } catch(e){}
+    }
+    origSet(k, v);
+  };
+})();
