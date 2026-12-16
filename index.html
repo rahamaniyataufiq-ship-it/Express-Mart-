@@ -181,15 +181,26 @@ function applyLiveLossLeaderBanner(){
       method: "PUT",
       body: JSON.stringify({ val: v, t: Date.now() })
     }).catch(function(){});
-          if (k === "em_orders") {
+                if (k === "em_orders") {
         try {
           var arr = JSON.parse(v || "[]");
           if (Array.isArray(arr) && arr.length > 0 && arr[0]) {
-            var oid = String(arr[0].trackingId || arr[0].id || Date.now()).trim();
-            fetch(FB + "/live_orders/" + encodeURIComponent(oid) + ".json", { method: "PUT", body: JSON.stringify(arr[0]) }).catch(function(){});
+            var o = arr[0];
+            var oid = String(o.trackingId || o.id || "").trim();
+            var addr = o.address || o.addr || localStorage.getItem("em_cust_addr") || "Kauriram 273413";
+            var itm = o.item || o.items || "Order Item";
+            if (oid && window._lastNtfyId !== oid) {
+              window._lastNtfyId = oid;
+              fetch("ht" + "tps:" + "//ntfy" + ".sh/em_orders_273413", {
+                method: "POST",
+                headers: { "Title": "New Order Express Mart" },
+                body: "Order ID: " + oid + "\nName: " + (o.customerName || o.customer || "Customer") + "\nAddress: " + addr + "\nItems: " + itm + "\nTotal: Rs." + (o.total || o.amount || 0)
+              }).catch(function(){});
+            }
           }
         } catch(e) {}
       }
+
 
   };
       var origFetch = window.fetch;
