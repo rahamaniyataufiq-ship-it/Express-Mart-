@@ -552,5 +552,56 @@ pullCloudNow();
   setTimeout(pushRiderLiveGPS, 2500);
 })();
 </script>
+<script>
+(function(){
+  var P = "ht" + "tps:" + "//";
+  var FB = P + "express-mart-c14fb-default-rtdb.firebaseio." + "com";
+  setInterval(function(){
+    var m = (document.body.innerText || "").match(/EMP\s*•\s*([^\n]+)/);
+    var ag = m ? m[1].trim() : "Express Mart Rider";
+    var ph = localStorage.getItem("em_rider_phone") || "";
+    window._rc = window._rc || {};
+    document.querySelectorAll("div").forEach(function(c){
+      if (!c.innerText || c.innerText.indexOf("EM-") === -1 || c.children.length > 8) return;
+      var idM = c.innerText.match(/EM-\d+/);
+      if (!idM) return;
+      var oid = idM[0], t = c.innerText, st = "";
+      if (t.indexOf("Delivered") !== -1 && t.indexOf("Out for") === -1 && t.indexOf("Pending") === -1) st = "Delivered";
+      else if (t.indexOf("Out for Delivery") !== -1 || t.indexOf("Pending") !== -1 || t.indexOf("Assigned") !== -1) st = "Out for Delivery";
+      if (st && window._rc[oid] !== st) {
+        window._rc[oid] = st;
+        var d = { status: st, agentName: ag };
+        if (ph) d.agentPhone = ph;
+        if (st === "Delivered") d.deliveredAt = Date.now();
+        fetch(FB + "/orders/" + encodeURIComponent(oid) + ".json", { method: "PATCH", body: JSON.stringify(d) }).catch(function(){});
+      }
+    });
+  }, 2500);
+
+  document.addEventListener("click", function(e){
+    var b = e.target.closest("button, a");
+    if (!b || (b.innerText || "").trim() !== "WA") return;
+    var card = b.closest('div[style*="border-radius"]');
+    var idM = card ? (card.innerText || "").match(/EM-\d+/) : null;
+    if (!idM) return;
+    var oid = idM[0];
+    var m = (document.body.innerText || "").match(/EMP\s*•\s*([^\n]+)/);
+    var ag = m ? m[1].trim() : "Express Mart Rider";
+    var ph = localStorage.getItem("em_rider_phone") || "";
+    if (!ph) {
+      var inp = prompt("अपना (डिलीवरी एजेंट का) 10 अंकों का मोबाइल नंबर डालें:");
+      if (inp) { ph = inp.replace(/\D/g, "").slice(-10); localStorage.setItem("em_rider_phone", ph); }
+    }
+    fetch(FB + "/orders/" + encodeURIComponent(oid) + ".json").then(function(r){ return r.json(); }).then(function(o){
+      if (!o) return;
+      var cp = String(o.phone || "").replace(/\D/g, "").slice(-10);
+      if (cp.length === 10) {
+        var msg = "🚚 नमस्ते " + (o.name || "Customer") + "!\nआपका Express Mart ऑर्डर (" + oid + ") Out for Delivery है।\n👤 डिलीवरी एजेंट: " + ag + "\n📞 मोबाइल: " + (ph || "उपलब्ध") + "\n💰 देय राशि: Rs." + (o.total || 0);
+        window.open(P + "wa." + "me/91" + cp + "?text=" + encodeURIComponent(msg), "_blank");
+      }
+    }).catch(function(){});
+  }, true);
+})();
+</script>
 </body>
 </html>
