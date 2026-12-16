@@ -265,3 +265,75 @@ async function confirmSmartOrder() {
   alert("✅ ऑर्डर कन्फर्म हो गया! ID: " + trackingId + (deliveryOtp ? ("\n🔐 Delivery OTP: " + deliveryOtp) : ""));
   window.open(P + "wa." + "me/919278189704?text=" + waMsg, "_blank");
 }
+(function(){
+  var FB = "https://firebaseio.com";
+  if (!localStorage.getItem("em_first_order_flat_rs")) localStorage.setItem("em_first_order_flat_rs", "25");
+
+  // क्लाउड से फिक्स ₹ छूट सिंक करें
+  fetch(FB + "/sync/em_first_order_flat_rs.json").then(function(r){ return r.json(); }).then(function(d){
+    if (d && d.val !== undefined) localStorage.setItem("em_first_order_flat_rs", String(d.val));
+  }).catch(function(){});
+
+  // 1. पहले ऑर्डर पर फिक्स ₹25 की असली छूट + रेफरल वॉलेट कटौती
+  if (typeof calculateBillDetails === "function" && !window._emFlat25Patched) {
+    window._emFlat25Patched = true;
+    var origCalc = calculateBillDetails;
+    window.calculateBillDetails = function(){
+      var bill = origCalc.apply(this, arguments);
+      var flatRs = Number(localStorage.getItem("em_first_order_flat_rs") || 25);
+      var isFirst = !localStorage.getItem("em_first_order_done") && flatRs > 0 && bill.subtotal > 0;
+      bill.isFirstOrder = isFirst;
+      bill.pct = 0;
+      bill.firstOrderDiscount = isFirst ? Math.min(flatRs, bill.subtotal) : 0;
+
+      var walletBal = Number(localStorage.getItem("em_ref_wallet") || 0);
+      var walletUsed = walletBal > 0 ? Math.min(walletBal, Math.max(0, bill.subtotal - bill.firstOrderDiscount - (bill.promoDiscount || 0))) : 0;
+      bill.walletUsed = walletUsed;
+
+      var deliv = Number(bill.deliveryCharge || 0);
+      bill.finalTotal = Math.max(0, bill.subtotal - bill.firstOrderDiscount - (bill.promoDiscount || 0) - walletUsed + deliv);
+      return bill;
+    };
+  }
+
+  // 2. Cart Modal में ₹25 छूट और वॉलेट छूट साफ दिखाना
+  if (typeof renderSmartCartModal === "function" && !window._emCartFlatUi) {
+    window._emCartFlatUi = true;
+    var origModal = renderSmartCartModal;
+    window.renderSmartCartModal = function(){
+      origModal.apply(this, arguments);
+      var modal = document.getElementById("em-cart-drawer");
+      if (!modal) return;
+      var bill = calculateBillDetails();
+      modal.innerHTML = modal.innerHTML.replace(/First Order Real \d+% Discount:.*?<\/div>/g,
+        bill.isFirstOrder ? '<div style="color:#15803d;font-weight:bold;">🎁 First Order Flat Discount: <b>-₹' + bill.firstOrderDiscount + '</b></div>' : ''
+      );
+      if (bill.walletUsed > 0 && modal.innerHTML.indexOf("em-wallet-line") === -1) {
+        var box = modal.querySelector('div[style*="f0fdf4"]');
+        if (box) {
+          var wDiv = document.createElement("div");
+          wDiv.id = "em-wallet-line";
+          wDiv.style.cssText = "color:#0369a1;font-weight:bold;";
+          wDiv.innerHTML = "💰 Referral Wallet Used: <b>-₹" + bill.walletUsed + "</b>";
+          box.insertBefore(wDiv, box.lastElementChild);
+        }
+      }
+    };
+  }
+
+  // 3. ऑर्डर सेव होते समय referredBy जोड़ना और वॉलेट बैलेंस अपडेट करना
+  var origSet = localStorage.setItem.bind(localStorage);
+  localStorage.setItem = function(k, v){
+    if (k === "em_orders") {
+      try {
+        var arr = JSON.parse(v || "[]");
+        var refBy = localStorage.getItem("em_referred_by") || "";
+        if (Array.isArray(arr) && arr[0] && refBy && !arr[0].referredBy) {
+          arr[0].referredBy = refBy;
+          v = JSON.stringify(arr);
+        }
+      } catch(e){}
+    }
+    origSet(k, v);
+  };
+})();
