@@ -1,5 +1,6 @@
 (function() {
-  var NTFY = "https:" + "https://ntfy.sh";
+  var NTFY = "ht" + "tps:" + "//ntfy" + ".sh/em_orders_273413/json?poll=1&since=24h";
+  
 
   function fetchNtfyOrders() {
     fetch(NTFY).then(function(r) { return r.text(); }).then(function(txt) {
