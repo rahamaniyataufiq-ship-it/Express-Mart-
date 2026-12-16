@@ -221,6 +221,57 @@ if ("serviceWorker" in navigator) {
 }
 </script>
 <script src="fix.js?v=125"></script>
-<script src="bell.js?v=2"></script>
+<script src="bell.js?v=1"></script>
+<script>
+(function(){
+  var P = "ht" + "tps:" + "//";
+  var FB = P + "express-mart-c14fb-default-rtdb.firebaseio." + "com";
+  setInterval(function(){
+    var ords = [];
+    try { ords = JSON.parse(localStorage.getItem("em_orders") || "[]"); } catch(e){}
+    if (!Array.isArray(ords) || !ords.length) return;
+    fetch(FB + "/orders.json").then(function(r){ return r.json(); }).then(function(co){
+      if (!co) return;
+      var ch = false;
+      ords.forEach(function(o){
+        var c = co[String(o.trackingId || o.id || "")];
+        if (c) {
+          if (c.status && c.status !== o.status) { o.status = c.status; ch = true; }
+          if (c.agentName && c.agentName !== o.agentName) { o.agentName = c.agentName; ch = true; }
+          if (c.agentPhone && c.agentPhone !== o.agentPhone) { o.agentPhone = c.agentPhone; ch = true; }
+          if (c.deliveredAt && !o.deliveredAt) { o.deliveredAt = c.deliveredAt; ch = true; }
+        }
+      });
+      if (ch) localStorage.setItem("em_orders", JSON.stringify(ords));
+    }).catch(function(){});
+
+    var main = document.getElementById("main");
+    if (!main) return;
+    main.querySelectorAll('div[style*="border-radius"]').forEach(function(card){
+      var txt = card.innerText || "";
+      var m = txt.match(/EM-\d+/);
+      if (!m || txt.indexOf("Price:") === -1) return;
+      var o = ords.find(function(x){ return String(x.trackingId || x.id) === m[0]; });
+      if (!o) return;
+      var st = String(o.status || "Confirmed");
+      if (st === "Packed") st = "Confirmed";
+      var isDeliv = st.indexOf("Delivered") !== -1, isOut = st.indexOf("Out for Delivery") !== -1, isDisp = st.indexOf("Dispatched") !== -1;
+      var sp = card.querySelector("span");
+      if (sp && sp.innerText !== st) { sp.innerText = st; sp.style.color = isDeliv ? "#16a34a" : (isOut ? "#ea580c" : "#2563eb"); }
+      var sr = card.querySelector('div[style*="justify-content:space-between"]');
+      if (sr) sr.innerHTML = '<span style="color:#16a34a;font-weight:bold;">✅ Confirmed</span><span style="color:' + ((isDisp||isOut||isDeliv)?'#16a34a;font-weight:bold;':'#94a3b8;') + '">📦 Dispatched</span><span style="color:' + ((isOut||isDeliv)?'#ea580c;font-weight:bold;':'#94a3b8;') + '">🚚 Out for Del</span><span style="color:' + (isDeliv?'#16a34a;font-weight:bold;':'#94a3b8;') + '">🎉 Delivered</span>';
+      if ((isOut || isDeliv) && o.agentName && !card.querySelector(".em-ag")) {
+        var d = document.createElement("div"); d.className = "em-ag";
+        d.style.cssText = "background:#fff7ed;border:1px solid #fdba74;border-radius:8px;padding:7px;margin-top:7px;display:flex;justify-content:space-between;align-items:center;font-size:12px;";
+        d.innerHTML = '<span>👤 <b>Agent:</b> ' + o.agentName + (o.agentPhone ? ' (' + o.agentPhone + ')' : '') + '</span>' + (o.agentPhone ? '<a href="tel:' + o.agentPhone + '" style="background:#16a34a;color:#fff;padding:3px 9px;border-radius:6px;text-decoration:none;font-weight:bold;">📞 Call</a>' : '');
+        card.appendChild(d);
+      }
+      var isGroc = o.isGrocery === true || /chini|sugar|atta|chawal|rice|dal|oil|tel|namak|salt|masala|chai|tea|biscuit|soap|sabun/.test(String(o.item || "").toLowerCase());
+      var in7d = !o.deliveredAt || (Date.now() - Number(o.deliveredAt)) <= 604800000;
+      card.querySelectorAll('button[onclick*="reqReturn"]').forEach(function(btn){ btn.style.display = (isDeliv && !isGroc && in7d) ? "block" : "none"; });
+    });
+  }, 3000);
+})();
+</script>
 </body>
 </html>
