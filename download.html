@@ -229,5 +229,33 @@ loadData();
   setInterval(syncRiderStatusAndAlert, 3000);
 })();
 </script>
+<script>
+(function(){
+  var P = "ht" + "tps:" + "//";
+  var FB = P + "express-mart-c14fb-default-rtdb.firebaseio." + "com";
+
+  // डिलीवरी ऐप से स्टेटस बदलते ही सीधे कस्टमर ऑर्डर नोड को अपडेट करना
+  setInterval(function(){
+    var pkts = [];
+    try { pkts = JSON.parse(localStorage.getItem("em_logistics_packets") || "[]"); } catch(e){}
+    if (!Array.isArray(pkts)) return;
+    window._lastSyncedDelivMap = window._lastSyncedDelivMap || {};
+
+    pkts.forEach(function(p){
+      var oid = String(p.trackingId || p.id || "");
+      var st = String(p.status || "");
+      if (oid && st && window._lastSyncedDelivMap[oid] !== st) {
+        window._lastSyncedDelivMap[oid] = st;
+        var patchData = { status: st };
+        if (st.indexOf("Delivered") !== -1) patchData.deliveredAt = Date.now();
+        fetch(FB + "/orders/" + encodeURIComponent(oid) + ".json", {
+          method: "PATCH",
+          body: JSON.stringify(patchData)
+        }).catch(function(){});
+      }
+    });
+  }, 2000);
+})();
+</script>
 </body>
 </html>
