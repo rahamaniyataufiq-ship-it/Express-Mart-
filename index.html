@@ -192,32 +192,37 @@ function applyLiveLossLeaderBanner(){
       }
 
   };
-  var origFetch = window.fetch;
+    var origFetch = window.fetch;
   window.fetch = function(url, opts) {
     if (typeof url === "string" && url.indexOf("ntfy.sh") !== -1 && opts && opts.body) {
       try {
         var b = String(opts.body);
-        var mId = b.match(/EM-\d+/);
-        if (mId) {
-          var oid = mId[0];
-          var mName = b.match(/Name:\s*([^\n]+)/i);
-          var mTot = b.match(/Rs\.?\s*(\d+)/i);
-          var ord = {
-            id: oid, trackingId: oid,
-            customerName: mName ? mName[1].trim() : "Customer",
-            customer: mName ? mName[1].trim() : "Customer",
-            total: mTot ? Number(mTot[1]) : 0,
-            amount: mTot ? Number(mTot[1]) : 0,
-            status: "Packed",
-            payMode: "COD",
-            date: new Date().toLocaleString("hi-IN")
-          };
-          var saved = JSON.parse(localStorage.getItem("em_orders") || "[]");
-          var full = Array.isArray(saved) ? saved.find(function(x){ return x && (x.trackingId === oid || x.id === oid); }) : null;
-          origFetch(FB + "/live_orders/" + encodeURIComponent(oid) + ".json", {
-            method: "PUT",
-            body: JSON.stringify(full || ord)
-          }).catch(function(){});
+        if (b.indexOf("EM-") !== -1 && b.indexOf("Address:") === -1) {
+          var addr = localStorage.getItem("em_cust_addr") || "";
+          var itms = "";
+          if (typeof smartCart !== "undefined" && Array.isArray(smartCart) && smartCart.length) {
+            itms = smartCart.map(function(i) {
+              var sn = i.sn || ("SN-" + String(i.id || "").slice(-4));
+              return i.name + " [" + sn + "] x" + (i.qty || 1);
+            }).join(", ");
+          }
+          if (!addr || !itms) {
+            var allO = [];
+            try { allO = JSON.parse(localStorage.getItem("em_orders") || "[]").concat(JSON.parse(localStorage.getItem("em_orders_273413") || "[]")); } catch(e) {}
+            var mId = b.match(/EM-\d+/);
+            var fo = mId ? allO.find(function(x) { return x && (x.trackingId === mId[0] || x.id === mId[0]); }) : allO[0];
+            if (fo) {
+              if (!addr) addr = fo.address || fo.addr || "";
+              if (!itms) itms = fo.item || fo.items || "";
+            }
+          }
+          if (!addr) {
+            var aEl = document.querySelector("#custAddr, #orderAddr, input[placeholder*='Address'], input[placeholder*='पता'], textarea");
+            if (aEl && aEl.value) addr = aEl.value.trim();
+          }
+          if (addr) b += "\nAddress: " + addr + " (273413)";
+          if (itms) b += "\nItems: " + itms;
+          opts.body = b;
         }
       } catch(e) {}
     }
