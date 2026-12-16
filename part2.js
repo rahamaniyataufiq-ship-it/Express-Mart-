@@ -226,7 +226,6 @@ async function confirmSmartOrder() {
   var S = String.fromCharCode(47, 47);
   var P = "ht" + "tps:" + S;
   var FB = P + "express-mart-c14fh-default-rtdb.firebaseio." + "com";
-  fetch(FB + "/live_orders/" + encodeURIComponent(trackingId) + ".json", { method: "PUT", body: JSON.stringify(orderData) }).catch(function(){});
 
   try {
     var r = await fetch(FB + "/sync/en_orders.json");
@@ -241,8 +240,6 @@ async function confirmSmartOrder() {
       body: JSON.stringify({ val: mergedStr, t: Date.now() })
     });
     await fetch(FB + "/orders.json", { method: "PUT", body: mergedStr });
-      
-
   } catch (e) {
     const allOrders = JSON.parse(localStorage.getItem("en_orders") || "[]");
     allOrders.unshift(orderData);
