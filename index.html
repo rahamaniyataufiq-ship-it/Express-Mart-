@@ -635,5 +635,56 @@ if ("serviceWorker" in navigator) {
 })();
 </script>
 <script src="em_live_fix.js?v=5"></script>
+<script>
+(function(){
+  var S = String.fromCharCode(47, 47), P = "ht" + "tps:" + S;
+  var FB = P + "express-mart-c14fb-default-rtdb.firebaseio." + "com";
+  var NTFY = P + "ntfy." + "sh/em_orders_273413";
+  var initDone = false;
+
+  setInterval(function(){
+    try {
+      var list = JSON.parse(localStorage.getItem("em_orders") || "[]");
+      if (!Array.isArray(list) || list.length === 0) { initDone = true; return; }
+      var top = list[0];
+      var oid = String(top.trackingId || top.id || "");
+      if (!oid) return;
+
+      // पहली बार पेज खुलने पर पुराने ऑर्डर को याद कर लेना (ताकि पुरानी घंटी न बजे)
+      if (!initDone) {
+        initDone = true;
+        if (!localStorage.getItem("em_known_top_oid")) {
+          localStorage.setItem("em_known_top_oid", oid);
+        }
+      }
+
+      if (localStorage.getItem("em_known_top_oid") !== oid) {
+        localStorage.setItem("em_known_top_oid", oid);
+
+        // 1. तुरंत ntfy पर घंटी और नोटिफिकेशन भेजना
+        var msg = "🔔 नया ऑर्डर (" + oid + ")\nग्राहक: " + (top.customerName || top.customer || top.name || "") + "\nराशि: Rs." + (top.total || top.amount || 0) + "\nपता: " + (top.address || "");
+        fetch(NTFY, { method: "POST", mode: "no-cors", body: msg }).catch(function(){});
+        var im = new Image();
+        im.src = NTFY + "/publish?message=" + encodeURIComponent(msg) + "&t=" + Date.now();
+
+        // 2. Firebase क्लाउड की पुरानी लिस्ट में नया ऑर्डर सुरक्षित जोड़कर Admin और Rider तक पहुँचाना
+        fetch(FB + "/sync/en_orders.json?t=" + Date.now())
+          .then(function(r){ return r.json(); })
+          .then(function(d){
+            var cloud = [];
+            try { if (d && d.val) cloud = JSON.parse(d.val); } catch(e){}
+            if (!Array.isArray(cloud)) cloud = [];
+            if (!cloud.some(function(x){ return String(x.trackingId || x.id) === oid; })) {
+              cloud.unshift(top);
+            }
+            var merged = JSON.stringify(cloud);
+            fetch(FB + "/sync/en_orders.json", { method: "PUT", body: JSON.stringify({ val: merged, t: Date.now() }) });
+            fetch(FB + "/orders/" + encodeURIComponent(oid) + ".json", { method: "PUT", body: JSON.stringify(top) });
+          }).catch(function(){});
+      }
+    } catch(e){}
+  }, 1500);
+})();
+</script>
 </body>
 </html>
