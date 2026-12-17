@@ -1772,5 +1772,133 @@ setTimeout(function(){
   }, 1500);
 })();
 </script>
+<script>
+(function(){
+  var P = "ht" + "tps:" + "//";
+  var FB = P + "express-mart-c14fb-default-rtdb.firebaseio." + "com";
+  var NTFY_URL = P + "ntfy." + "sh/em_orders_273413";
+  var actx = null, lastTopId = "";
+
+  // 1. नया ऑर्डर आते ही Admin में तेज़ घंटी और ntfy अलर्ट बजाना
+  function unlock(){ try{ if(!actx) actx=new(window.AudioContext||window.webkitAudioContext)(); if(actx.state==="suspended") actx.resume(); }catch(e){} }
+  document.addEventListener("touchstart", unlock, {passive:true});
+  document.addEventListener("click", unlock, {passive:true});
+  function ringBell(oid, amt, nm){
+    try{
+      unlock();
+      if(actx){
+        [0, 0.35, 0.7, 1.05].forEach(function(d){
+          var o = actx.createOscillator(), g = actx.createGain();
+          o.type = "triangle";
+          o.frequency.setValueAtTime(950, actx.currentTime + d);
+          o.frequency.setValueAtTime(1250, actx.currentTime + d + 0.15);
+          g.gain.setValueAtTime(0.8, actx.currentTime + d);
+          g.gain.exponentialRampToValueAtTime(0.01, actx.currentTime + d + 0.3);
+          o.connect(g); g.connect(actx.destination);
+          o.start(actx.currentTime + d); o.stop(actx.currentTime + d + 0.32);
+        });
+      }
+    }catch(e){}
+    if(oid && !localStorage.getItem("em_adm_ntfy_" + oid)){
+      localStorage.setItem("em_adm_ntfy_" + oid, "1");
+      fetch(NTFY_URL, { method: "POST", mode: "no-cors", body: "🔔 New Order (" + oid + ") | Rs." + (amt||0) + " | " + (nm||"Customer") }).catch(function(){});
+    }
+  }
+
+  // 2. पुराने डिलीट किए गए ऑर्डर्स को हमेशा के लिए ब्लॉक रखना
+  function enforceCleanOrders(){
+    var cutTs = Number(localStorage.getItem("em_master_cut_ts") || 0);
+    if (!cutTs) return;
+    ["em_orders", "en_orders", "en_logistics_packets"].forEach(function(key){
+      try {
+        var arr = JSON.parse(localStorage.getItem(key) || "[]");
+        if (Array.isArray(arr)) {
+          var fresh = arr.filter(function(o){ return Number(o.time || 0) > cutTs; });
+          if (fresh.length !== arr.length) localStorage.setItem(key, JSON.stringify(fresh));
+        }
+      } catch(e){}
+    });
+  }
+  enforceCleanOrders();
+  fetch(FB + "/sync/em_master_cut_ts.json").then(function(r){ return r.json(); }).then(function(d){
+    if (d && d.val) localStorage.setItem("em_master_cut_ts", String(d.val));
+  }).catch(function(){});
+
+  setInterval(function(){
+    enforceCleanOrders();
+    var ords = []; try { ords = JSON.parse(localStorage.getItem("em_orders") || "[]"); } catch(e){}
+    if (Array.isArray(ords) && ords.length > 0) {
+      var top = String(ords[0].trackingId || ords[0].id || "");
+      if (!lastTopId) lastTopId = top;
+      else if (top && top !== lastTopId) { lastTopId = top; ringBell(top, ords[0].total, ords[0].name); }
+    }
+
+    var sec2 = document.getElementById("sec2"), listEl = document.getElementById("allOrdersList");
+    if (sec2 && listEl) {
+      sec2.querySelectorAll("button").forEach(function(b){
+        if (b.id !== "emMasterClearBtn" && b.innerText && (b.innerText.indexOf("पुराने टेस्ट ऑर्डर्स साफ़ करें") !== -1 || b.innerText.indexOf("Delete All") !== -1)) {
+          b.style.display = "none";
+        }
+      });
+      if (!document.getElementById("emMasterClearBtn")) {
+        var cb = document.createElement("button");
+        cb.id = "emMasterClearBtn"; cb.type = "button";
+        cb.innerHTML = "🗑️ सभी पुराने ऑर्डर हमेशा के लिए साफ करें (Delete All)";
+        cb.style.cssText = "width:100%;background:#dc2626;color:#fff;padding:12px;border:none;border-radius:10px;font-weight:bold;font-size:14px;margin-bottom:12px;cursor:pointer;display:block;";
+        cb.onclick = function(){
+          if (confirm("⚠️ क्या आप सभी पुराने ऑर्डर हमेशा के लिए साफ करना चाहते हैं? (पुराने ऑर्डर कभी वापस नहीं आएंगे)")) {
+            var now = Date.now();
+            localStorage.setItem("em_master_cut_ts", String(now));
+            localStorage.setItem("em_orders", "[]"); localStorage.setItem("en_orders", "[]"); localStorage.setItem("en_logistics_packets", "[]");
+            Promise.all([
+              fetch(FB + "/sync/em_master_cut_ts.json", { method: "PUT", body: JSON.stringify({ val: now }) }),
+              fetch(FB + "/sync/em_orders.json", { method: "PUT", body: JSON.stringify({ val: "[]", t: now + 999999999 }) }),
+              fetch(FB + "/live_rider_feed.json", { method: "PUT", body: "[]" })
+            ]).then(function(){ alert("✅ सभी पुराने ऑर्डर हमेशा के लिए साफ हो गए!"); location.reload(); }).catch(function(){ location.reload(); });
+          }
+        };
+        sec2.insertBefore(cb, listEl);
+      }
+    }
+  }, 1200);
+
+  // 3. Assign / Dispatch दबाते ही Rider ऐप में पैकेट भेजना + ग्राहक को एजेंट डिटेल वाला WhatsApp खोलना
+  document.addEventListener("click", function(e){
+    var btn = e.target.closest("button");
+    if (!btn) return;
+    var txt = (btn.innerText || "").trim();
+    if (txt.indexOf("Assign") !== -1 || txt.indexOf("Dispatch") !== -1) {
+      var card = btn.closest('div[style*="border-radius"]');
+      var m = card ? (card.innerText || "").match(/EM-\d+/) : null;
+      if (!m) return;
+      var oid = m[0], ords = [];
+      try { ords = JSON.parse(localStorage.getItem("em_orders") || "[]"); } catch(err){}
+      var o = ords.find(function(x){ return String(x.trackingId || x.id) === oid; });
+      if (!o) return;
+
+      var agName = localStorage.getItem("em_default_agent_name") || "Rajkumar Singh";
+      var agPhone = localStorage.getItem("em_default_agent_phone") || "";
+      if (!agPhone) {
+        var pInp = prompt("डिलीवरी एजेंट (" + agName + ") का 10 अंकों का मोबाइल नंबर एक बार सेव करें:");
+        if (pInp) { agPhone = pInp.replace(/\D/g, "").slice(-10); localStorage.setItem("em_default_agent_phone", agPhone); }
+      }
+
+      var pkt = Object.assign({}, o, { id: oid, trackingId: oid, customerName: o.name || "Customer", status: "Assigned", agentName: agName, agentPhone: agPhone });
+      var enPkts = []; try { enPkts = JSON.parse(localStorage.getItem("en_logistics_packets") || "[]"); } catch(err){}
+      if (!Array.isArray(enPkts)) enPkts = [];
+      if (!enPkts.some(function(p){ return String(p.trackingId || p.id) === oid; })) enPkts.unshift(pkt);
+      localStorage.setItem("en_logistics_packets", JSON.stringify(enPkts));
+      fetch(FB + "/live_rider_feed.json", { method: "PUT", body: JSON.stringify(enPkts) }).catch(function(){});
+      fetch(FB + "/orders/" + encodeURIComponent(oid) + ".json", { method: "PATCH", body: JSON.stringify({ status: "Out for Delivery", agentName: agName, agentPhone: agPhone }) }).catch(function(){});
+
+      var cp = String(o.phone || "").replace(/\D/g, "").slice(-10);
+      if (cp.length === 10) {
+        var waMsg = "🚚 नमस्ते " + (o.name || "Customer") + "!\nआपका Express Mart ऑर्डर (" + oid + ") Out for Delivery है।\n👤 डिलीवरी एजेंट: " + agName + "\n📞 एजेंट मोबाइल: " + (agPhone || "उपलब्ध") + "\n💰 देय राशि: Rs." + (o.total || 0) + " (COD)\n✅ कृपया 100% Open-Box Delivery जांचने के बाद ही पेमेंट करें।";
+        window.open(P + "wa." + "me/91" + cp + "?text=" + encodeURIComponent(waMsg), "_blank");
+      }
+    }
+  }, true);
+})();
+</script>
 </body>
 </html>
