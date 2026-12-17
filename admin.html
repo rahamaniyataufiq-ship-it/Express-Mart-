@@ -326,5 +326,69 @@ button{width:100%;padding:11px;border:none;border-radius:8px;font-weight:bold;ma
   }
 })();
 </script>
+<script>
+(function(){
+  var S = String.fromCharCode(47, 47), P = "ht" + "tps:" + S;
+  var FB = P + "express-mart-c14fb-default-rtdb.firebaseio." + "com";
+
+  // 1. कस्टमर के नए ऑर्डर और Return रिक्वेस्ट को सीधे Firebase से Admin में लाना
+  setInterval(function(){
+    fetch(FB + "/orders.json?t=" + Date.now()).then(function(r){ return r.json(); }).then(function(co){
+      if (!co || typeof co !== "object") return;
+      var cur = JSON.parse(localStorage.getItem("en_orders") || "[]");
+      if (!Array.isArray(cur)) cur = [];
+      var delIds = JSON.parse(localStorage.getItem("em_admin_wiped_ids") || "[]");
+      var added = false;
+
+      Object.keys(co).forEach(function(k){
+        var o = co[k];
+        if (!o || typeof o !== "object") return;
+        var oid = String(o.trackingId || o.id || k);
+        if (!oid || delIds.indexOf(oid) !== -1) return;
+        if (!cur.some(function(x){ return String(x.trackingId || x.id) === oid; })) {
+          cur.unshift(o);
+          added = true;
+        }
+      });
+
+      if (added) {
+        var str = JSON.stringify(cur);
+        localStorage.setItem("en_orders", str);
+        localStorage.setItem("em_orders", str);
+        fetch(FB + "/sync/en_orders.json", { method: "PUT", body: JSON.stringify({ val: str, t: Date.now() }) });
+        if (typeof window.loadAdminOrders === "function") window.loadAdminOrders();
+      }
+    }).catch(function(){});
+  }, 3000);
+
+  // 2. Delete All दबाने पर हमेशा के लिए साफ़ करना (ताकि रिफ्रेश पर वापस न आए)
+  setInterval(function(){
+    var db = document.getElementById("emDelOldBtn");
+    if (db && !db.dataset.hardWipe) {
+      db.dataset.hardWipe = "1";
+      db.onclick = function(){
+        if (!confirm("⚠️ सभी पुराने पेंडिंग ऑर्डर्स हमेशा के लिए हटाएँ? (Delivered रिकॉर्ड सुरक्षित रहेंगे)")) return;
+        var list = JSON.parse(localStorage.getItem("en_orders") || "[]");
+        var wiped = JSON.parse(localStorage.getItem("em_admin_wiped_ids") || "[]");
+        var keep = [];
+        list.forEach(function(o){
+          var id = String(o.trackingId || o.id || "");
+          if (String(o.status || "") === "Delivered") keep.push(o);
+          else if (id && wiped.indexOf(id) === -1) wiped.push(id);
+        });
+        var str = JSON.stringify(keep);
+        localStorage.setItem("em_admin_wiped_ids", JSON.stringify(wiped));
+        localStorage.setItem("en_orders", str);
+        localStorage.setItem("em_orders", str);
+        fetch(FB + "/sync/en_orders.json", { method: "PUT", body: JSON.stringify({ val: str, t: Date.now() }) });
+        fetch(FB + "/sync/em_orders.json", { method: "PUT", body: JSON.stringify({ val: str, t: Date.now() }) });
+        fetch(FB + "/orders.json", { method: "PUT", body: str });
+        if (typeof window.loadAdminOrders === "function") window.loadAdminOrders();
+        alert("✅ पुराने पेंडिंग ऑर्डर्स हमेशा के लिए साफ़ हो गए!");
+      };
+    }
+  }, 1000);
+})();
+</script>
 </body>
 </html>
