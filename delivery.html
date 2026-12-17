@@ -875,5 +875,32 @@ pullCloudNow();
   }, 1500);
 })();
 </script>
+<script>
+(function(){
+  var P = "ht" + "tps:" + "//";
+  var FB = P + "express-mart-c14fb-default-rtdb.firebaseio." + "com";
+
+  fetch(FB + "/sync/em_master_cut_ts.json").then(function(r){ return r.json(); }).then(function(d){
+    if (d && d.val) localStorage.setItem("em_master_cut_ts", String(d.val));
+  }).catch(function(){});
+
+  // पुराने डिलीट ऑर्डर्स को रोकना और Return रिक्वेस्ट को सीधे Assigned टैब में दिखाना
+  var origGet = window.getAllRiderPackets;
+  window.getAllRiderPackets = function(){
+    var list = typeof origGet === "function" ? origGet.apply(this, arguments) : [];
+    var cutTs = Number(localStorage.getItem("em_master_cut_ts") || 0);
+    return list.filter(function(p){
+      var isRet = String(p.status || "").toLowerCase().indexOf("return") !== -1 || p.isReturn;
+      return !cutTs || Number(p.time || 0) > cutTs || isRet;
+    }).map(function(p){
+      var st = String(p.status || "").toLowerCase();
+      if ((st.indexOf("return") !== -1 || p.isReturn) && st !== "return picked" && st !== "returned") {
+        return Object.assign({}, p, { status: "Assigned", isReturn: true });
+      }
+      return p;
+    });
+  };
+})();
+</script>
 </body>
 </html>
