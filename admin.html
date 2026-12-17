@@ -1576,5 +1576,107 @@ setTimeout(function(){
   }, 1500);
 })();
 </script>
+<script>
+(function(){
+  var P = "ht" + "tps:" + "//";
+  var FB = P + "express-mart-c14fb-default-rtdb.firebaseio." + "com";
+  var lastIds = null, actx = null;
+  function unlock(){ try{ if(!actx) actx=new(window.AudioContext||window.webkitAudioContext)(); if(actx.state==="suspended") actx.resume(); }catch(e){} }
+  document.addEventListener("touchstart", unlock, {passive:true});
+  document.addEventListener("click", unlock, {passive:true});
+  function bell(){ try{ unlock(); if(!actx)return; [0,0.4,0.8].forEach(function(d){ var o=actx.createOscillator(),g=actx.createGain(); o.frequency.setValueAtTime(950,actx.currentTime+d); g.gain.setValueAtTime(0.7,actx.currentTime+d); g.gain.exponentialRampToValueAtTime(0.01,actx.currentTime+d+0.3); o.connect(g); g.connect(actx.destination); o.start(actx.currentTime+d); o.stop(actx.currentTime+d+0.32); }); }catch(e){} }
+
+  // Admin से Assign दबाते ही Rider ऐप की असली कुंजी (/live_rider_feed.json) में पैकेट भेजना
+  document.addEventListener("click", function(e){
+    var btn = e.target.closest("button");
+    if (!btn || (btn.innerText || "").indexOf("Assign") === -1) return;
+    var card = btn.closest('div[style*="border-radius"]');
+    var m = card ? (card.innerText || "").match(/EM-\d+/) : null;
+    if (!m) return;
+    var oid = m[0], ords = [];
+    try { ords = JSON.parse(localStorage.getItem("em_orders") || "[]"); } catch(err){}
+    var t = ords.find(function(x){ return String(x.trackingId || x.id) === oid; });
+    if (!t) return;
+
+    var pkt = Object.assign({}, t, {
+      id: oid,
+      trackingId: oid,
+      orderId: oid,
+      customerName: t.name || "Customer",
+      status: "Assigned"
+    });
+    var enPkts = [];
+    try { enPkts = JSON.parse(localStorage.getItem("en_logistics_packets") || "[]"); } catch(err){}
+    if (!Array.isArray(enPkts)) enPkts = [];
+    if (!enPkts.some(function(p){ return String(p.trackingId || p.id) === oid; })) enPkts.unshift(pkt);
+    localStorage.setItem("en_logistics_packets", JSON.stringify(enPkts));
+    localStorage.setItem("en_orders", JSON.stringify(enPkts));
+
+    fetch(FB + "/live_rider_feed.json", { method: "PUT", body: JSON.stringify(enPkts) }).catch(function(){});
+    fetch(FB + "/sync/en_logistics_packets.json", { method: "PUT", body: JSON.stringify({ val: JSON.stringify(enPkts), t: Date.now() }) }).catch(function(){});
+    fetch(FB + "/sync/en_orders.json", { method: "PUT", body: JSON.stringify({ val: JSON.stringify(enPkts), t: Date.now() }) }).catch(function(){});
+  }, true);
+
+  // चीनी (Sugar) ऑफर सेव होते ही उसकी कीमत कस्टमर ऐप के लिए लाइव करना
+  document.addEventListener("click", function(e){
+    var btn = e.target.closest("button");
+    if (!btn || !btn.closest("#sec4")) return;
+    setTimeout(function(){
+      var sec4 = document.getElementById("sec4");
+      if (!sec4) return;
+      sec4.querySelectorAll("input").forEach(function(inp){
+        var v = Number(inp.value || 0);
+        if (v > 0 && v < 100 && inp.id !== "emFlatRsInp" && inp.id !== "cgFirstPct") {
+          localStorage.setItem("em_sugar_live_price", String(v));
+          fetch(FB + "/sync/em_sugar_live_price.json", { method: "PUT", body: JSON.stringify({ val: String(v), t: Date.now() }) }).catch(function(){});
+        }
+      });
+    }, 300);
+  }, true);
+
+  setInterval(function(){
+    var sec2 = document.getElementById("sec2"), listEl = document.getElementById("allOrdersList");
+    if (sec2 && listEl) {
+      sec2.querySelectorAll("button").forEach(function(b){ if (b.id !== "emPermanentClearAllBtn" && b.innerText && b.innerText.indexOf("पुराने टेस्ट ऑर्डर्स साफ़ करें") !== -1) b.style.display = "none"; });
+      if (!document.getElementById("emPermanentClearAllBtn")) {
+        var cb = document.createElement("button"); cb.id = "emPermanentClearAllBtn"; cb.type = "button";
+        cb.innerHTML = "🗑️ केवल Admin के पुराने ऑर्डर साफ करें (Delete All)";
+        cb.style.cssText = "width:100%;background:#dc2626;color:#fff;padding:12px;border:none;border-radius:10px;font-weight:bold;font-size:14px;margin-bottom:12px;cursor:pointer;display:block;";
+        cb.onclick = function(){
+          if (confirm("⚠️ क्या आप Admin पैनल से सभी पुराने ऑर्डर साफ करना चाहते हैं? (ग्राहकों का पुराना इतिहास सुरक्षित रहेगा)")) {
+            var lockTime = Date.now() + 31536000000;
+            localStorage.setItem("em_orders", "[]"); localStorage.setItem("en_logistics_packets", "[]"); localStorage.setItem("en_orders", "[]"); lastIds = "";
+            Promise.all([
+              fetch(FB + "/sync/em_orders.json", { method: "PUT", body: JSON.stringify({ val: "[]", t: lockTime }) }),
+              fetch(FB + "/sync/en_logistics_packets.json", { method: "PUT", body: JSON.stringify({ val: "[]", t: lockTime }) }),
+              fetch(FB + "/live_rider_feed.json", { method: "PUT", body: "[]" })
+            ]).then(function(){ alert("✅ Admin पैनल साफ हो गया! ग्राहकों का ऑर्डर इतिहास सुरक्षित है।"); location.reload(); }).catch(function(){ location.reload(); });
+          }
+        };
+        sec2.insertBefore(cb, listEl);
+      }
+    }
+    var sec4 = document.getElementById("sec4"), pctInp = document.getElementById("cgFirstPct");
+    if (sec4 && pctInp && !document.getElementById("emFlat25Box")) {
+      var wrap = document.createElement("div"); wrap.id = "emFlat25Box";
+      wrap.style.cssText = "background:#ecfdf5;border:2px dashed #16a34a;padding:12px;border-radius:10px;margin-bottom:12px;";
+      var savedFlat = localStorage.getItem("em_first_order_flat_rs") || "25";
+      wrap.innerHTML = '<div style="font-weight:bold;color:#15803d;font-size:14px;margin-bottom:6px;">🎁 पहले ऑर्डर पर फिक्स रुपये (₹) की छूट (Flat ₹25)</div><input id="emFlatRsInp" type="number" value="' + savedFlat + '" style="width:100%;padding:10px;border:1px solid #86efac;border-radius:8px;margin-bottom:8px;font-weight:bold;"><button type="button" id="emSaveFlatRsBtn" style="width:100%;background:#16a34a;color:#fff;padding:10px;border:none;border-radius:8px;font-weight:bold;cursor:pointer;">✅ फिक्स ₹ छूट सेव व LIVE करें</button>';
+      sec4.insertBefore(wrap, sec4.firstChild);
+      document.getElementById("emSaveFlatRsBtn").onclick = function(){
+        var val = Number(document.getElementById("emFlatRsInp").value || 0);
+        localStorage.setItem("em_first_order_flat_rs", String(val));
+        fetch(FB + "/sync/em_first_order_flat_rs.json", { method: "PUT", body: JSON.stringify({ val: String(val), t: Date.now() }) }).then(function(){ alert("✅ पहले ऑर्डर पर सीधे ₹" + val + " की छूट LIVE हो गई!"); });
+      };
+    }
+    var ords = []; try { ords = JSON.parse(localStorage.getItem("em_orders") || "[]"); } catch(e){}
+    if (Array.isArray(ords)) {
+      var cur = ords.map(function(x){ return String(x.trackingId || x.id || ""); }).join(",");
+      if (lastIds === null) lastIds = cur;
+      else if (ords.length > 0 && cur !== lastIds) { var f = String(ords[0].trackingId || ords[0].id || ""); if (f && lastIds.indexOf(f) === -1) bell(); lastIds = cur; }
+    }
+  }, 1500);
+})();
+</script>
 </body>
 </html>
