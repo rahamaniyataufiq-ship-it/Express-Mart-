@@ -662,339 +662,12 @@ pullCloudNow();
 </script>
 <script>
 (function(){
-  var P = "ht" + "tps:" + "//";
-  var FB = P + "express-mart-c14fb-default-rtdb.firebaseio." + "com";
-
-  // 1. Rider के en_orders से स्टेटस बदलते ही ग्राहक के स्थायी इतिहास (/customer_history) और /orders में भेजना
-  var origSave = window.saveAllRiderPackets;
-  window.saveAllRiderPackets = function(list){
-    if (typeof origSave === "function") origSave.apply(this, arguments);
-    var me = {}; try { me = JSON.parse(localStorage.getItem("fx_partner") || "{}"); } catch(e){}
-    if (!Array.isArray(list)) return;
-    list.forEach(function(p){
-      var oid = String(p.trackingId || p.id || "");
-      if (!oid) return;
-      var d = {
-        status: p.status || "Out for Delivery",
-        agentName: p.riderName || me.name || "Express Mart Rider",
-        agentPhone: p.riderPhone || me.phone || ""
-      };
-      if (d.status === "Delivered") d.deliveredAt = Date.now();
-      fetch(FB + "/orders/" + encodeURIComponent(oid) + ".json", { method: "PATCH", body: JSON.stringify(d) }).catch(function(){});
-      var cp = String(p.phone || "").replace(/\D/g, "").slice(-10);
-      if (cp.length === 10) {
-        fetch(FB + "/customer_history/" + cp + "/" + encodeURIComponent(oid) + ".json", {
-          method: "PUT",
-          body: JSON.stringify(Object.assign({}, p, d))
-        }).catch(function(){});
-      }
-    });
-  };
-
-  // 2. Pickup या WA बटन दबाने पर ग्राहक को डिलीवरी एजेंट के नाम व नंबर वाला असली WhatsApp मैसेज भेजना
-  document.addEventListener("click", function(e){
-    var el = e.target.closest("button, a");
-    if (!el) return;
-    var txt = (el.innerText || "").trim();
-    if (txt === "WA" || txt.indexOf("Pickup") !== -1) {
-      var card = el.closest(".pcard");
-      var oid = "";
-      if (card) {
-        var m = (card.innerText || "").match(/EM-\d+/);
-        if (m) oid = m[0];
-      } else {
-        oid = (document.getElementById("scanIdIn") && document.getElementById("scanIdIn").value || "").trim();
-      }
-      if (!oid) return;
-      var list = typeof getAllRiderPackets === "function" ? getAllRiderPackets() : [];
-      var p = list.find(function(x){ return String(x.trackingId || x.id) === oid; });
-      var me = {}; try { me = JSON.parse(localStorage.getItem("fx_partner") || "{}"); } catch(e){}
-      if (p) {
-        var cp = String(p.phone || "").replace(/\D/g, "").slice(-10);
-        if (cp.length === 10) {
-          e.preventDefault();
-          var agName = me.name || p.riderName || "Express Mart Rider";
-          var agPhone = me.phone || p.riderPhone || "";
-          var waMsg = "🚚 नमस्ते " + (p.customerName || p.name || "Customer") + "!\nआपका Express Mart ऑर्डर (" + oid + ") Out for Delivery है।\n\n👤 डिलीवरी एजेंट: " + agName + "\n📞 एजेंट मोबाइल: " + agPhone + "\n💰 देय राशि: Rs." + (p.total || 0) + "\n\n✅ कृपया 100% Open-Box Delivery जांचने के बाद ही पेमेंट करें।";
-          window.open(P + "wa." + "me/91" + cp + "?text=" + encodeURIComponent(waMsg), "_blank");
-        }
-      }
-    }
-  }, true);
-})();
-</script>
-<script>
-(function(){
-  var P = "ht" + "tps:" + "//";
-  var FB = P + "express-mart-c14fb-default-rtdb.firebaseio." + "com";
-
-  var origSave = window.saveAllRiderPackets;
-  window.saveAllRiderPackets = function(list){
-    if (typeof origSave === "function") origSave.apply(this, arguments);
-    var me = {}; try { me = JSON.parse(localStorage.getItem("fx_partner") || "{}"); } catch(e){}
-    if (!Array.isArray(list)) return;
-    list.forEach(function(p){
-      var oid = String(p.trackingId || p.id || "");
-      if (!oid) return;
-      var d = {
-        status: p.status || "Out for Delivery",
-        agentName: p.riderName || me.name || "Express Mart Rider",
-        agentPhone: p.riderPhone || me.phone || ""
-      };
-      if (d.status === "Delivered") d.deliveredAt = Date.now();
-      fetch(FB + "/orders/" + encodeURIComponent(oid) + ".json", { method: "PATCH", body: JSON.stringify(d) }).catch(function(){});
-      var cp = String(p.phone || "").replace(/\D/g, "").slice(-10);
-      if (cp.length === 10) {
-        fetch(FB + "/customer_history/" + cp + "/" + encodeURIComponent(oid) + ".json", {
-          method: "PUT",
-          body: JSON.stringify(Object.assign({}, p, d))
-        }).catch(function(){});
-      }
-    });
-  };
-
-  setInterval(function(){
-    var me = {}; try { me = JSON.parse(localStorage.getItem("fx_partner") || "{}"); } catch(e){}
-    var agName = me.name || "Express Mart Rider";
-    var agPhone = me.phone || "";
-    var list = typeof getAllRiderPackets === "function" ? getAllRiderPackets() : [];
-
-    document.querySelectorAll(".pcard").forEach(function(card){
-      var m = (card.innerText || "").match(/EM-\d+/);
-      if (!m) return;
-      var oid = m[0];
-      var p = list.find(function(x){ return String(x.trackingId || x.id) === oid; });
-      if (!p) return;
-      var cp = String(p.phone || "").replace(/\D/g, "").slice(-10);
-      var waBtn = card.querySelector("a.b-green, a[href*='wa.me']");
-      if (waBtn && cp.length === 10) {
-        var waMsg =
-          "🚚 नमस्ते " + (p.customerName || p.name || "Customer") + "!\n" +
-          "आपका Express Mart ऑर्डर (" + oid + ") डिलीवरी के लिए निकल चुका है (Out for Delivery)।\n\n" +
-          "👤 डिलीवरी एजेंट: " + agName + "\n" +
-          "📞 एजेंट मोबाइल: " + (agPhone || "उपलब्ध") + "\n" +
-          "💰 देय राशि: Rs." + (p.total || 0) + "\n\n" +
-          "✅ कृपया 100% Open-Box Delivery जांचने के बाद ही पेमेंट करें।";
-        waBtn.href = P + "wa." + "me/91" + cp + "?text=" + encodeURIComponent(waMsg);
-      }
-    });
-  }, 1500);
-
-  var origAssignScan = window.assignByScan;
-  window.assignByScan = function(){
-    var raw = (document.getElementById("scanIdIn") && document.getElementById("scanIdIn").value || "").trim();
-    if (typeof origAssignScan === "function") origAssignScan.apply(this, arguments);
-    if (!raw) return;
-    var me = {}; try { me = JSON.parse(localStorage.getItem("fx_partner") || "{}"); } catch(e){}
-    var list = typeof getAllRiderPackets === "function" ? getAllRiderPackets() : [];
-    var p = list.find(function(x){ return String(x.trackingId || x.id).toUpperCase() === raw.toUpperCase(); });
-    if (p) {
-      var cp = String(p.phone || "").replace(/\D/g, "").slice(-10);
-      if (cp.length === 10) {
-        var waMsg =
-          "🚚 नमस्ते " + (p.customerName || p.name || "Customer") + "!\n" +
-          "आपका Express Mart ऑर्डर (" + raw + ") डिलीवरी के लिए निकल चुका है (Out for Delivery)।\n\n" +
-          "👤 डिलीवरी एजेंट: " + (me.name || "Express Mart Rider") + "\n" +
-          "📞 एजेंट मोबाइल: " + (me.phone || "उपलब्ध") + "\n" +
-          "💰 देय राशि: Rs." + (p.total || 0) + "\n\n" +
-          "✅ कृपया 100% Open-Box Delivery जांचने के बाद ही पेमेंट करें।";
-        window.open(P + "wa." + "me/91" + cp + "?text=" + encodeURIComponent(waMsg), "_blank");
-      }
-    }
-  };
-})();
-</script>
-<script>
-(function(){
-  var P = "ht" + "tps:" + "//";
-  var FB = P + "express-mart-c14fb-default-rtdb.firebaseio." + "com";
-
-  // Return Requested पैकेट को सीधे Assigned टैब में लाना ताकि राइडर को तुरंत दिखे
-  var origGet = window.getAllRiderPackets;
-  window.getAllRiderPackets = function(){
-    var list = typeof origGet === "function" ? origGet.apply(this, arguments) : [];
-    return list.map(function(p){
-      var st = String(p.status || "").toLowerCase();
-      if ((st.indexOf("return") !== -1 || p.isReturn) && st !== "return picked" && st !== "returned") {
-        return Object.assign({}, p, { status: "Assigned", isReturn: true });
-      }
-      return p;
-    });
-  };
-
-  var origSave = window.saveAllRiderPackets;
-  window.saveAllRiderPackets = function(list){
-    if (typeof origSave === "function") origSave.apply(this, arguments);
-    var me = {}; try { me = JSON.parse(localStorage.getItem("fx_partner") || "{}"); } catch(e){}
-    if (!Array.isArray(list)) return;
-    list.forEach(function(p){
-      var oid = String(p.trackingId || p.id || "");
-      if (!oid) return;
-      var d = {
-        status: p.status || "Out for Delivery",
-        agentName: p.riderName || me.name || "Express Mart Rider",
-        agentPhone: p.riderPhone || me.phone || ""
-      };
-      if (d.status === "Delivered") d.deliveredAt = Date.now();
-      fetch(FB + "/orders/" + encodeURIComponent(oid) + ".json", { method: "PATCH", body: JSON.stringify(d) }).catch(function(){});
-      var cp = String(p.phone || "").replace(/\D/g, "").slice(-10);
-      if (cp.length === 10) {
-        fetch(FB + "/customer_history/" + cp + "/" + encodeURIComponent(oid) + ".json", {
-          method: "PUT",
-          body: JSON.stringify(Object.assign({}, p, d))
-        }).catch(function(){});
-      }
-    });
-  };
-
-  setInterval(function(){
-    var me = {}; try { me = JSON.parse(localStorage.getItem("fx_partner") || "{}"); } catch(e){}
-    var agName = me.name || "Express Mart Rider";
-    var agPhone = me.phone || "";
-    var list = typeof getAllRiderPackets === "function" ? getAllRiderPackets() : [];
-
-    document.querySelectorAll(".pcard").forEach(function(card){
-      var m = (card.innerText || "").match(/EM-\d+/);
-      if (!m) return;
-      var oid = m[0];
-      var p = list.find(function(x){ return String(x.trackingId || x.id) === oid; });
-      if (!p) return;
-      var cp = String(p.phone || "").replace(/\D/g, "").slice(-10);
-      var waBtn = card.querySelector("a.b-green, a[href*='wa.me']");
-      if (waBtn && cp.length === 10) {
-        var waMsg =
-          "🚚 नमस्ते " + (p.customerName || p.name || "Customer") + "!\n" +
-          "आपका Express Mart ऑर्डर (" + oid + ") डिलीवरी के लिए निकल चुका है (Out for Delivery)।\n\n" +
-          "👤 डिलीवरी एजेंट: " + agName + "\n" +
-          "📞 एजेंट मोबाइल: " + (agPhone || "उपलब्ध") + "\n" +
-          "💰 देय राशि: Rs." + (p.total || 0) + "\n\n" +
-          "✅ कृपया 100% Open-Box Delivery जांचने के बाद ही पेमेंट करें।";
-        waBtn.href = P + "wa." + "me/91" + cp + "?text=" + encodeURIComponent(waMsg);
-      }
-    });
-  }, 1500);
-})();
-</script>
-<script>
-(function(){
-  var P = "ht" + "tps:" + "//";
-  var FB = P + "express-mart-c14fb-default-rtdb.firebaseio." + "com";
-
-  fetch(FB + "/sync/em_master_cut_ts.json").then(function(r){ return r.json(); }).then(function(d){
-    if (d && d.val) localStorage.setItem("em_master_cut_ts", String(d.val));
-  }).catch(function(){});
-
-  // पुराने डिलीट ऑर्डर्स को रोकना और Return रिक्वेस्ट को सीधे Assigned टैब में दिखाना
-  var origGet = window.getAllRiderPackets;
-  window.getAllRiderPackets = function(){
-    var list = typeof origGet === "function" ? origGet.apply(this, arguments) : [];
-    var cutTs = Number(localStorage.getItem("em_master_cut_ts") || 0);
-    return list.filter(function(p){
-      var isRet = String(p.status || "").toLowerCase().indexOf("return") !== -1 || p.isReturn;
-      return !cutTs || Number(p.time || 0) > cutTs || isRet;
-    }).map(function(p){
-      var st = String(p.status || "").toLowerCase();
-      if ((st.indexOf("return") !== -1 || p.isReturn) && st !== "return picked" && st !== "returned") {
-        return Object.assign({}, p, { status: "Assigned", isReturn: true });
-      }
-      return p;
-    });
-  };
-})();
-</script>
-<script>
-(function(){
-  var origAssign = window.assignByScan;
-  if (typeof origAssign === "function") {
-    window.assignByScan = function() {
-      var raw = (document.getElementById("scanIdIn").value || "").trim().toUpperCase();
-      origAssign.apply(this, arguments);
-      if (!raw) return;
-      setTimeout(function(){
-        try {
-          var me = JSON.parse(localStorage.getItem("fx_partner") || "{}");
-          var list = JSON.parse(localStorage.getItem("en_orders") || "[]");
-          var ord = list.find(function(p){ return String(p.trackingId || p.id || "").toUpperCase() === raw; });
-          if (ord && ord.status === "Out for Delivery") {
-            var cPh = String(ord.phone || "").replace(/\D/g, "").slice(-10);
-            if (cPh.length === 10) {
-              var S = String.fromCharCode(47, 47), P = "ht" + "tps:" + S;
-              var waText = "🚚 *Express Mart - Out for Delivery!*\n\n" +
-                "नमस्ते *" + (ord.customerName || ord.customer || "ग्राहक") + "*,\n" +
-                "आपका ऑर्डर *" + raw + "* हमारे डिलीवरी पार्टनर *(" + (me.name || "Rider") + ")* के साथ निकल चुका है।\n\n" +
-                "💰 *कुल देय राशि:* ₹" + (ord.total || ord.amount || 0) + "\n" +
-                "📦 *100% Open-Box Delivery* (सामान खोलकर ही पैसे दें)\n" +
-                "📞 सहायता: 9278189704 — *Express Mart (273413)*";
-              window.open(P + "wa." + "me/91" + cPh + "?text=" + encodeURIComponent(waText), "_blank");
-            }
-          }
-        } catch(e) {}
-      }, 400);
-    };
-  }
-})();
-</script>
-<script src="em_live_fix.js?v=5"></script>
-<script>
-(function(){
-  document.addEventListener("click", function(e){
-    var btn = e.target && e.target.closest ? e.target.closest("button") : null;
-    if (!btn || (btn.innerText || "").indexOf("Pickup") === -1) return;
-    var raw = (document.getElementById("scanIdIn") && document.getElementById("scanIdIn").value || "").trim().toUpperCase();
-    if (!raw) return;
-    setTimeout(function(){
-      var list = JSON.parse(localStorage.getItem("en_orders") || "[]");
-      var ord = list.find(function(x){ return String(x.trackingId || x.id || "").toUpperCase() === raw; });
-      if (!ord) return;
-      var cPh = String(ord.phone || "").replace(/\D/g, "").slice(-10);
-      if (cPh.length !== 10) return;
-      var me = JSON.parse(localStorage.getItem("fx_partner") || "{}");
-      var S = String.fromCharCode(47, 47), P = "ht" + "tps:" + S;
-      var msg = "🚚 *Express Mart - Out for Delivery!*\n\n" +
-        "नमस्ते *" + (ord.customerName || ord.customer || "ग्राहक") + "*,\n" +
-        "आपका ऑर्डर *" + raw + "* हमारे डिलीवरी पार्टनर *(" + (me.name || "Rider") + ")* के साथ निकल चुका है।\n\n" +
-        "💰 *कुल देय राशि:* ₹" + (ord.total || ord.amount || 0) + "\n" +
-        "📦 *100% Open-Box Delivery* (सामान खोलकर ही पैसे दें)\n" +
-        "📞 सहायता: 9278189704 — *Express Mart (273413)*";
-      window.open(P + "wa." + "me/91" + cPh + "?text=" + encodeURIComponent(msg), "_blank");
-    }, 500);
-  }, true);
-})();
-</script>
-<script>
-(function(){
   var S = String.fromCharCode(47, 47), P = "ht" + "tps:" + S;
   var FB = P + "express-mart-c14fb-default-rtdb.firebaseio." + "com";
 
-  document.addEventListener("click", function(e){
-    var btn = e.target && e.target.closest ? e.target.closest("button") : null;
-    if (!btn || (btn.innerText || "").indexOf("Pickup") === -1) return;
-    var raw = (document.getElementById("scanIdIn") && document.getElementById("scanIdIn").value || "").trim().toUpperCase();
-    if (!raw) return;
-    setTimeout(function(){
-      var list = JSON.parse(localStorage.getItem("en_orders") || "[]");
-      var ord = list.find(function(x){ return String(x.trackingId || x.id || "").toUpperCase() === raw; });
-      if (!ord) return;
-      fetch(FB + "/sync/en_orders.json", { method: "PUT", body: JSON.stringify({ val: JSON.stringify(list), t: Date.now() }) }).catch(function(){});
-
-      var cPh = String(ord.phone || "").replace(/\D/g, "").slice(-10);
-      if (cPh.length !== 10) return;
-      var me = JSON.parse(localStorage.getItem("fx_partner") || "{}");
-      var msg = "🚚 *Express Mart - Out for Delivery!*\n\n" +
-        "नमस्ते *" + (ord.customerName || ord.customer || "ग्राहक") + "*,\n" +
-        "आपका ऑर्डर *" + raw + "* हमारे डिलीवरी पार्टनर *(" + (me.name || "Rider") + ")* के साथ निकल चुका है।\n\n" +
-        "💰 *कुल देय राशि:* ₹" + (ord.total || ord.amount || 0) + "\n" +
-        "📦 *100% Open-Box Delivery* (सामान खोलकर ही पैसे दें)\n" +
-        "📞 सहायता: 9278189704 — *Express Mart (273413)*";
-      window.open(P + "wa." + "me/91" + cPh + "?text=" + encodeURIComponent(msg), "_blank");
-    }, 500);
-  }, true);
-})();
-</script>
-<script>
-(function(){
-  var S = String.fromCharCode(47, 47), P = "ht" + "tps:" + S;
-  var FB = P + "express-mart-c14fb-default-rtdb.firebaseio." + "com";
+  // 1. पुराने कट-ऑफ और डिलीट फ़िल्टर को राइडर ऐप से हटाना ताकि सारे पैकेट और Return दिखें
+  localStorage.removeItem("em_master_cut_ts");
+  localStorage.removeItem("em_deleted_ids");
 
   function loadRiderOrdersDirect(showAlert) {
     var me = {};
@@ -1007,6 +680,8 @@ pullCloudNow();
         if (!d || !d.val) return;
         var list = JSON.parse(d.val);
         if (!Array.isArray(list)) return;
+        localStorage.removeItem("em_master_cut_ts");
+        localStorage.removeItem("em_deleted_ids");
         var clean = list.map(function(o){
           var id = o.trackingId || o.id;
           var st = o.status || "Packed & Ready";
@@ -1023,15 +698,15 @@ pullCloudNow();
         localStorage.setItem("en_orders", s);
         localStorage.setItem("en_logistics_packets", s);
         if (typeof window.renderRiderDashboard === "function") window.renderRiderDashboard();
-        if (showAlert) alert("✅ Sync सफल! कुल पैकेट मिले: " + clean.length);
+        if (showAlert) alert("✅ Sync सफल! कुल पैकेट: " + clean.length);
       }).catch(function(){});
   }
 
   window.pullCloudNow = function(){ loadRiderOrdersDirect(true); };
-  setTimeout(function(){ loadRiderOrdersDirect(false); }, 600);
+  setTimeout(function(){ loadRiderOrdersDirect(false); }, 500);
   setInterval(function(){ loadRiderOrdersDirect(false); }, 3500);
 
-  // +Pickup / Assign दबाते ही पहले WhatsApp मैसेज तैयार करके खोलना
+  // 2. +Pickup / Assign दबाते ही कस्टमर को Out for Delivery WhatsApp मैसेज भेजना
   window.assignByScan = function() {
     var raw = (document.getElementById("scanIdIn").value || "").trim().toUpperCase();
     if (!raw) return alert("Tracking ID लिखें या स्कैन करें!");
@@ -1062,5 +737,3 @@ pullCloudNow();
   };
 })();
 </script>
-</body>
-</html>
