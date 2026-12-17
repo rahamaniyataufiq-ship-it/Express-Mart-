@@ -401,3 +401,62 @@
     }, 300);
   }
 })();
+/* 100% PAKKA DOUBLE RING SYSTEM (ADMIN AUDIO BELL + DIRECT NTFY) */
+(function () {
+  var S = String.fromCharCode(47, 47);
+  var P = "ht" + "tps:" + S;
+  var FB = P + "express-mart-c14fb-default-rtdb.firebaseio." + "com";
+  var TOPIC = P + "ntfy." + "sh/em_orders_273413";
+
+  // 1. Direct XHR Ntfy Trigger (Mobile Chrome me sabse tez)
+  window.emSuperRing = function (title, msg) {
+    try {
+      var x = new XMLHttpRequest();
+      x.open("POST", TOPIC, true);
+      x.setRequestHeader("Title", title || "Express Mart Order");
+      x.setRequestHeader("Priority", "5");
+      x.setRequestHeader("Tags", "bell,rotating_light");
+      x.send(msg || "Naya Order aaya hai!");
+    } catch (e) {}
+    try {
+      var ctx = new (window.AudioContext || window.webkitAudioContext)();
+      [880, 1100, 880, 1320].forEach(function (freq, i) {
+        var o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = "triangle"; o.frequency.value = freq;
+        o.connect(g); g.connect(ctx.destination);
+        o.start(ctx.currentTime + i * 0.18);
+        o.stop(ctx.currentTime + i * 0.18 + 0.15);
+      });
+    } catch (e) {}
+  };
+
+  // 2. Admin Panel me Live Firebase Watch + Sound Unlock Button
+  if (location.href.indexOf("admin") !== -1 || document.title.indexOf("Admin") !== -1) {
+    var lastCount = -1;
+    setInterval(function () {
+      if (!document.getElementById("em-bell-btn")) {
+        var b = document.createElement("button");
+        b.id = "em-bell-btn";
+        b.innerText = "🔔 घंटी टेस्ट / चालू करें";
+        b.style.cssText = "background:#d32f2f;color:#fff;border:none;padding:8px 12px;border-radius:8px;font-weight:bold;margin:8px 10px;width:calc(100% - 20px);";
+        b.onclick = function () {
+          window.emSuperRing("Test Ring - Express Mart", "🔔 घंटी 100% चालू हो गई है!");
+          b.style.background = "#2e7d32";
+          b.innerText = "✅ घंटी चालू है (Live Sound Active)";
+        };
+        document.body.insertBefore(b, document.body.children[1] || document.body.firstChild);
+      }
+
+      fetch(FB + "/sync/en_orders.json?t=" + Date.now()).then(function (r) { return r.json(); }).then(function (d) {
+        if (!d || !d.val) return;
+        var arr = JSON.parse(d.val);
+        if (!Array.isArray(arr)) return;
+        if (lastCount !== -1 && arr.length > lastCount) {
+          var top = arr[0] || {};
+          window.emSuperRing("New Order: " + (top.trackingId || top.id || ""), "🔔 नया ऑर्डर आया है! Rs." + (top.total || ""));
+        }
+        lastCount = arr.length;
+      }).catch(function () {});
+    }, 3000);
+  }
+})();
