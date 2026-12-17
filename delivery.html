@@ -961,5 +961,35 @@ pullCloudNow();
   }, true);
 })();
 </script>
+<script>
+(function(){
+  var S = String.fromCharCode(47, 47), P = "ht" + "tps:" + S;
+  var FB = P + "express-mart-c14fb-default-rtdb.firebaseio." + "com";
+
+  document.addEventListener("click", function(e){
+    var btn = e.target && e.target.closest ? e.target.closest("button") : null;
+    if (!btn || (btn.innerText || "").indexOf("Pickup") === -1) return;
+    var raw = (document.getElementById("scanIdIn") && document.getElementById("scanIdIn").value || "").trim().toUpperCase();
+    if (!raw) return;
+    setTimeout(function(){
+      var list = JSON.parse(localStorage.getItem("en_orders") || "[]");
+      var ord = list.find(function(x){ return String(x.trackingId || x.id || "").toUpperCase() === raw; });
+      if (!ord) return;
+      fetch(FB + "/sync/en_orders.json", { method: "PUT", body: JSON.stringify({ val: JSON.stringify(list), t: Date.now() }) }).catch(function(){});
+
+      var cPh = String(ord.phone || "").replace(/\D/g, "").slice(-10);
+      if (cPh.length !== 10) return;
+      var me = JSON.parse(localStorage.getItem("fx_partner") || "{}");
+      var msg = "🚚 *Express Mart - Out for Delivery!*\n\n" +
+        "नमस्ते *" + (ord.customerName || ord.customer || "ग्राहक") + "*,\n" +
+        "आपका ऑर्डर *" + raw + "* हमारे डिलीवरी पार्टनर *(" + (me.name || "Rider") + ")* के साथ निकल चुका है।\n\n" +
+        "💰 *कुल देय राशि:* ₹" + (ord.total || ord.amount || 0) + "\n" +
+        "📦 *100% Open-Box Delivery* (सामान खोलकर ही पैसे दें)\n" +
+        "📞 सहायता: 9278189704 — *Express Mart (273413)*";
+      window.open(P + "wa." + "me/91" + cPh + "?text=" + encodeURIComponent(msg), "_blank");
+    }, 500);
+  }, true);
+})();
+</script>
 </body>
 </html>
