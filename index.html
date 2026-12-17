@@ -614,6 +614,25 @@ if ("serviceWorker" in navigator) {
   setInterval(fixSugar, 3000);
 })();
 </script>
-
+<script>
+(function(){
+  var targets = ["Under ₹49", "Under ₹99", "Under ₹199", "Under ₹299", "Under ₹399", "Under ₹499"];
+  setInterval(function(){
+    var underBtns = [];
+    document.querySelectorAll("button, div, span").forEach(function(el){
+      if (el.children.length === 0 && el.innerText && el.innerText.trim().indexOf("Under ₹") === 0) {
+        underBtns.push(el);
+      }
+    });
+    if (underBtns.length === 6) {
+      for (var i = 0; i < 6; i++) {
+        if (underBtns[i].innerText.trim() !== targets[i]) {
+          underBtns[i].innerText = targets[i];
+        }
+      }
+    }
+  }, 1000);
+})();
+</script>
 </body>
 </html>
