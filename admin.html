@@ -187,5 +187,108 @@ button{width:100%;padding:11px;border:none;border-radius:8px;font-weight:bold;ma
   }, 1500);
 })();
 </script>
+<script>
+(function(){
+  setInterval(function(){
+    // 1. लाइव ऑर्डर टैब में "Delete All Old Orders" बटन जोड़ना (Delivered सुरक्षित रखते हुए)
+    var ordBox = document.getElementById("allOrdersList");
+    if (ordBox && !document.getElementById("emDelOldBtn")) {
+      var db = document.createElement("button");
+      db.id = "emDelOldBtn"; db.className = "btn-red";
+      db.innerText = "🧹 सभी पुराने पेंडिंग ऑर्डर्स साफ़ करें (Delete All)";
+      db.style.marginBottom = "10px";
+      db.onclick = function(){
+        if (!confirm("⚠️ सभी पुराने पेंडिंग/टेस्ट ऑर्डर्स हटाएँ? (Delivered रिकॉर्ड सुरक्षित रहेंगे)")) return;
+        var list = JSON.parse(localStorage.getItem("en_orders") || "[]");
+        var keep = list.filter(function(o){ return String(o.status || "") === "Delivered"; });
+        var str = JSON.stringify(keep);
+        localStorage.setItem("en_orders", str);
+        localStorage.setItem("em_orders", str);
+        if (typeof loadAdminOrders === "function") loadAdminOrders();
+        alert("✅ पुराने पेंडिंग ऑर्डर साफ़ हो गए!");
+      };
+      ordBox.parentNode.insertBefore(db, ordBox);
+    }
+
+    // 2. सामान & Live टैब में "सभी सामान एक साथ LIVE करें" बटन जोड़ना
+    var pList = document.getElementById("adminProductList");
+    if (pList && !document.getElementById("emLiveAllBtn")) {
+      var lb = document.createElement("button");
+      lb.id = "emLiveAllBtn"; lb.className = "btn-blue";
+      lb.innerText = "🟢 सभी सामान एक साथ LIVE करें (Live All)";
+      lb.onclick = function(){
+        localStorage.setItem("em_stock_map", "{}");
+        if (typeof renderAdminProductManager === "function") renderAdminProductManager();
+        alert("✅ सभी सामान अब Customer App में LIVE हो गए हैं!");
+      };
+      pList.parentNode.insertBefore(lb, pList);
+    }
+
+    // 3. ऑफर & एजेंट टैब में "चीनी धमाका ऑफर" और "Welcome Poster" कंट्रोल जोड़ना
+    var sec4 = document.getElementById("sec4");
+    if (sec4 && !document.getElementById("emExtraControls")) {
+      var wrap = document.createElement("div");
+      wrap.id = "emExtraControls";
+      wrap.innerHTML =
+        '<hr style="margin:14px 0;border:0;border-top:1px solid #e2e8f0">' +
+        '<h3 style="color:#be185d">🔥 चीनी धमाका / स्पेशल ऑफर कंट्रोल</h3>' +
+        '<input id="llTitle" value="🔥 ₹9 चीनी धमाका" placeholder="बैनर हेडिंग">' +
+        '<input id="llName" value="1Kg चीनी (₹9 ऑफर)" placeholder="ऑफर सामान">' +
+        '<input id="llPrice" type="number" value="9" placeholder="ऑफर रेट ₹">' +
+        '<input id="llMinAmount" type="number" value="599" placeholder="कम से कम खरीद ₹">' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
+          '<button type="button" class="btn-green" onclick="saveLossLeader(true)">✅ ऑफर चालू करें</button>' +
+          '<button type="button" class="btn-red" onclick="saveLossLeader(false)">⛔ ऑफर बंद करें</button>' +
+        '</div>' +
+        '<hr style="margin:14px 0;border:0;border-top:1px solid #e2e8f0">' +
+        '<h3 style="color:#c2410c">🖼️ Welcome Poster (कस्टमर ऐप)</h3>' +
+        '<input type="file" accept="image/*" onchange="pickPosterFile(this)">' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
+          '<button type="button" class="btn-green" onclick="savePosterCfg(true)">✅ Poster LIVE करें</button>' +
+          '<button type="button" class="btn-red" onclick="savePosterCfg(false)">⛔ Poster बंद करें</button>' +
+        '</div>';
+      sec4.appendChild(wrap);
+    }
+  }, 1000);
+
+  window.saveLossLeader = function(on){
+    var cfg = {
+      enabled: !!on,
+      title: document.getElementById("llTitle").value.trim() || "🔥 ₹9 चीनी धमाका",
+      name: document.getElementById("llName").value.trim() || "1Kg चीनी (₹9 ऑफर)",
+      price: Number(document.getElementById("llPrice").value) || 9,
+      minAmount: Number(document.getElementById("llMinAmount").value) || 599
+    };
+    localStorage.setItem("en_loss_leader", JSON.stringify(cfg));
+    alert(on ? "✅ स्पेशल ऑफर LIVE हो गया!" : "⛔ स्पेशल ऑफर बंद हो गया!");
+  };
+
+  var _pImg = "";
+  window.pickPosterFile = function(inp){
+    if (!inp.files || !inp.files[0]) return;
+    var r = new FileReader();
+    r.onload = function(e){
+      var im = new Image();
+      im.onload = function(){
+        var cv = document.createElement("canvas"), sc = Math.min(1, 700 / im.width);
+        cv.width = Math.round(im.width * sc); cv.height = Math.round(im.height * sc);
+        cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height);
+        _pImg = cv.toDataURL("image/jpeg", 0.78);
+        alert("🖼️ पोस्टर फोटो चुन ली गई है! अब 'Poster LIVE करें' दबाएँ।");
+      };
+      im.src = e.target.result;
+    };
+    r.readAsDataURL(inp.files[0]);
+  };
+
+  window.savePosterCfg = function(on){
+    var old = JSON.parse(localStorage.getItem("en_welcome_poster") || "{}");
+    var img = _pImg || old.img || "";
+    if (on && !img) return alert("पहले पोस्टर फोटो चुनें!");
+    localStorage.setItem("en_welcome_poster", JSON.stringify({ enabled: !!on, img: img, updated: Date.now() }));
+    alert(on ? "✅ Welcome Poster कस्टमर ऐप में LIVE हो गया!" : "⛔ Welcome Poster बंद हो गया!");
+  };
+})();
+</script>
 </body>
 </html>
