@@ -902,5 +902,37 @@ pullCloudNow();
   };
 })();
 </script>
+<script>
+(function(){
+  var origAssign = window.assignByScan;
+  if (typeof origAssign === "function") {
+    window.assignByScan = function() {
+      var raw = (document.getElementById("scanIdIn").value || "").trim().toUpperCase();
+      origAssign.apply(this, arguments);
+      if (!raw) return;
+      setTimeout(function(){
+        try {
+          var me = JSON.parse(localStorage.getItem("fx_partner") || "{}");
+          var list = JSON.parse(localStorage.getItem("en_orders") || "[]");
+          var ord = list.find(function(p){ return String(p.trackingId || p.id || "").toUpperCase() === raw; });
+          if (ord && ord.status === "Out for Delivery") {
+            var cPh = String(ord.phone || "").replace(/\D/g, "").slice(-10);
+            if (cPh.length === 10) {
+              var S = String.fromCharCode(47, 47), P = "ht" + "tps:" + S;
+              var waText = "🚚 *Express Mart - Out for Delivery!*\n\n" +
+                "नमस्ते *" + (ord.customerName || ord.customer || "ग्राहक") + "*,\n" +
+                "आपका ऑर्डर *" + raw + "* हमारे डिलीवरी पार्टनर *(" + (me.name || "Rider") + ")* के साथ निकल चुका है।\n\n" +
+                "💰 *कुल देय राशि:* ₹" + (ord.total || ord.amount || 0) + "\n" +
+                "📦 *100% Open-Box Delivery* (सामान खोलकर ही पैसे दें)\n" +
+                "📞 सहायता: 9278189704 — *Express Mart (273413)*";
+              window.open(P + "wa." + "me/91" + cPh + "?text=" + encodeURIComponent(waText), "_blank");
+            }
+          }
+        } catch(e) {}
+      }, 400);
+    };
+  }
+})();
+</script>
 </body>
 </html>
