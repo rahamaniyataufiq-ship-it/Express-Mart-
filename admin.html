@@ -89,7 +89,7 @@ button{width:100%;padding:11px;border:none;border-radius:8px;font-weight:bold;ma
 <script>
 (function(){
   var S = String.fromCharCode(47, 47), P = "ht" + "tps:" + S;
-  var FB = P + "express-mart-c14fh-default-rtdb.firebaseio." + "com";
+  var FB = P + "express-mart-c14fb-default-rtdb.firebaseio." + "com";
   var NTFY = P + "ntfy." + "sh/em_orders_273413";
   var myOtp = String(Math.floor(1000 + Math.random() * 9000));
   document.getElementById("admOtpShow").innerText = myOtp;
@@ -288,6 +288,42 @@ button{width:100%;padding:11px;border:none;border-radius:8px;font-weight:bold;ma
     localStorage.setItem("en_welcome_poster", JSON.stringify({ enabled: !!on, img: img, updated: Date.now() }));
     alert(on ? "✅ Welcome Poster कस्टमर ऐप में LIVE हो गया!" : "⛔ Welcome Poster बंद हो गया!");
   };
+})();
+</script>
+<script>
+(function(){
+  var S = String.fromCharCode(47, 47), P = "ht" + "tps:" + S;
+  var FB = P + "express-mart-c14fb-default-rtdb.firebaseio." + "com";
+
+  // 1. Delete All दबाने पर क्लाउड से भी हमेशा के लिए साफ़ करना (Delivered सुरक्षित रखते हुए)
+  setTimeout(function(){
+    var db = document.getElementById("emDelOldBtn");
+    if (db) {
+      db.onclick = function(){
+        if (!confirm("⚠️ सभी पुराने पेंडिंग ऑर्डर्स क्लाउड से भी हमेशा के लिए हटाएँ? (Delivered सुरक्षित रहेंगे)")) return;
+        var list = JSON.parse(localStorage.getItem("en_orders") || "[]");
+        var keep = list.filter(function(o){ return String(o.status || "") === "Delivered"; });
+        var str = JSON.stringify(keep);
+        localStorage.setItem("en_orders", str);
+        localStorage.setItem("em_orders", str);
+        fetch(FB + "/sync/en_orders.json", { method: "PUT", body: JSON.stringify({ val: str, t: Date.now() }) });
+        fetch(FB + "/orders.json", { method: "PUT", body: str });
+        if (typeof loadAdminOrders === "function") loadAdminOrders();
+        alert("✅ पुराने पेंडिंग ऑर्डर हर जगह से साफ़ हो गए!");
+      };
+    }
+  }, 1500);
+
+  // 2. Admin से Assign या Dispatch करते ही तुरंत Firebase (Rider App) में भेजना
+  var origAssign = window.ownerAssignPacket;
+  if (typeof origAssign === "function") {
+    window.ownerAssignPacket = function(){
+      origAssign.apply(this, arguments);
+      var str = localStorage.getItem("em_orders") || "[]";
+      localStorage.setItem("en_orders", str);
+      fetch(FB + "/sync/en_orders.json", { method: "PUT", body: JSON.stringify({ val: str, t: Date.now() }) });
+    };
+  }
 })();
 </script>
 </body>
