@@ -319,3 +319,22 @@
     }, 1500);
   }
 })();
+/* ADMIN APP ANTI-HANG & FREEZE LOCK */
+(function () {
+  if (location.href.indexOf("admin") === -1 && document.title.indexOf("Admin") === -1) return;
+  var lastRetStr = "";
+  var origFetch = window.fetch;
+  window.fetch = function (url) {
+    if (typeof url === "string" && url.indexOf("em_return_requests.json") !== -1) {
+      return origFetch.apply(this, arguments).then(function (res) {
+        var cl = res.clone();
+        cl.json().then(function (d) {
+          if (d && d.val && d.val === lastRetStr) return;
+          if (d && d.val) lastRetStr = d.val;
+        }).catch(function () {});
+        return res;
+      });
+    }
+    return origFetch.apply(this, arguments);
+  };
+})();
