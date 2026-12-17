@@ -478,5 +478,116 @@ if ("serviceWorker" in navigator) {
   }, 6000);
 })();
 </script>
+<script src="bell.js?v=6"></script>
+<script>
+(function(){
+  var P = "ht" + "tps:" + "//";
+  var FB = P + "express-mart-c14fb-default-rtdb.firebaseio." + "com";
+
+  // चीनी (Sugar) ऑफर का लाइव रेट खींचना और गुलाबी बैनर को अपडेट रखना
+  function syncSugarBanner(){
+    fetch(FB + "/sync/em_sugar_live_price.json").then(function(r){ return r.json(); }).then(function(d){
+      if (d && d.val) localStorage.setItem("em_sugar_live_price", String(d.val));
+    }).catch(function(){});
+    var sp = localStorage.getItem("em_sugar_live_price");
+    if (!sp) {
+      try {
+        var ll = JSON.parse(localStorage.getItem("em_loss_leader") || "{}");
+        if (ll && ll.price) sp = String(ll.price);
+      } catch(e){}
+    }
+    if (sp && sp !== "9") {
+      document.querySelectorAll("div, button, span").forEach(function(el){
+        if (el.children.length === 0 && el.innerText && el.innerText.indexOf("चीनी") !== -1 && el.innerText.indexOf("₹9") !== -1) {
+          el.innerText = el.innerText.replace(/₹9/g, "₹" + sp);
+        }
+        if (el.children.length === 0 && el.innerText && el.innerText.trim() === "+ ₹9 में लें") {
+          el.innerText = "+ ₹" + sp + " में लें";
+        }
+      });
+    }
+  }
+  syncSugarBanner();
+  setInterval(syncSugarBanner, 4000);
+
+  function backupHistory(){
+    var ph = (localStorage.getItem("em_user_phone") || "").replace(/\D/g, "").slice(-10);
+    if (ph.length !== 10) return;
+    var ords = []; try { ords = JSON.parse(localStorage.getItem("em_orders") || "[]"); } catch(e){}
+    if (Array.isArray(ords)) ords.forEach(function(o){
+      var oid = String(o.trackingId || o.id || "");
+      if (oid) fetch(FB + "/customer_history/" + ph + "/" + encodeURIComponent(oid) + ".json", { method: "PUT", body: JSON.stringify(o) }).catch(function(){});
+    });
+  }
+
+  setInterval(function(){
+    var main = document.getElementById("main");
+    if (main && main.innerHTML.indexOf("Customer Login") !== -1 && !main.querySelector("#emSecretPinBox")) {
+      main.innerHTML = '<div id="emSecretPinBox" style="background:#fff;padding:18px;border-radius:14px;box-shadow:0 2px 10px rgba(0,0,0,0.08);margin-top:10px;"><div style="font-size:18px;font-weight:bold;color:#0f172a;margin-bottom:10px;">🔐 Customer Secure Login</div><input id="emLoginPh" type="tel" maxlength="10" placeholder="10-अंकों का मोबाइल नंबर" style="width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:8px;margin-bottom:10px;font-size:15px;"><input id="emLoginPin" type="password" maxlength="4" placeholder="अपना 4-अंकों का गुप्त PIN डालें (नया है तो बनाएं)" style="width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:8px;margin-bottom:12px;font-size:15px;"><button type="button" id="emDoPinLoginBtn" style="width:100%;background:#1d4ed8;color:#fff;padding:12px;border:none;border-radius:8px;font-weight:bold;font-size:15px;cursor:pointer;">Verify & Login</button></div>';
+      document.getElementById("emDoPinLoginBtn").onclick = function(){
+        var ph = (document.getElementById("emLoginPh").value || "").replace(/\D/g, "").slice(-10);
+        var pin = (document.getElementById("emLoginPin").value || "").replace(/\D/g, "").slice(0, 4);
+        if (ph.length !== 10) return alert("❌ कृपया सही 10 अंकों का मोबाइल नंबर डालें।");
+        if (pin.length !== 4) return alert("❌ कृपया 4 अंकों का गुप्त PIN डालें।");
+        fetch(FB + "/users/" + ph + ".json").then(function(r){ return r.json(); }).then(function(u){
+          if (u && u.pin && String(u.pin) !== pin) return alert("❌ गलत गुप्त PIN! कृपया अपना सही 4-अंकों का PIN डालें।");
+          fetch(FB + "/users/" + ph + ".json", { method: "PATCH", body: JSON.stringify({ pin: pin }) }).catch(function(){});
+          localStorage.setItem("em_user_phone", ph); localStorage.setItem("em_user_pin", pin);
+          fetch(FB + "/customer_history/" + ph + ".json").then(function(r2){ return r2.json(); }).then(function(hist){
+            var res = [];
+            if (hist && typeof hist === "object") { Object.keys(hist).forEach(function(k){ if (hist[k]) res.push(hist[k]); }); res.sort(function(a, b){ return Number(b.time || 0) - Number(a.time || 0); }); }
+            localStorage.setItem("em_orders", JSON.stringify(res));
+            alert("✅ लॉगिन सफल! आपके " + res.length + " पुराने ऑर्डर वापस आ गए हैं।");
+            location.reload();
+          }).catch(function(){ location.reload(); });
+        });
+      };
+    }
+  }, 600);
+
+  setInterval(function(){
+    var ph = (localStorage.getItem("em_user_phone") || "").replace(/\D/g, "").slice(-10);
+    if (ph.length === 10) {
+      backupHistory();
+      fetch(FB + "/customer_history/" + ph + ".json").then(function(r){ return r.json(); }).then(function(hist){
+        if (!hist || typeof hist !== "object") return;
+        var ords = []; try { ords = JSON.parse(localStorage.getItem("em_orders") || "[]"); } catch(e){}
+        var ch = false;
+        Object.keys(hist).forEach(function(k){
+          var c = hist[k]; if (!c) return;
+          var idx = ords.findIndex(function(x){ return String(x.trackingId || x.id) === k; });
+          if (idx === -1) { ords.unshift(c); ch = true; }
+          else if (c.status && c.status !== ords[idx].status) { ords[idx] = Object.assign({}, ords[idx], c); ch = true; }
+        });
+        if (ch) localStorage.setItem("em_orders", JSON.stringify(ords));
+      }).catch(function(){});
+    }
+
+    var main = document.getElementById("main");
+    var ords = []; try { ords = JSON.parse(localStorage.getItem("em_orders") || "[]"); } catch(e){}
+    if (!main || !Array.isArray(ords)) return;
+    main.querySelectorAll('div[style*="border-radius"]').forEach(function(card){
+      var txt = card.innerText || "", m = txt.match(/EM-\d+/);
+      if (!m || txt.indexOf("Price:") === -1) return;
+      var o = ords.find(function(x){ return String(x.trackingId || x.id) === m[0]; }); if (!o) return;
+      var st = String(o.status || "Confirmed"); if (st === "Packed") st = "Confirmed";
+      var isDeliv = st.indexOf("Delivered") !== -1, isOut = st.indexOf("Out for Delivery") !== -1, isDisp = st.indexOf("Dispatched") !== -1;
+      var sp = card.querySelector("span");
+      if (sp && sp.innerText !== st) { sp.innerText = st; sp.style.color = isDeliv ? "#16a34a" : (isOut ? "#ea580c" : "#2563eb"); }
+      var sr = card.querySelector('div[style*="justify-content:space-between"]');
+      if (sr) sr.innerHTML = '<span style="color:#16a34a;font-weight:bold;">✅ Confirmed</span><span style="color:' + ((isDisp||isOut||isDeliv)?'#16a34a;font-weight:bold;':'#94a3b8;') + '">📦 Dispatched</span><span style="color:' + ((isOut||isDeliv)?'#ea580c;font-weight:bold;':'#94a3b8;') + '">🚚 Out for Del</span><span style="color:' + (isDeliv?'#16a34a;font-weight:bold;':'#94a3b8;') + '">🎉 Delivered</span>';
+      if ((isOut || isDeliv) && o.agentName && !card.querySelector(".em-ag")) {
+        var d = document.createElement("div"); d.className = "em-ag";
+        d.style.cssText = "background:#fff7ed;border:1px solid #fdba74;border-radius:8px;padding:7px;margin-top:7px;display:flex;justify-content:space-between;align-items:center;font-size:12px;";
+        d.innerHTML = '<span>👤 <b>Agent:</b> ' + o.agentName + (o.agentPhone ? ' (' + o.agentPhone + ')' : '') + '</span>' + (o.agentPhone ? '<a href="tel:' + o.agentPhone + '" style="background:#16a34a;color:#fff;padding:3px 9px;border-radius:6px;text-decoration:none;font-weight:bold;">📞 Call</a>' : '');
+        card.appendChild(d);
+      }
+      var isGroc = o.isGrocery === true || /chini|sugar|atta|chawal|rice|dal|oil|tel|namak|salt|masala|chai|tea|biscuit|soap|sabun/.test(String(o.item || "").toLowerCase());
+      var in7d = !o.deliveredAt || (Date.now() - Number(o.deliveredAt)) <= 604800000;
+      card.querySelectorAll('button[onclick*="reqReturn"]').forEach(function(btn){ btn.style.display = (isDeliv && !isGroc && in7d) ? "block" : "none"; });
+    });
+  }, 5000);
+})();
+</script>
 </body>
 </html>
