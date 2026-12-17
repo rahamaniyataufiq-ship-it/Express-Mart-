@@ -1925,19 +1925,15 @@ setTimeout(function(){
 </script>
 <script>
 (function(){
-  // 1. लॉगिन होने तक पेज को अपने आप रीलोड होने से पूरी तरह रोकना
-  window.addEventListener("beforeunload", function(e){
+  if (sessionStorage.getItem("em_adm_ok") === "1") {
     var lk = document.getElementById("adminLock");
-    if (lk && lk.style.display !== "none" && !window._allowAdmReload) {
-      e.preventDefault();
-      e.returnValue = "";
-    }
-  });
+    var bd = document.getElementById("adminBody");
+    if (lk) lk.style.display = "none";
+    if (bd) bd.style.display = "block";
+  }
 
-  // 2. लॉगिन बटन दबाते ही तुरंत पैनल खोलना और सेशन याद रखना
   var origUnlock = window.unlockAdmin;
   window.unlockAdmin = function() {
-    window._allowAdmReload = true;
     var pass = (document.getElementById("admPass").value || "").trim();
     var otpIn = (document.getElementById("admOtpIn").value || "").trim();
     var otpShow = (document.getElementById("admOtpShow").innerText || "").trim();
@@ -1950,16 +1946,6 @@ setTimeout(function(){
     }
     if (typeof origUnlock === "function") origUnlock.apply(this, arguments);
   };
-
-  // 3. अगर एक बार लॉगिन हो चुका है, तो रीलोड होने पर दोबारा लॉक न दिखे
-  setInterval(function(){
-    if (sessionStorage.getItem("em_adm_ok") === "1") {
-      var lk = document.getElementById("adminLock");
-      var bd = document.getElementById("adminBody");
-      if (lk) lk.style.display = "none";
-      if (bd) bd.style.display = "block";
-    }
-  }, 300);
 })();
 </script>
 </body>
