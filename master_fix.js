@@ -338,3 +338,66 @@
     return origFetch.apply(this, arguments);
   };
 })();
+/* FINAL EXACT BRIDGE WITH DELIVERY.HTML & ADMIN */
+(function () {
+  var S = String.fromCharCode(47, 47);
+  var P = "ht" + "tps:" + S;
+  var FB = P + "express-mart-c14fb-default-rtdb.firebaseio." + "com";
+
+  // 1. Admin me Return Approve karte hi "Approved & Assigned" karna (taaki delivery.html ka asli card khule)
+  window.emApproveRet = function (idx) {
+    var arr = JSON.parse(localStorage.getItem("em_return_requests") || "[]");
+    if (arr[idx]) {
+      arr[idx].status = "Approved & Assigned";
+      var rider = JSON.parse(localStorage.getItem("em_delivery_boys") || "[]")[0] || {};
+      if (rider.phone) arr[idx].deliveryPhone = rider.phone;
+      if (rider.name) arr[idx].deliveryBoy = rider.name;
+    }
+    var s = JSON.stringify(arr);
+    localStorage.setItem("em_return_requests", s);
+    fetch(FB + "/sync/em_return_requests.json", { method: "PUT", body: JSON.stringify({ val: s }) }).then(function () {
+      alert("✅ Return Approved & Assigned! अब Delivery App में फोटो सहित दिखेगा।");
+    });
+  };
+
+  // 2. Delivery App me har card ke andar button ko hamesha sthir rakhna
+  if (location.href.indexOf("delivery") !== -1 || document.title.indexOf("Rider") !== -1) {
+    setInterval(function () {
+      document.querySelectorAll("button").forEach(function (delBtn) {
+        if (delBtn.innerText.indexOf("Delivered") !== -1) {
+          var card = delBtn.parentElement.parentElement;
+          if (!card || card.querySelector(".em-stable-ofd")) return;
+          var m = (card.innerText || "").match(/EM-\d+/);
+          if (!m) return;
+          var tid = m[0];
+          var ob = document.createElement("button");
+          ob.className = "em-stable-ofd";
+          ob.innerText = "🚚 Out for Delivery (WhatsApp भेजें)";
+          ob.style.cssText = "background:#ff6f00;color:#fff;border:none;padding:10px;border-radius:8px;font-weight:bold;margin-top:8px;width:100%;font-size:14px;";
+          ob.onclick = function () {
+            var orders = JSON.parse(localStorage.getItem("em_orders") || "[]").concat(JSON.parse(localStorage.getItem("en_orders") || "[]"));
+            var o = orders.find(function (x) { return (x.trackingId || x.id) === tid; }) || {};
+            var cname = o.customer || o.name || "ग्राहक";
+            var ph = String(o.phone || o.mobile || "").replace(/\D/g, "").slice(-10);
+            var addr = o.address || "Kauriram, Gorakhpur (273413)";
+            var amt = o.total || o.amount || "";
+            var pay = String(o.payMode || "COD").toUpperCase();
+            var riderName = (document.body.innerText.match(/EMP\s*•\s*([^\n]+)/) || ["", "Express Mart Rider"])[1].trim();
+            var msg = encodeURIComponent(
+              "नमस्ते! *Express Mart* में आपका स्वागत है। 🙏\n\n" +
+              "👤 *ग्राहक का नाम:* " + cname + "\n" +
+              "🆔 *ऑर्डर ID:* " + tid + "\n" +
+              "📍 *डिलीवरी पता:* " + addr + "\n" +
+              "💰 *कुल राशि (" + pay + "):* ₹" + amt + "\n\n" +
+              "🛵 *डिलीवरी पार्टनर:* " + riderName + "\n" +
+              "🚚 आपका ऑर्डर *Out for Delivery* हो गया है और जल्द ही आपके पते पर पहुँच रहा है।\n" +
+              "⚡ *24 Hours Fast Delivery* • *100% Open-Box Delivery* उपलब्ध है।"
+            );
+            if (ph.length === 10) window.open(P + "wa." + "me/91" + ph + "?text=" + msg, "_blank");
+          };
+          card.appendChild(ob);
+        }
+      });
+    }, 300);
+  }
+})();
