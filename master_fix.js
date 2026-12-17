@@ -1,69 +1,71 @@
-/* EXPRESS MART 100% LOCKED - PART 1 OF 4 */
+/* EXPRESS MART CONFLICT-FREE MASTER - PART 1 OF 2 */
 (function () {
+  if (window.__EM_MASTER_LOADED) return;
+  window.__EM_MASTER_LOADED = true;
+
   var S = String.fromCharCode(47, 47);
   var P = "ht" + "tps:" + S;
   var FB = P + "express-mart-c14fb-default-rtdb.firebaseio." + "com";
   var TOPIC = P + "ntfy." + "sh/em_orders_273413";
   window.EM_LOCK = { FB: FB, TOPIC: TOPIC, P: P };
 
+  // 1. NTFY GHANTI (Bina kisi takrav ke)
   window.emLockBell = function (title, msg) {
-    fetch(TOPIC, { method: "POST", mode: "no-cors", body: msg }).catch(function () {});
+    var full = (title ? title + " - " : "") + (msg || "Express Mart Alert!");
+    fetch(TOPIC, { method: "POST", mode: "no-cors", body: full }).catch(function () {});
     var im = new Image();
     im.src = TOPIC + "/publish?title=" + encodeURIComponent(title || "Express Mart") +
-      "&message=" + encodeURIComponent(msg || "New Alert!") + "&priority=urgent&tags=bell,shopping_cart&t=" + Date.now();
+      "&message=" + encodeURIComponent(msg || "Alert") + "&priority=urgent&tags=bell,shopping_cart&t=" + Date.now();
   };
 
-  setInterval(function () {
-    try {
-      var loc = JSON.parse(localStorage.getItem("em_orders") || "[]");
-      if (Array.isArray(loc) && loc.length > 0) {
-        var o = loc[0];
-        var oid = String(o.trackingId || o.id || "");
-        if (oid && !localStorage.getItem("em_bell_v8_" + oid)) {
-          localStorage.setItem("em_bell_v8_" + oid, "1");
-          window.emLockBell("New Order: " + oid, "🔔 नया ऑर्डर (" + oid + ") | Rs." + (o.total || o.amount || "") + " - " + (o.customer || o.name || ""));
-        }
-      }
-    } catch (e) {}
-  }, 1500);
-
+  // Order ya Return hote hi turant Sync + Ghanti
   document.addEventListener("click", function (e) {
     var btn = e.target && (e.target.closest ? e.target.closest("button") : e.target);
     if (!btn) return;
     var txt = (btn.innerText || "").trim();
+    if (txt.indexOf("Order Confirm") !== -1 || txt.indexOf("Place Order") !== -1 || txt.indexOf("ऑर्डर करें") !== -1) {
+      localStorage.removeItem("em_block_sync");
+      setTimeout(function () {
+        var loc = JSON.parse(localStorage.getItem("em_orders") || "[]");
+        var s = JSON.stringify(loc);
+        fetch(FB + "/sync/em_orders.json", { method: "PUT", body: JSON.stringify({ val: s }) });
+        if (loc[0]) {
+          var oid = loc[0].trackingId || loc[0].id || "NEW";
+          window.emLockBell("New Order: " + oid, "🔔 नया ऑर्डर (" + oid + ") | Rs." + (loc[0].total || "") + " - " + (loc[0].customer || loc[0].name || ""));
+        }
+      }, 700);
+    }
     if (txt.indexOf("Return") !== -1 && (txt.indexOf("Submit") !== -1 || txt.indexOf("Request") !== -1 || txt.indexOf("करें") !== -1)) {
       setTimeout(function () {
         var rets = JSON.parse(localStorage.getItem("em_return_requests") || "[]");
         var s = JSON.stringify(rets);
         fetch(FB + "/sync/em_return_requests.json", { method: "PUT", body: JSON.stringify({ val: s }) });
-        window.emLockBell("Return Request!", "🔄 Express Mart: Customer ne Return Request bheji hai!");
+        window.emLockBell("Return Request!", "🔄 नया Return Request आया है!");
       }, 700);
     }
   }, true);
-})();
-/* EXPRESS MART 100% LOCKED - PART 2 OF 4 (DELETE ALL + OFFER + POSTER) */
-(function () {
+
+  // 2. ADMIN PANEL: DELETE ALL (100% Silent & Fast) + OFFER + POSTER
   var isAdmin = location.href.indexOf("admin") !== -1 || document.title.indexOf("Admin") !== -1;
   if (!isAdmin) return;
-  var FB = window.EM_LOCK.FB;
 
   setInterval(function () {
-    // 1. Delete All (em_orders + em_logistics_packets + Firebase /sync/ sab saaf)
     document.querySelectorAll("button").forEach(function (b) {
-      if (b.innerText.indexOf("Delete All") !== -1 && !b.dataset.locked) {
-        b.dataset.locked = "1";
+      if (b.innerText.indexOf("Delete All") !== -1 && !b.dataset.emCleanDel) {
+        b.dataset.emCleanDel = "1";
         var nb = b.cloneNode(true);
         b.parentNode.replaceChild(nb, b);
         nb.onclick = function (e) {
           e.preventDefault();
+          e.stopImmediatePropagation();
           if (!confirm("⚠️ पक्का! सभी पुराने व नए ऑर्डर्स (Pending + Delivered) हमेशा के लिए मिटा दें?")) return;
+          nb.innerText = "⏳ साफ़ हो रहा है...";
           localStorage.setItem("em_orders", "[]");
           localStorage.setItem("em_logistics_packets", "[]");
           Promise.all([
             fetch(FB + "/sync/em_orders.json", { method: "PUT", body: JSON.stringify({ val: "[]" }) }),
             fetch(FB + "/sync/em_logistics_packets.json", { method: "PUT", body: JSON.stringify({ val: "[]" }) })
           ]).then(function () {
-            if (typeof loadAdminOrders === "function") loadAdminOrders();
             alert("✅ सभी पुराने से पुराने ऑर्डर्स हमेशा के लिए साफ़ हो गए!");
             location.reload();
           });
@@ -71,7 +73,6 @@
       }
     });
 
-    // 2. Offer & Agent Tab (sec4) me Special Offer + Welcome Poster
     var sec4 = document.getElementById("sec4");
     if (sec4 && !document.getElementById("em-pro-offers")) {
       var box = document.createElement("div");
@@ -118,16 +119,7 @@
       };
       document.getElementById("em-ps-off").onclick = function () { saveCfg(function (c) { c.posterActive = false; }, "⛔ Poster बंद हो गया!"); };
     }
-  }, 1500);
-})();
-/* EXPRESS MART 100% LOCKED - PART 3 OF 4 (PAKKA INVOICE + RETURN APPROVE) */
-(function () {
-  var isAdmin = location.href.indexOf("admin") !== -1 || document.title.indexOf("Admin") !== -1;
-  if (!isAdmin) return;
-  var FB = window.EM_LOCK.FB;
-
-  setInterval(function () {
-    // 1. PAKKA TABLE INVOICE (EXPRESS MART + 24 Hours Delivery + Customer Details + Item Table)
+    // Pakka Table Invoice (EXPRESS MART + 24 Hours Delivery + Customer Details + Item Table)
     document.querySelectorAll("button").forEach(function (btn) {
       if (btn.innerText.indexOf("2x6 Label") !== -1 && !btn.dataset.invSet) {
         btn.dataset.invSet = "1";
@@ -174,7 +166,7 @@
       }
     });
 
-    // 2. Customer Return Requests in Admin
+    // Customer Return Requests in Admin
     if (!document.getElementById("em-admin-returns")) {
       var rBox = document.createElement("div");
       rBox.id = "em-admin-returns";
@@ -206,7 +198,8 @@
     fetch(FB + "/sync/em_return_requests.json", { method: "PUT", body: JSON.stringify({ val: s }) }).then(function () { alert("✅ Return Approved!"); });
   };
 })();
-/* EXPRESS MART 100% LOCKED - PART 4 OF 4 (DELIVERY CARD OUT FOR DELIVERY + FULL WHATSAPP) */
+
+// 3. DELIVERY APP: SIRF CARD KE ANDAR OUT FOR DELIVERY + DELIVERY BOY NAME & NUMBER WHATSAPP
 (function () {
   var isDel = location.href.indexOf("delivery") !== -1 || document.title.indexOf("Delivery") !== -1 || document.title.indexOf("Rider") !== -1;
   if (!isDel) return;
@@ -214,12 +207,12 @@
   var P = window.EM_LOCK.P;
 
   setInterval(function () {
-    // Har asli order card ke andar hi Out for Delivery WhatsApp button lagana
-    document.querySelectorAll(".card, div").forEach(function (card) {
-      var txt = card.innerText || "";
-      var m = txt.match(/EM-\d+/);
-      if (m && txt.indexOf("Delivered") !== -1 && (txt.indexOf("COD") !== -1 || txt.indexOf("PREPAID") !== -1 || txt.indexOf("PAID") !== -1) && !card.dataset.outBtn) {
-        card.dataset.outBtn = "1";
+    document.querySelectorAll("button").forEach(function (delBtn) {
+      if (delBtn.innerText.indexOf("Delivered") !== -1 && !delBtn.dataset.outAdded) {
+        delBtn.dataset.outAdded = "1";
+        var card = delBtn.parentElement.parentElement;
+        var m = (card.innerText || "").match(/EM-\d+/);
+        if (!m) return;
         var tid = m[0];
         var ob = document.createElement("button");
         ob.innerText = "🚚 Out for Delivery (WhatsApp भेजें)";
@@ -243,6 +236,8 @@
           var amt = o.total || o.amount || "";
           var pay = String(o.payMode || "COD").toUpperCase();
           var items = Array.isArray(o.items) ? o.items.map(function (i) { return i.name + " x" + (i.qty || 1); }).join(", ") : "";
+          var riderName = o.agentName || (document.body.innerText.match(/EMP\s*•\s*([^\n]+)/) || ["", "Express Mart Rider"])[1].trim();
+          var riderPhone = o.agentPhone || "";
 
           var msg = encodeURIComponent(
             "नमस्ते! *Express Mart* में आपका स्वागत है। 🙏\n\n" +
@@ -251,7 +246,8 @@
             (items ? "📦 *सामान:* " + items + "\n" : "") +
             "📍 *डिलीवरी पता:* " + addr + "\n" +
             "💰 *कुल राशि (" + pay + "):* ₹" + amt + "\n\n" +
-            "🚚 आपका ऑर्डर *Out for Delivery* हो गया है और हमारा डिलीवरी पार्टनर जल्द ही आपके पते पर पहुँच रहा है।\n" +
+            "🛵 *डिलीवरी पार्टनर:* " + riderName + (riderPhone ? " (" + riderPhone + ")" : "") + "\n" +
+            "🚚 आपका ऑर्डर *Out for Delivery* हो गया है और जल्द ही आपके पते पर पहुँच रहा है।\n" +
             "⚡ *24 Hours Fast Delivery* • *100% Open-Box Delivery* उपलब्ध है।"
           );
           if (ph.length === 10) window.open(P + "wa." + "me/91" + ph + "?text=" + msg, "_blank");
@@ -260,23 +256,7 @@
       }
     });
 
-    // Approved Return Pickups list
     if (!document.getElementById("em-ret-box-del")) {
       var rb = document.createElement("div");
       rb.id = "em-ret-box-del";
       rb.style.cssText = "background:#e3f2fd;border:2px solid #1976d2;border-radius:10px;padding:10px;margin:10px;font-family:sans-serif;";
-      rb.innerHTML = "<div style='font-weight:bold;color:#0d47a1;'>🔄 Admin Approved Return Pickups</div><div id='em-ret-list' style='font-size:13px;margin-top:5px;'>कोई Approved Return नहीं है।</div>";
-      document.body.insertBefore(rb, document.body.children[1] || document.body.firstChild);
-    }
-    fetch(FB + "/sync/em_return_requests.json?t=" + Date.now()).then(function (r) { return r.json(); }).then(function (d) {
-      var rets = (d && d.val) ? JSON.parse(d.val) : JSON.parse(localStorage.getItem("em_return_requests") || "[]");
-      var appRets = rets.filter(function (r) { return r && String(r.status).indexOf("Approved") !== -1; });
-      var rEl = document.getElementById("em-ret-list");
-      if (rEl && appRets.length) {
-        rEl.innerHTML = appRets.map(function (r) {
-          return "<div style='background:#fff;padding:8px;border-radius:6px;margin-top:6px;border-left:4px solid #1976d2;'><b>" + (r.trackingId || r.orderId || "Return") + "</b> • " + (r.customer || r.name || "") + " (" + (r.phone || "") + ")</div>";
-        }).join("");
-      }
-    }).catch(function () {});
-  }, 1500);
-})();
