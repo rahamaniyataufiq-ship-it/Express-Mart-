@@ -8,13 +8,14 @@
     var oid = String(o.trackingId || o.id || "");
     if (!oid || localStorage.getItem("em_ring_done_" + oid)) return;
     localStorage.setItem("em_ring_done_" + oid, "1");
-    var msg = "🔔 नया ऑर्डर (" + oid + ") | Rs." + (o.total || o.amount || 0) + " | " + (o.customerName || o.customer || "");
-    fetch(TOPIC, { method: "POST", mode: "no-cors", body: msg }).catch(function(){});
+    var msg = "🔔 नया ऑर्डर (" + oid + ") | Rs." + (o.total || o.amount || 0) + " | " + (o.customerName || o.customer || o.name || "");
+    var im = new Image();
+    im.src = TOPIC + "/publish?title=" + encodeURIComponent("Express Mart New Order") + "&priority=5&tags=bell&message=" + encodeURIComponent(msg) + "&t=" + Date.now();
   }
 
   setInterval(function() {
     try {
-      var loc = JSON.parse(localStorage.getItem("en_orders") || "[]");
+      var loc = JSON.parse(localStorage.getItem("em_orders") || "[]");
       if (Array.isArray(loc) && loc.length > 0) ringNow(loc[0]);
     } catch (e) {}
 
@@ -31,5 +32,5 @@
         }
       }
     }).catch(function(){});
-  }, 2500);
+  }, 2000);
 })();
