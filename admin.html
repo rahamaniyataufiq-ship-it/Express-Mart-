@@ -1900,5 +1900,28 @@ setTimeout(function(){
   }, true);
 })();
 </script>
+<script>
+(function(){
+  window.wipeAdminOrders = function(oid, clearAll) {
+    var del = JSON.parse(localStorage.getItem("em_deleted_ids") || "[]");
+    var ords = JSON.parse(localStorage.getItem("en_orders") || "[]");
+    if (clearAll) {
+      ords.forEach(function(o){
+        var id = String(o.trackingId || o.id || "");
+        if (id && String(o.status || "") !== "Delivered" && del.indexOf(id) === -1) del.push(id);
+      });
+      ords = ords.filter(function(o){ return String(o.status || "") === "Delivered"; });
+    } else {
+      if (del.indexOf(oid) === -1) del.push(oid);
+      ords = ords.filter(function(o){ return String(o.trackingId || o.id || "") !== oid; });
+    }
+    var oStr = JSON.stringify(ords), dStr = JSON.stringify(del);
+    localStorage.setItem("em_deleted_ids", dStr);
+    localStorage.setItem("en_orders", oStr);
+    localStorage.setItem("en_logistics_packets", oStr);
+    if (typeof loadAdminOrders === "function") loadAdminOrders();
+  };
+})();
+</script>
 </body>
 </html>
