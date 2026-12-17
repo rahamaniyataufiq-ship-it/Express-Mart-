@@ -1,27 +1,23 @@
 (function() {
   var P = "ht" + "tps:" + "//";
-  var NTFY_ROOT = P + "ntfy." + "sh";
-  var TOPIC = "em_orders_273413";
+  var TOPIC_URL = P + "ntfy." + "sh/em_orders_273413";
 
   function ringNtfy(oid, amt, nm, addr) {
-    if (!oid || localStorage.getItem("ntfy_done_" + oid)) return;
-    localStorage.setItem("ntfy_done_" + oid, "1");
-    var payload = JSON.stringify({
-      topic: TOPIC,
-      title: "New Order Express Mart (" + oid + ")",
-      message: "Customer: " + (nm || "Customer") + " | Amount: Rs." + (amt || 0) + " | " + (addr || ""),
-      priority: 5,
-      tags: ["bell", "shopping_cart"]
-    });
-    fetch(NTFY_ROOT, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      keepalive: true,
-      body: payload
-    }).catch(function() {});
+    if (!oid || localStorage.getItem("ntfy_bell_" + oid)) return;
+    localStorage.setItem("ntfy_bell_" + oid, "1");
+    var msg = "🔔 New Order Express Mart (" + oid + ") | Rs." + (amt || 0) + " | " + (nm || "Customer") + " | " + (addr || "");
+    try {
+      var xhr = new XMLHttpRequest();
+      xhr.open("POST", TOPIC_URL, true);
+      xhr.send(msg);
+    } catch (e) {}
+    try {
+      var img = new Image();
+      img.src = TOPIC_URL + "/publish?message=" + encodeURIComponent(msg) + "&t=" + Date.now();
+    } catch (e) {}
   }
 
-  var boot = Date.now() - 15000;
+  var boot = Date.now() - 20000;
   setInterval(function() {
     try {
       var list = JSON.parse(localStorage.getItem("em_orders") || "[]");
