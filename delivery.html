@@ -665,48 +665,72 @@ pullCloudNow();
   var S = String.fromCharCode(47, 47), P = "ht" + "tps:" + S;
   var FB = P + "express-mart-c14fb-default-rtdb.firebaseio." + "com";
 
-  // 1. पुराने कट-ऑफ और डिलीट फ़िल्टर को राइडर ऐप से हटाना ताकि सारे पैकेट और Return दिखें
   localStorage.removeItem("em_master_cut_ts");
   localStorage.removeItem("em_deleted_ids");
 
+  // 1. बिना फोन हैंग किए केवल 1 बार या Sync दबाने पर पैकेट लाना
   function loadRiderOrdersDirect(showAlert) {
     var me = {};
     try { me = JSON.parse(localStorage.getItem("fx_partner") || "{}"); } catch(e){}
     var myPh = String(me.phone || "").trim();
 
-    fetch(FB + "/sync/en_orders.json?t=" + Date.now())
-      .then(function(r){ return r.json(); })
-      .then(function(d){
-        if (!d || !d.val) return;
-        var list = JSON.parse(d.val);
-        if (!Array.isArray(list)) return;
-        localStorage.removeItem("em_master_cut_ts");
-        localStorage.removeItem("em_deleted_ids");
-        var clean = list.map(function(o){
-          var id = o.trackingId || o.id;
-          var st = o.status || "Packed & Ready";
-          if (st === "Packed" || st === "Confirmed") st = "Packed & Ready";
-          return Object.assign({}, o, {
-            trackingId: id,
-            id: id,
-            riderPhone: o.deliveryPhone || o.riderPhone || myPh,
-            riderName: o.deliveryBoy || o.riderName || me.name || "",
-            status: st
-          });
+    Promise.all([
+      fetch(FB + "/sync/en_orders.json?t=" + Date.now()).then(function(r){ return r.json(); }).catch(function(){ return null; }),
+      fetch(FB + "/sync/em_return_requests.json?t=" + Date.now()).then(function(r){ return r.json(); }).catch(function(){ return null; })
+    ]).then(function(res){
+      var d = res[0], rd = res[1];
+      var list = (d && d.val) ? JSON.parse(d.val) : [];
+      var rets = (rd && rd.val) ? JSON.parse(rd.val) : [];
+      if (!Array.isArray(list)) list = [];
+
+      // केवल वही Return दिखाना जिन्हें Admin ने Approve & Assign किया है
+      var approvedRetIds = {};
+      if (Array.isArray(rets)) {
+        rets.forEach(function(r){
+          var rid = String(r.trackingId || r.orderId || r.id || "");
+          if (rid && String(r.status || "").indexOf("Assigned") !== -1) approvedRetIds[rid] = r;
         });
-        var s = JSON.stringify(clean);
-        localStorage.setItem("en_orders", s);
-        localStorage.setItem("en_logistics_packets", s);
-        if (typeof window.renderRiderDashboard === "function") window.renderRiderDashboard();
-        if (showAlert) alert("✅ Sync सफल! कुल पैकेट: " + clean.length);
-      }).catch(function(){});
+      }
+
+      var clean = list.map(function(o){
+        var id = String(o.trackingId || o.id || "");
+        var st = o.status || "Packed & Ready";
+        if (st === "Packed" || st === "Confirmed") st = "Packed & Ready";
+        var isApprovedRet = !!approvedRetIds[id];
+        return Object.assign({}, o, {
+          trackingId: id,
+          id: id,
+          isReturn: isApprovedRet,
+          returnReason: isApprovedRet ? (approvedRetIds[id].reason || "Customer Return") : "",
+          riderPhone: o.deliveryPhone || o.riderPhone || myPh,
+          riderName: o.deliveryBoy || o.riderName || me.name || "",
+          status: isApprovedRet ? "Assigned" : st
+        });
+      });
+
+      var s = JSON.stringify(clean);
+      localStorage.setItem("en_orders", s);
+      localStorage.setItem("en_logistics_packets", s);
+      if (typeof window.renderRiderDashboard === "function") window.renderRiderDashboard();
+      if (showAlert) alert("✅ Sync सफल! कुल पैकेट: " + clean.length);
+    });
   }
 
   window.pullCloudNow = function(){ loadRiderOrdersDirect(true); };
-  setTimeout(function(){ loadRiderOrdersDirect(false); }, 500);
-  setInterval(function(){ loadRiderOrdersDirect(false); }, 3500);
+  setTimeout(function(){ loadRiderOrdersDirect(false); }, 600);
 
-  // 2. +Pickup / Assign दबाते ही कस्टमर को Out for Delivery WhatsApp मैसेज भेजना
+  // 2. Delivered या Fail दबाते ही तुरंत क्लाउड में पक्का सेव करना (ताकि वापस 4 न हो)
+  var origSub = window.submitStepModal;
+  window.submitStepModal = function() {
+    if (typeof origSub === "function") origSub.apply(this, arguments);
+    setTimeout(function(){
+      var str = localStorage.getItem("en_orders") || "[]";
+      fetch(FB + "/sync/en_orders.json", { method: "PUT", body: JSON.stringify({ val: str, t: Date.now() }) });
+      fetch(FB + "/sync/em_orders.json", { method: "PUT", body: JSON.stringify({ val: str, t: Date.now() }) });
+    }, 300);
+  };
+
+  // 3. +Pickup / Assign दबाते ही कस्टमर को Out for Delivery WhatsApp मैसेज भेजना
   window.assignByScan = function() {
     var raw = (document.getElementById("scanIdIn").value || "").trim().toUpperCase();
     if (!raw) return alert("Tracking ID लिखें या स्कैन करें!");
@@ -725,6 +749,7 @@ pullCloudNow();
     localStorage.setItem("en_orders", str);
     localStorage.setItem("en_logistics_packets", str);
     fetch(FB + "/sync/en_orders.json", { method: "PUT", body: JSON.stringify({ val: str, t: Date.now() }) });
+    fetch(FB + "/sync/em_orders.json", { method: "PUT", body: JSON.stringify({ val: str, t: Date.now() }) });
 
     document.getElementById("scanIdIn").value = "";
     if (typeof window.switchRTab === "function") window.switchRTab("pending");
