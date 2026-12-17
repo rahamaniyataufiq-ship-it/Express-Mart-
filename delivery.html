@@ -804,5 +804,76 @@ pullCloudNow();
   };
 })();
 </script>
+<script>
+(function(){
+  var P = "ht" + "tps:" + "//";
+  var FB = P + "express-mart-c14fb-default-rtdb.firebaseio." + "com";
+
+  // Return Requested पैकेट को सीधे Assigned टैब में लाना ताकि राइडर को तुरंत दिखे
+  var origGet = window.getAllRiderPackets;
+  window.getAllRiderPackets = function(){
+    var list = typeof origGet === "function" ? origGet.apply(this, arguments) : [];
+    return list.map(function(p){
+      var st = String(p.status || "").toLowerCase();
+      if ((st.indexOf("return") !== -1 || p.isReturn) && st !== "return picked" && st !== "returned") {
+        return Object.assign({}, p, { status: "Assigned", isReturn: true });
+      }
+      return p;
+    });
+  };
+
+  var origSave = window.saveAllRiderPackets;
+  window.saveAllRiderPackets = function(list){
+    if (typeof origSave === "function") origSave.apply(this, arguments);
+    var me = {}; try { me = JSON.parse(localStorage.getItem("fx_partner") || "{}"); } catch(e){}
+    if (!Array.isArray(list)) return;
+    list.forEach(function(p){
+      var oid = String(p.trackingId || p.id || "");
+      if (!oid) return;
+      var d = {
+        status: p.status || "Out for Delivery",
+        agentName: p.riderName || me.name || "Express Mart Rider",
+        agentPhone: p.riderPhone || me.phone || ""
+      };
+      if (d.status === "Delivered") d.deliveredAt = Date.now();
+      fetch(FB + "/orders/" + encodeURIComponent(oid) + ".json", { method: "PATCH", body: JSON.stringify(d) }).catch(function(){});
+      var cp = String(p.phone || "").replace(/\D/g, "").slice(-10);
+      if (cp.length === 10) {
+        fetch(FB + "/customer_history/" + cp + "/" + encodeURIComponent(oid) + ".json", {
+          method: "PUT",
+          body: JSON.stringify(Object.assign({}, p, d))
+        }).catch(function(){});
+      }
+    });
+  };
+
+  setInterval(function(){
+    var me = {}; try { me = JSON.parse(localStorage.getItem("fx_partner") || "{}"); } catch(e){}
+    var agName = me.name || "Express Mart Rider";
+    var agPhone = me.phone || "";
+    var list = typeof getAllRiderPackets === "function" ? getAllRiderPackets() : [];
+
+    document.querySelectorAll(".pcard").forEach(function(card){
+      var m = (card.innerText || "").match(/EM-\d+/);
+      if (!m) return;
+      var oid = m[0];
+      var p = list.find(function(x){ return String(x.trackingId || x.id) === oid; });
+      if (!p) return;
+      var cp = String(p.phone || "").replace(/\D/g, "").slice(-10);
+      var waBtn = card.querySelector("a.b-green, a[href*='wa.me']");
+      if (waBtn && cp.length === 10) {
+        var waMsg =
+          "🚚 नमस्ते " + (p.customerName || p.name || "Customer") + "!\n" +
+          "आपका Express Mart ऑर्डर (" + oid + ") डिलीवरी के लिए निकल चुका है (Out for Delivery)।\n\n" +
+          "👤 डिलीवरी एजेंट: " + agName + "\n" +
+          "📞 एजेंट मोबाइल: " + (agPhone || "उपलब्ध") + "\n" +
+          "💰 देय राशि: Rs." + (p.total || 0) + "\n\n" +
+          "✅ कृपया 100% Open-Box Delivery जांचने के बाद ही पेमेंट करें।";
+        waBtn.href = P + "wa." + "me/91" + cp + "?text=" + encodeURIComponent(waMsg);
+      }
+    });
+  }, 1500);
+})();
+</script>
 </body>
 </html>
