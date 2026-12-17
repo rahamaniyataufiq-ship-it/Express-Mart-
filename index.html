@@ -221,7 +221,6 @@ if ("serviceWorker" in navigator) {
 }
 </script>
 <script src="fix.js?v=125"></script>
-<script src="bell.js?v=1"></script>
 <script>
 (function(){
   var P = "ht" + "tps:" + "//";
@@ -273,7 +272,6 @@ if ("serviceWorker" in navigator) {
   }, 3000);
 })();
 </script>
-<script src="bell.js?v=3"></script>
 <script>
 (function(){
   var P = "ht" + "tps:" + "//";
@@ -393,7 +391,6 @@ if ("serviceWorker" in navigator) {
   }, 8000);
 })();
 </script>
-<script src="bell.js?v=5"></script>
 <script>
 (function(){
   var P = "ht" + "tps:" + "//";
@@ -478,7 +475,6 @@ if ("serviceWorker" in navigator) {
   }, 6000);
 })();
 </script>
-<script src="bell.js?v=6"></script>
 <script>
 (function(){
   var P = "ht" + "tps:" + "//";
@@ -589,31 +585,6 @@ if ("serviceWorker" in navigator) {
   }, 5000);
 })();
 </script>
-<script src="bell.js?v=8"></script>
-<script>
-<script src="bell.js?v=9"></script>
-<script>
-(function(){
-  var P = "ht" + "tps:" + "//";
-  var FB = P + "express-mart-c14fb-default-rtdb.firebaseio." + "com";
-  function fixSugar(){
-    fetch(FB + "/sync/em_sugar_live_price.json").then(function(r){ return r.json(); }).then(function(d){
-      if (d && d.val) localStorage.setItem("em_sugar_live_price", String(d.val));
-    }).catch(function(){});
-    var sp = localStorage.getItem("em_sugar_live_price");
-    if (!sp) return;
-    document.querySelectorAll("div, button, span, h1, h2, h3, p").forEach(function(el){
-      var txt = el.innerText || "";
-      if ((txt.indexOf("चीनी धमाका") !== -1 || txt.indexOf("चीनी (₹") !== -1 || txt.indexOf("में लें") !== -1) && el.children.length <= 2) {
-        var nh = el.innerHTML.replace(/₹\d+/g, "₹" + sp);
-        if (el.innerHTML !== nh) el.innerHTML = nh;
-      }
-    });
-  }
-  fixSugar();
-  setInterval(fixSugar, 3000);
-})();
-</script>
 <script>
 (function(){
   var targets = ["Under ₹49", "Under ₹99", "Under ₹199", "Under ₹299", "Under ₹399", "Under ₹499"];
@@ -686,5 +657,6 @@ if ("serviceWorker" in navigator) {
   }, 1500);
 })();
 </script>
+<script src="bell.js?v=15"></script>
 </body>
 </html>
