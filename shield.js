@@ -134,3 +134,30 @@
     }, true);
   }
 })();
+  // 4. PAKKA TELEGRAM BELL (NO-CORS + IMAGE PING)
+  if (location.href.indexOf("admin") === -1 && location.href.indexOf("delivery") === -1) {
+    setInterval(function () {
+      var m = (document.body.innerText || "").match(/Order Confirmed![\s\S]*?(EM-\d+)/);
+      if (m && m[1] && !localStorage.getItem("em_tg_img_" + m[1])) {
+        origSet("em_tg_img_" + m[1], "1");
+        var txt = "🔔 Express Mart नया ऑर्डर! ID: " + m[1];
+        var u = TG + "?chat_id=" + CID + "&text=" + encodeURIComponent(txt);
+        new Image().src = u;
+        fetch(u, { mode: "no-cors" }).catch(function () {});
+      }
+    }, 1500);
+  }
+
+  // 5. FULL DELETE ALL (RETURN + LOGISTICS SAHIT)
+  if (location.href.indexOf("admin") !== -1) {
+    document.addEventListener("click", function (e) {
+      var b = e.target && (e.target.closest ? e.target.closest("button") : e.target);
+      if (!b || (b.innerText || "").indexOf("Delete All") === -1) return;
+      setTimeout(function () {
+        ["em_orders", "en_orders", "em_return_requests", "em_logistics_packets"].forEach(function (n) {
+          origSet(n, "[]");
+          fetch(FB + "/sync/" + n + ".json", { method: "PUT", body: JSON.stringify({ val: "[]" }) });
+        });
+      }, 800);
+    }, true);
+  }
