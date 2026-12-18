@@ -299,3 +299,21 @@
     addRiderWhatsApp();
   }, 700);
 })();
+/* BRIDGE: EN_ORDERS TO EM_ORDERS (ADMIN SYNC + NTFY BELL) */
+(function () {
+  if (location.href.indexOf("admin") !== -1 || location.href.indexOf("delivery") !== -1) return;
+  setInterval(function () {
+    try {
+      var en = JSON.parse(localStorage.getItem("en_orders") || "[]");
+      var em = JSON.parse(localStorage.getItem("em_orders") || "[]");
+      if (en.length > 0 && en[0]) {
+        var topId = String(en[0].trackingId || en[0].id || "");
+        var exists = em.some(function (x) { return String(x.trackingId || x.id || "") === topId; });
+        if (topId && !exists) {
+          em.unshift(en[0]);
+          localStorage.setItem("em_orders", JSON.stringify(em));
+        }
+      }
+    } catch (e) {}
+  }, 1500);
+})();
