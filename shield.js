@@ -1,12 +1,13 @@
-/* EXPRESS MART UNBREAKABLE SHIELD - PART 1 OF 4 */
+/* EXPRESS MART FINAL SHIELD (TELEGRAM + SYNC + LOCK) - PART 1 OF 2 */
 (function () {
   var S = String.fromCharCode(47, 47);
   var P = "ht" + "tps:" + S;
   var FB = P + "express-mart-c14fb-default-rtdb.firebaseio." + "com";
-  var NTFY = P + "ntfy." + "sh/em_orders_273413";
+  var TG = P + "api.tele" + "gram.org/bot9083803688:AAELuOjBwj072N0kQTuPa2mrXo1a8nt2q0Q/sendMessage";
+  var CID = "5529396633";
   var RANK = { "Pending": 1, "Confirmed": 1, "Packed": 2, "Assigned": 3, "Out for Delivery": 4, "Delivered": 5, "Return Requested": 6, "Return Approved & Assigned": 7, "Return Picked": 8 };
-
   var origSet = localStorage.setItem.bind(localStorage);
+
   localStorage.setItem = function (k, v) {
     if (k === "em_orders" || k === "en_orders" || k === "em_logistics_packets") {
       try {
@@ -28,24 +29,42 @@
     }
     origSet(k, v);
   };
-/* EXPRESS MART UNBREAKABLE SHIELD - PART 2 OF 4 (NTFY BELL) */
+
   if (location.href.indexOf("admin") === -1 && location.href.indexOf("delivery") === -1) {
-    setInterval(function () {
+    function syncAndNotify() {
       try {
         var arr = JSON.parse(localStorage.getItem("em_orders") || "[]").concat(JSON.parse(localStorage.getItem("en_orders") || "[]"));
-        if (arr.length && arr[0]) {
-          var oid = String(arr[0].trackingId || arr[0].id || "");
-          if (oid && !localStorage.getItem("em_shield_bell_" + oid)) {
-            origSet("em_shield_bell_" + oid, "1");
-            var msg = "New Order (" + oid + ") | Rs." + (arr[0].total || "0");
-            fetch(NTFY, { method: "POST", headers: { "Title": "Express Mart Order", "Priority": "5", "Tags": "bell" }, body: msg }).catch(function () {});
-            new Image().src = NTFY + "/publish?message=" + encodeURIComponent(msg) + "&title=Express+Mart+Order&priority=5&tags=bell&t=" + Date.now();
-          }
+        if (!arr.length) return;
+        var top = arr[0];
+        var oid = String((top && (top.trackingId || top.id)) || "");
+        if (!oid) return;
+
+        if (!localStorage.getItem("em_tg_sent_" + oid)) {
+          origSet("em_tg_sent_" + oid, "1");
+          var msg = "🔔 Express Mart नया ऑर्डर!\n🆔 ID: " + oid + "\n👤 ग्राहक: " + (top.customer || top.customerName || "Customer") + "\n📞 फोन: " + (top.phone || "") + "\n💰 कुल: ₹" + (top.total || "0") + "\n📍 पता: " + (top.address || "Kauriram 273413");
+          fetch(TG + "?chat_id=" + CID + "&text=" + encodeURIComponent(msg)).catch(function () {});
+        }
+
+        if (!localStorage.getItem("em_cloud_ok_" + oid)) {
+          ["em_orders", "en_orders"].forEach(function (node) {
+            fetch(FB + "/sync/" + node + ".json?t=" + Date.now()).then(function (r) { return r.json(); }).then(function (d) {
+              var cloud = [];
+              try { if (d && d.val) cloud = JSON.parse(d.val); } catch (e) {}
+              if (!Array.isArray(cloud)) cloud = [];
+              if (!cloud.some(function (x) { return String(x.trackingId || x.id) === oid; })) {
+                cloud.unshift(top);
+                fetch(FB + "/sync/" + node + ".json", { method: "PUT", body: JSON.stringify({ val: JSON.stringify(cloud) }) });
+              }
+              origSet("em_cloud_ok_" + oid, "1");
+            }).catch(function () {});
+          });
         }
       } catch (e) {}
-    }, 2500);
+    }
+    setInterval(syncAndNotify, 2000);
+    document.addEventListener("click", function () { setTimeout(syncAndNotify, 900); }, true);
   }
-/* EXPRESS MART UNBREAKABLE SHIELD - PART 3 OF 4 (ADMIN SYNC & LOCK) */
+/* EXPRESS MART FINAL SHIELD - PART 2 OF 3 (ADMIN SYNC & LOCK) */
   if (location.href.indexOf("admin") !== -1) {
     document.addEventListener("click", function (e) {
       var b = e.target && (e.target.closest ? e.target.closest("button") : e.target);
@@ -57,29 +76,39 @@
       if (!m) return;
       var tid = m[0];
       var newSt = txt.indexOf("Dispatch") !== -1 ? "Out for Delivery" : "Assigned";
+      var sel = card && card.querySelector("select");
+      var rName = (sel && sel.options[sel.selectedIndex] && sel.options[sel.selectedIndex].text) || "";
+
       var locks = JSON.parse(localStorage.getItem("em_status_locks") || "{}");
       locks[tid] = newSt;
       origSet("em_status_locks", JSON.stringify(locks));
 
       setTimeout(function () {
-        var em = JSON.parse(localStorage.getItem("em_orders") || "[]");
-        var en = JSON.parse(localStorage.getItem("en_orders") || "[]");
-        var target = em.find(function (x) { return (x.trackingId || x.id) === tid; }) || en.find(function (x) { return (x.trackingId || x.id) === tid; });
-        if (!target) return;
-        target.status = newSt;
         ["em_orders", "en_orders", "em_logistics_packets"].forEach(function (node) {
-          var list = JSON.parse(localStorage.getItem(node) || "[]");
-          var idx = list.findIndex(function (x) { return (x.trackingId || x.id) === tid; });
-          if (idx !== -1) list[idx] = Object.assign({}, list[idx], target);
-          else list.unshift(target);
-          var s = JSON.stringify(list);
-          origSet(node, s);
-          fetch(FB + "/sync/" + node + ".json", { method: "PUT", body: JSON.stringify({ val: s }) });
+          fetch(FB + "/sync/" + node + ".json?t=" + Date.now()).then(function (r) { return r.json(); }).then(function (d) {
+            var list = [];
+            try { if (d && d.val) list = JSON.parse(d.val); } catch (e) {}
+            if (!Array.isArray(list)) list = JSON.parse(localStorage.getItem(node) || "[]");
+            var localList = JSON.parse(localStorage.getItem("em_orders") || "[]");
+            var base = localList.find(function (x) { return (x.trackingId || x.id) === tid; }) || { trackingId: tid, id: tid };
+            var idx = list.findIndex(function (x) { return (x.trackingId || x.id) === tid; });
+            var updated = Object.assign({}, idx !== -1 ? list[idx] : base, { status: newSt });
+            if (rName && rName.indexOf("--") === -1) {
+              updated.agentName = rName;
+              updated.riderName = rName;
+              updated.deliveryBoy = rName;
+            }
+            if (idx !== -1) list[idx] = updated;
+            else list.unshift(updated);
+            var s = JSON.stringify(list);
+            origSet(node, s);
+            fetch(FB + "/sync/" + node + ".json", { method: "PUT", body: JSON.stringify({ val: s }) });
+          }).catch(function () {});
         });
-      }, 600);
+      }, 500);
     }, true);
   }
-/* EXPRESS MART UNBREAKABLE SHIELD - PART 4 OF 4 (RETURN WHATSAPP FIX) */
+/* EXPRESS MART FINAL SHIELD - PART 3 OF 3 (RETURN WHATSAPP FIX) */
   if (location.href.indexOf("delivery") !== -1) {
     document.addEventListener("click", function (e) {
       var b = e.target && (e.target.closest ? e.target.closest("button") : e.target);
