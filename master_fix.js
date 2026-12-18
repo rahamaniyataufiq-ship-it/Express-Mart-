@@ -293,3 +293,71 @@
 
   setInterval(injectDeliveryButtons, 2500);
 })();
+/* UNIVERSAL RETURN REQUEST DETECTOR (SCANS ALL ORDERS & KEYS) */
+(function () {
+  var S = String.fromCharCode(47, 47);
+  var P = "ht" + "tps:" + S;
+  var FB = P + "express-mart-c14fb-default-rtdb.firebaseio." + "com";
+
+  if (location.href.indexOf("admin") === -1 && document.title.indexOf("Admin") === -1) return;
+
+  setInterval(function () {
+    Promise.all([
+      fetch(FB + "/sync/en_orders.json?t=" + Date.now()).then(function (r) { return r.json(); }).catch(function () { return null; }),
+      fetch(FB + "/sync/em_orders.json?t=" + Date.now()).then(function (r) { return r.json(); }).catch(function () { return null; }),
+      fetch(FB + "/sync/em_return_requests.json?t=" + Date.now()).then(function (r) { return r.json(); }).catch(function () { return null; })
+    ]).then(function (res) {
+      var found = [], seen = {};
+      res.forEach(function (d) {
+        if (!d || !d.val) return;
+        try {
+          var arr = JSON.parse(d.val);
+          if (!Array.isArray(arr)) return;
+          arr.forEach(function (o) {
+            if (!o) return;
+            var str = JSON.stringify(o).toLowerCase();
+            var id = String(o.trackingId || o.orderId || o.id || "");
+            if (id && !seen[id] && (str.indexOf("return") !== -1 || str.indexOf("रिटर्न") !== -1)) {
+              seen[id] = true;
+              found.push(o);
+            }
+          });
+        } catch (e) {}
+      });
+
+      var listEl = document.getElementById("em-adm-ret-list");
+      if (listEl && found.length > 0) {
+        listEl.innerHTML = found.map(function (it) {
+          var rid = it.trackingId || it.orderId || it.id || "";
+          var reason = it.returnReason || it.reason || it.status || "Return Requested";
+          return "<div style='background:#fff;padding:8px;border-radius:6px;margin-top:6px;border-left:4px solid #c2185b;'>" +
+            "<b>" + rid + "</b> • " + (it.customer || it.name || "Customer") + " (" + (it.phone || "") + ")<br>" +
+            "<span style='color:#c2185b;'>कारण/स्टेटस: " + reason + "</span><br>" +
+            "<button onclick=\"window.emUniversalApprove('" + rid + "')\" style='background:#2e7d32;color:#fff;border:none;padding:6px 10px;border-radius:5px;margin-top:5px;font-weight:bold;'>✅ Approve & Assign Return</button></div>";
+        }).join("");
+      }
+    });
+  }, 4000);
+
+  window.emUniversalApprove = function (rid) {
+    var rider = JSON.parse(localStorage.getItem("em_delivery_boys") || "[]")[0] || {};
+    ["en_orders", "em_orders", "em_return_requests"].forEach(function (k) {
+      fetch(FB + "/sync/" + k + ".json").then(function (r) { return r.json(); }).then(function (d) {
+        if (!d || !d.val) return;
+        var arr = JSON.parse(d.val);
+        arr.forEach(function (o) {
+          if (String(o.trackingId || o.orderId || o.id) === rid) {
+            o.status = "Return Approved & Assigned";
+            o.isReturn = true;
+            if (rider.phone) o.deliveryPhone = rider.phone;
+            if (rider.name) o.deliveryBoy = rider.name;
+          }
+        });
+        var s = JSON.stringify(arr);
+        localStorage.setItem(k, s);
+        fetch(FB + "/sync/" + k + ".json", { method: "PUT", body: JSON.stringify({ val: s }) });
+      });
+    });
+    alert("✅ Return Approved & Assigned! अब Delivery App में दिखेगा।");
+  };
+})();
