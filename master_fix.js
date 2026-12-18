@@ -124,239 +124,141 @@
     }
   }, 2000);
 })();
-/* EXPRESS MART 100% PROFESSIONAL & ZERO-HANG - PART 3 OF 4 (CLEAN INVOICE + RETURN APPROVE) */
+/* PART 3 & 4 FINAL: RIDER DROPDOWN ASSIGN + ZERO-HANG DELIVERY APP */
 (function () {
-  var isAdmin = location.href.indexOf("admin") !== -1 || document.title.indexOf("Admin") !== -1;
-  if (!isAdmin) return;
   var FB = window.EM_LOCK.FB;
+  var P = window.EM_LOCK.P;
+  var isAdmin = location.href.indexOf("admin") !== -1 || document.title.indexOf("Admin") !== -1;
+  var isDel = location.href.indexOf("delivery") !== -1 || document.title.indexOf("Delivery") !== -1 || document.title.indexOf("Rider") !== -1;
 
-  setInterval(function () {
-    document.querySelectorAll("button").forEach(function (btn) {
-      if (btn.innerText.indexOf("2x6 Label") !== -1 && !btn.dataset.invSet) {
-        btn.dataset.invSet = "1";
-        var card = btn.parentElement.parentElement;
-        var m = (card.innerText || "").match(/EM-\d+/);
-        var tid = m ? m[0] : "";
-        var invBtn = document.createElement("button");
-        invBtn.innerText = "📄 Sale & Packing Invoice";
-        invBtn.style.cssText = "background:#6a1b9a;color:#fff;border:none;padding:9px;border-radius:6px;font-weight:bold;margin-top:6px;width:100%;";
-        invBtn.onclick = function () {
-          var orders = JSON.parse(localStorage.getItem("em_orders") || "[]").concat(JSON.parse(localStorage.getItem("en_orders") || "[]"));
-          var o = orders.find(function (x) { return (x.trackingId || x.id) === tid; }) || {};
-          var cname = o.customer || o.name || "Customer";
-          var cphone = o.phone || o.mobile || "";
-          var caddr = o.address || "Kauriram, Gorakhpur (273413)";
-          var pay = String(o.payMode || "COD").toUpperCase();
-          var tot = o.total || o.amount || 0;
-          var items = Array.isArray(o.items) ? o.items : [];
-          var rows = "";
-
-          if (items.length) {
-            rows = items.map(function (it, idx) {
+  if (isAdmin) {
+    setInterval(function () {
+      document.querySelectorAll("button").forEach(function (btn) {
+        if (btn.innerText.indexOf("2x6 Label") !== -1 && !btn.dataset.invSet) {
+          btn.dataset.invSet = "1";
+          var card = btn.parentElement.parentElement;
+          var m = (card.innerText || "").match(/EM-\d+/);
+          var tid = m ? m[0] : "";
+          var invBtn = document.createElement("button");
+          invBtn.innerText = "📄 Sale & Packing Invoice";
+          invBtn.style.cssText = "background:#6a1b9a;color:#fff;border:none;padding:9px;border-radius:6px;font-weight:bold;margin-top:6px;width:100%;";
+          invBtn.onclick = function () {
+            var orders = JSON.parse(localStorage.getItem("em_orders") || "[]").concat(JSON.parse(localStorage.getItem("en_orders") || "[]"));
+            var o = orders.find(function (x) { return (x.trackingId || x.id) === tid; }) || {};
+            var cname = o.customer || o.name || "Customer";
+            var cphone = o.phone || o.mobile || "";
+            var caddr = o.address || "Kauriram, Gorakhpur (273413)";
+            var pay = String(o.payMode || "COD").toUpperCase();
+            var tot = o.total || o.amount || 0;
+            var items = Array.isArray(o.items) ? o.items : [];
+            var rows = items.length ? items.map(function (it, idx) {
               var q = it.qty || 1, pr = it.price || it.offerPrice || 0;
-              return "<tr><td style='border:1px solid #000;padding:8px;text-align:center;'>" + (idx + 1) + "</td>" +
-                "<td style='border:1px solid #000;padding:8px;'>" + (it.name || "Item") + "</td>" +
-                "<td style='border:1px solid #000;padding:8px;text-align:center;'>" + q + "</td>" +
-                "<td style='border:1px solid #000;padding:8px;text-align:right;'>₹" + pr + "</td>" +
-                "<td style='border:1px solid #000;padding:8px;text-align:right;'>₹" + (q * pr) + "</td></tr>";
-            }).join("");
-          } else {
-            var rawStr = o.item || card.innerText.split("\n")[2] || "Order Item";
-            var parts = rawStr.split(/,\s*(?=\(SN-|\(\d+|🔥|1Kg)/);
-            rows = parts.map(function (p, idx) {
+              return "<tr><td style='border:1px solid #000;padding:8px;text-align:center;'>" + (idx + 1) + "</td><td style='border:1px solid #000;padding:8px;'>" + (it.name || "Item") + "</td><td style='border:1px solid #000;padding:8px;text-align:center;'>" + q + "</td><td style='border:1px solid #000;padding:8px;text-align:right;'>₹" + pr + "</td><td style='border:1px solid #000;padding:8px;text-align:right;'>₹" + (q * pr) + "</td></tr>";
+            }).join("") : (o.item || card.innerText.split("\n")[2] || "Order Item").split(/,\s*(?=\(SN-|\(\d+|🔥|1Kg)/).map(function (p, idx) {
               var qm = p.match(/x(\d+)\s*$/i);
-              var qty = qm ? qm[1] : "1";
-              var cleanName = p.replace(/x\d+\s*$/i, "").trim();
-              return "<tr><td style='border:1px solid #000;padding:8px;text-align:center;font-weight:bold;'>" + (idx + 1) + "</td>" +
-                "<td style='border:1px solid #000;padding:8px;'>" + cleanName + "</td>" +
-                "<td style='border:1px solid #000;padding:8px;text-align:center;font-weight:bold;'>" + qty + "</td>" +
-                "<td style='border:1px solid #000;padding:8px;text-align:center;'>—</td>" +
-                "<td style='border:1px solid #000;padding:8px;text-align:center;'>Included</td></tr>";
+              return "<tr><td style='border:1px solid #000;padding:8px;text-align:center;font-weight:bold;'>" + (idx + 1) + "</td><td style='border:1px solid #000;padding:8px;'>" + p.replace(/x\d+\s*$/i, "").trim() + "</td><td style='border:1px solid #000;padding:8px;text-align:center;font-weight:bold;'>" + (qm ? qm[1] : "1") + "</td><td style='border:1px solid #000;padding:8px;text-align:center;'>—</td><td style='border:1px solid #000;padding:8px;text-align:center;'>Included</td></tr>";
             }).join("");
-          }
 
-          var w = window.open("", "_blank");
-          w.document.write("<html><head><style>@page{size:A4;margin:10mm;}body{font-family:Arial,sans-serif;margin:0;padding:20px;border:3px solid #000;box-sizing:border-box;}.hdr{text-align:center;border-bottom:2px solid #000;padding-bottom:10px;margin-bottom:12px;}.cust{border:1.5px solid #000;padding:10px;margin-bottom:14px;background:#f9f9f9;font-size:14px;line-height:1.6;}table{width:100%;border-collapse:collapse;font-size:14px;}th{background:#eee;border:1px solid #000;padding:8px;}.tot{text-align:right;font-size:18px;font-weight:bold;margin-top:12px;border-top:2px solid #000;padding-top:8px;}.ftr{margin-top:25px;border-top:1px dashed #000;padding-top:10px;text-align:center;font-size:13px;font-weight:bold;}</style></head><body>" +
-            "<div class='hdr'><h1 style='margin:0;font-size:32px;letter-spacing:1px;'>EXPRESS MART</h1>" +
-            "<div style='font-size:15px;font-weight:bold;margin-top:4px;'>⚡ 24 Hours में डिलीवरी • 100% Open-Box Delivery</div>" +
-            "<div style='font-size:12px;margin-top:2px;'>Kauriram, Gorakhpur (PIN: 273413) | Helpline: 9278189704</div></div>" +
-            "<div class='cust'><b>Order ID:</b> " + tid + " &nbsp;|&nbsp; <b>Date:</b> " + new Date().toLocaleDateString("en-IN") + " &nbsp;|&nbsp; <b>Payment:</b> " + pay + "<br>" +
-            "<b>Customer Name:</b> " + cname + " (" + cphone + ")<br>" +
-            "<b>Delivery Address:</b> " + caddr + "</div>" +
-            "<table><thead><tr><th>S.No</th><th style='text-align:left;'>Product Description</th><th>Qty</th><th>Rate</th><th>Amount</th></tr></thead><tbody>" + rows + "</tbody></table>" +
-            "<div class='tot'>Grand Total Payable (" + pay + "): ₹" + tot + "</div>" +
-            "<div class='ftr'>EXPRESS MART — 24 Hours Fast Delivery • खरीदारी के लिए धन्यवाद!</div></body></html>");
-          w.document.close();
-          setTimeout(function () { w.print(); }, 400);
-        };
-        card.appendChild(invBtn);
-      }
-    });
-
-    if (!document.getElementById("em-admin-returns")) {
-      var rBox = document.createElement("div");
-      rBox.id = "em-admin-returns";
-      rBox.style.cssText = "background:#fce4ec;border:2px solid #c2185b;border-radius:10px;padding:10px;margin:10px;font-family:sans-serif;";
-      rBox.innerHTML = "<div style='font-weight:bold;color:#880e4f;'>🔄 Customer Return Requests</div><div id='em-adm-ret-list' style='font-size:13px;margin-top:5px;'>कोई नई Return रिक्वेस्ट नहीं है।</div>";
-      document.body.insertBefore(rBox, document.body.children[1] || document.body.firstChild);
-    }
-  }, 2000);
-
-  setInterval(function () {
-    Promise.all([
-      fetch(FB + "/sync/en_orders.json?t=" + Date.now()).then(function (r) { return r.json(); }).catch(function () { return null; }),
-      fetch(FB + "/sync/em_orders.json?t=" + Date.now()).then(function (r) { return r.json(); }).catch(function () { return null; }),
-      fetch(FB + "/sync/em_return_requests.json?t=" + Date.now()).then(function (r) { return r.json(); }).catch(function () { return null; })
-    ]).then(function (res) {
-      var found = [], seen = {};
-      res.forEach(function (d) {
-        if (!d || !d.val) return;
-        try {
-          var arr = JSON.parse(d.val);
-          if (!Array.isArray(arr)) return;
-          arr.forEach(function (o) {
-            if (!o) return;
-            var str = JSON.stringify(o).toLowerCase();
-            var id = String(o.trackingId || o.orderId || o.id || "");
-            if (id && !seen[id] && (o.returning === true || str.indexOf("return") !== -1 || str.indexOf("रिटर्न") !== -1)) {
-              seen[id] = true;
-              found.push(o);
-            }
-          });
-        } catch (e) {}
+            var w = window.open("", "_blank");
+            w.document.write("<html><head><style>@page{size:A4;margin:10mm;}body{font-family:Arial,sans-serif;margin:0;padding:20px;border:3px solid #000;box-sizing:border-box;}.hdr{text-align:center;border-bottom:2px solid #000;padding-bottom:10px;margin-bottom:12px;}.cust{border:1.5px solid #000;padding:10px;margin-bottom:14px;background:#f9f9f9;font-size:14px;line-height:1.6;}table{width:100%;border-collapse:collapse;font-size:14px;}th{background:#eee;border:1px solid #000;padding:8px;}.tot{text-align:right;font-size:18px;font-weight:bold;margin-top:12px;border-top:2px solid #000;padding-top:8px;}.ftr{margin-top:25px;border-top:1px dashed #000;padding-top:10px;text-align:center;font-size:13px;font-weight:bold;}</style></head><body>" +
+              "<div class='hdr'><h1 style='margin:0;font-size:32px;letter-spacing:1px;'>EXPRESS MART</h1><div style='font-size:15px;font-weight:bold;margin-top:4px;'>⚡ 24 Hours में डिलीवरी • 100% Open-Box Delivery</div><div style='font-size:12px;margin-top:2px;'>Kauriram, Gorakhpur (PIN: 273413) | Helpline: 9278189704</div></div>" +
+              "<div class='cust'><b>Order ID:</b> " + tid + " &nbsp;|&nbsp; <b>Date:</b> " + new Date().toLocaleDateString("en-IN") + " &nbsp;|&nbsp; <b>Payment:</b> " + pay + "<br><b>Customer Name:</b> " + cname + " (" + cphone + ")<br><b>Delivery Address:</b> " + caddr + "</div>" +
+              "<table><thead><tr><th>S.No</th><th style='text-align:left;'>Product Description</th><th>Qty</th><th>Rate</th><th>Amount</th></tr></thead><tbody>" + rows + "</tbody></table>" +
+              "<div class='tot'>Grand Total Payable (" + pay + "): ₹" + tot + "</div><div class='ftr'>EXPRESS MART — 24 Hours Fast Delivery • खरीदारी के लिए धन्यवाद!</div></body></html>");
+            w.document.close();
+            setTimeout(function () { w.print(); }, 400);
+          };
+          card.appendChild(invBtn);
+        }
       });
-      var listEl = document.getElementById("em-adm-ret-list");
-      if (listEl) {
-        listEl.innerHTML = found.length ? found.map(function (it) {
-          var rid = it.trackingId || it.orderId || it.id || "";
-          var reason = it.returnReason || it.reason || it.status || "Return Requested";
-          return "<div style='background:#fff;padding:8px;border-radius:6px;margin-top:6px;border-left:4px solid #c2185b;'>" +
-            "<b>" + rid + "</b> • " + (it.customer || it.name || "Customer") + " (" + (it.phone || "") + ")<br>" +
-            "<span style='color:#c2185b;'>कारण: " + reason + "</span><br>" +
-            "<button onclick=\"window.emUniversalApprove('" + rid + "')\" style='background:#2e7d32;color:#fff;border:none;padding:6px 10px;border-radius:5px;margin-top:5px;font-weight:bold;'>✅ Approve & Assign Return</button></div>";
-        }).join("") : "कोई नई Return रिक्वेस्ट नहीं है।";
-      }
-    });
-  }, 4500);
 
-  window.emUniversalApprove = function (rid) {
-    var rider = JSON.parse(localStorage.getItem("em_delivery_boys") || "[]")[0] || {};
-    ["en_orders", "em_orders", "em_return_requests"].forEach(function (k) {
-      fetch(FB + "/sync/" + k + ".json").then(function (r) { return r.json(); }).then(function (d) {
-        if (!d || !d.val) return;
-        var arr = JSON.parse(d.val);
+      if (!document.getElementById("em-admin-returns")) {
+        var rBox = document.createElement("div");
+        rBox.id = "em-admin-returns";
+        rBox.style.cssText = "background:#fce4ec;border:2px solid #c2185b;border-radius:10px;padding:10px;margin:10px;font-family:sans-serif;";
+        rBox.innerHTML = "<div style='font-weight:bold;color:#880e4f;'>🔄 Customer Return Requests</div><div id='em-adm-ret-list' style='font-size:13px;margin-top:5px;'>कोई नई Return रिक्वेस्ट नहीं है।</div>";
+        document.body.insertBefore(rBox, document.body.children[1] || document.body.firstChild);
+      }
+    }, 2500);
+
+    var lastRetHash = "";
+    setInterval(function () {
+      Promise.all([
+        fetch(FB + "/sync/en_orders.json?t=" + Date.now()).then(function (r) { return r.json(); }).catch(function () { return null; }),
+        fetch(FB + "/sync/em_orders.json?t=" + Date.now()).then(function (r) { return r.json(); }).catch(function () { return null; })
+      ]).then(function (res) {
+        var found = [], seen = {};
+        res.forEach(function (d) {
+          if (!d || !d.val) return;
+          try {
+            JSON.parse(d.val).forEach(function (o) {
+              var id = String(o && (o.trackingId || o.id) || "");
+              if (id && !seen[id] && (o.returning === true || String(o.status || "").toLowerCase().indexOf("return") !== -1)) {
+                seen[id] = true; found.push(o);
+              }
+            });
+          } catch (e) {}
+        });
+        var h = JSON.stringify(found.map(function (x) { return x.id + x.status; }));
+        if (h === lastRetHash) return;
+        lastRetHash = h;
+        var boys = JSON.parse(localStorage.getItem("em_delivery_boys") || "[]");
+        var opts = boys.length ? boys.map(function (b, i) { return "<option value='" + i + "'>" + b.name + " (" + b.phone + ")</option>"; }).join("") : "<option value='0'>Default Rider</option>";
+        var listEl = document.getElementById("em-adm-ret-list");
+        if (listEl) {
+          listEl.innerHTML = found.length ? found.map(function (it) {
+            var rid = it.trackingId || it.id || "";
+            return "<div style='background:#fff;padding:8px;border-radius:6px;margin-top:6px;border-left:4px solid #c2185b;'>" +
+              "<b>" + rid + "</b> • " + (it.customer || it.name || "Customer") + " (" + (it.phone || "") + ")<br>" +
+              "<span style='color:#c2185b;'>कारण: " + (it.returnReason || it.status || "Return") + "</span>" +
+              "<div style='display:flex;gap:6px;margin-top:6px;'>" +
+              "<select id='sel-boy-" + rid + "' style='flex:1;padding:6px;border-radius:5px;border:1px solid #ccc;'>" + opts + "</select>" +
+              "<button onclick=\"window.emAssignReturnBoy('" + rid + "')\" style='background:#2e7d32;color:#fff;border:none;padding:6px 10px;border-radius:5px;font-weight:bold;'>✅ Approve & Assign</button></div></div>";
+          }).join("") : "कोई नई Return रिक्वेस्ट नहीं है।";
+        }
+      });
+    }, 5000);
+
+    window.emAssignReturnBoy = function (rid) {
+      var boys = JSON.parse(localStorage.getItem("em_delivery_boys") || "[]");
+      var sel = document.getElementById("sel-boy-" + rid);
+      var rider = boys[sel ? Number(sel.value) : 0] || boys[0] || {};
+      var targetOrder = null;
+
+      ["en_orders", "em_orders"].forEach(function (k) {
+        var arr = JSON.parse(localStorage.getItem(k) || "[]");
         arr.forEach(function (o) {
-          if (String(o.trackingId || o.orderId || o.id) === rid) {
+          if (String(o.trackingId || o.id) === rid) {
             o.status = "Return Approved & Assigned";
             o.returning = true;
-            if (rider.phone) o.deliveryPhone = rider.phone;
-            if (rider.name) o.deliveryBoy = rider.name;
+            if (rider.phone) o.agentPhone = rider.phone;
+            if (rider.name) o.agentName = rider.name;
+            targetOrder = o;
           }
         });
         var s = JSON.stringify(arr);
         localStorage.setItem(k, s);
         fetch(FB + "/sync/" + k + ".json", { method: "PUT", body: JSON.stringify({ val: s }) });
       });
-    });
-    alert("✅ Return Approved & Assigned! अब Delivery App में दिखेगा।");
-  };
-})();
-/* EXPRESS MART 100% PROFESSIONAL & ZERO-HANG - PART 4 OF 4 (DELIVERY + RETURN WHATSAPP) */
-(function () {
-  var isDel = location.href.indexOf("delivery") !== -1 || document.title.indexOf("Delivery") !== -1 || document.title.indexOf("Rider") !== -1;
-  if (!isDel) return;
-  var FB = window.EM_LOCK.FB;
-  var P = window.EM_LOCK.P;
 
-  function attachStableButtons() {
-    document.querySelectorAll("button").forEach(function (btn) {
-      var bTxt = (btn.innerText || "").trim();
-      var isNormalDel = bTxt.indexOf("Delivered") !== -1;
-      var isReturnPick = bTxt.indexOf("Return Picked") !== -1;
-      if (!isNormalDel && !isReturnPick) return;
-
-      var card = btn.parentElement && btn.parentElement.parentElement;
-      if (!card || card.querySelector(".em-pro-wa-btn")) return;
-      var m = (card.innerText || "").match(/EM-\d+/);
-      if (!m) return;
-      var tid = m[0];
-
-      var wb = document.createElement("button");
-      wb.className = "em-pro-wa-btn";
-      if (isReturnPick) {
-        wb.innerText = "🔄 Return Pickup (WhatsApp भेजें)";
-        wb.style.cssText = "background:#6a1b9a;color:#fff;border:none;padding:10px;border-radius:8px;font-weight:bold;margin-top:8px;width:100%;font-size:14px;";
-      } else {
-        wb.innerText = "🚚 Out for Delivery (WhatsApp भेजें)";
-        wb.style.cssText = "background:#ff6f00;color:#fff;border:none;padding:10px;border-radius:8px;font-weight:bold;margin-top:8px;width:100%;font-size:14px;";
-      }
-
-      wb.onclick = function () {
-        var orders = JSON.parse(localStorage.getItem("em_orders") || "[]");
-        var enOrders = JSON.parse(localStorage.getItem("en_orders") || "[]");
+      if (targetOrder) {
         var pkts = JSON.parse(localStorage.getItem("em_logistics_packets") || "[]");
-        var o = orders.find(function (x) { return (x.trackingId || x.id) === tid; }) ||
-                enOrders.find(function (x) { return (x.trackingId || x.id) === tid; }) ||
-                pkts.find(function (x) { return x.id === tid; }) || {};
-
-        var cname = o.customer || o.name || "ग्राहक";
-        var ph = String(o.phone || o.mobile || "").replace(/\D/g, "").slice(-10);
-        var addr = o.address || "Kauriram, Gorakhpur (273413)";
-        var amt = o.total || o.amount || "";
-        var pay = String(o.payMode || "COD").toUpperCase();
-        var items = Array.isArray(o.items) ? o.items.map(function (i) { return i.name + " x" + (i.qty || 1); }).join(", ") : (o.item || "");
-        var riderName = o.agentName || (document.body.innerText.match(/EMP\s*•\s*([^\n]+)/) || ["", "Express Mart Rider"])[1].trim();
-
-        var msgText = "";
-        if (isReturnPick) {
-          msgText =
-            "नमस्ते! *Express Mart* में आपका स्वागत है। 🙏\n\n" +
-            "👤 *ग्राहक का नाम:* " + cname + "\n" +
-            "🆔 *रिटर्न ऑर्डर ID:* " + tid + "\n" +
-            (items ? "📦 *वापसी सामान:* " + items + "\n" : "") +
-            "📍 *पिकअप पता:* " + addr + "\n\n" +
-            "🛵 *डिलीवरी पार्टनर:* " + riderName + "\n" +
-            "🔄 आपका *Return Pickup* अप्रूव हो गया है और हमारा राइडर सामान लेने के लिए आपके पते पर आ रहा है। कृपया पैकेट तैयार रखें।";
-        } else {
-          orders.forEach(function (x) { if ((x.trackingId || x.id) === tid) x.status = "Out for Delivery"; });
-          enOrders.forEach(function (x) { if ((x.trackingId || x.id) === tid) x.status = "Out for Delivery"; });
-          pkts.forEach(function (x) { if (x.id === tid) x.status = "Out for Delivery"; });
-          var s1 = JSON.stringify(orders), s2 = JSON.stringify(pkts), s3 = JSON.stringify(enOrders);
-          localStorage.setItem("em_orders", s1);
-          localStorage.setItem("em_logistics_packets", s2);
-          localStorage.setItem("en_orders", s3);
-          fetch(FB + "/sync/em_orders.json", { method: "PUT", body: JSON.stringify({ val: s1 }) });
-          fetch(FB + "/sync/em_logistics_packets.json", { method: "PUT", body: JSON.stringify({ val: s2 }) });
-          fetch(FB + "/sync/en_orders.json", { method: "PUT", body: JSON.stringify({ val: s3 }) });
-
-          msgText =
-            "नमस्ते! *Express Mart* में आपका स्वागत है। 🙏\n\n" +
-            "👤 *ग्राहक का नाम:* " + cname + "\n" +
-            "🆔 *ऑर्डर ID:* " + tid + "\n" +
-            (items ? "📦 *सामान:* " + items + "\n" : "") +
-            "📍 *डिलीवरी पता:* " + addr + "\n" +
-            "💰 *कुल राशि (" + pay + "):* ₹" + amt + "\n\n" +
-            "🛵 *डिलीवरी पार्टनर:* " + riderName + "\n" +
-            "🚚 आपका ऑर्डर *Out for Delivery* हो गया है और जल्द ही आपके पते पर पहुँच रहा है।\n" +
-            "⚡ *24 Hours Fast Delivery* • *100% Open-Box Delivery* उपलब्ध है।";
-        }
-
-        if (ph.length === 10) window.open(P + "wa." + "me/91" + ph + "?text=" + encodeURIComponent(msgText), "_blank");
-      };
-      card.appendChild(wb);
-    });
+        pkts = pkts.filter(function (p) { return p.id !== rid; });
+        pkts.unshift({
+          id: rid, customer: targetOrder.customer || targetOrder.name || "Customer", phone: targetOrder.phone || "",
+          address: targetOrder.address || "Kauriram", amount: targetOrder.total || 0, status: "Return Assigned",
+          isReturn: true, returnReason: targetOrder.returnReason || "Return Pickup", agentName: rider.name || "", agentPhone: rider.phone || ""
+        });
+        var ps = JSON.stringify(pkts);
+        localStorage.setItem("em_logistics_packets", ps);
+        fetch(FB + "/sync/em_logistics_packets.json", { method: "PUT", body: JSON.stringify({ val: ps }) });
+      }
+      alert("✅ Return Approve होकर " + (rider.name || "Rider") + " को Assign हो गया!");
+    };
   }
 
-  setTimeout(function () {
-    var origRender = window.renderRiderDashboard;
-    if (typeof origRender === "function") {
-      window.renderRiderDashboard = function () {
-        origRender.apply(this, arguments);
-        attachStableButtons();
-      };
-    }
-    attachStableButtons();
-  }, 600);
-
-  setInterval(attachStableButtons, 2000);
-})();
+  if (isDel) {
+    function attachStableButtons() {
+      document.querySelectorAll("button").forEach(function (btn) {
+        var bTxt = (btn.innerText || "").trim();
+        var isNormalDel = bTxt.indexOf("Delivered") !== -1;
