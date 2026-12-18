@@ -1,32 +1,44 @@
-/* EXPRESS MART LIGHTWEIGHT & ZERO-HANG - PART 1 OF 4 */
+/* EXPRESS MART 100% PROFESSIONAL & ZERO-HANG - PART 1 OF 4 */
 (function () {
   var S = String.fromCharCode(47, 47);
   var P = "ht" + "tps:" + S;
   var FB = P + "express-mart-c14fb-default-rtdb.firebaseio." + "com";
-  window.EM_LOCK = { FB: FB, P: P };
+  var TOPIC = P + "ntfy." + "sh/em_orders_273413";
+  window.EM_LOCK = { FB: FB, TOPIC: TOPIC, P: P };
+
+  function sendNtfy(title, msg) {
+    fetch(TOPIC, { method: "POST", headers: { "Title": title, "Priority": "5", "Tags": "bell,shopping_cart" }, body: msg })
+      .catch(function () { fetch(TOPIC, { method: "POST", mode: "no-cors", body: title + " - " + msg }).catch(function () {}); });
+  }
+
+  setTimeout(function () {
+    if (typeof window.submitRet === "function" && !window.submitRet._ok) {
+      var orig = window.submitRet;
+      window.submitRet = function (tid, type) {
+        orig.apply(this, arguments);
+        setTimeout(function () {
+          var s = localStorage.getItem("em_orders") || "[]";
+          fetch(FB + "/sync/em_orders.json", { method: "PUT", body: JSON.stringify({ val: s }) });
+          sendNtfy("Return Request: " + tid, "🔄 Customer ne " + type + " Request bheji hai! Order: " + tid);
+        }, 300);
+      };
+      window.submitRet._ok = true;
+    }
+  }, 1000);
 
   document.addEventListener("click", function (e) {
-    var btn = e.target && (e.target.closest ? e.target.closest("button") : e.target);
-    if (!btn) return;
-    var txt = (btn.innerText || "").trim();
-    if (txt.indexOf("Return") !== -1 && (txt.indexOf("Submit") !== -1 || txt.indexOf("Request") !== -1 || txt.indexOf("करें") !== -1 || txt.indexOf("भेजें") !== -1)) {
+    var b = e.target && (e.target.closest ? e.target.closest("button") : e.target);
+    if (!b) return;
+    var t = (b.innerText || "").trim();
+    if (t.indexOf("ऑर्डर कन्फर्म") !== -1 || t.indexOf("Order Confirm") !== -1 || t.indexOf("Place Order") !== -1) {
       setTimeout(function () {
-        var r1 = JSON.parse(localStorage.getItem("em_return_requests") || "[]");
-        var r2 = JSON.parse(localStorage.getItem("en_return_requests") || "[]");
-        var merged = r1.concat(r2);
-        if (!merged.length) {
-          var card = btn.closest(".card, div");
-          var m = (card && card.innerText || document.body.innerText).match(/EM-\d+/);
-          merged.push({ trackingId: m ? m[0] : "RET-" + Date.now().toString().slice(-4), customer: "Customer", status: "Pending", reason: "Return Request" });
-        }
-        var s = JSON.stringify(merged);
-        localStorage.setItem("em_return_requests", s);
-        fetch(FB + "/sync/em_return_requests.json", { method: "PUT", body: JSON.stringify({ val: s }) });
-      }, 600);
+        var m = (document.body.innerText || "").match(/EM-\d+/);
+        sendNtfy("New Order - Express Mart", "🔔 नया ऑर्डर आया है! ID: " + (m ? m[0] : "NEW"));
+      }, 900);
     }
   }, true);
 })();
-/* EXPRESS MART LIGHTWEIGHT & ZERO-HANG - PART 2 OF 4 */
+/* EXPRESS MART 100% PROFESSIONAL & ZERO-HANG - PART 2 OF 4 */
 (function () {
   var isAdmin = location.href.indexOf("admin") !== -1 || document.title.indexOf("Admin") !== -1;
   if (!isAdmin) return;
@@ -41,17 +53,21 @@
         nb.onclick = function (e) {
           e.preventDefault();
           e.stopImmediatePropagation();
-          if (!confirm("⚠️ पक्का! सभी पुराने व नए ऑर्डर्स हमेशा के लिए मिटा दें?")) return;
-          nb.innerText = "⏳ साफ़ हो रहा है...";
-          localStorage.setItem("en_orders", "[]");
-          localStorage.setItem("em_orders", "[]");
-          localStorage.setItem("em_logistics_packets", "[]");
+          if (!confirm("⚠️ पक्का! सभी पुराने व नए ऑर्डर्स और पुराने रिटर्न रिकॉर्ड्स हमेशा के लिए मिटा दें?")) return;
+          nb.innerText = "⏳ पूरा डेटा साफ़ हो रहा है...";
+          ["en_orders", "em_orders", "em_logistics_packets", "em_return_requests", "en_return_requests"].forEach(function (k) {
+            localStorage.setItem(k, "[]");
+          });
           Promise.all([
             fetch(FB + "/sync/en_orders.json", { method: "PUT", body: JSON.stringify({ val: "[]" }) }),
             fetch(FB + "/sync/em_orders.json", { method: "PUT", body: JSON.stringify({ val: "[]" }) }),
-            fetch(FB + "/sync/em_logistics_packets.json", { method: "PUT", body: JSON.stringify({ val: "[]" }) })
+            fetch(FB + "/sync/em_logistics_packets.json", { method: "PUT", body: JSON.stringify({ val: "[]" }) }),
+            fetch(FB + "/sync/em_return_requests.json", { method: "PUT", body: JSON.stringify({ val: "[]" }) }),
+            fetch(FB + "/orders.json", { method: "DELETE" }),
+            fetch(FB + "/live_orders.json", { method: "DELETE" }),
+            fetch(FB + "/order_status.json", { method: "DELETE" })
           ]).then(function () {
-            alert("✅ सभी पुराने से पुराने ऑर्डर्स साफ़ हो गए!");
+            alert("✅ सभी पुराने ऑर्डर्स और पुराने रिटर्न जड़ से साफ़ हो गए!");
             location.reload();
           });
         };
@@ -108,7 +124,7 @@
     }
   }, 2000);
 })();
-/* EXPRESS MART LIGHTWEIGHT & ZERO-HANG - PART 3 OF 4 (SERIAL NUMBER INVOICE + RETURN) */
+/* EXPRESS MART 100% PROFESSIONAL & ZERO-HANG - PART 3 OF 4 (CLEAN INVOICE + RETURN APPROVE) */
 (function () {
   var isAdmin = location.href.indexOf("admin") !== -1 || document.title.indexOf("Admin") !== -1;
   if (!isAdmin) return;
@@ -146,7 +162,7 @@
             }).join("");
           } else {
             var rawStr = o.item || card.innerText.split("\n")[2] || "Order Item";
-            var parts = rawStr.split(/,\s*(?=\(|🔥|1Kg|[A-Z])/);
+            var parts = rawStr.split(/,\s*(?=\(SN-|\(\d+|🔥|1Kg)/);
             rows = parts.map(function (p, idx) {
               var qm = p.match(/x(\d+)\s*$/i);
               var qty = qm ? qm[1] : "1";
@@ -187,121 +203,6 @@
   }, 2000);
 
   setInterval(function () {
-    fetch(FB + "/sync/em_return_requests.json?t=" + Date.now()).then(function (r) { return r.json(); }).then(function (d) {
-      if (!d || !d.val) return;
-      localStorage.setItem("em_return_requests", d.val);
-      var arr = JSON.parse(d.val);
-      var listEl = document.getElementById("em-adm-ret-list");
-      if (listEl && Array.isArray(arr) && arr.length) {
-        listEl.innerHTML = arr.map(function (it, idx) {
-          var rid = it.trackingId || it.orderId || it.id || ("RET-" + idx);
-          return "<div style='background:#fff;padding:8px;border-radius:6px;margin-top:6px;border-left:4px solid #c2185b;'>" +
-            "<b>" + rid + "</b> • " + (it.customer || it.name || "Customer") + " (" + (it.phone || "") + ") - <b>" + (it.status || "Pending") + "</b><br>" +
-            "<button onclick=\"window.emApproveRet(" + idx + ")\" style='background:#2e7d32;color:#fff;border:none;padding:6px 10px;border-radius:5px;margin-top:5px;font-weight:bold;'>✅ Approve & Assign Return</button></div>";
-        }).join("");
-      }
-    }).catch(function () {});
-  }, 5000);
-
-  window.emApproveRet = function (idx) {
-    var arr = JSON.parse(localStorage.getItem("em_return_requests") || "[]");
-    if (arr[idx]) {
-      arr[idx].status = "Approved & Assigned";
-      var rider = JSON.parse(localStorage.getItem("em_delivery_boys") || "[]")[0] || {};
-      if (rider.phone) arr[idx].deliveryPhone = rider.phone;
-      if (rider.name) arr[idx].deliveryBoy = rider.name;
-    }
-    var s = JSON.stringify(arr);
-    localStorage.setItem("em_return_requests", s);
-    fetch(FB + "/sync/em_return_requests.json", { method: "PUT", body: JSON.stringify({ val: s }) }).then(function () { alert("✅ Return Approved & Assigned!"); });
-  };
-})();
-/* EXPRESS MART LIGHTWEIGHT & ZERO-HANG - PART 4 OF 4 (DELIVERY WHATSAPP) */
-(function () {
-  var isDel = location.href.indexOf("delivery") !== -1 || document.title.indexOf("Delivery") !== -1 || document.title.indexOf("Rider") !== -1;
-  if (!isDel) return;
-  var FB = window.EM_LOCK.FB;
-  var P = window.EM_LOCK.P;
-
-  function injectDeliveryButtons() {
-    document.querySelectorAll("button").forEach(function (delBtn) {
-      if (delBtn.innerText.indexOf("Delivered") !== -1) {
-        var card = delBtn.parentElement.parentElement;
-        if (!card || card.querySelector(".em-single-ofd")) return;
-        var m = (card.innerText || "").match(/EM-\d+/);
-        if (!m) return;
-        var tid = m[0];
-        var ob = document.createElement("button");
-        ob.className = "em-single-ofd";
-        ob.innerText = "🚚 Out for Delivery (WhatsApp भेजें)";
-        ob.style.cssText = "background:#ff6f00;color:#fff;border:none;padding:10px;border-radius:8px;font-weight:bold;margin-top:8px;width:100%;font-size:14px;";
-        ob.onclick = function () {
-          var orders = JSON.parse(localStorage.getItem("em_orders") || "[]");
-          var enOrders = JSON.parse(localStorage.getItem("en_orders") || "[]");
-          var pkts = JSON.parse(localStorage.getItem("em_logistics_packets") || "[]");
-          var o = orders.find(function (x) { return (x.trackingId || x.id) === tid; }) ||
-                  enOrders.find(function (x) { return (x.trackingId || x.id) === tid; }) ||
-                  pkts.find(function (x) { return x.id === tid; }) || {};
-
-          orders.forEach(function (x) { if ((x.trackingId || x.id) === tid) x.status = "Out for Delivery"; });
-          enOrders.forEach(function (x) { if ((x.trackingId || x.id) === tid) x.status = "Out for Delivery"; });
-          pkts.forEach(function (x) { if (x.id === tid) x.status = "Out for Delivery"; });
-          var s1 = JSON.stringify(orders), s2 = JSON.stringify(pkts), s3 = JSON.stringify(enOrders);
-          localStorage.setItem("em_orders", s1);
-          localStorage.setItem("em_logistics_packets", s2);
-          localStorage.setItem("en_orders", s3);
-          fetch(FB + "/sync/em_orders.json", { method: "PUT", body: JSON.stringify({ val: s1 }) });
-          fetch(FB + "/sync/em_logistics_packets.json", { method: "PUT", body: JSON.stringify({ val: s2 }) });
-          fetch(FB + "/sync/en_orders.json", { method: "PUT", body: JSON.stringify({ val: s3 }) });
-
-          var cname = o.customer || o.name || "ग्राहक";
-          var ph = String(o.phone || o.mobile || "").replace(/\D/g, "").slice(-10);
-          var addr = o.address || "Kauriram, Gorakhpur (273413)";
-          var amt = o.total || o.amount || "";
-          var pay = String(o.payMode || "COD").toUpperCase();
-          var items = Array.isArray(o.items) ? o.items.map(function (i) { return i.name + " x" + (i.qty || 1); }).join(", ") : (o.item || "");
-          var riderName = o.agentName || (document.body.innerText.match(/EMP\s*•\s*([^\n]+)/) || ["", "Express Mart Rider"])[1].trim();
-
-          var msg = encodeURIComponent(
-            "नमस्ते! *Express Mart* में आपका स्वागत है। 🙏\n\n" +
-            "👤 *ग्राहक का नाम:* " + cname + "\n" +
-            "🆔 *ऑर्डर ID:* " + tid + "\n" +
-            (items ? "📦 *सामान:* " + items + "\n" : "") +
-            "📍 *डिलीवरी पता:* " + addr + "\n" +
-            "💰 *कुल राशि (" + pay + "):* ₹" + amt + "\n\n" +
-            "🛵 *डिलीवरी पार्टनर:* " + riderName + "\n" +
-            "🚚 आपका ऑर्डर *Out for Delivery* हो गया है और जल्द ही आपके पते पर पहुँच रहा है।\n" +
-            "⚡ *24 Hours Fast Delivery* • *100% Open-Box Delivery* उपलब्ध है।"
-          );
-          if (ph.length === 10) window.open(P + "wa." + "me/91" + ph + "?text=" + msg, "_blank");
-        };
-        card.appendChild(ob);
-      }
-    });
-  }
-
-  setTimeout(function () {
-    var origRender = window.renderRiderDashboard;
-    if (typeof origRender === "function") {
-      window.renderRiderDashboard = function () {
-        origRender.apply(this, arguments);
-        injectDeliveryButtons();
-      };
-    }
-    injectDeliveryButtons();
-  }, 800);
-
-  setInterval(injectDeliveryButtons, 2500);
-})();
-/* UNIVERSAL RETURN REQUEST DETECTOR (SCANS ALL ORDERS & KEYS) */
-(function () {
-  var S = String.fromCharCode(47, 47);
-  var P = "ht" + "tps:" + S;
-  var FB = P + "express-mart-c14fb-default-rtdb.firebaseio." + "com";
-
-  if (location.href.indexOf("admin") === -1 && document.title.indexOf("Admin") === -1) return;
-
-  setInterval(function () {
     Promise.all([
       fetch(FB + "/sync/en_orders.json?t=" + Date.now()).then(function (r) { return r.json(); }).catch(function () { return null; }),
       fetch(FB + "/sync/em_orders.json?t=" + Date.now()).then(function (r) { return r.json(); }).catch(function () { return null; }),
@@ -317,27 +218,26 @@
             if (!o) return;
             var str = JSON.stringify(o).toLowerCase();
             var id = String(o.trackingId || o.orderId || o.id || "");
-            if (id && !seen[id] && (str.indexOf("return") !== -1 || str.indexOf("रिटर्न") !== -1)) {
+            if (id && !seen[id] && (o.returning === true || str.indexOf("return") !== -1 || str.indexOf("रिटर्न") !== -1)) {
               seen[id] = true;
               found.push(o);
             }
           });
         } catch (e) {}
       });
-
       var listEl = document.getElementById("em-adm-ret-list");
-      if (listEl && found.length > 0) {
-        listEl.innerHTML = found.map(function (it) {
+      if (listEl) {
+        listEl.innerHTML = found.length ? found.map(function (it) {
           var rid = it.trackingId || it.orderId || it.id || "";
           var reason = it.returnReason || it.reason || it.status || "Return Requested";
           return "<div style='background:#fff;padding:8px;border-radius:6px;margin-top:6px;border-left:4px solid #c2185b;'>" +
             "<b>" + rid + "</b> • " + (it.customer || it.name || "Customer") + " (" + (it.phone || "") + ")<br>" +
-            "<span style='color:#c2185b;'>कारण/स्टेटस: " + reason + "</span><br>" +
+            "<span style='color:#c2185b;'>कारण: " + reason + "</span><br>" +
             "<button onclick=\"window.emUniversalApprove('" + rid + "')\" style='background:#2e7d32;color:#fff;border:none;padding:6px 10px;border-radius:5px;margin-top:5px;font-weight:bold;'>✅ Approve & Assign Return</button></div>";
-        }).join("");
+        }).join("") : "कोई नई Return रिक्वेस्ट नहीं है।";
       }
     });
-  }, 4000);
+  }, 4500);
 
   window.emUniversalApprove = function (rid) {
     var rider = JSON.parse(localStorage.getItem("em_delivery_boys") || "[]")[0] || {};
@@ -348,7 +248,7 @@
         arr.forEach(function (o) {
           if (String(o.trackingId || o.orderId || o.id) === rid) {
             o.status = "Return Approved & Assigned";
-            o.isReturn = true;
+            o.returning = true;
             if (rider.phone) o.deliveryPhone = rider.phone;
             if (rider.name) o.deliveryBoy = rider.name;
           }
@@ -360,4 +260,103 @@
     });
     alert("✅ Return Approved & Assigned! अब Delivery App में दिखेगा।");
   };
+})();
+/* EXPRESS MART 100% PROFESSIONAL & ZERO-HANG - PART 4 OF 4 (DELIVERY + RETURN WHATSAPP) */
+(function () {
+  var isDel = location.href.indexOf("delivery") !== -1 || document.title.indexOf("Delivery") !== -1 || document.title.indexOf("Rider") !== -1;
+  if (!isDel) return;
+  var FB = window.EM_LOCK.FB;
+  var P = window.EM_LOCK.P;
+
+  function attachStableButtons() {
+    document.querySelectorAll("button").forEach(function (btn) {
+      var bTxt = (btn.innerText || "").trim();
+      var isNormalDel = bTxt.indexOf("Delivered") !== -1;
+      var isReturnPick = bTxt.indexOf("Return Picked") !== -1;
+      if (!isNormalDel && !isReturnPick) return;
+
+      var card = btn.parentElement && btn.parentElement.parentElement;
+      if (!card || card.querySelector(".em-pro-wa-btn")) return;
+      var m = (card.innerText || "").match(/EM-\d+/);
+      if (!m) return;
+      var tid = m[0];
+
+      var wb = document.createElement("button");
+      wb.className = "em-pro-wa-btn";
+      if (isReturnPick) {
+        wb.innerText = "🔄 Return Pickup (WhatsApp भेजें)";
+        wb.style.cssText = "background:#6a1b9a;color:#fff;border:none;padding:10px;border-radius:8px;font-weight:bold;margin-top:8px;width:100%;font-size:14px;";
+      } else {
+        wb.innerText = "🚚 Out for Delivery (WhatsApp भेजें)";
+        wb.style.cssText = "background:#ff6f00;color:#fff;border:none;padding:10px;border-radius:8px;font-weight:bold;margin-top:8px;width:100%;font-size:14px;";
+      }
+
+      wb.onclick = function () {
+        var orders = JSON.parse(localStorage.getItem("em_orders") || "[]");
+        var enOrders = JSON.parse(localStorage.getItem("en_orders") || "[]");
+        var pkts = JSON.parse(localStorage.getItem("em_logistics_packets") || "[]");
+        var o = orders.find(function (x) { return (x.trackingId || x.id) === tid; }) ||
+                enOrders.find(function (x) { return (x.trackingId || x.id) === tid; }) ||
+                pkts.find(function (x) { return x.id === tid; }) || {};
+
+        var cname = o.customer || o.name || "ग्राहक";
+        var ph = String(o.phone || o.mobile || "").replace(/\D/g, "").slice(-10);
+        var addr = o.address || "Kauriram, Gorakhpur (273413)";
+        var amt = o.total || o.amount || "";
+        var pay = String(o.payMode || "COD").toUpperCase();
+        var items = Array.isArray(o.items) ? o.items.map(function (i) { return i.name + " x" + (i.qty || 1); }).join(", ") : (o.item || "");
+        var riderName = o.agentName || (document.body.innerText.match(/EMP\s*•\s*([^\n]+)/) || ["", "Express Mart Rider"])[1].trim();
+
+        var msgText = "";
+        if (isReturnPick) {
+          msgText =
+            "नमस्ते! *Express Mart* में आपका स्वागत है। 🙏\n\n" +
+            "👤 *ग्राहक का नाम:* " + cname + "\n" +
+            "🆔 *रिटर्न ऑर्डर ID:* " + tid + "\n" +
+            (items ? "📦 *वापसी सामान:* " + items + "\n" : "") +
+            "📍 *पिकअप पता:* " + addr + "\n\n" +
+            "🛵 *डिलीवरी पार्टनर:* " + riderName + "\n" +
+            "🔄 आपका *Return Pickup* अप्रूव हो गया है और हमारा राइडर सामान लेने के लिए आपके पते पर आ रहा है। कृपया पैकेट तैयार रखें।";
+        } else {
+          orders.forEach(function (x) { if ((x.trackingId || x.id) === tid) x.status = "Out for Delivery"; });
+          enOrders.forEach(function (x) { if ((x.trackingId || x.id) === tid) x.status = "Out for Delivery"; });
+          pkts.forEach(function (x) { if (x.id === tid) x.status = "Out for Delivery"; });
+          var s1 = JSON.stringify(orders), s2 = JSON.stringify(pkts), s3 = JSON.stringify(enOrders);
+          localStorage.setItem("em_orders", s1);
+          localStorage.setItem("em_logistics_packets", s2);
+          localStorage.setItem("en_orders", s3);
+          fetch(FB + "/sync/em_orders.json", { method: "PUT", body: JSON.stringify({ val: s1 }) });
+          fetch(FB + "/sync/em_logistics_packets.json", { method: "PUT", body: JSON.stringify({ val: s2 }) });
+          fetch(FB + "/sync/en_orders.json", { method: "PUT", body: JSON.stringify({ val: s3 }) });
+
+          msgText =
+            "नमस्ते! *Express Mart* में आपका स्वागत है। 🙏\n\n" +
+            "👤 *ग्राहक का नाम:* " + cname + "\n" +
+            "🆔 *ऑर्डर ID:* " + tid + "\n" +
+            (items ? "📦 *सामान:* " + items + "\n" : "") +
+            "📍 *डिलीवरी पता:* " + addr + "\n" +
+            "💰 *कुल राशि (" + pay + "):* ₹" + amt + "\n\n" +
+            "🛵 *डिलीवरी पार्टनर:* " + riderName + "\n" +
+            "🚚 आपका ऑर्डर *Out for Delivery* हो गया है और जल्द ही आपके पते पर पहुँच रहा है।\n" +
+            "⚡ *24 Hours Fast Delivery* • *100% Open-Box Delivery* उपलब्ध है।";
+        }
+
+        if (ph.length === 10) window.open(P + "wa." + "me/91" + ph + "?text=" + encodeURIComponent(msgText), "_blank");
+      };
+      card.appendChild(wb);
+    });
+  }
+
+  setTimeout(function () {
+    var origRender = window.renderRiderDashboard;
+    if (typeof origRender === "function") {
+      window.renderRiderDashboard = function () {
+        origRender.apply(this, arguments);
+        attachStableButtons();
+      };
+    }
+    attachStableButtons();
+  }, 600);
+
+  setInterval(attachStableButtons, 2000);
 })();
