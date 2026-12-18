@@ -262,3 +262,21 @@
       document.querySelectorAll("button").forEach(function (btn) {
         var bTxt = (btn.innerText || "").trim();
         var isNormalDel = bTxt.indexOf("Delivered") !== -1;
+/* 100% RELIABLE NTFY BEACON BELL (ZERO HANG) */
+(function () {
+  var S = String.fromCharCode(47, 47);
+  var URL = "ht" + "tps:" + S + "ntfy." + "sh/em_orders_273413";
+  document.addEventListener("click", function (e) {
+    var b = e.target && (e.target.closest ? e.target.closest("button") : e.target);
+    if (!b) return;
+    var t = (b.innerText || "").trim();
+    if (t.indexOf("ऑर्डर कन्फर्म") !== -1 || t.indexOf("Order Confirm") !== -1 || t.indexOf("Place Order") !== -1) {
+      setTimeout(function () {
+        var m = (document.body.innerText || "").match(/EM-\d+/);
+        var msg = "🔔 Express Mart New Order: " + (m ? m[0] : "Check Admin!");
+        if (navigator.sendBeacon) navigator.sendBeacon(URL, msg);
+        fetch(URL, { method: "POST", mode: "no-cors", body: msg }).catch(function () {});
+      }, 800);
+    }
+  }, true);
+})();
