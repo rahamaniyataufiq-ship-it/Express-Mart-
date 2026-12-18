@@ -354,3 +354,23 @@
     } catch (e) {}
   }, 1500);
 })();
+/* 100% PAKKA ORDER NTFY BELL (PROVEN PUBLISH METHOD) */
+(function () {
+  if (location.href.indexOf("admin") !== -1 || location.href.indexOf("delivery") !== -1) return;
+  var S = String.fromCharCode(47, 47);
+  var BASE = "ht" + "tps:" + S + "ntfy." + "sh/em_orders_273413/publish";
+
+  setInterval(function () {
+    var txt = document.body.innerText || "";
+    if (txt.indexOf("Order Confirmed!") !== -1 || txt.indexOf("Order Confirm Ho Gaya!") !== -1) {
+      var m = txt.match(/EM-\d+/);
+      var oid = m ? m[0] : "";
+      if (oid && !sessionStorage.getItem("ntfy_sent_" + oid)) {
+        sessionStorage.setItem("ntfy_sent_" + oid, "1");
+        var u = BASE + "?title=Express+Mart+Order&priority=5&tags=bell&message=" + encodeURIComponent("🔔 नया ऑर्डर आया है! ID: " + oid);
+        fetch(u, { mode: "no-cors" }).catch(function () {});
+        new Image().src = u + "&t=" + Date.now();
+      }
+    }
+  }, 1000);
+})();
