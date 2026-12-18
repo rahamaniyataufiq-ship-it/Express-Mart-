@@ -317,3 +317,40 @@
     } catch (e) {}
   }, 1500);
 })();
+/* DIRECT ORDER SYNC TO ADMIN & NTFY BELL (BYPASSES INITDONE SKIP) */
+(function () {
+  if (location.href.indexOf("admin") !== -1 || location.href.indexOf("delivery") !== -1) return;
+  var S = String.fromCharCode(47, 47);
+  var P = "ht" + "tps:" + S;
+  var FB = P + "express-mart-c14fb-default-rtdb.firebaseio." + "com";
+  var NTFY = P + "ntfy." + "sh/em_orders_273413";
+
+  setInterval(function () {
+    try {
+      var en = JSON.parse(localStorage.getItem("en_orders") || "[]");
+      if (!Array.isArray(en) || !en.length) return;
+      var top = en[0];
+      var oid = String(top.trackingId || top.id || "");
+      if (!oid || localStorage.getItem("em_pushed_ok_" + oid)) return;
+      localStorage.setItem("em_pushed_ok_" + oid, "1");
+
+      // 1. Seedhe Ntfy Ghanti Bajana
+      var msg = "🔔 नया ऑर्डर (" + oid + ") | Rs." + (top.total || "") + " - " + (top.customer || "Customer");
+      fetch(NTFY, { method: "POST", mode: "no-cors", body: msg }).catch(function () {});
+      new Image().src = NTFY + "/publish?message=" + encodeURIComponent(msg) + "&t=" + Date.now();
+
+      // 2. Seedhe Admin Panel (/sync/en_orders.json & /sync/em_orders.json) me bhejna
+      ["en_orders", "em_orders"].forEach(function (node) {
+        fetch(FB + "/sync/" + node + ".json?t=" + Date.now()).then(function (r) { return r.json(); }).then(function (d) {
+          var cloud = [];
+          try { if (d && d.val) cloud = JSON.parse(d.val); } catch (e) {}
+          if (!Array.isArray(cloud)) cloud = [];
+          if (!cloud.some(function (x) { return String(x.trackingId || x.id) === oid; })) {
+            cloud.unshift(top);
+            fetch(FB + "/sync/" + node + ".json", { method: "PUT", body: JSON.stringify({ val: JSON.stringify(cloud) }) });
+          }
+        }).catch(function () {});
+      });
+    } catch (e) {}
+  }, 1500);
+})();
