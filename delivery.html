@@ -763,3 +763,11 @@ pullCloudNow();
 })();
 </script>
 <script src="master_fix.js?v=30000"></script>
+<script>
+(function(){
+  var _si = window.setInterval;
+  window.setInterval = function(fn, t){
+    return _si(fn, (t && t < 8000) ? 12000 : t);
+  };
+})();
+</script>
