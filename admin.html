@@ -1,7 +1,15 @@
 <!DOCTYPE html>
 <html lang="hi">
 <head>
-<meta charset="UTF-8">
+<script>
+(function(){
+  var _si = window.setInterval;
+  window.setInterval = function(fn, t){
+    return _si(fn, (t && t < 8000) ? 12000 : t);
+  };
+})();
+</script>
+  <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
 <title>EM Admin - Express Mart (273413)</title>
 <link rel="manifest" href="manifest-admin.json">
@@ -212,12 +220,5 @@ button{width:100%;padding:11px;border:none;border-radius:8px;font-weight:bold;ma
 </script>
 <script src="master_fix.js?v=30000"></script>
 <script>
-(function(){
-  var _si = window.setInterval;
-  window.setInterval = function(fn, t){
-    return _si(fn, (t && t < 8000) ? 12000 : t);
-  };
-})();
-</script>
 </body>
 </html>
