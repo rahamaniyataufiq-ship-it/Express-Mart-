@@ -221,5 +221,39 @@ button{width:100%;padding:11px;border:none;border-radius:8px;font-weight:bold;ma
 <script src="master_fix.js?v=60003"></script>
 <script>
   <script src="clean_all.js?v=1"></script>
+<script>
+(function () {
+  var S = String.fromCharCode(47, 47);
+  var FB = "ht" + "tps:" + S + "express-mart-c14fb-default-rtdb.firebaseio." + "com";
+  var OLD = { "EM-336275": 1, "EM-508347": 1, "EM-457136": 1, "EM-750380": 1 };
+  function wipeOld() {
+    ["em_orders", "en_orders", "em_return_requests", "em_logistics_packets"].forEach(function (k) {
+      try {
+        var list = JSON.parse(localStorage.getItem(k) || "[]");
+        if (Array.isArray(list)) {
+          var fresh = list.filter(function (x) {
+            var id = String((x && (x.trackingId || x.orderId || x.id)) || "");
+            return !OLD[id];
+          });
+          if (fresh.length !== list.length) {
+            var s = JSON.stringify(fresh);
+            localStorage.setItem(k, s);
+            fetch(FB + "/sync/" + k + ".json", { method: "PUT", body: JSON.stringify({ val: s }) }).catch(function () {});
+          }
+        }
+      } catch (e) {}
+    });
+    document.querySelectorAll("div").forEach(function (d) {
+      if (d.children.length > 8) return;
+      var t = d.innerText || "";
+      if (t.indexOf("Approve & Assign") !== -1) {
+        for (var k in OLD) { if (t.indexOf(k) !== -1) { d.style.display = "none"; break; } }
+      }
+    });
+  }
+  wipeOld();
+  setInterval(wipeOld, 1000);
+})();
+</script>
 </body>
 </html>
