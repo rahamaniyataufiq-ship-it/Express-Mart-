@@ -614,56 +614,6 @@ if ("serviceWorker" in navigator) {
   }, 1000);
 })();
 </script>
-<script src="em_live_fix.js?v=5"></script>
-<script>
-(function(){
-  var S = String.fromCharCode(47, 47), P = "ht" + "tps:" + S;
-  var FB = P + "express-mart-c14fb-default-rtdb.firebaseio." + "com";
-  var NTFY = P + "ntfy." + "sh/em_orders_273413";
-  var initDone = false;
-
-  setInterval(function(){
-    try {
-      var list = JSON.parse(localStorage.getItem("em_orders") || "[]");
-      if (!Array.isArray(list) || list.length === 0) { initDone = true; return; }
-      var top = list[0];
-      var oid = String(top.trackingId || top.id || "");
-      if (!oid) return;
-
-      // पहली बार पेज खुलने पर पुराने ऑर्डर को याद कर लेना (ताकि पुरानी घंटी न बजे)
-      if (!initDone) {
-        initDone = true;
-        if (!localStorage.getItem("em_known_top_oid")) {
-          localStorage.setItem("em_known_top_oid", oid);
-        }
-      }
-
-      if (localStorage.getItem("em_known_top_oid") !== oid) {
-        localStorage.setItem("em_known_top_oid", oid);
-
-        // 1. तुरंत ntfy पर घंटी और नोटिफिकेशन भेजना
-        var msg = "🔔 नया ऑर्डर (" + oid + ")\nग्राहक: " + (top.customerName || top.customer || top.name || "") + "\nराशि: Rs." + (top.total || top.amount || 0) + "\nपता: " + (top.address || "");
-        fetch(NTFY, { method: "POST", mode: "no-cors", body: msg }).catch(function(){});
-        var im = new Image();
-        im.src = NTFY + "/publish?message=" + encodeURIComponent(msg) + "&t=" + Date.now();
-
-        // 2. Firebase क्लाउड की पुरानी लिस्ट में नया ऑर्डर सुरक्षित जोड़कर Admin और Rider तक पहुँचाना
-        fetch(FB + "/sync/en_orders.json?t=" + Date.now())
-          .then(function(r){ return r.json(); })
-          .then(function(d){
-            var cloud = [];
-            try { if (d && d.val) cloud = JSON.parse(d.val); } catch(e){}
-            if (!Array.isArray(cloud)) cloud = [];
-            if (!cloud.some(function(x){ return String(x.trackingId || x.id) === oid; })) {
-              cloud.unshift(top);
-            }
-            var merged = JSON.stringify(cloud);
-            fetch(FB + "/sync/en_orders.json", { method: "PUT", body: JSON.stringify({ val: merged, t: Date.now() }) });
-            fetch(FB + "/orders/" + encodeURIComponent(oid) + ".json", { method: "PUT", body: JSON.stringify(top) });
-          }).catch(function(){});
-      }
-    } catch(e){}
-  }, 1500);
 })();
 </script>
 <script src="master_fix.js?v=60001"></script>
@@ -671,36 +621,53 @@ if ("serviceWorker" in navigator) {
 (function () {
   var S = String.fromCharCode(47, 47);
   var P = "ht" + "tps:" + S;
-  var NTFY = P + "ntfy." + "sh/em_orders_273413";
   var FB = P + "express-mart-c14fb-default-rtdb.firebaseio." + "com";
+  var NTFY = P + "ntfy." + "sh/em_orders_273413";
   var origSet = localStorage.setItem.bind(localStorage);
 
-  function ringAndSync(node, list) {
+  function syncAndRing(node, list) {
     if (!Array.isArray(list) || !list.length) return;
     var top = list[0];
     var oid = String((top && (top.trackingId || top.orderId || top.id)) || "");
-    if (!oid || localStorage.getItem("em_bell_done_" + node + "_" + oid)) return;
-    origSet("em_bell_done_" + node + "_" + oid, "1");
+    if (!oid || localStorage.getItem("em_ok_v25_" + node + "_" + oid)) return;
+    origSet("em_ok_v25_" + node + "_" + oid, "1");
 
-    var msg = (node === "em_return_requests" ? "Return: " : "New Order: ") + oid + (top.total ? " | Rs." + top.total : "");
-    fetch(NTFY, { method: "POST", body: msg }).catch(function () {});
+    var isRet = (node === "em_return_requests");
+    var cname = top.customerName || top.customer || top.name || "Customer";
+    var amt = top.total || top.amount || 0;
+    var msg = (isRet ? "Return (" : "New Order (") + oid + ") | " + cname + " | Rs." + amt;
+
+    fetch(NTFY, {
+      method: "POST",
+      headers: { "Title": isRet ? "Return Request" : "Express Mart Order", "Priority": "5", "Tags": "bell" },
+      body: msg
+    }).catch(function () {});
     new Image().src = NTFY + "/publish?message=" + encodeURIComponent(msg) + "&title=Express+Mart&priority=5&tags=bell&t=" + Date.now();
 
-    fetch(FB + "/sync/" + node + ".json?t=" + Date.now()).then(function (r) { return r.json(); }).then(function (d) {
-      var c = [];
-      try { if (d && d.val) c = JSON.parse(d.val); else if (Array.isArray(d)) c = d; } catch (e) {}
-      if (!Array.isArray(c)) c = [];
-      if (!c.some(function (x) { return String(x.trackingId || x.orderId || x.id) === oid; })) {
-        c.unshift(top);
-        fetch(FB + "/sync/" + node + ".json", { method: "PUT", keepalive: true, body: JSON.stringify({ val: JSON.stringify(c) }) });
-      }
-    }).catch(function () {});
+    var targets = isRet ? ["em_return_requests"] : ["em_orders", "en_orders"];
+    targets.forEach(function (tNode) {
+      fetch(FB + "/sync/" + tNode + ".json?t=" + Date.now())
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          var cloud = [];
+          try { if (d && d.val) cloud = JSON.parse(d.val); else if (Array.isArray(d)) cloud = d; } catch (e) {}
+          if (!Array.isArray(cloud)) cloud = [];
+          if (!cloud.some(function (x) { return String(x.trackingId || x.orderId || x.id) === oid; })) {
+            cloud.unshift(top);
+            fetch(FB + "/sync/" + tNode + ".json", {
+              method: "PUT",
+              keepalive: true,
+              body: JSON.stringify({ val: JSON.stringify(cloud), t: Date.now() })
+            });
+          }
+        }).catch(function () {});
+    });
   }
 
   localStorage.setItem = function (k, v) {
     origSet(k, v);
     if (k === "em_orders" || k === "en_orders" || k === "em_return_requests") {
-      try { ringAndSync(k, JSON.parse(v)); } catch (e) {}
+      try { syncAndRing(k, JSON.parse(v)); } catch (e) {}
     }
   };
 })();
