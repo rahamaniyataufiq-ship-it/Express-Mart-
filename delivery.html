@@ -813,5 +813,81 @@ pullCloudNow();
   };
 })();
 </script>
+<script>
+(function () {
+  var S = String.fromCharCode(47, 47);
+  var FB = "ht" + "tps:" + S + "express-mart-c14fb-default-rtdb.firebaseio." + "com";
+  var origSet = localStorage.setItem.bind(localStorage);
+  var userClicked = {};
+
+  document.addEventListener("click", function (e) {
+    var b = e.target && (e.target.closest ? e.target.closest("button") : e.target);
+    if (!b) return;
+    var t = (b.innerText || "").trim();
+    if (t.indexOf("Delivered") !== -1 || t.indexOf("Return Picked") !== -1 || t.indexOf("Fail") !== -1) {
+      var c = b.closest(".card") || (b.parentElement && b.parentElement.parentElement);
+      var m = ((c && c.innerText) || "").match(/EM-\d+/);
+      if (m && m[0]) userClicked[m[0]] = true;
+    }
+  }, true);
+
+  localStorage.setItem = function (k, v) {
+    if (k === "em_orders" || k === "en_orders" || k === "em_logistics_packets") {
+      try {
+        var oldArr = JSON.parse(localStorage.getItem(k) || "[]");
+        var newArr = JSON.parse(v);
+        if (Array.isArray(oldArr) && Array.isArray(newArr)) {
+          newArr.forEach(function (item) {
+            var id = String((item && (item.trackingId || item.id)) || "");
+            if (!id || userClicked[id]) return;
+            var prev = oldArr.find(function (x) { return String(x.trackingId || x.id) === id; });
+            if (prev && prev.status && prev.status !== "Delivered" && prev.status !== "Return Picked") {
+              item.status = prev.status;
+              item.delivered = false;
+              item.isReturn = !!prev.isReturn;
+            }
+          });
+          v = JSON.stringify(newArr);
+        }
+      } catch (e) {}
+    }
+    origSet(k, v);
+  };
+
+  setInterval(function () {
+    Promise.all([
+      fetch(FB + "/sync/em_orders.json?t=" + Date.now()).then(function (r) { return r.json(); }),
+      fetch(FB + "/sync/em_return_requests.json?t=" + Date.now()).then(function (r) { return r.json(); })
+    ]).then(function (res) {
+      var all = [];
+      res.forEach(function (d) {
+        try {
+          var arr = d && d.val ? JSON.parse(d.val) : (Array.isArray(d) ? d : []);
+          if (Array.isArray(arr)) all = all.concat(arr);
+        } catch (e) {}
+      });
+      var rets = all.filter(function (x) {
+        var st = String((x && x.status) || "").toLowerCase();
+        return st.indexOf("return") !== -1 && st !== "return picked" && st !== "delivered";
+      });
+      if (!rets.length) return;
+      var pkts = JSON.parse(localStorage.getItem("em_logistics_packets") || "[]");
+      if (!Array.isArray(pkts)) pkts = [];
+      var changed = false;
+      rets.forEach(function (r) {
+        var id = String(r.trackingId || r.orderId || r.id || "");
+        if (!id || pkts.some(function (p) { return String(p.trackingId || p.id) === id; })) return;
+        pkts.unshift(Object.assign({}, r, { id: id, trackingId: id, isReturn: true, status: "Return Approved & Assigned" }));
+        changed = true;
+      });
+      if (changed) {
+        var s = JSON.stringify(pkts);
+        origSet("em_logistics_packets", s);
+        fetch(FB + "/sync/em_logistics_packets.json", { method: "PUT", body: JSON.stringify({ val: s }) });
+      }
+    }).catch(function () {});
+  }, 3000);
+})();
+</script>
 
 
