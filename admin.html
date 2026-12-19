@@ -259,27 +259,66 @@ button{width:100%;padding:11px;border:none;border-radius:8px;font-weight:bold;ma
 (function () {
   var S = String.fromCharCode(47, 47);
   var FB = "ht" + "tps:" + S + "express-mart-c14fb-default-rtdb.firebaseio." + "com";
+  var locked = {};
+
+  // 1. Admin se jo status set ho, use lock karna taaki koi purana code badal na sake
+  document.addEventListener("click", function (e) {
+    var b = e.target && (e.target.closest ? e.target.closest("button") : e.target);
+    if (!b) return;
+    var t = (b.innerText || "").trim();
+    if (t.indexOf("Assign") !== -1 || t.indexOf("Dispatch") !== -1 || t.indexOf("Approve") !== -1) {
+      var c = b.closest(".card") || (b.parentElement && b.parentElement.parentElement);
+      var m = ((c && c.innerText) || "").match(/EM-\d+/);
+      if (m && m[0]) {
+        locked[m[0]] = t.indexOf("Dispatch") !== -1 ? "Out for Delivery" : (t.indexOf("Approve") !== -1 ? "Return Approved & Assigned" : "Assigned");
+      }
+    }
+  }, true);
+
+  // 2. Har 2 second me tez order sync + status protection
+  setInterval(function () {
+    fetch(FB + "/sync/em_orders.json?t=" + Date.now()).then(function (r) { return r.json(); }).then(function (d) {
+      var list = [];
+      try { if (d && d.val) list = JSON.parse(d.val); else if (Array.isArray(d)) list = d; } catch (e) {}
+      if (!Array.isArray(list)) return;
+      var changed = false;
+      list.forEach(function (o) {
+        var id = String((o && (o.trackingId || o.id)) || "");
+        if (id && locked[id] && o.status !== locked[id] && o.status !== "Delivered") {
+          o.status = locked[id];
+          changed = true;
+        }
+      });
+      var s = JSON.stringify(list);
+      localStorage.setItem("em_orders", s);
+      localStorage.setItem("en_orders", s);
+      if (changed) {
+        fetch(FB + "/sync/em_orders.json", { method: "PUT", body: JSON.stringify({ val: s }) });
+      }
+    }).catch(function () {});
+  }, 2000);
+
+  // 3. Safe Clear Delivered Button
   var b = document.createElement("button");
   b.innerText = "🧹 Clear Delivered";
   b.style.cssText = "position:fixed;bottom:10px;left:10px;background:#1e293b;color:#fff;border:1px solid #fff;padding:8px 12px;border-radius:6px;font-size:12px;font-weight:bold;z-index:999999;";
   b.onclick = function () {
-    if (!confirm("केवल Delivered पैकेट्स हटाएं? (बाकी चालू पैकेट सुरक्षित रहेंगे)")) return;
+    if (!confirm("केवल Delivered पैकेट्स हटाएं?")) return;
     b.innerText = "⏳ साफ़ हो रहा है...";
-    var tasks = ["em_orders", "en_orders", "em_logistics_packets"].map(function (node) {
-      return fetch(FB + "/sync/" + node + ".json?t=" + Date.now()).then(function (r) { return r.json(); }).then(function (d) {
-        var list = [];
-        try { if (d && d.val) list = JSON.parse(d.val); else if (Array.isArray(d)) list = d; } catch (e) {}
-        if (!Array.isArray(list)) list = [];
-        var keep = list.filter(function (x) {
-          var st = String((x && x.status) || "").toLowerCase();
-          return st !== "delivered" && !x.delivered;
-        });
-        var s = JSON.stringify(keep);
-        localStorage.setItem(node, s);
-        return fetch(FB + "/sync/" + node + ".json", { method: "PUT", body: JSON.stringify({ val: s }) });
-      }).catch(function () {});
-    });
-    Promise.all(tasks).then(function () { alert("✅ केवल Delivered पैकेट्स साफ़ हुए, बाकी सुरक्षित हैं!"); location.reload(); });
+    fetch(FB + "/sync/em_orders.json?t=" + Date.now()).then(function (r) { return r.json(); }).then(function (d) {
+      var list = [];
+      try { if (d && d.val) list = JSON.parse(d.val); else if (Array.isArray(d)) list = d; } catch (e) {}
+      var keep = (Array.isArray(list) ? list : []).filter(function (x) {
+        return String((x && x.status) || "").toLowerCase() !== "delivered" && !x.delivered;
+      });
+      var s = JSON.stringify(keep);
+      ["em_orders", "en_orders", "em_logistics_packets"].forEach(function (k) { localStorage.setItem(k, s); });
+      return Promise.all([
+        fetch(FB + "/sync/em_orders.json", { method: "PUT", body: JSON.stringify({ val: s }) }),
+        fetch(FB + "/sync/en_orders.json", { method: "PUT", body: JSON.stringify({ val: s }) }),
+        fetch(FB + "/sync/em_logistics_packets.json", { method: "PUT", body: JSON.stringify({ val: s }) })
+      ]);
+    }).then(function () { alert("✅ केवल Delivered पैकेट्स साफ़ हो गए!"); location.reload(); });
   };
   document.body.appendChild(b);
 })();
