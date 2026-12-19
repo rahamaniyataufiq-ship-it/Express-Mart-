@@ -299,25 +299,7 @@
     addRiderWhatsApp();
   }, 700);
 })();
-/* BRIDGE: EN_ORDERS TO EM_ORDERS (ADMIN SYNC + NTFY BELL) */
-(function () {
-  if (location.href.indexOf("admin") !== -1 || location.href.indexOf("delivery") !== -1) return;
-  setInterval(function () {
-    try {
-      var en = JSON.parse(localStorage.getItem("en_orders") || "[]");
-      var em = JSON.parse(localStorage.getItem("em_orders") || "[]");
-      if (en.length > 0 && en[0]) {
-        var topId = String(en[0].trackingId || en[0].id || "");
-        var exists = em.some(function (x) { return String(x.trackingId || x.id || "") === topId; });
-        if (topId && !exists) {
-          em.unshift(en[0]);
-          localStorage.setItem("em_orders", JSON.stringify(em));
-        }
-      }
-    } catch (e) {}
-  }, 1500);
-})();
-/* DIRECT ORDER SYNC TO ADMIN & NTFY BELL (BYPASSES INITDONE SKIP) */
+/* DIRECT ORDER SYNC TO ADMIN & NTFY BELL (EM + EN BOTH) */
 (function () {
   if (location.href.indexOf("admin") !== -1 || location.href.indexOf("delivery") !== -1) return;
   var S = String.fromCharCode(47, 47);
@@ -327,50 +309,36 @@
 
   setInterval(function () {
     try {
-      var en = JSON.parse(localStorage.getItem("en_orders") || "[]");
-      if (!Array.isArray(en) || !en.length) return;
-      var top = en[0];
+      var a1 = JSON.parse(localStorage.getItem("em_orders") || "[]");
+      var a2 = JSON.parse(localStorage.getItem("en_orders") || "[]");
+      var list = (Array.isArray(a1) && a1.length) ? a1 : (Array.isArray(a2) ? a2 : []);
+      if (!list.length) return;
+      var top = list[0];
       var oid = String(top.trackingId || top.id || "");
-      if (!oid || localStorage.getItem("em_pushed_ok_" + oid)) return;
-      localStorage.setItem("em_pushed_ok_" + oid, "1");
+      if (!oid || localStorage.getItem("em_final_bell_" + oid)) return;
+      localStorage.setItem("em_final_bell_" + oid, "1");
 
-      // 1. Seedhe Ntfy Ghanti Bajana
-      var msg = "🔔 नया ऑर्डर (" + oid + ") | Rs." + (top.total || "") + " - " + (top.customer || "Customer");
+      var msg = "🔔 नया ऑर्डर (" + oid + ") | Rs." + (top.total || top.amount || "") + " - " + (top.customerName || top.customer || "Customer");
       fetch(NTFY, { method: "POST", mode: "no-cors", body: msg }).catch(function () {});
-      new Image().src = NTFY + "/publish?message=" + encodeURIComponent(msg) + "&t=" + Date.now();
+      new Image().src = NTFY + "/publish?message=" + encodeURIComponent(msg) + "&title=Express+Mart&priority=5&tags=bell&t=" + Date.now();
 
-      // 2. Seedhe Admin Panel (/sync/en_orders.json & /sync/em_orders.json) me bhejna
-      ["en_orders", "em_orders"].forEach(function (node) {
-        fetch(FB + "/sync/" + node + ".json?t=" + Date.now()).then(function (r) { return r.json(); }).then(function (d) {
-          var cloud = [];
-          try { if (d && d.val) cloud = JSON.parse(d.val); } catch (e) {}
-          if (!Array.isArray(cloud)) cloud = [];
-          if (!cloud.some(function (x) { return String(x.trackingId || x.id) === oid; })) {
-            cloud.unshift(top);
-            fetch(FB + "/sync/" + node + ".json", { method: "PUT", body: JSON.stringify({ val: JSON.stringify(cloud) }) });
-          }
-        }).catch(function () {});
+      ["em_orders", "en_orders"].forEach(function (node) {
+        fetch(FB + "/sync/" + node + ".json?t=" + Date.now())
+          .then(function (r) { return r.json(); })
+          .then(function (d) {
+            var cloud = [];
+            try { if (d && d.val) cloud = JSON.parse(d.val); } catch (e) {}
+            if (!Array.isArray(cloud)) cloud = [];
+            if (!cloud.some(function (x) { return String(x.trackingId || x.id) === oid; })) {
+              cloud.unshift(top);
+              fetch(FB + "/sync/" + node + ".json", {
+                method: "PUT",
+                keepalive: true,
+                body: JSON.stringify({ val: JSON.stringify(cloud) })
+              });
+            }
+          }).catch(function () {});
       });
     } catch (e) {}
   }, 1500);
-})();
-/* 100% PAKKA ORDER NTFY BELL (PROVEN PUBLISH METHOD) */
-(function () {
-  if (location.href.indexOf("admin") !== -1 || location.href.indexOf("delivery") !== -1) return;
-  var S = String.fromCharCode(47, 47);
-  var BASE = "ht" + "tps:" + S + "ntfy." + "sh/em_orders_273413/publish";
-
-  setInterval(function () {
-    var txt = document.body.innerText || "";
-    if (txt.indexOf("Order Confirmed!") !== -1 || txt.indexOf("Order Confirm Ho Gaya!") !== -1) {
-      var m = txt.match(/EM-\d+/);
-      var oid = m ? m[0] : "";
-      if (oid && !sessionStorage.getItem("ntfy_sent_" + oid)) {
-        sessionStorage.setItem("ntfy_sent_" + oid, "1");
-        var u = BASE + "?title=Express+Mart+Order&priority=5&tags=bell&message=" + encodeURIComponent("🔔 नया ऑर्डर आया है! ID: " + oid);
-        fetch(u, { mode: "no-cors" }).catch(function () {});
-        new Image().src = u + "&t=" + Date.now();
-      }
-    }
-  }, 1000);
 })();
