@@ -669,5 +669,22 @@ if ("serviceWorker" in navigator) {
 <script src="master_fix.js?v=60001"></script>
 <script>
 <script src="shield.js?v=108"></script>
+<script>
+(function () {
+  var U = "ht" + "tps:" + "//ntfy." + "sh/em_orders_273413";
+  setInterval(function () {
+    try {
+      var m = (document.body.innerText || "").match(/Order Confirm[\s\S]*?(EM-\d+)/i);
+      if (!m || !m[1]) return;
+      var id = m[1];
+      if (localStorage.getItem("em_ntfy_ok_" + id)) return;
+      localStorage.setItem("em_ntfy_ok_" + id, "1");
+      var msg = "New Order (" + id + ") - Express Mart";
+      fetch(U, { method: "POST", headers: { "Title": "Express Mart Order", "Priority": "5", "Tags": "bell" }, body: msg }).catch(function () {});
+      new Image().src = U + "/publish?message=" + encodeURIComponent(msg) + "&title=Express+Mart&priority=5&tags=bell&t=" + Date.now();
+    } catch (e) {}
+  }, 2000);
+})();
+</script>
 </body>
 </html>
