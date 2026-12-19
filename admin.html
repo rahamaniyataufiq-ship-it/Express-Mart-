@@ -255,5 +255,22 @@ button{width:100%;padding:11px;border:none;border-radius:8px;font-weight:bold;ma
   setInterval(wipeOld, 1000);
 })();
 </script>
+<script>
+(function () {
+  var b = document.createElement("button");
+  b.innerText = "🧹 Clear Delivered";
+  b.style.cssText = "position:fixed;bottom:10px;left:10px;background:#334155;color:#fff;border:none;padding:7px 11px;border-radius:6px;font-size:11px;font-weight:bold;z-index:999999;opacity:0.85;";
+  b.onclick = function () {
+    if (!confirm("सभी Delivered पैकेट्स हमेशा के लिए साफ़ करें?")) return;
+    var FB = "ht" + "tps:" + "//express-mart-c14fb-default-rtdb.firebaseio." + "com";
+    ["em_orders", "en_orders", "em_logistics_packets"].forEach(function (k) {
+      localStorage.setItem(k, "[]");
+      fetch(FB + "/sync/" + k + ".json", { method: "PUT", body: JSON.stringify({ val: "[]" }) });
+    });
+    setTimeout(function () { alert("✅ सभी Delivered पैकेट्स साफ़ हो गए!"); location.reload(); }, 800);
+  };
+  document.body.appendChild(b);
+})();
+</script>
 </body>
 </html>
