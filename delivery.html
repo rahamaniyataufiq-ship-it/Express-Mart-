@@ -772,6 +772,46 @@ pullCloudNow();
 </script>
 <script src="master_fix.js?v=60001"></script>
 <script>
-<script src="shield.js?v=108"></script>
 <script src="rider_wa.js?v=3"></script>
-  
+  <script>
+(function () {
+  var origSet = localStorage.setItem.bind(localStorage);
+  var userClicked = {};
+
+  document.addEventListener("click", function (e) {
+    var b = e.target && (e.target.closest ? e.target.closest("button") : e.target);
+    if (!b) return;
+    var t = (b.innerText || "").trim();
+    if (t.indexOf("Delivered") !== -1 || t.indexOf("Return Picked") !== -1 || t.indexOf("Fail") !== -1) {
+      var c = b.closest(".card") || (b.parentElement && b.parentElement.parentElement);
+      var m = ((c && c.innerText) || "").match(/EM-\d+/);
+      if (m && m[0]) userClicked[m[0]] = true;
+    }
+  }, true);
+
+  localStorage.setItem = function (k, v) {
+    if (k === "em_orders" || k === "en_orders" || k === "em_logistics_packets") {
+      try {
+        var oldArr = JSON.parse(localStorage.getItem(k) || "[]");
+        var newArr = JSON.parse(v);
+        if (Array.isArray(oldArr) && Array.isArray(newArr)) {
+          newArr.forEach(function (item) {
+            var id = String((item && (item.trackingId || item.id)) || "");
+            if (!id || userClicked[id]) return;
+            var prev = oldArr.find(function (x) { return String(x.trackingId || x.id) === id; });
+            if (prev && prev.status && prev.status !== "Delivered" && prev.status !== "Return Picked") {
+              item.status = prev.status;
+              item.delivered = false;
+              item.isReturn = !!prev.isReturn;
+            }
+          });
+          v = JSON.stringify(newArr);
+        }
+      } catch (e) {}
+    }
+    origSet(k, v);
+  };
+})();
+</script>
+
+
