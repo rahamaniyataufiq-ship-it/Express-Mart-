@@ -64,6 +64,7 @@
         };
       }
     });
+  }
     setInterval(setupDeleteExact, 1500);
   setTimeout(setupDeleteExact, 2500);
 })();
