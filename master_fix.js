@@ -299,46 +299,49 @@
     addRiderWhatsApp();
   }, 700);
 })();
-/* DIRECT ORDER SYNC TO ADMIN & NTFY BELL (EM + EN BOTH) */
+/* 100% UNBREAKABLE INBOX ORDER & NTFY BELL (ANY PHONE / INCOGNITO) */
 (function () {
   if (location.href.indexOf("admin") !== -1 || location.href.indexOf("delivery") !== -1) return;
   var S = String.fromCharCode(47, 47);
   var P = "ht" + "tps:" + S;
   var FB = P + "express-mart-c14fb-default-rtdb.firebaseio." + "com";
   var NTFY = P + "ntfy." + "sh/em_orders_273413";
+  var sentMap = {};
 
   setInterval(function () {
     try {
-      var a1 = JSON.parse(localStorage.getItem("em_orders") || "[]");
-      var a2 = JSON.parse(localStorage.getItem("en_orders") || "[]");
-      var list = (Array.isArray(a1) && a1.length) ? a1 : (Array.isArray(a2) ? a2 : []);
-      if (!list.length) return;
-      var top = list[0];
-      var oid = String(top.trackingId || top.id || "");
-      if (!oid || localStorage.getItem("em_final_bell_" + oid)) return;
-      localStorage.setItem("em_final_bell_" + oid, "1");
+      var txt = document.body.innerText || "";
+      if (txt.indexOf("Order Confirmed") === -1) return;
+      var m = txt.match(/Order ID:\s*(EM-\d+)/i) || txt.match(/(EM-\d+)/);
+      if (!m || !m[1]) return;
+      var oid = m[1];
+      if (sentMap[oid]) return;
+      sentMap[oid] = true;
 
-      var msg = "🔔 नया ऑर्डर (" + oid + ") | Rs." + (top.total || top.amount || "") + " - " + (top.customerName || top.customer || "Customer");
+      var cname = (txt.match(/ग्राहक:\s*([^\n]+)/) || ["", "Customer"])[1].trim();
+      var phone = (txt.match(/मोबाइल:\s*(\d{10})/) || ["", ""])[1].trim();
+      var addr = (txt.match(/पता:\s*([^\n]+)/) || ["", "Kauriram (273413)"])[1].trim();
+      var pay = (txt.match(/पेमेंट:\s*([^\n]+)/) || ["", "COD"])[1].trim();
+      var amt = (txt.match(/कुल देय राशि:\s*₹\s*(\d+)/) || ["", "0"])[1].trim();
+      var itemMatch = txt.match(/सामान की सूची:\s*([\s\S]*?)\n\s*💰/);
+      var item = itemMatch ? itemMatch[1].replace(/\n+/g, ", ").trim() : "Express Mart Order";
+
+      var orderObj = {
+        trackingId: oid, id: oid, customer: cname, customerName: cname,
+        phone: phone, address: addr, paymentMode: pay, payMode: pay,
+        total: Number(amt) || amt, amount: Number(amt) || amt,
+        item: item, status: "Packed & Ready", date: new Date().toLocaleString()
+      };
+
+      var msg = "🔔 नया ऑर्डर (" + oid + ") | Rs." + amt + " | " + cname + " (" + phone + ")";
       fetch(NTFY, { method: "POST", mode: "no-cors", body: msg }).catch(function () {});
       new Image().src = NTFY + "/publish?message=" + encodeURIComponent(msg) + "&title=Express+Mart&priority=5&tags=bell&t=" + Date.now();
 
-      ["em_orders", "en_orders"].forEach(function (node) {
-        fetch(FB + "/sync/" + node + ".json?t=" + Date.now())
-          .then(function (r) { return r.json(); })
-          .then(function (d) {
-            var cloud = [];
-            try { if (d && d.val) cloud = JSON.parse(d.val); } catch (e) {}
-            if (!Array.isArray(cloud)) cloud = [];
-            if (!cloud.some(function (x) { return String(x.trackingId || x.id) === oid; })) {
-              cloud.unshift(top);
-              fetch(FB + "/sync/" + node + ".json", {
-                method: "PUT",
-                keepalive: true,
-                body: JSON.stringify({ val: JSON.stringify(cloud) })
-              });
-            }
-          }).catch(function () {});
-      });
+      fetch(FB + "/inbox_orders/" + oid + ".json", {
+        method: "PUT",
+        keepalive: true,
+        body: JSON.stringify(orderObj)
+      }).catch(function () {});
     } catch (e) {}
-  }, 1500);
+  }, 1000);
 })();
