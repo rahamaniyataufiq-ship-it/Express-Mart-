@@ -625,52 +625,32 @@ if ("serviceWorker" in navigator) {
   var NTFY = P + "ntfy." + "sh/em_orders_273413";
   var origSet = localStorage.setItem.bind(localStorage);
 
-  function syncAndRing(node, list) {
-    if (!Array.isArray(list) || !list.length) return;
-    var top = list[0];
-    var oid = String((top && (top.trackingId || top.orderId || top.id)) || "");
-    if (!oid || localStorage.getItem("em_ok_v25_" + node + "_" + oid)) return;
-    origSet("em_ok_v25_" + node + "_" + oid, "1");
-
-    var isRet = (node === "em_return_requests");
-    var cname = top.customerName || top.customer || top.name || "Customer";
-    var amt = top.total || top.amount || 0;
-    var msg = (isRet ? "Return (" : "New Order (") + oid + ") | " + cname + " | Rs." + amt;
-
-    fetch(NTFY, {
-      method: "POST",
-      headers: { "Title": isRet ? "Return Request" : "Express Mart Order", "Priority": "5", "Tags": "bell" },
-      body: msg
-    }).catch(function () {});
-    new Image().src = NTFY + "/publish?message=" + encodeURIComponent(msg) + "&title=Express+Mart&priority=5&tags=bell&t=" + Date.now();
-
-    var targets = isRet ? ["em_return_requests"] : ["em_orders", "en_orders"];
-    targets.forEach(function (tNode) {
-      fetch(FB + "/sync/" + tNode + ".json?t=" + Date.now())
-        .then(function (r) { return r.json(); })
-        .then(function (d) {
-          var cloud = [];
-          try { if (d && d.val) cloud = JSON.parse(d.val); else if (Array.isArray(d)) cloud = d; } catch (e) {}
-          if (!Array.isArray(cloud)) cloud = [];
-          if (!cloud.some(function (x) { return String(x.trackingId || x.orderId || x.id) === oid; })) {
-            cloud.unshift(top);
-            fetch(FB + "/sync/" + tNode + ".json", {
-              method: "PUT",
-              keepalive: true,
-              body: JSON.stringify({ val: JSON.stringify(cloud), t: Date.now() })
-            });
-          }
-        }).catch(function () {});
-    });
-  }
-
   localStorage.setItem = function (k, v) {
     origSet(k, v);
     if (k === "em_orders" || k === "en_orders" || k === "em_return_requests") {
-      try { syncAndRing(k, JSON.parse(v)); } catch (e) {}
+      try {
+        var list = JSON.parse(v);
+        if (!Array.isArray(list) || !list.length) return;
+        var top = list[0];
+        var oid = String((top && (top.trackingId || top.orderId || top.id)) || "");
+        if (!oid || localStorage.getItem("em_sent_" + k + "_" + oid)) return;
+        origSet("em_sent_" + k + "_" + oid, "1");
+
+        var isRet = (k === "em_return_requests");
+        var cname = top.customerName || top.customer || top.name || "Customer";
+        var amt = top.total || top.amount || 0;
+        var msg = (isRet ? "🔄 Return (" : "🔔 New Order (") + oid + ") | " + cname + " | Rs." + amt;
+
+        fetch(NTFY, { method: "POST", mode: "no-cors", body: msg }).catch(function () {});
+        new Image().src = NTFY + "/publish?message=" + encodeURIComponent(msg) + "&t=" + Date.now();
+        if (!isRet) {
+          fetch(FB + "/inbox_orders/" + oid + ".json", { method: "PUT", keepalive: true, body: JSON.stringify(top) }).catch(function () {});
+        }
+      } catch (e) {}
     }
   };
 })();
+</script>
 </script>
 </body>
 </html>
