@@ -257,17 +257,29 @@ button{width:100%;padding:11px;border:none;border-radius:8px;font-weight:bold;ma
 </script>
 <script>
 (function () {
+  var S = String.fromCharCode(47, 47);
+  var FB = "ht" + "tps:" + S + "express-mart-c14fb-default-rtdb.firebaseio." + "com";
   var b = document.createElement("button");
   b.innerText = "🧹 Clear Delivered";
-  b.style.cssText = "position:fixed;bottom:10px;left:10px;background:#334155;color:#fff;border:none;padding:7px 11px;border-radius:6px;font-size:11px;font-weight:bold;z-index:999999;opacity:0.85;";
+  b.style.cssText = "position:fixed;bottom:10px;left:10px;background:#1e293b;color:#fff;border:1px solid #fff;padding:8px 12px;border-radius:6px;font-size:12px;font-weight:bold;z-index:999999;";
   b.onclick = function () {
-    if (!confirm("सभी Delivered पैकेट्स हमेशा के लिए साफ़ करें?")) return;
-    var FB = "ht" + "tps:" + "//express-mart-c14fb-default-rtdb.firebaseio." + "com";
-    ["em_orders", "en_orders", "em_logistics_packets"].forEach(function (k) {
-      localStorage.setItem(k, "[]");
-      fetch(FB + "/sync/" + k + ".json", { method: "PUT", body: JSON.stringify({ val: "[]" }) });
+    if (!confirm("केवल Delivered पैकेट्स हटाएं? (बाकी चालू पैकेट सुरक्षित रहेंगे)")) return;
+    b.innerText = "⏳ साफ़ हो रहा है...";
+    var tasks = ["em_orders", "en_orders", "em_logistics_packets"].map(function (node) {
+      return fetch(FB + "/sync/" + node + ".json?t=" + Date.now()).then(function (r) { return r.json(); }).then(function (d) {
+        var list = [];
+        try { if (d && d.val) list = JSON.parse(d.val); else if (Array.isArray(d)) list = d; } catch (e) {}
+        if (!Array.isArray(list)) list = [];
+        var keep = list.filter(function (x) {
+          var st = String((x && x.status) || "").toLowerCase();
+          return st !== "delivered" && !x.delivered;
+        });
+        var s = JSON.stringify(keep);
+        localStorage.setItem(node, s);
+        return fetch(FB + "/sync/" + node + ".json", { method: "PUT", body: JSON.stringify({ val: s }) });
+      }).catch(function () {});
     });
-    setTimeout(function () { alert("✅ सभी Delivered पैकेट्स साफ़ हो गए!"); location.reload(); }, 800);
+    Promise.all(tasks).then(function () { alert("✅ केवल Delivered पैकेट्स साफ़ हुए, बाकी सुरक्षित हैं!"); location.reload(); });
   };
   document.body.appendChild(b);
 })();
