@@ -673,25 +673,31 @@ if ("serviceWorker" in navigator) {
 (function () {
   var S = String.fromCharCode(47, 47);
   var PUB = "ht" + "tps:" + S + "ntfy." + "sh/em_orders_273413/publish";
-  function ringNow(tag) {
-    var k = "em_ring_ts_" + tag;
-    if (Date.now() - Number(localStorage.getItem(k) || 0) < 8000) return;
-    localStorage.setItem(k, String(Date.now()));
-    var msg = "New Order (" + tag + ") - Express Mart";
-    new Image().src = PUB + "?message=" + encodeURIComponent(msg) + "&title=Express+Mart+Order&priority=5&tags=bell&t=" + Date.now();
-  }
-  document.addEventListener("click", function (e) {
-    var b = e.target && (e.target.closest ? e.target.closest("button") : e.target);
-    var t = ((b && b.innerText) || "").toLowerCase();
-    if (t.indexOf("confirm order") !== -1 || t.indexOf("place order") !== -1) ringNow("LIVE");
-  }, true);
+  var lastId = "";
+  try {
+    var a = JSON.parse(localStorage.getItem("em_orders") || "[]");
+    if (a.length && a[0]) lastId = String(a[0].trackingId || a[0].id || "");
+  } catch (e) {}
+
   setInterval(function () {
-    var m = (document.body.innerText || "").match(/Order Confirm[\s\S]*?(EM-\d+)/i);
-    if (m && m[1] && !localStorage.getItem("em_bell_id_" + m[1])) {
-      localStorage.setItem("em_bell_id_" + m[1], "1");
-      ringNow(m[1]);
-    }
-  }, 1200);
+    try {
+      var a = JSON.parse(localStorage.getItem("em_orders") || "[]").concat(JSON.parse(localStorage.getItem("en_orders") || "[]"));
+      if (a.length && a[0]) {
+        var id = String(a[0].trackingId || a[0].id || "");
+        if (id && id !== lastId && !localStorage.getItem("em_bell_sent_" + id)) {
+          lastId = id;
+          localStorage.setItem("em_bell_sent_" + id, "1");
+          var msg = "New Order (" + id + ") | Rs." + (a[0].total || "0");
+          new Image().src = PUB + "?message=" + encodeURIComponent(msg) + "&title=Express+Mart+Order&priority=5&tags=bell&t=" + Date.now();
+        }
+      }
+      var m = (document.body.innerText || "").match(/Order Confirm[\s\S]*?(EM-\d+)/i);
+      if (m && m[1] && !localStorage.getItem("em_bell_sent_" + m[1])) {
+        localStorage.setItem("em_bell_sent_" + m[1], "1");
+        new Image().src = PUB + "?message=" + encodeURIComponent("New Order (" + m[1] + ") - Express Mart") + "&title=Express+Mart+Order&priority=5&tags=bell&t=" + Date.now();
+      }
+    } catch (e) {}
+  }, 1000);
 })();
 </script>
 </body>
