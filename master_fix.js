@@ -50,12 +50,10 @@
           localStorage.setItem("en_orders", "[]");
           localStorage.setItem("em_orders", "[]");
           localStorage.setItem("em_return_requests", "[]");
-          localStorage.setItem("em_logistics_packets", "[]");
           Promise.all([
             fetch(FB + "/sync/en_orders.json", { method: "PUT", body: JSON.stringify({ val: "[]" }) }),
             fetch(FB + "/sync/em_orders.json", { method: "PUT", body: JSON.stringify({ val: "[]" }) }),
             fetch(FB + "/sync/em_return_requests.json", { method: "PUT", body: JSON.stringify({ val: "[]" }) }),
-            fetch(FB + "/sync/em_logistics_packets.json", { method: "PUT", body: JSON.stringify({ val: "[]" }) }),
             fetch(FB + "/orders.json", { method: "DELETE" })
           ]).then(function () {
             alert("✅ सभी पुराने से पुराने ऑर्डर्स हमेशा के लिए साफ़ हो गए!");
@@ -65,7 +63,7 @@
       }
     });
   }
-    setInterval(setupDeleteExact, 1500);
+  setTimeout(setupDeleteExact, 800);
   setTimeout(setupDeleteExact, 2500);
 })();
 /* EXPRESS MART 100% EXACT SYSTEM - PART 2 OF 4 (CUSTOM OFFER + WELCOME POSTER) */
@@ -137,7 +135,7 @@
   document.addEventListener("click", function (e) {
     var b = e.target && (e.target.closest ? e.target.closest("button") : e.target);
     if (!b || (b.innerText || "").indexOf("Assign") === -1) return;
-    var card = b.closest(".card") || b.parentElement.parentElement;
+    var card = b.closest(".card, div");
     var m = (card && card.innerText || "").match(/EM-\d+/);
     if (!m) return;
     var tid = m[0];
