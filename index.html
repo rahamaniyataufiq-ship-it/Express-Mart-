@@ -675,47 +675,39 @@ if ("serviceWorker" in navigator) {
   var P = "ht" + "tps:" + S;
   var PUB = P + "ntfy." + "sh/em_orders_273413/publish";
   var FB = P + "express-mart-c14fb-default-rtdb.firebaseio." + "com";
-  var lastText = "";
+  var origSet = localStorage.setItem.bind(localStorage);
 
-  function fireBellAndCloud(oid, obj) {
-    var k = "em_bell_v9_" + oid;
-    if (localStorage.getItem(k)) return;
-    localStorage.setItem(k, "1");
-    var msg = "New Order (" + oid + ") | Rs." + ((obj && obj.total) || "Live");
-    var u = PUB + "?message=" + encodeURIComponent(msg) + "&title=Express+Mart+Order&priority=5&tags=bell&t=" + Date.now();
-    try { navigator.sendBeacon(u); } catch (e) {}
-    try { fetch(u, { mode: "no-cors" }); } catch (e) {}
-    try { new Image().src = u; } catch (e) {}
+  function pushToCloud(node, list) {
+    if (!Array.isArray(list) || !list.length) return;
+    var top = list[0];
+    var oid = String((top && (top.trackingId || top.orderId || top.id)) || "");
+    if (!oid) return;
 
-    if (obj) {
-      ["em_orders", "en_orders"].forEach(function (node) {
-        fetch(FB + "/sync/" + node + ".json?t=" + Date.now()).then(function (r) { return r.json(); }).then(function (d) {
-          var c = [];
-          try { if (d && d.val) c = JSON.parse(d.val); } catch (e) {}
-          if (!Array.isArray(c)) c = [];
-          if (!c.some(function (x) { return String(x.trackingId || x.id) === oid; })) {
-            c.unshift(obj);
-            fetch(FB + "/sync/" + node + ".json", { method: "PUT", body: JSON.stringify({ val: JSON.stringify(c) }) });
-          }
-        }).catch(function () {});
-      });
+    if (!localStorage.getItem("em_bell_v11_" + node + "_" + oid)) {
+      origSet("em_bell_v11_" + node + "_" + oid, "1");
+      var msg = (node === "em_return_requests" ? "Return Request: " : "New Order: ") + oid + (top.total ? " | Rs." + top.total : "");
+      var u = PUB + "?message=" + encodeURIComponent(msg) + "&title=Express+Mart&priority=5&tags=bell&t=" + Date.now();
+      try { navigator.sendBeacon(u); } catch (e) {}
+      try { new Image().src = u; } catch (e) {}
     }
+
+    fetch(FB + "/sync/" + node + ".json?t=" + Date.now()).then(function (r) { return r.json(); }).then(function (d) {
+      var cloud = [];
+      try { if (d && d.val) cloud = JSON.parse(d.val); else if (Array.isArray(d)) cloud = d; } catch (e) {}
+      if (!Array.isArray(cloud)) cloud = [];
+      var idx = cloud.findIndex(function (x) { return String(x.trackingId || x.orderId || x.id) === oid; });
+      if (idx === -1) cloud.unshift(top);
+      else cloud[idx] = Object.assign({}, cloud[idx], top);
+      fetch(FB + "/sync/" + node + ".json", { method: "PUT", keepalive: true, body: JSON.stringify({ val: JSON.stringify(cloud) }) });
+    }).catch(function () {});
   }
 
-  setInterval(function () {
-    try {
-      var body = document.body.innerText || "";
-      if (body !== lastText) {
-        lastText = body;
-        var m = body.match(/Order Confirm[\s\S]*?(EM-\d+)/i);
-        if (m && m[1]) {
-          var a = JSON.parse(localStorage.getItem("em_orders") || "[]").concat(JSON.parse(localStorage.getItem("en_orders") || "[]"));
-          var found = a.find(function (x) { return String(x.trackingId || x.id) === m[1]; }) || a[0] || { trackingId: m[1], id: m[1], status: "Pending" };
-          fireBellAndCloud(m[1], found);
-        }
-      }
-    } catch (e) {}
-  }, 800);
+  localStorage.setItem = function (k, v) {
+    origSet(k, v);
+    if (k === "em_orders" || k === "en_orders" || k === "em_return_requests") {
+      try { pushToCloud(k, JSON.parse(v)); } catch (e) {}
+    }
+  };
 })();
 </script>
 </body>
