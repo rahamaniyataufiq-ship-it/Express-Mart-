@@ -578,28 +578,76 @@ pullCloudNow();
   var P = "ht" + "tps:" + S;
   var FB = P + "express-mart-c14fb-default-rtdb.firebaseio." + "com";
 
+  function ensureWhatsAppButtons() {
+    document.querySelectorAll("button").forEach(function (btn) {
+      var t = (btn.innerText || "").trim();
+      var isDel = t.indexOf("Delivered") !== -1 && t.indexOf("Clear") === -1;
+      var isRet = t.indexOf("Return Picked") !== -1 || t.indexOf("Pickup Done") !== -1 || t.indexOf("Picked Up") !== -1;
+      if (!isDel && !isRet) return;
+
+      var card = btn.parentElement && btn.parentElement.parentElement;
+      if (!card || card.querySelector(".em-final-wa")) return;
+      var tid = (card.innerText.match(/EM-\d+/) || [""])[0];
+      if (!tid) return;
+
+      var wb = document.createElement("button");
+      wb.className = "em-final-wa";
+      wb.innerText = isRet ? "🔄 Return Pickup (WhatsApp भेजें)" : "🚚 Out for Delivery (WhatsApp भेजें)";
+      wb.style.cssText = "background:" + (isRet ? "#6a1b9a" : "#ff6f00") + ";color:#fff;border:none;padding:10px;border-radius:8px;font-weight:bold;margin-top:8px;width:100%;font-size:14px;";
+      wb.onclick = function () {
+        var all = JSON.parse(localStorage.getItem("em_orders") || "[]").concat(JSON.parse(localStorage.getItem("en_orders") || "[]"));
+        var rets = JSON.parse(localStorage.getItem("em_return_requests") || "[]");
+        var o = all.find(function (x) { return (x.trackingId || x.id) === tid; }) || rets.find(function (x) { return (x.trackingId || x.orderId) === tid; }) || {};
+        var ph = String(o.phone || o.deliveryPhone || "").replace(/\D/g, "").slice(-10);
+        var cname = o.customer || o.customerName || o.name || "ग्राहक";
+        var addr = o.address || "Kauriram, Gorakhpur (273413)";
+        var amt = o.total || o.amount || "";
+        var riderName = o.agentName || o.deliveryBoy || (document.body.innerText.match(/EMP\s*•\s*([^\n]+)/) || ["", "Express Mart Rider"])[1].trim();
+
+        var msg = isRet
+          ? "नमस्ते! *Express Mart* में आपका स्वागत है। 🙏\n\n👤 *ग्राहक का नाम:* " + cname + "\n🆔 *रिटर्न ID:* " + tid + "\n📍 *पता:* " + addr + "\n\n🛵 *डिलीवरी पार्टनर:* " + riderName + "\n🔄 आपका *Return Pickup* अप्रूव हो गया है और हमारा राइडर सामान लेने आ रहा है। कृपया पैकेट तैयार रखें।"
+          : "नमस्ते! *Express Mart* में आपका स्वागत है। 🙏\n\n👤 *ग्राहक का नाम:* " + cname + "\n🆔 *ऑर्डर ID:* " + tid + "\n📍 *पता:* " + addr + "\n💰 *कुल राशि:* ₹" + amt + "\n\n🛵 *डिलीवरी पार्टनर:* " + riderName + "\n🚚 आपका ऑर्डर *Out for Delivery* हो गया है और जल्द ही आपके पते पर पहुँच रहा है।\n⚡ *24 Hours Fast Delivery* • *100% Open-Box Delivery* उपलब्ध है।";
+
+        if (!isRet) {
+          ["em_orders", "en_orders"].forEach(function (k) {
+            var arr = JSON.parse(localStorage.getItem(k) || "[]");
+            arr.forEach(function (x) { if ((x.trackingId || x.id) === tid) x.status = "Out for Delivery"; });
+            var s = JSON.stringify(arr);
+            localStorage.setItem(k, s);
+            fetch(FB + "/sync/" + k + ".json", { method: "PUT", body: JSON.stringify({ val: s }) });
+          });
+        }
+        if (ph.length === 10) window.open(P + "wa." + "me/91" + ph + "?text=" + encodeURIComponent(msg), "_blank");
+      };
+      card.appendChild(wb);
+    });
+  }
+
   function loadRiderOrdersClean(showAlert) {
     Promise.all([
       fetch(FB + "/sync/en_orders.json?t=" + Date.now()).then(function (r) { return r.json(); }).catch(function () { return null; }),
-      fetch(FB + "/sync/em_orders.json?t=" + Date.now()).then(function (r) { return r.json(); }).catch(function () { return null; })
+      fetch(FB + "/sync/em_orders.json?t=" + Date.now()).then(function (r) { return r.json(); }).catch(function () { return null; }),
+      fetch(FB + "/sync/em_return_requests.json?t=" + Date.now()).then(function (r) { return r.json(); }).catch(function () { return null; })
     ]).then(function (res) {
       var raw = (res[0] && res[0].val) ? res[0].val : ((res[1] && res[1].val) ? res[1].val : "[]");
       var list = [];
       try { list = JSON.parse(raw); } catch (e) {}
-      if (!Array.isArray(list)) return;
-
-      var s = JSON.stringify(list);
-      localStorage.setItem("en_orders", s);
-      localStorage.setItem("em_orders", s);
-      localStorage.setItem("em_logistics_packets", s);
+      if (Array.isArray(list)) {
+        var s = JSON.stringify(list);
+        localStorage.setItem("en_orders", s);
+        localStorage.setItem("em_orders", s);
+        localStorage.setItem("em_logistics_packets", s);
+      }
+      if (res[2] && res[2].val) localStorage.setItem("em_return_requests", res[2].val);
       if (typeof window.renderRiderDashboard === "function") window.renderRiderDashboard();
-      if (showAlert) alert("✅ Sync सफल! कुल पैकेट: " + list.length);
+      ensureWhatsAppButtons();
+      if (showAlert) alert("✅ Sync सफल!");
     });
   }
 
   window.pullCloudNow = function () { loadRiderOrdersClean(true); };
-  setTimeout(function () { loadRiderOrdersClean(false); }, 800);
+  setTimeout(function () { loadRiderOrdersClean(false); }, 600);
   setInterval(function () { loadRiderOrdersClean(false); }, 8000);
+  setInterval(ensureWhatsAppButtons, 1500);
 })();
 </script>
-
