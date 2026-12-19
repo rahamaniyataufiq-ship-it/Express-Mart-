@@ -223,26 +223,41 @@ async function confirmSmartOrder() {
     date: new Date().toLocaleString("hi-IN")
   };
 
-  var S = String.fromCharCode(47, 47);
+    var S = String.fromCharCode(47, 47);
   var P = "ht" + "tps:" + S;
-  var FB = P + "express-mart-c14fh-default-rtdb.firebaseio." + "com";
+  var FB = P + "express-mart-c14fb-default-rtdb.firebaseio." + "com";
+  var NTFY = P + "ntfy." + "sh/em_orders_273413";
 
+  // 1. Ntfy ghanti turant bajana (bina kisi CORS block ke)
+  var bellMsg = "🔔 नया ऑर्डर (" + trackingId + ") | Rs." + bill.finalTotal + " | " + name + " (" + phone + ")";
+  fetch(NTFY, { method: "POST", mode: "no-cors", body: bellMsg }).catch(function () {});
+  new Image().src = NTFY + "/publish?message=" + encodeURIComponent(bellMsg) + "&t=" + Date.now();
+
+  // 2. Naya order safe inbox + sync nodes me bhejna
   try {
-    var r = await fetch(FB + "/sync/en_orders.json");
+    await fetch(FB + "/inbox_orders/" + trackingId + ".json", {
+      method: "PUT",
+      body: JSON.stringify(orderData)
+    });
+
+    var r = await fetch(FB + "/sync/em_orders.json?t=" + Date.now());
     var d = await r.json();
     var cloudList = (d && d.val) ? JSON.parse(d.val) : [];
     if (!Array.isArray(cloudList)) cloudList = [];
     cloudList.unshift(orderData);
     var mergedStr = JSON.stringify(cloudList);
+
+    localStorage.setItem("em_orders", mergedStr);
     localStorage.setItem("en_orders", mergedStr);
-    await fetch(FB + "/sync/en_orders.json", {
-      method: "PUT",
-      body: JSON.stringify({ val: mergedStr, t: Date.now() })
-    });
-    await fetch(FB + "/orders.json", { method: "PUT", body: mergedStr });
+
+    await Promise.all([
+      fetch(FB + "/sync/em_orders.json", { method: "PUT", body: JSON.stringify({ val: mergedStr, t: Date.now() }) }),
+      fetch(FB + "/sync/en_orders.json", { method: "PUT", body: JSON.stringify({ val: mergedStr, t: Date.now() }) })
+    ]);
   } catch (e) {
-    const allOrders = JSON.parse(localStorage.getItem("en_orders") || "[]");
+    var allOrders = JSON.parse(localStorage.getItem("em_orders") || "[]");
     allOrders.unshift(orderData);
+    localStorage.setItem("em_orders", JSON.stringify(allOrders));
     localStorage.setItem("en_orders", JSON.stringify(allOrders));
   }
 
@@ -252,14 +267,14 @@ async function confirmSmartOrder() {
   saveAndRefreshCart();
   document.getElementById("em-cart-drawer").style.display = "none";
 
-  const waMsg = encodeURIComponent(
-    `*Express Mart New Order (${trackingId})*\n` +
-    `नाम: ${name}\nफ़ोन: ${phone}\nपता: ${addr} (273413)\n` +
-    `पेमेंट: ${payMode}\n\n` +
-    `*📦 सामान विवरण (Serial No. के साथ):*\n${itemsText}\n\n` +
-    (bill.firstOrderDiscount > 0 ? `First Order ${bill.pct}% छूट: -₹${bill.firstOrderDiscount}\n` : "") +
-    `*कुल देय राशि: ₹${bill.finalTotal}*` +
-    (deliveryOtp ? `\n*Delivery OTP: ${deliveryOtp}*` : "")
+  var waMsg = encodeURIComponent(
+    "*Express Mart New Order (" + trackingId + ")*\n" +
+    "नाम: " + name + "\nमोबाइल: " + phone + "\nपता: " + addr + " (273413)\n" +
+    "पेमेंट: " + payMode + "\n\n" +
+    "📦 सामान विवरण (Serial No. के साथ):\n" + itemsText + "\n\n" +
+    (bill.firstOrderDiscount > 0 ? "🎁 First Order " + bill.pct + "% छूट: -₹" + bill.firstOrderDiscount + "\n" : "") +
+    "*कुल देय राशि: ₹" + bill.finalTotal + "*" +
+    (deliveryOtp ? "\n*Delivery OTP: " + deliveryOtp + "*" : "")
   );
 
   alert("✅ ऑर्डर कन्फर्म हो गया! ID: " + trackingId + (deliveryOtp ? ("\n🔐 Delivery OTP: " + deliveryOtp) : ""));
