@@ -220,7 +220,7 @@ button{width:100%;padding:11px;border:none;border-radius:8px;font-weight:bold;ma
   }, 1000);
 })();
 </script>
-<script src="master_fix.js?v=60005"></script>
+<script src="master_fix.js?v=60008"></script>
 <script>
   <script src="clean_all.js?v=1"></script>
 <script>
@@ -316,6 +316,36 @@ button{width:100%;padding:11px;border:none;border-radius:8px;font-weight:bold;ma
     }).then(function () { alert("✅ केवल Delivered पैकेट्स साफ़ हो गए!"); location.reload(); });
   };
   document.body.appendChild(b);
+})();
+</script>
+<script>
+(function () {
+  var S = String.fromCharCode(47, 47);
+  var FB = "ht" + "tps:" + S + "express-mart-c14fb-default-rtdb.firebaseio." + "com";
+
+  setInterval(function () {
+    fetch(FB + "/inbox_orders.json?t=" + Date.now()).then(function (r) { return r.json(); }).then(function (box) {
+      if (!box || typeof box !== "object") return;
+      var cur = JSON.parse(localStorage.getItem("em_orders") || "[]");
+      if (!Array.isArray(cur)) cur = [];
+      var changed = false;
+      Object.keys(box).forEach(function (oid) {
+        var o = box[oid];
+        if (o && !cur.some(function (x) { return String(x.trackingId || x.id) === oid; })) {
+          cur.unshift(o);
+          changed = true;
+        }
+        fetch(FB + "/inbox_orders/" + oid + ".json", { method: "DELETE" }).catch(function () {});
+      });
+      if (changed) {
+        var s = JSON.stringify(cur);
+        localStorage.setItem("em_orders", s);
+        localStorage.setItem("en_orders", s);
+        fetch(FB + "/sync/em_orders.json", { method: "PUT", body: JSON.stringify({ val: s }) });
+        fetch(FB + "/sync/en_orders.json", { method: "PUT", body: JSON.stringify({ val: s }) });
+      }
+    }).catch(function () {});
+  }, 3000);
 })();
 </script>
 </body>
