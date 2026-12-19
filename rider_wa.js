@@ -43,3 +43,9 @@
   }
   setInterval(addWaButtons, 1500);
 })();
+  setInterval(function () {
+    document.querySelectorAll(".card").forEach(function (c) {
+      var btns = c.querySelectorAll(".em-rider-wa-btn");
+      for (var i = 1; i < btns.length; i++) btns[i].remove();
+    });
+  }, 1000);
