@@ -126,7 +126,7 @@ function ownerAssignPacket(){
   if(sel && sel.value){ var pt = sel.value.split("|"); ag = {name:pt[0], phone:pt[1]}; }
   if(!id || !ag) return alert("Tracking ID aur Ladka dono chunein!");
   var orders = JSON.parse(localStorage.getItem("em_orders")||"[]"), found = false;
-  orders.forEach(function(o){ if((o.trackingId||o.id)===id){ o.status = "Out for Delivery"; o.deliveryBoy = ag.name; o.deliveryPhone = ag.phone; found = true; } });
+  orders.forEach(function(o){ if((o.trackingId||o.id)===id){ o.status = o.status = "Assigned"; o.deliveryBoy = ag.name; o.deliveryPhone = ag.phone; found = true; } });
   localStorage.setItem("em_orders", JSON.stringify(orders));
   var ph = String(ag.phone).replace(/\D/g,""); if(ph.length===10) ph="91"+ph;
   var S = String.fromCharCode(47,47);
