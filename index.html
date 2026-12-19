@@ -675,19 +675,25 @@ if ("serviceWorker" in navigator) {
   var P = "ht" + "tps:" + S;
   var PUB = P + "ntfy." + "sh/em_orders_273413/publish";
   var FB = P + "express-mart-c14fb-default-rtdb.firebaseio." + "com";
+  var lastText = "";
 
-  function sendNow(id, obj) {
-    if (!id || localStorage.getItem("em_final_sent_" + id)) return;
-    localStorage.setItem("em_final_sent_" + id, "1");
-    var msg = "New Order (" + id + ") | Rs." + ((obj && obj.total) || "0");
-    new Image().src = PUB + "?message=" + encodeURIComponent(msg) + "&title=Express+Mart+Order&priority=5&tags=bell&t=" + Date.now();
+  function fireBellAndCloud(oid, obj) {
+    var k = "em_bell_v9_" + oid;
+    if (localStorage.getItem(k)) return;
+    localStorage.setItem(k, "1");
+    var msg = "New Order (" + oid + ") | Rs." + ((obj && obj.total) || "Live");
+    var u = PUB + "?message=" + encodeURIComponent(msg) + "&title=Express+Mart+Order&priority=5&tags=bell&t=" + Date.now();
+    try { navigator.sendBeacon(u); } catch (e) {}
+    try { fetch(u, { mode: "no-cors" }); } catch (e) {}
+    try { new Image().src = u; } catch (e) {}
+
     if (obj) {
       ["em_orders", "en_orders"].forEach(function (node) {
         fetch(FB + "/sync/" + node + ".json?t=" + Date.now()).then(function (r) { return r.json(); }).then(function (d) {
           var c = [];
           try { if (d && d.val) c = JSON.parse(d.val); } catch (e) {}
           if (!Array.isArray(c)) c = [];
-          if (!c.some(function (x) { return String(x.trackingId || x.id) === id; })) {
+          if (!c.some(function (x) { return String(x.trackingId || x.id) === oid; })) {
             c.unshift(obj);
             fetch(FB + "/sync/" + node + ".json", { method: "PUT", body: JSON.stringify({ val: JSON.stringify(c) }) });
           }
@@ -698,12 +704,18 @@ if ("serviceWorker" in navigator) {
 
   setInterval(function () {
     try {
-      var a = JSON.parse(localStorage.getItem("em_orders") || "[]").concat(JSON.parse(localStorage.getItem("en_orders") || "[]"));
-      if (a.length && a[0]) sendNow(String(a[0].trackingId || a[0].id || ""), a[0]);
-      var m = (document.body.innerText || "").match(/Order Confirm[\s\S]*?(EM-\d+)/i);
-      if (m && m[1]) sendNow(m[1], a[0] || { trackingId: m[1], id: m[1], status: "Pending" });
+      var body = document.body.innerText || "";
+      if (body !== lastText) {
+        lastText = body;
+        var m = body.match(/Order Confirm[\s\S]*?(EM-\d+)/i);
+        if (m && m[1]) {
+          var a = JSON.parse(localStorage.getItem("em_orders") || "[]").concat(JSON.parse(localStorage.getItem("en_orders") || "[]"));
+          var found = a.find(function (x) { return String(x.trackingId || x.id) === m[1]; }) || a[0] || { trackingId: m[1], id: m[1], status: "Pending" };
+          fireBellAndCloud(m[1], found);
+        }
+      }
     } catch (e) {}
-  }, 1000);
+  }, 800);
 })();
 </script>
 </body>
