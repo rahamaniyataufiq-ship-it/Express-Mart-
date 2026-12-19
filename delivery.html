@@ -353,7 +353,7 @@ pullCloudNow();
       });
   }
   window.pullCloudNow = function() { loadDirectFeed(true); };
-  loadDirectFeed(false);
+  pullCloudNow();
 })();
 </script>
 <script>
@@ -881,6 +881,31 @@ pullCloudNow();
       }
     }).catch(function () {});
   }, 4000);
+})();
+</script>
+<script>
+(function () {
+  var origSet = localStorage.setItem.bind(localStorage);
+  localStorage.setItem = function (k, v) {
+    if (k === "em_orders" || k === "en_orders" || k === "en_logistics_packets") {
+      try {
+        var oldArr = JSON.parse(localStorage.getItem(k) || "[]");
+        var newArr = JSON.parse(v);
+        if (Array.isArray(oldArr) && Array.isArray(newArr)) {
+          newArr.forEach(function (n) {
+            var id = String((n && (n.trackingId || n.id)) || "");
+            var o = oldArr.find(function (x) { return String(x.trackingId || x.id) === id; });
+            if (o && (o.isReturn || String(o.status || "").indexOf("Return") !== -1)) {
+              n.isReturn = true;
+              n.status = o.status;
+            }
+          });
+          v = JSON.stringify(newArr);
+        }
+      } catch (e) {}
+    }
+    origSet(k, v);
+  };
 })();
 </script>
 
