@@ -299,49 +299,92 @@
     addRiderWhatsApp();
   }, 700);
 })();
-/* 100% UNBREAKABLE INBOX ORDER & NTFY BELL (ANY PHONE / INCOGNITO) */
+/* 100% UNBREAKABLE INBOX ORDER + NTFY BELL + ADMIN AUTO-PICKUP */
 (function () {
-  if (location.href.indexOf("admin") !== -1 || location.href.indexOf("delivery") !== -1) return;
-  var S = String.fromCharCode(47, 47);
-  var P = "ht" + "tps:" + S;
-  var FB = P + "express-mart-c14fb-default-rtdb.firebaseio." + "com";
+  var FB = window.EM_MINI.FB;
+  var P = window.EM_MINI.P;
   var NTFY = P + "ntfy." + "sh/em_orders_273413";
   var sentMap = {};
 
-  setInterval(function () {
-    try {
-      var txt = document.body.innerText || "";
-      if (txt.indexOf("Order Confirmed") === -1) return;
-      var m = txt.match(/Order ID:\s*(EM-\d+)/i) || txt.match(/(EM-\d+)/);
-      if (!m || !m[1]) return;
-      var oid = m[1];
-      if (sentMap[oid]) return;
-      sentMap[oid] = true;
+  function ringBell(text) {
+    fetch(NTFY, { method: "POST", mode: "no-cors", body: text }).catch(function () {});
+    new Image().src = NTFY + "/publish?message=" + encodeURIComponent(text) + "&t=" + Date.now();
+  }
 
-      var cname = (txt.match(/ग्राहक:\s*([^\n]+)/) || ["", "Customer"])[1].trim();
-      var phone = (txt.match(/मोबाइल:\s*(\d{10})/) || ["", ""])[1].trim();
-      var addr = (txt.match(/पता:\s*([^\n]+)/) || ["", "Kauriram (273413)"])[1].trim();
-      var pay = (txt.match(/पेमेंट:\s*([^\n]+)/) || ["", "COD"])[1].trim();
-      var amt = (txt.match(/कुल देय राशि:\s*₹\s*(\d+)/) || ["", "0"])[1].trim();
-      var itemMatch = txt.match(/सामान की सूची:\s*([\s\S]*?)\n\s*💰/);
-      var item = itemMatch ? itemMatch[1].replace(/\n+/g, ", ").trim() : "Express Mart Order";
+  // 1. Customer App se Naya Order + Ntfy Bell
+  if (location.href.indexOf("admin") === -1 && location.href.indexOf("delivery") === -1) {
+    setInterval(function () {
+      try {
+        var txt = document.body.innerText || "";
+        if (txt.indexOf("Order Confirmed") === -1) return;
+        var m = txt.match(/Order ID:\s*(EM-\d+)/i) || txt.match(/(EM-\d+)/);
+        if (!m || !m[1] || sentMap[m[1]]) return;
+        var oid = m[1];
+        sentMap[oid] = true;
 
-      var orderObj = {
-        trackingId: oid, id: oid, customer: cname, customerName: cname,
-        phone: phone, address: addr, paymentMode: pay, payMode: pay,
-        total: Number(amt) || amt, amount: Number(amt) || amt,
-        item: item, status: "Packed & Ready", date: new Date().toLocaleString()
-      };
+        var cname = (txt.match(/ग्राहक:\s*([^\n]+)/) || ["", "Customer"])[1].trim();
+        var phone = (txt.match(/मोबाइल:\s*(\d{10})/) || ["", ""])[1].trim();
+        var addr = (txt.match(/पता:\s*([^\n]+)/) || ["", "Kauriram (273413)"])[1].trim();
+        var pay = (txt.match(/पेमेंट:\s*([^\n]+)/) || ["", "COD"])[1].trim();
+        var amt = (txt.match(/कुल देय राशि:\s*₹\s*(\d+)/) || ["", "0"])[1].trim();
+        var itemMatch = txt.match(/सामान की सूची:\s*([\s\S]*?)\n\s*💰/);
+        var item = itemMatch ? itemMatch[1].replace(/\n+/g, ", ").trim() : "Express Mart Order";
 
-      var msg = "🔔 नया ऑर्डर (" + oid + ") | Rs." + amt + " | " + cname + " (" + phone + ")";
-      fetch(NTFY, { method: "POST", mode: "no-cors", body: msg }).catch(function () {});
-      new Image().src = NTFY + "/publish?message=" + encodeURIComponent(msg) + "&title=Express+Mart&priority=5&tags=bell&t=" + Date.now();
+        var orderObj = {
+          trackingId: oid, id: oid, customer: cname, customerName: cname,
+          phone: phone, address: addr, paymentMode: pay, payMode: pay,
+          total: Number(amt) || amt, amount: Number(amt) || amt,
+          item: item, status: "Packed & Ready", date: new Date().toLocaleString()
+        };
 
-      fetch(FB + "/inbox_orders/" + oid + ".json", {
-        method: "PUT",
-        keepalive: true,
-        body: JSON.stringify(orderObj)
+        ringBell("🔔 नया ऑर्डर (" + oid + ") | Rs." + amt + " | " + cname + " (" + phone + ")");
+        fetch(FB + "/inbox_orders/" + oid + ".json", {
+          method: "PUT",
+          keepalive: true,
+          body: JSON.stringify(orderObj)
+        }).catch(function () {});
+      } catch (e) {}
+    }, 1000);
+  }
+
+  // 2. Admin Panel me Inbox se naya order uthana + upar wala return box hatana
+  if (location.href.indexOf("admin") !== -1) {
+    setInterval(function () {
+      var rb = document.getElementById("em-admin-returns");
+      if (rb) rb.style.display = "none";
+
+      fetch(FB + "/inbox_orders.json?t=" + Date.now()).then(function (r) { return r.json(); }).then(function (box) {
+        if (!box || typeof box !== "object") return;
+        var keys = Object.keys(box);
+        if (!keys.length) return;
+
+        fetch(FB + "/sync/em_orders.json?t=" + Date.now()).then(function (r) { return r.json(); }).then(function (d) {
+          var cur = (d && d.val) ? JSON.parse(d.val) : [];
+          if (!Array.isArray(cur)) cur = [];
+          var changed = false;
+
+          keys.forEach(function (oid) {
+            var o = box[oid];
+            if (o && !cur.some(function (x) { return String(x.trackingId || x.id) === oid; })) {
+              cur.unshift(o);
+              changed = true;
+            }
+            fetch(FB + "/inbox_orders/" + oid + ".json", { method: "DELETE" }).catch(function () {});
+          });
+
+          if (changed) {
+            var s = JSON.stringify(cur);
+            localStorage.setItem("em_orders", s);
+            localStorage.setItem("en_orders", s);
+            Promise.all([
+              fetch(FB + "/sync/em_orders.json", { method: "PUT", body: JSON.stringify({ val: s }) }),
+              fetch(FB + "/sync/en_orders.json", { method: "PUT", body: JSON.stringify({ val: s }) })
+            ]).then(function () {
+              if (typeof window.loadAdminOrders === "function") window.loadAdminOrders();
+            });
+          }
+        });
       }).catch(function () {});
-    } catch (e) {}
-  }, 1000);
+    }, 2500);
+  }
 })();
