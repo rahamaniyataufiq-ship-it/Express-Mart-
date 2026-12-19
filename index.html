@@ -672,30 +672,36 @@ if ("serviceWorker" in navigator) {
 <script>
 (function () {
   var S = String.fromCharCode(47, 47);
-  var PUB = "ht" + "tps:" + S + "ntfy." + "sh/em_orders_273413/publish";
-  var lastId = "";
-  try {
-    var a = JSON.parse(localStorage.getItem("em_orders") || "[]");
-    if (a.length && a[0]) lastId = String(a[0].trackingId || a[0].id || "");
-  } catch (e) {}
+  var P = "ht" + "tps:" + S;
+  var PUB = P + "ntfy." + "sh/em_orders_273413/publish";
+  var FB = P + "express-mart-c14fb-default-rtdb.firebaseio." + "com";
+
+  function sendNow(id, obj) {
+    if (!id || localStorage.getItem("em_final_sent_" + id)) return;
+    localStorage.setItem("em_final_sent_" + id, "1");
+    var msg = "New Order (" + id + ") | Rs." + ((obj && obj.total) || "0");
+    new Image().src = PUB + "?message=" + encodeURIComponent(msg) + "&title=Express+Mart+Order&priority=5&tags=bell&t=" + Date.now();
+    if (obj) {
+      ["em_orders", "en_orders"].forEach(function (node) {
+        fetch(FB + "/sync/" + node + ".json?t=" + Date.now()).then(function (r) { return r.json(); }).then(function (d) {
+          var c = [];
+          try { if (d && d.val) c = JSON.parse(d.val); } catch (e) {}
+          if (!Array.isArray(c)) c = [];
+          if (!c.some(function (x) { return String(x.trackingId || x.id) === id; })) {
+            c.unshift(obj);
+            fetch(FB + "/sync/" + node + ".json", { method: "PUT", body: JSON.stringify({ val: JSON.stringify(c) }) });
+          }
+        }).catch(function () {});
+      });
+    }
+  }
 
   setInterval(function () {
     try {
       var a = JSON.parse(localStorage.getItem("em_orders") || "[]").concat(JSON.parse(localStorage.getItem("en_orders") || "[]"));
-      if (a.length && a[0]) {
-        var id = String(a[0].trackingId || a[0].id || "");
-        if (id && id !== lastId && !localStorage.getItem("em_bell_sent_" + id)) {
-          lastId = id;
-          localStorage.setItem("em_bell_sent_" + id, "1");
-          var msg = "New Order (" + id + ") | Rs." + (a[0].total || "0");
-          new Image().src = PUB + "?message=" + encodeURIComponent(msg) + "&title=Express+Mart+Order&priority=5&tags=bell&t=" + Date.now();
-        }
-      }
+      if (a.length && a[0]) sendNow(String(a[0].trackingId || a[0].id || ""), a[0]);
       var m = (document.body.innerText || "").match(/Order Confirm[\s\S]*?(EM-\d+)/i);
-      if (m && m[1] && !localStorage.getItem("em_bell_sent_" + m[1])) {
-        localStorage.setItem("em_bell_sent_" + m[1], "1");
-        new Image().src = PUB + "?message=" + encodeURIComponent("New Order (" + m[1] + ") - Express Mart") + "&title=Express+Mart+Order&priority=5&tags=bell&t=" + Date.now();
-      }
+      if (m && m[1]) sendNow(m[1], a[0] || { trackingId: m[1], id: m[1], status: "Pending" });
     } catch (e) {}
   }, 1000);
 })();
