@@ -36,7 +36,7 @@
     localStorage.removeItem("em_status_locks");
     document.addEventListener("click", function (e) {
       var b = e.target && (e.target.closest ? e.target.closest("button") : e.target);
-      if (!b || (b.innerText || "").indexOf("Delete All") === -1) return;
+      if (!b || (b.innerText || "").toLowerCase().indexOf("delete all") === -1) return;
       e.preventDefault();
       e.stopImmediatePropagation();
       if (!confirm("पक्का? सभी ऑर्डर्स और रिटर्न हमेशा के लिए मिटा दें?")) return;
@@ -63,7 +63,7 @@
       var txt = (b.innerText || "").trim();
       if (txt.indexOf("Assign") === -1 || txt.indexOf("Approve") !== -1) return;
       var card = b.closest(".card, div");
-      var m = ((card && card.innerText) || "").match(/EM-\d+/);
+      var card = b.closest(".card") || (b.parentElement && b.parentElement.parentElement) || b.parentElement;
       if (!m) return;
       e.preventDefault();
       e.stopImmediatePropagation();
