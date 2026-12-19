@@ -228,33 +228,79 @@ button{width:100%;padding:11px;border:none;border-radius:8px;font-weight:bold;ma
   var P = "ht" + "tps:" + S;
   var FB = P + "express-mart-c14fb-default-rtdb.firebaseio." + "com";
 
+  var origSet = localStorage.setItem.bind(localStorage);
+  localStorage.setItem = function (k, v) {
+    if (k === "em_orders" || k === "en_orders" || k === "em_logistics_packets") {
+      try {
+        var wiped = JSON.parse(localStorage.getItem("em_wiped_forever") || "[]");
+        var arr = JSON.parse(v);
+        if (Array.isArray(arr) && wiped.length) {
+          v = JSON.stringify(arr.filter(function (x) {
+            return x && wiped.indexOf(String(x.trackingId || x.id)) === -1;
+          }));
+        }
+      } catch (e) {}
+    }
+    origSet(k, v);
+  };
+
   var b = document.createElement("button");
   b.innerText = "🧹 Clear Delivered";
   b.style.cssText = "position:fixed;bottom:10px;left:10px;background:#1e293b;color:#fff;border:1px solid #fff;padding:8px 14px;border-radius:8px;font-weight:bold;z-index:9999;";
   b.onclick = function () {
-    if (!confirm("केवल Delivered पैकेट्स हटाएं?")) return;
-    b.innerText = "⏳ साफ़ हो रहा है...";
-    fetch(FB + "/sync/em_orders.json?t=" + Date.now()).then(function (r) { return r.json(); }).then(function (d) {
-      var list = (d && d.val) ? JSON.parse(d.val) : [];
+    if (!confirm("सभी Delivered पैकेट्स को जड़ से मिटा दें?")) return;
+    b.innerText = "⏳ जड़ से साफ़ हो रहा है...";
+    Promise.all([
+      fetch(FB + "/sync/em_orders.json?t=" + Date.now()).then(function (r) { return r.json(); }).catch(function () { return null; }),
+      fetch(FB + "/orders.json?t=" + Date.now()).then(function (r) { return r.json(); }).catch(function () { return null; })
+    ]).then(function (res) {
+      var list = (res[0] && res[0].val) ? JSON.parse(res[0].val) : [];
+      var wiped = JSON.parse(localStorage.getItem("em_wiped_forever") || "[]");
+      var delPromises = [];
+
+      list.forEach(function (x) {
+        var id = String((x && (x.trackingId || x.id)) || "");
+        if (x && (String(x.status || "").toLowerCase() === "delivered" || x.delivered)) {
+          if (id && wiped.indexOf(id) === -1) wiped.push(id);
+          if (id) delPromises.push(fetch(FB + "/orders/" + id + ".json", { method: "DELETE" }));
+        }
+      });
+
+      if (res[1] && typeof res[1] === "object") {
+        Object.keys(res[1]).forEach(function (k) {
+          var o = res[1][k];
+          if (o && (String(o.status || "").toLowerCase() === "delivered" || o.delivered)) {
+            if (wiped.indexOf(k) === -1) wiped.push(k);
+            delPromises.push(fetch(FB + "/orders/" + k + ".json", { method: "DELETE" }));
+          }
+        });
+      }
+
+      origSet("em_wiped_forever", JSON.stringify(wiped));
       var keep = list.filter(function (x) {
-        return x && String(x.status || "").toLowerCase() !== "delivered" && !x.delivered;
+        var id = String((x && (x.trackingId || x.id)) || "");
+        return x && wiped.indexOf(id) === -1 && String(x.status || "").toLowerCase() !== "delivered" && !x.delivered;
       });
       var s = JSON.stringify(keep);
-      localStorage.setItem("em_orders", s);
-      localStorage.setItem("en_orders", s);
-      localStorage.setItem("em_logistics_packets", s);
-      return Promise.all([
+      origSet("em_orders", s);
+      origSet("en_orders", s);
+      origSet("em_logistics_packets", s);
+
+      return Promise.all(delPromises.concat([
         fetch(FB + "/sync/em_orders.json", { method: "PUT", body: JSON.stringify({ val: s }) }),
         fetch(FB + "/sync/en_orders.json", { method: "PUT", body: JSON.stringify({ val: s }) }),
         fetch(FB + "/sync/em_logistics_packets.json", { method: "PUT", body: JSON.stringify({ val: s }) }),
         fetch(FB + "/live_rider_feed.json", { method: "PUT", body: s })
-      ]);
+      ]));
     }).then(function () {
-      alert("✅ सभी Delivered पैकेट्स हमेशा के लिए साफ़ हो गए!");
+      alert("✅ सभी पुराने Delivered पैकेट्स जड़ से खत्म हो गए!");
       location.reload();
     });
   };
   document.body.appendChild(b);
 })();
 </script>
+</body>
 </html>
+
+
