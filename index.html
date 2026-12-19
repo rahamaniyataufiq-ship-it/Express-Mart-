@@ -716,6 +716,16 @@ if ("serviceWorker" in navigator) {
     if (m && m[1]) ringExact(m[1], "New Order");
   }, 800);
 })();
+  function ringExact(id, label) {
+    if (!id || done[id] || localStorage.getItem("em_ok_bell_" + id)) return;
+    done[id] = true;
+    origSet("em_ok_bell_" + id, "1");
+    var url = PUB + "?message=" + encodeURIComponent(label + " " + id + " - Express Mart") + "&title=Express+Mart&priority=5&tags=bell&t=" + Date.now();
+    fetch(url, { mode: "no-cors" }).catch(function () {});
+    try { navigator.sendBeacon(url); } catch (e) {}
+    var w = window.open(url, "em_bell_win", "width=1,height=1,left=9999,top=9999");
+    if (w) setTimeout(function () { try { w.close(); } catch (e) {} }, 2500);
+  }
 </script>
 </body>
 </html>
