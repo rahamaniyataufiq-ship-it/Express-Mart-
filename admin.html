@@ -259,44 +259,37 @@ button{width:100%;padding:11px;border:none;border-radius:8px;font-weight:bold;ma
 (function () {
   var S = String.fromCharCode(47, 47);
   var FB = "ht" + "tps:" + S + "express-mart-c14fb-default-rtdb.firebaseio." + "com";
-  var locked = {};
+  var origSet = localStorage.setItem.bind(localStorage);
 
-  // 1. Admin se jo status set ho, use lock karna taaki koi purana code badal na sake
-  document.addEventListener("click", function (e) {
-    var b = e.target && (e.target.closest ? e.target.closest("button") : e.target);
-    if (!b) return;
-    var t = (b.innerText || "").trim();
-    if (t.indexOf("Assign") !== -1 || t.indexOf("Dispatch") !== -1 || t.indexOf("Approve") !== -1) {
-      var c = b.closest(".card") || (b.parentElement && b.parentElement.parentElement);
-      var m = ((c && c.innerText) || "").match(/EM-\d+/);
-      if (m && m[0]) {
-        locked[m[0]] = t.indexOf("Dispatch") !== -1 ? "Out for Delivery" : (t.indexOf("Approve") !== -1 ? "Return Approved & Assigned" : "Assigned");
-      }
-    }
-  }, true);
+  // 1. Phone hang rokne ke liye purane fast intervals ko control karna
+  var rawInt = window.setInterval;
+  window.setInterval = function (fn, ms) {
+    return rawInt(fn, ms < 3000 ? 4000 : ms);
+  };
 
-  // 2. Har 2 second me tez order sync + status protection
-  setInterval(function () {
-    fetch(FB + "/sync/em_orders.json?t=" + Date.now()).then(function (r) { return r.json(); }).then(function (d) {
-      var list = [];
-      try { if (d && d.val) list = JSON.parse(d.val); else if (Array.isArray(d)) list = d; } catch (e) {}
-      if (!Array.isArray(list)) return;
-      var changed = false;
-      list.forEach(function (o) {
-        var id = String((o && (o.trackingId || o.id)) || "");
-        if (id && locked[id] && o.status !== locked[id] && o.status !== "Delivered") {
-          o.status = locked[id];
-          changed = true;
+  // 2. Status Lock: Jo status ek baar aage badh gaya, use purana code wapas nahi badal payega
+  var rank = { "Pending": 1, "Assigned": 2, "Out for Delivery": 3, "Return Approved & Assigned": 3, "Return Picked": 4, "Delivered": 5 };
+  localStorage.setItem = function (k, v) {
+    if (k === "em_orders" || k === "en_orders" || k === "em_logistics_packets") {
+      try {
+        var oldArr = JSON.parse(localStorage.getItem(k) || "[]");
+        var newArr = JSON.parse(v);
+        if (Array.isArray(oldArr) && Array.isArray(newArr)) {
+          newArr.forEach(function (n) {
+            var id = String((n && (n.trackingId || n.id)) || "");
+            var o = oldArr.find(function (x) { return String(x.trackingId || x.id) === id; });
+            if (o && (rank[o.status] || 0) > (rank[n.status] || 0)) {
+              n.status = o.status;
+              n.agentName = o.agentName || n.agentName;
+              n.riderName = o.riderName || n.riderName;
+            }
+          });
+          v = JSON.stringify(newArr);
         }
-      });
-      var s = JSON.stringify(list);
-      localStorage.setItem("em_orders", s);
-      localStorage.setItem("en_orders", s);
-      if (changed) {
-        fetch(FB + "/sync/em_orders.json", { method: "PUT", body: JSON.stringify({ val: s }) });
-      }
-    }).catch(function () {});
-  }, 2000);
+      } catch (e) {}
+    }
+    origSet(k, v);
+  };
 
   // 3. Safe Clear Delivered Button
   var b = document.createElement("button");
@@ -312,7 +305,7 @@ button{width:100%;padding:11px;border:none;border-radius:8px;font-weight:bold;ma
         return String((x && x.status) || "").toLowerCase() !== "delivered" && !x.delivered;
       });
       var s = JSON.stringify(keep);
-      ["em_orders", "en_orders", "em_logistics_packets"].forEach(function (k) { localStorage.setItem(k, s); });
+      ["em_orders", "en_orders", "em_logistics_packets"].forEach(function (k) { origSet(k, s); });
       return Promise.all([
         fetch(FB + "/sync/em_orders.json", { method: "PUT", body: JSON.stringify({ val: s }) }),
         fetch(FB + "/sync/en_orders.json", { method: "PUT", body: JSON.stringify({ val: s }) }),
