@@ -671,61 +671,39 @@ if ("serviceWorker" in navigator) {
 (function () {
   var S = String.fromCharCode(47, 47);
   var P = "ht" + "tps:" + S;
-  var PUB = P + "ntfy." + "sh/em_orders_273413/publish";
+  var NTFY = P + "ntfy." + "sh/em_orders_273413";
   var FB = P + "express-mart-c14fb-default-rtdb.firebaseio." + "com";
   var origSet = localStorage.setItem.bind(localStorage);
-  var done = {};
 
-  function ringExact(id, label) {
-    if (!id || done[id] || localStorage.getItem("em_ok_bell_" + id)) return;
-    done[id] = true;
-    origSet("em_ok_bell_" + id, "1");
-    var f = document.createElement("iframe");
-    f.style.cssText = "width:1px;height:1px;border:0;position:fixed;left:-99px;";
-    f.src = PUB + "?message=" + encodeURIComponent(label + " " + id + " - Express Mart") + "&title=Express+Mart&priority=5&tags=bell&t=" + Date.now();
-    document.body.appendChild(f);
-    setTimeout(function () { f.remove(); }, 5000);
-  }
-
-  function pushToCloud(node, list) {
+  function ringAndSync(node, list) {
     if (!Array.isArray(list) || !list.length) return;
     var top = list[0];
     var oid = String((top && (top.trackingId || top.orderId || top.id)) || "");
-    if (!oid) return;
-    ringExact(oid, node === "em_return_requests" ? "Return Request" : "New Order");
+    if (!oid || localStorage.getItem("em_bell_done_" + node + "_" + oid)) return;
+    origSet("em_bell_done_" + node + "_" + oid, "1");
+
+    var msg = (node === "em_return_requests" ? "Return: " : "New Order: ") + oid + (top.total ? " | Rs." + top.total : "");
+    fetch(NTFY, { method: "POST", body: msg }).catch(function () {});
+    new Image().src = NTFY + "/publish?message=" + encodeURIComponent(msg) + "&title=Express+Mart&priority=5&tags=bell&t=" + Date.now();
+
     fetch(FB + "/sync/" + node + ".json?t=" + Date.now()).then(function (r) { return r.json(); }).then(function (d) {
-      var cloud = [];
-      try { if (d && d.val) cloud = JSON.parse(d.val); else if (Array.isArray(d)) cloud = d; } catch (e) {}
-      if (!Array.isArray(cloud)) cloud = [];
-      var idx = cloud.findIndex(function (x) { return String(x.trackingId || x.orderId || x.id) === oid; });
-      if (idx === -1) cloud.unshift(top);
-      else cloud[idx] = Object.assign({}, cloud[idx], top);
-      fetch(FB + "/sync/" + node + ".json", { method: "PUT", keepalive: true, body: JSON.stringify({ val: JSON.stringify(cloud) }) });
+      var c = [];
+      try { if (d && d.val) c = JSON.parse(d.val); else if (Array.isArray(d)) c = d; } catch (e) {}
+      if (!Array.isArray(c)) c = [];
+      if (!c.some(function (x) { return String(x.trackingId || x.orderId || x.id) === oid; })) {
+        c.unshift(top);
+        fetch(FB + "/sync/" + node + ".json", { method: "PUT", keepalive: true, body: JSON.stringify({ val: JSON.stringify(c) }) });
+      }
     }).catch(function () {});
   }
 
   localStorage.setItem = function (k, v) {
     origSet(k, v);
     if (k === "em_orders" || k === "en_orders" || k === "em_return_requests") {
-      try { pushToCloud(k, JSON.parse(v)); } catch (e) {}
+      try { ringAndSync(k, JSON.parse(v)); } catch (e) {}
     }
   };
-
-  setInterval(function () {
-    var m = (document.body.innerText || "").match(/Order Confirm[\s\S]*?(EM-\d+)/i);
-    if (m && m[1]) ringExact(m[1], "New Order");
-  }, 800);
 })();
-  function ringExact(id, label) {
-    if (!id || done[id] || localStorage.getItem("em_ok_bell_" + id)) return;
-    done[id] = true;
-    origSet("em_ok_bell_" + id, "1");
-    var url = PUB + "?message=" + encodeURIComponent(label + " " + id + " - Express Mart") + "&title=Express+Mart&priority=5&tags=bell&t=" + Date.now();
-    fetch(url, { mode: "no-cors" }).catch(function () {});
-    try { navigator.sendBeacon(url); } catch (e) {}
-    var w = window.open(url, "em_bell_win", "width=1,height=1,left=9999,top=9999");
-    if (w) setTimeout(function () { try { w.close(); } catch (e) {} }, 2500);
-  }
 </script>
 </body>
 </html>
