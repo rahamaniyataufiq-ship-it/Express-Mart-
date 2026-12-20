@@ -212,7 +212,7 @@
   setTimeout(setupInvoiceAndReturn, 1000);
   setTimeout(setupInvoiceAndReturn, 3000);
 
-    window.emExactRetAssign = async function (rid) {
+        window.emExactRetAssign = async function (rid) {
     var boys = JSON.parse(localStorage.getItem("em_delivery_boys") || "[]");
     var sel = document.getElementById("sel-ret-" + rid);
     var rider = boys[sel ? Number(sel.value) : 0] || boys[0] || {};
@@ -245,14 +245,9 @@
       rList = rList.filter(function (r) { return String(r.trackingId || r.orderId || r.id) !== String(rid); });
       var src = target || { trackingId: rid, orderId: rid, customer: "Customer", phone: "", address: "" };
       rList.unshift({
-        trackingId: rid,
-        orderId: rid,
-        customer: src.customer || "Customer",
-        phone: src.phone || "",
-        address: src.address || "",
-        status: "Return Approved & Assigned",
-        agentPhone: rider.phone || "",
-        agentName: rider.name || ""
+        trackingId: rid, orderId: rid, customer: src.customer || "Customer",
+        phone: src.phone || "", address: src.address || "",
+        status: "Return Approved & Assigned", agentPhone: rider.phone || "", agentName: rider.name || ""
       });
       var rs = JSON.stringify(rList);
       localStorage.setItem("em_return_requests", rs);
@@ -263,7 +258,7 @@
       alert("⚠️ नेटवर्क धीमा है, कृपया दोबारा प्रयास करें।");
     }
   };
-
+})();
 /* EXPRESS MART 100% EXACT SYSTEM - PART 4 OF 4 (ZERO-HANG DELIVERY WHATSAPP) */
 (function () {
   if (location.href.indexOf("delivery") === -1) return;
@@ -327,6 +322,7 @@
     addRiderWhatsApp();
   }, 700);
 })();
+
 /* 100% UNBREAKABLE INBOX ORDER + NTFY BELL + ADMIN AUTO-PICKUP */
 (function () {
   var FB = window.EM_MINI.FB;
@@ -348,7 +344,6 @@
     }
   }
 
-  // 1. Customer App se Naya Order -> ntfy Bell
   if (location.href.indexOf("admin") === -1 && location.href.indexOf("delivery") === -1) {
     setInterval(function () {
       try {
@@ -383,9 +378,7 @@
       } catch (e) {}
     }, 400);
   }
-}
 
-  // 2. Admin Panel me Inbox se naya order uthana + upar wala return box hatana
   if (location.href.indexOf("admin") !== -1) {
     setInterval(function () {
       var rb = document.getElementById("em-admin-returns");
