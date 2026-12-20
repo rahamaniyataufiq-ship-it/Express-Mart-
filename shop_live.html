@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>Express Mart • Kauriram (273413)</title>
+<title>Express Mart • कौड़ीराम (273413)</title>
+<link rel="icon" href="data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%232874f0'/><text x='50' y='66' font-size='50' text-anchor='middle' fill='%23ffe500' font-family='Arial' font-weight='bold'>EM</text></svg>">
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif}
 body{margin:0;background:#f1f3f6;padding-bottom:74px;color:#111}
@@ -11,7 +12,7 @@ header{background:#2874f0;color:#fff;padding:10px 12px;position:sticky;top:0;z-i
 .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
 .pill{background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.35);padding:5px 9px;border-radius:6px;font-size:11px;font-weight:bold;cursor:pointer}
 .srch{width:100%;padding:10px 12px;border:none;border-radius:8px;font-size:13px;outline:none}
-.banner{background:linear-gradient(135deg,#1d4ed8,#2563eb);color:#fff;margin:8px 10px;padding:12px;border-radius:10px;display:flex;justify-content:space-between;align-items:center}
+.obx{background:#0f172a;color:#fff;margin:8px 10px;padding:10px;border-radius:10px;text-align:center;border:1.5px solid #f59e0b}
 .stores{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 10px}
 .sbtn{background:#fff;border:2px solid #e2e8f0;border-radius:10px;padding:10px;text-align:center;cursor:pointer}
 .sbtn.act{border-color:#2874f0;background:#eff6ff}
@@ -40,27 +41,27 @@ input{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;margin-
 <body>
 <header>
   <div class="top">
-    <div><b style="font-size:17px">Express <span style="color:#ffe500">Mart</span></b><div style="font-size:10px;opacity:.9">Kauriram 273413 • 100% Open-Box</div></div>
+    <div><b style="font-size:17px">Express <span style="color:#ffe500">Mart</span></b><div style="font-size:10px;opacity:.9">📍 कौड़ीराम 273413 • 100% Open-Box</div></div>
     <div style="display:flex;gap:6px">
-      <button class="pill" onclick="alert('Chrome me upar 3 dots dabakar Add to Home screen karein!')">Install</button>
-      <button class="pill" onclick="openAccount()" style="background:#ffe500;color:#000;border:none">Gift ₹<span id="walTop">0</span></button>
+      <button class="pill" onclick="alert('Chrome me upar 3 dots dabakar Add to Home screen karein!')">📲 Install</button>
+      <button class="pill" onclick="openAccount()" style="background:#ffe500;color:#000;border:none">🎁 Gift ₹<span id="walTop">0</span></button>
     </div>
   </div>
-  <input class="srch" id="qIn" oninput="renderHome()" placeholder="Search Shirt, Shoes, Atta, Oil, Biscuit...">
+  <input class="srch" id="qIn" oninput="renderHome()" placeholder="Search Shirt, Shoes, Atta, Oil, Biscuit in Kauriram...">
 </header>
 <div id="grocOfferBar" style="background:linear-gradient(90deg,#e11d48,#be123c);color:#fff;padding:8px 12px;font-size:12px;font-weight:bold;display:none"></div>
 <div id="mainView"></div>
 <div class="nav" id="botNav">
-  <button class="act" onclick="goTab('home',this)">Home</button>
-  <button onclick="goTab('cats',this)">Categories</button>
-  <button onclick="goTab('acc',this)">Account</button>
-  <button onclick="goTab('cart',this)">Cart (<span id="cartCnt">0</span>)</button>
+  <button class="act" onclick="goTab('home',this)"><span>🏠</span>Home</button>
+  <button onclick="goTab('cats',this)"><span>▦</span>Categories</button>
+  <button onclick="goTab('acc',this)"><span>👤</span>Account</button>
+  <button onclick="goTab('cart',this)"><span>🛒</span>Cart (<span id="cartCnt">0</span>)</button>
 </div>
 <div class="modal" id="zoomModal" onclick="if(event.target===this)this.style.display='none'">
   <div style="width:100%;max-width:440px;text-align:center">
     <div style="display:flex;justify-content:space-between;margin-bottom:8px">
-      <button onclick="Z_BIG=!Z_BIG;document.getElementById('zoomImg').style.width=Z_BIG?'210%':'100%'" style="background:#2874f0;color:#fff;border:none;padding:7px 14px;border-radius:6px;font-weight:bold">Zoom + / -</button>
-      <button onclick="document.getElementById('zoomModal').style.display='none'" style="background:#ef4444;color:#fff;border:none;padding:7px 14px;border-radius:6px;font-weight:bold">Close X</button>
+      <button onclick="Z_BIG=!Z_BIG;document.getElementById('zoomImg').style.width=Z_BIG?'210%':'100%'" style="background:#2874f0;color:#fff;border:none;padding:7px 14px;border-radius:6px;font-weight:bold">🔍 Zoom + / -</button>
+      <button onclick="document.getElementById('zoomModal').style.display='none'" style="background:#ef4444;color:#fff;border:none;padding:7px 14px;border-radius:6px;font-weight:bold">Close ✕</button>
     </div>
     <div style="overflow:auto;max-height:75vh;background:#000;border-radius:8px"><img id="zoomImg" style="width:100%"></div>
   </div>
@@ -68,7 +69,7 @@ input{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;margin-
 <div class="modal" id="posterModal">
   <div style="background:#fff;border-radius:10px;padding:10px;max-width:360px;width:100%;text-align:center">
     <img id="posterImg" style="width:100%;border-radius:8px;max-height:380px;object-fit:contain">
-    <button onclick="document.getElementById('posterModal').style.display='none'" class="btn" style="background:#2874f0;color:#fff">Continue Shopping</button>
+    <button onclick="document.getElementById('posterModal').style.display='none'" class="btn" style="background:#2874f0;color:#fff">जारी रखें (Continue)</button>
   </div>
 </div>
 <script src="live_core.js?v=1"></script>
@@ -81,26 +82,19 @@ function getUser() {
 }
 function getMyRef(u) { return (u && u.phone) ? ("EM" + String(u.phone).slice(-4)) : "EM2734"; }
 function isGrocItem(p) {
+  if (p && p.storeType === "GROC") return true;
+  if (p && p.storeType === "SHOP") return false;
   var c = String((p && p.c) || "").toLowerCase();
   return c.indexOf("groc") !== -1 || c.indexOf("kirana") !== -1 || c.indexOf("atta") !== -1 || c.indexOf("oil") !== -1 || c.indexOf("biscuit") !== -1 || c.indexOf("seed") !== -1 || c.indexOf("dry") !== -1 || c.indexOf("food") !== -1 || c.indexOf("sugar") !== -1;
 }
-function totalQty() {
-  return CART.reduce(function (s, x) { return s + (x.qty || 1); }, 0);
-}
-function updateCartBadge() {
-  var el = document.getElementById("cartCnt");
-  if (el) el.innerText = totalQty();
-}
-function getItemQty(name) {
-  var it = CART.find(function (x) { return x.n === name && !x.sel; });
-  return it ? (it.qty || 1) : 0;
-}
+function totalQty() { return CART.reduce(function (s, x) { return s + (x.qty || 1); }, 0); }
+function updateCartBadge() { var el = document.getElementById("cartCnt"); if (el) el.innerText = totalQty(); }
+function getItemQty(name) { var it = CART.find(function (x) { return x.n === name && !x.sel; }); return it ? (it.qty || 1) : 0; }
 function changeQty(idx, delta) {
   var p = PRODS[idx]; if (!p) return;
   var pos = CART.findIndex(function (x) { return x.n === p.n && !x.sel; });
-  if (pos === -1 && delta > 0) {
-    CART.push({ n: p.n, p: Number(p.p), c: p.c, sel: "", qty: 1 });
-  } else if (pos !== -1) {
+  if (pos === -1 && delta > 0) CART.push({ n: p.n, p: Number(p.p), c: p.c, storeType: p.storeType || "", sel: "", qty: 1 });
+  else if (pos !== -1) {
     CART[pos].qty = (CART[pos].qty || 1) + delta;
     if (CART[pos].qty <= 0) CART.splice(pos, 1);
   }
@@ -127,7 +121,7 @@ function renderHome() {
   var bar = document.getElementById("grocOfferBar");
   if (OFFER && OFFER.enabled && STORE === "GROC") {
     bar.style.display = "block";
-    bar.innerText = "GROCERY OFFER: Rs." + OFFER.minAmount + "+ Grocery par " + OFFER.name + " matra Rs." + OFFER.price + " me!";
+    bar.innerText = "🔥 किराना धमाका ऑफ़र: ₹" + OFFER.minAmount + "+ Grocery पर " + OFFER.name + " मात्र ₹" + OFFER.price + " में!";
   } else { bar.style.display = "none"; }
 
   var list = PRODS.filter(function (p) {
@@ -140,17 +134,17 @@ function renderHome() {
     return true;
   });
 
-  var headHtml = "<div class='banner'><div><b style='font-size:14px'>100% OPEN-BOX DELIVERY</b><div style='font-size:11px;opacity:.9'>Saman kholkar check karein, tabhi payment karein</div></div><span style='background:#ffe500;color:#000;padding:4px 8px;border-radius:6px;font-weight:bold;font-size:11px'>24-Hr</span></div>" +
+  var headHtml = "<div class='obx'><div style='color:#facc15;font-weight:900;font-size:13px'>📦 100% OPEN-BOX DELIVERY (हर सामान पर)</div><div style='font-size:11px;color:#e2e8f0;margin-top:2px'>डिलीवरी बॉय के सामने पैकेट खोलकर सामान जाँचें, पसंद आने पर ही पेमेंट करें!</div></div>" +
     "<div class='stores'>" +
-    "<div class='sbtn " + (STORE === "SHOP" ? "act" : "") + "' onclick=\"STORE='SHOP';BUD=0;SUBCAT='';renderHome()\"><b>Shopping Store</b><div style='font-size:11px;color:#555'>Kapde, Jute, Fashion</div></div>" +
-    "<div class='sbtn " + (STORE === "GROC" ? "gact" : "") + "' onclick=\"STORE='GROC';BUD=0;SUBCAT='';renderHome()\"><b>Grocery Store</b><div style='font-size:11px;color:#555'>Kirana (Rs.199+ Free Del)</div></div></div>" +
+    "<div class='sbtn " + (STORE === "SHOP" ? "act" : "") + "' onclick=\"STORE='SHOP';BUD=0;SUBCAT='';renderHome()\"><b>🛍️ Shopping Store</b><div style='font-size:11px;color:#555'>कपड़े, जूते, इलेक्ट्रॉनिक्स</div></div>" +
+    "<div class='sbtn " + (STORE === "GROC" ? "gact" : "") + "' onclick=\"STORE='GROC';BUD=0;SUBCAT='';renderHome()\"><b>🥦 Grocery Store</b><div style='font-size:11px;color:#555'>किराना, आटा, तेल, दाल</div></div></div>" +
     "<div class='buds'>" +
-    "<button class='bud' onclick='BUD=199;renderHome()'>Under Rs.199</button>" +
-    "<button class='bud' onclick='BUD=299;renderHome()'>Under Rs.299</button>" +
-    "<button class='bud' onclick='BUD=499;renderHome()'>Under Rs.499</button></div>";
+    "<button class='bud' onclick='BUD=199;renderHome()'>Under ₹199</button>" +
+    "<button class='bud' onclick='BUD=299;renderHome()'>Under ₹299</button>" +
+    "<button class='bud' onclick='BUD=499;renderHome()'>Under ₹499</button></div>";
 
   document.getElementById("mainView").innerHTML = headHtml + (!list.length
-    ? "<div class='box' style='text-align:center'>Saman load ho raha hai... <button class='btn' style='background:#2874f0;color:#fff' onclick=\"STORE='ALL';BUD=0;SUBCAT='';renderHome()\">Sab Saman Dekhein</button></div>"
+    ? "<div class='box' style='text-align:center'>सामान लोड हो रहा है... <button class='btn' style='background:#2874f0;color:#fff' onclick=\"STORE='ALL';BUD=0;SUBCAT='';renderHome()\">सभी सामान देखें</button></div>"
     : "<div class='grid'>" + list.map(function (p) {
         var idx = PRODS.indexOf(p);
         var mrp = Number(p.mrp || 0);
@@ -165,7 +159,7 @@ function renderHome() {
           "<div style='font-size:10px;color:#2874f0;font-weight:bold;margin-top:4px'>" + p.c + "</div>" +
           "<div class='p-name'>" + p.n + "</div>" +
           "<div style='margin-top:3px'><b style='font-size:15px'>₹" + p.p + "</b> " + (mrp > p.p ? "<s style='color:#64748b;font-size:12px'>₹" + mrp + "</s>" : "") + "</div>" +
-          "<div class='b24'>24 Ghante ke andar Pakki Delivery (273413)</div></div>" + actBtn + "</div>";
+          "<div class='b24'>⚡ 24 घंटे के अंदर पक्की डिलीवरी (273413)</div></div>" + actBtn + "</div>";
       }).join("") + "</div>");
   refreshWalletTop();
 }
@@ -181,27 +175,28 @@ function openProd(idx) {
   var off = (mrp > p.p) ? Math.round(((mrp - p.p) / mrp) * 100) : 0;
 
   document.getElementById("mainView").innerHTML = "<div class='box'>" +
-    "<button onclick='renderHome()' style='background:#eff6ff;color:#1d4ed8;border:none;padding:6px 12px;border-radius:6px;font-weight:bold;margin-bottom:8px'>&larr; Back</button>" +
+    "<button onclick='renderHome()' style='background:#eff6ff;color:#1d4ed8;border:none;padding:6px 12px;border-radius:6px;font-weight:bold;margin-bottom:8px'>&larr; वापस जाएं</button>" +
     "<div style='text-align:center'><img id='bigPImg' src='" + imgs[0] + "' onclick='openZoom(this.src)' style='width:100%;max-height:290px;object-fit:contain;border-radius:8px;background:#f8fafc;cursor:zoom-in'>" +
-    "<div style='font-size:11px;color:#2874f0;margin-top:4px'>Photo par click karke Zoom karein</div></div>" +
+    "<div style='font-size:11px;color:#2874f0;margin-top:4px'>🔍 फ़ोटो पर क्लिक करके बड़ा (Zoom) देखें</div></div>" +
     (imgs.length > 1 ? "<div style='display:flex;gap:6px;overflow-x:auto;margin-top:8px'>" + imgs.map(function (u) {
       return "<img src='" + u + "' onclick=\"document.getElementById('bigPImg').src='" + u + "'\" style='width:52px;height:52px;object-fit:cover;border-radius:6px;border:2px solid #2874f0'>";
     }).join("") + "</div>" : "") +
     "<h3 style='margin:10px 0 4px'>" + p.n + "</h3>" +
     "<div><b style='font-size:20px'>₹" + p.p + "</b> " + (mrp > p.p ? "<s style='color:#64748b'>₹" + mrp + "</s> <span style='color:#16a34a;font-weight:bold'>(" + off + "% OFF)</span>" : "") + "</div>" +
-    "<div class='b24'>24 Ghante Delivery (273413) | 100% Open-Box Check</div>" +
-    "<div style='margin-top:8px;font-size:12px;font-weight:bold'>Size Chunein:</div><div>" +
+    "<div class='b24'>⚡ 24 घंटे के अंदर पक्की डिलीवरी (273413) • 100% Open-Box</div>" +
+    "<div style='margin-top:8px;font-size:12px;font-weight:bold'>साइज़ चुनें (Size):</div><div>" +
     szArr.map(function (s, i) { return "<span class='chip " + (i === 0 ? "sel" : "") + "' onclick=\"SEL_SZ='" + s + "';this.parentNode.querySelectorAll('.chip').forEach(x=>x.classList.remove('sel'));this.classList.add('sel')\">" + s + "</span>"; }).join("") + "</div>" +
-    "<div style='margin-top:8px;font-size:12px;font-weight:bold'>Color Chunein:</div><div>" +
+    "<div style='margin-top:8px;font-size:12px;font-weight:bold'>रंग चुनें (Color):</div><div>" +
     clArr.map(function (c, i) { return "<span class='chip " + (i === 0 ? "sel" : "") + "' onclick=\"SEL_CL='" + c + "';this.parentNode.querySelectorAll('.chip').forEach(x=>x.classList.remove('sel'));this.classList.add('sel')\">" + c + "</span>"; }).join("") + "</div>" +
-    "<div style='margin-top:10px;background:#f8fafc;padding:10px;border-radius:8px;font-size:13px'><b>Product Details:</b><br>" + (p.desc || "Best quality product with 100% Open-Box Delivery at Kauriram 273413.") + "</div>" +
+    "<div style='margin-top:10px;background:#f8fafc;padding:10px;border-radius:8px;font-size:13px'><b>सामान की जानकारी (Description):</b><br>" + (p.desc || "उत्तम क्वालिटी • डिलीवरी बॉय के सामने खोलकर जाँचने की 100% सुविधा (कौड़ीराम 273413)।") + "</div>" +
     "<div style='display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px'>" +
     "<button class='btn' style='background:#ffe500;color:#000' onclick='addSelectedToCart()'>+ Add to Cart</button>" +
-    "<button class='btn' style='background:#fb641b;color:#fff' onclick='addSelectedToCart()'>Buy Now (COD)</button></div></div>";
+    "<button class='btn' style='background:#fb641b;color:#fff' onclick='addSelectedToCart()'>अभी खरीदें (COD)</button></div></div>";
 }
+
 function addSelectedToCart() {
   if (!CUR_P) return;
-  CART.push({ n: CUR_P.n, p: Number(CUR_P.p), c: CUR_P.c, sel: " (" + SEL_SZ + ", " + SEL_CL + ")", qty: 1 });
+  CART.push({ n: CUR_P.n, p: Number(CUR_P.p), c: CUR_P.c, storeType: CUR_P.storeType || "", sel: " (" + SEL_SZ + ", " + SEL_CL + ")", qty: 1 });
   updateCartBadge();
   openCart();
 }
@@ -210,16 +205,16 @@ function openCats() {
   var map = {};
   PRODS.forEach(function (p) { if (p.c) map[p.c] = (map[p.c] || 0) + 1; });
   var keys = Object.keys(map);
-  document.getElementById("mainView").innerHTML = "<div class='box'><h3 style='margin:0 0 8px'>All Categories</h3>" +
+  document.getElementById("mainView").innerHTML = "<div class='box'><h3 style='margin:0 0 8px'>सभी श्रेणियाँ (Categories)</h3>" +
     keys.map(function (k) {
-      return "<div onclick=\"SUBCAT='" + k + "';STORE='ALL';renderHome()\" style='padding:11px;border-bottom:1px solid #eee;display:flex;justify-content:space-between;font-weight:bold;cursor:pointer'><span>" + k + "</span><span style='color:#2874f0'>" + map[k] + " items &rarr;</span></div>";
+      return "<div onclick=\"SUBCAT='" + k + "';STORE='ALL';renderHome()\" style='padding:11px;border-bottom:1px solid #eee;display:flex;justify-content:space-between;font-weight:bold;cursor:pointer'><span>" + k + "</span><span style='color:#2874f0'>" + map[k] + " सामान &rarr;</span></div>";
     }).join("") + "</div>";
 }
 
 function openCart() {
   var u = getUser() || { name: "", phone: "", vil: "", lmk: "", pin: "273413" };
-  var sub = CART.reduce(function (s, x) { return s + (Number(x.p || 0) * (x.qty || 1)); }, 0);
-  var grocSub = CART.filter(isGrocItem).reduce(function (s, x) { return s + (Number(x.p || 0) * (x.qty || 1)); }, 0);
+  var sub = CART.reduce(function (s, x) { return s + Number(x.p || 0) * (x.qty || 1); }, 0);
+  var grocSub = CART.filter(isGrocItem).reduce(function (s, x) { return s + Number(x.p || 0) * (x.qty || 1); }, 0);
   var hasGroc = grocSub > 0;
   var delCharge = (hasGroc && grocSub < 199) ? 19 : 0;
   var firstDone = localStorage.getItem("em_live_first_done");
@@ -229,28 +224,27 @@ function openCart() {
   var gcCut = (USE_GC && gcBal > 0) ? Math.min(gcBal, Math.max(0, sub - disc)) : 0;
   var total = sub - disc - gcCut + delCharge + (hasOffer ? Number(OFFER.price || 9) : 0);
 
-  document.getElementById("mainView").innerHTML = "<div class='box'><h3 style='margin:0 0 8px'>My Cart (" + totalQty() + ")</h3>" +
-    (!CART.length ? "<p>Cart abhi khali hai.</p>" :
+  document.getElementById("mainView").innerHTML = "<div class='box'><h3 style='margin:0 0 8px'>🛒 आपका कार्ट (" + totalQty() + " सामान)</h3>" +
+    (!CART.length ? "<p>कार्ट अभी खाली है।</p>" :
       CART.map(function (x, i) {
         var q = x.qty || 1;
         return "<div style='display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid #f1f5f9;font-size:13px'>" +
-          "<span>" + x.n + (x.sel || "") + "<br><b>₹" + x.p + " x " + q + " = ₹" + (x.p * q) + "</b></span>" +
-          "<div style='display:flex;gap:4px'><button onclick='CART[" + i + "].qty--;if(CART[" + i + "].qty<=0)CART.splice(" + i + ",1);updateCartBadge();openCart()' style='background:#e2e8f0;border:none;padding:3px 9px;border-radius:5px;font-weight:bold'>-</button>" +
-          "<button onclick='CART[" + i + "].qty=(CART[" + i + "].qty||1)+1;updateCartBadge();openCart()' style='background:#ffe500;border:none;padding:3px 9px;border-radius:5px;font-weight:bold'>+</button></div></div>";
+          "<span>" + x.n + (x.sel || "") + " x" + q + " - <b>₹" + (x.p * q) + "</b></span>" +
+          "<button onclick='CART.splice(" + i + ",1);updateCartBadge();openCart()' style='background:#ef4444;color:#fff;border:none;border-radius:5px;padding:2px 8px'>X</button></div>";
       }).join("") +
       "<div style='margin-top:8px;font-size:13px;line-height:1.6'>" +
-      (hasGroc ? (delCharge ? "<div style='color:#dc2626'>Grocery Delivery (₹199 se kam par): +₹19</div>" : "<div style='color:#16a34a'>Grocery Delivery (₹199+): FREE</div>") : "<div style='color:#16a34a'>Delivery Charge: FREE</div>") +
-      (disc ? "<div style='color:#16a34a'>First Order Discount: -₹30</div>" : "") +
-      (hasOffer ? "<div style='color:#d81b60'>Grocery Offer: " + OFFER.name + " (+₹" + OFFER.price + ")</div>" : "") +
-      (gcBal > 0 ? "<div style='background:#eff6ff;padding:7px;border-radius:6px;margin-top:4px;display:flex;justify-content:space-between;align-items:center'><span>Gift Card Balance: <b>₹" + gcBal + "</b></span><button onclick='USE_GC=!USE_GC;openCart()' style='background:#2563eb;color:#fff;border:none;padding:4px 10px;border-radius:5px;font-size:11px'>" + (USE_GC ? "Applied (-₹" + gcCut + ")" : "Use Gift Card") + "</button></div>" : "") +
-      "</div><h3 style='margin:10px 0'>Total Payable: ₹" + total + " (COD)</h3>" +
-      "<input id='cName' value='" + (u.name || "") + "' placeholder='Pura Naam'>" +
-      "<input id='cPhone' value='" + (u.phone || "") + "' type='tel' placeholder='10-digit Mobile Number'>" +
-      "<input id='cVil' value='" + (u.vil || "") + "' placeholder='Village / Mohalla (Gaon ka naam)'>" +
-      "<input id='cLmk' value='" + (u.lmk || "") + "' placeholder='Landmark (Pass ki jagah / Mandir / School)'>" +
-      "<input id='cPin' value='" + (u.pin || "273413") + "' type='tel' placeholder='Pincode (273413)'>" +
-      "<input id='cRef' placeholder='Dost ka Refer Code (₹199+ par unhe ₹10 Gift Card)'>" +
-      "<button class='btn' style='background:#16a34a;color:#fff;font-size:14px;padding:12px' onclick='placeOrderLive(" + total + "," + sub + "," + hasOffer + "," + gcCut + ")'>Order Confirm Karein (COD)</button>") + "</div>";
+      (hasGroc ? (delCharge ? "<div style='color:#dc2626'>किराना डिलीवरी चार्ज (₹199 से कम पर): +₹19</div>" : "<div style='color:#16a34a'>किराना डिलीवरी (₹199+): FREE</div>") : "<div style='color:#16a34a'>डिलीवरी चार्ज: FREE</div>") +
+      (disc ? "<div style='color:#16a34a'>पहला ऑर्डर छूट: -₹30</div>" : "") +
+      (hasOffer ? "<div style='color:#d81b60'>किराना ऑफ़र: " + OFFER.name + " (+₹" + OFFER.price + ")</div>" : "") +
+      (gcBal > 0 ? "<div style='background:#eff6ff;padding:7px;border-radius:6px;margin-top:4px;display:flex;justify-content:space-between;align-items:center'><span>🎁 Gift Card बैलेंस: <b>₹" + gcBal + "</b></span><button onclick='USE_GC=!USE_GC;openCart()' style='background:#2563eb;color:#fff;border:none;padding:4px 10px;border-radius:5px;font-size:11px'>" + (USE_GC ? "Applied (-₹" + gcCut + ")" : "Use Gift Card") + "</button></div>" : "") +
+      "</div><h3 style='margin:10px 0'>कुल देय राशि: ₹" + total + " (COD)</h3>" +
+      "<input id='cName' value='" + (u.name || "") + "' placeholder='पूरा नाम'>" +
+      "<input id='cPhone' value='" + (u.phone || "") + "' type='tel' placeholder='10-अंकों का मोबाइल नंबर'>" +
+      "<input id='cVil' value='" + (u.vil || u.village || "") + "' placeholder='गाँव / मोहल्ला (Village)'>" +
+      "<input id='cLmk' value='" + (u.lmk || u.landmark || "") + "' placeholder='पास की पहचान (Landmark)'>" +
+      "<input id='cPin' value='" + (u.pin || "273413") + "' placeholder='पिनकोड (273413)'>" +
+      "<input id='cRef' placeholder='दोस्त का Refer Code (₹199+ पर उन्हें ₹10 Gift Card मिलेगा)'>" +
+      "<button class='btn' style='background:#16a34a;color:#fff;font-size:14px;padding:12px' onclick='placeOrderLive(" + total + "," + sub + "," + hasOffer + "," + gcCut + ")'>✅ ऑर्डर कन्फ़र्म करें (COD)</button>") + "</div>";
 }
 
 function placeOrderLive(total, sub, hasOffer, gcCut) {
@@ -258,12 +252,13 @@ function placeOrderLive(total, sub, hasOffer, gcCut) {
   var phone = document.getElementById("cPhone").value.replace(/\D/g, "").slice(-10);
   var vil = document.getElementById("cVil").value.trim();
   var lmk = document.getElementById("cLmk").value.trim();
-  var pin = document.getElementById("cPin").value.replace(/\D/g, "").slice(0, 6) || "273413";
+  var pin = document.getElementById("cPin").value.trim() || "273413";
   var ref = (document.getElementById("cRef").value || "").trim().toUpperCase();
-  if (!name || phone.length !== 10 || !vil) return alert("Naam, 10-digit Mobile aur Village dalein!");
-  var fullAddr = vil + (lmk ? " (Near: " + lmk + ")" : "") + " - PIN " + pin;
+  if (!name || phone.length !== 10 || !vil) return alert("सही नाम, 10-अंकों का मोबाइल और गाँव का नाम डालें!");
+
+  var fullAddr = vil + (lmk ? " (Near: " + lmk + ")" : "") + " - " + pin;
+  localStorage.setItem("em_live_user", JSON.stringify({ name: name, phone: phone, vil: vil, lmk: lmk, village: vil, landmark: lmk, pin: pin }));
   var myCode = "EM" + phone.slice(-4);
-  localStorage.setItem("em_live_user", JSON.stringify({ name: name, phone: phone, vil: vil, lmk: lmk, pin: pin }));
 
   if (gcCut > 0) {
     EMLIVE.getNode("wallets/" + myCode).then(function (cur) {
@@ -287,14 +282,13 @@ function placeOrderLive(total, sub, hasOffer, gcCut) {
     CART = []; USE_GC = false;
     localStorage.setItem("em_live_first_done", "1");
     updateCartBadge();
-    document.getElementById("mainView").innerHTML = "<div class='box' style='border:2px solid #16a34a;text-align:center'><h2 style='color:#16a34a;margin:0'>Order Confirmed!</h2><p><b>Order ID:</b> " + oid + "<br><b>Address:</b> " + fullAddr + "<br><b>Total:</b> ₹" + total + " (COD)</p><button class='btn' style='background:#2874f0;color:#fff' onclick='openMyOrders()'>Live Order Track Karein</button></div>";
+    document.getElementById("mainView").innerHTML = "<div class='box' style='border:2px solid #16a34a;text-align:center'><h2 style='color:#16a34a;margin:0'>✅ Order Confirmed!</h2><p><b>Order ID:</b> " + oid + "<br><b>कुल राशि:</b> ₹" + total + " (COD)<br>⚡ 24 घंटे के अंदर पक्की डिलीवरी • 100% Open-Box</p><button class='btn' style='background:#2874f0;color:#fff' onclick='openMyOrders()'>📦 मेरे ऑर्डर और लाइव स्टेटस देखें</button></div>";
   });
 }
-
 function refreshWalletTop() {
   var u = getUser(); if (!u || !u.phone) return;
   EMLIVE.getNode("wallets/" + getMyRef(u)).then(function (w) {
-    document.getElementById("walTop").innerText = Number(w || 0);
+    var el = document.getElementById("walTop"); if (el) el.innerText = Number(w || 0);
   });
 }
 
@@ -302,52 +296,49 @@ function openAccount() {
   var u = getUser() || { name: "", phone: "", vil: "", lmk: "", pin: "273413" };
   var code = getMyRef(u);
   var barSvg = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://w3.org" width="220" height="60"><rect width="220" height="60" fill="#fff"/><rect x="20" y="8" width="4" height="34" fill="#000"/><rect x="30" y="8" width="2" height="34" fill="#000"/><rect x="40" y="8" width="6" height="34" fill="#000"/><rect x="54" y="8" width="3" height="34" fill="#000"/><rect x="65" y="8" width="5" height="34" fill="#000"/><rect x="80" y="8" width="4" height="34" fill="#000"/><rect x="94" y="8" width="6" height="34" fill="#000"/><rect x="110" y="8" width="3" height="34" fill="#000"/><rect x="122" y="8" width="5" height="34" fill="#000"/><rect x="136" y="8" width="4" height="34" fill="#000"/><rect x="150" y="8" width="6" height="34" fill="#000"/><rect x="166" y="8" width="3" height="34" fill="#000"/><rect x="180" y="8" width="5" height="34" fill="#000"/><text x="110" y="55" font-family="Arial" font-size="13" font-weight="bold" text-anchor="middle">' + code + '</text></svg>');
-  document.getElementById("mainView").innerHTML = "<div class='box'><h3>My Account & Gift Card</h3>" +
-    "<div style='background:linear-gradient(135deg,#1e3a8a,#2563eb);color:#fff;padding:12px;border-radius:10px;text-align:center;margin-bottom:10px'>" +
-    "<div style='font-size:11px;opacity:.9'>EXPRESS MART GIFT CARD WALLET</div>" +
-    "<div style='font-size:24px;font-weight:bold;color:#ffe500;margin:4px 0'>₹<span id='accWal'>0</span></div>" +
-    "<div style='font-size:11px'>Apka Refer Code: <b>" + code + "</b> (Dost ke ₹199+ order par ₹10 add hoga)</div>" +
+  document.getElementById("mainView").innerHTML = "<div class='box'><h3>👤 मेरा अकाउंट और Gift Card</h3>" +
+    "<div style='background:linear-gradient(135deg,#0f172a,#1e3a8a);color:#fff;padding:12px;border-radius:10px;text-align:center;margin-bottom:10px;border:1.5px solid #facc15'>" +
+    "<div style='font-size:11px;color:#facc15;font-weight:bold'>EXPRESS MART GIFT CARD WALLET</div>" +
+    "<div style='font-size:24px;font-weight:bold;color:#fff;margin:4px 0'>₹<span id='accWal'>0</span></div>" +
+    "<div style='font-size:11px'>आपका Refer Code: <b>" + code + "</b> (दोस्त के ₹199+ ऑर्डर पर ₹10 जुड़ेंगे)</div>" +
     "<img src='" + barSvg + "' style='margin-top:8px;border-radius:6px;background:#fff;padding:4px'></div>" +
-    "<input id='pName' value='" + (u.name || "") + "' placeholder='Pura Naam'>" +
-    "<input id='pPhone' value='" + (u.phone || "") + "' type='tel' placeholder='10-digit Mobile'>" +
-    "<input id='pVil' value='" + (u.vil || "") + "' placeholder='Village / Mohalla'>" +
-    "<input id='pLmk' value='" + (u.lmk || "") + "' placeholder='Landmark'>" +
-    "<input id='pPin' value='" + (u.pin || "273413") + "' type='tel' placeholder='Pincode (273413)'>" +
-    "<button class='btn' style='background:#2874f0;color:#fff' onclick='saveProf()'>Address & Profile Save Karein</button>" +
-    "<button class='btn' style='background:#0f172a;color:#fff' onclick='openMyOrders()'>Mere Orders (Live Track)</button></div>";
+    "<input id='pName' value='" + (u.name || "") + "' placeholder='पूरा नाम'>" +
+    "<input id='pPhone' value='" + (u.phone || "") + "' placeholder='10-अंकों का मोबाइल नंबर'>" +
+    "<input id='pVil' value='" + (u.vil || u.village || "") + "' placeholder='गाँव / मोहल्ला (Village)'>" +
+    "<input id='pLmk' value='" + (u.lmk || u.landmark || "") + "' placeholder='पास की पहचान (Landmark)'>" +
+    "<input id='pPin' value='" + (u.pin || "273413") + "' placeholder='पिनकोड (273413)'>" +
+    "<button class='btn' style='background:#2874f0;color:#fff' onclick='saveProf()'>पता और प्रोफ़ाइल सेव करें</button>" +
+    "<button class='btn' style='background:#0f172a;color:#fff' onclick='openMyOrders()'>📦 मेरे ऑर्डर और लाइव स्टेटस</button></div>";
   if (u.phone) EMLIVE.getNode("wallets/" + code).then(function (w) { var el = document.getElementById("accWal"); if (el) el.innerText = Number(w || 0); });
 }
 
 function saveProf() {
-  var n = document.getElementById("pName").value.trim();
-  var p = document.getElementById("pPhone").value.replace(/\D/g, "").slice(-10);
-  var v = document.getElementById("pVil").value.trim();
-  var l = document.getElementById("pLmk").value.trim();
-  var pin = document.getElementById("pPin").value.trim() || "273413";
-  if (!n || p.length !== 10) return alert("Sahi Naam aur Mobile dalein!");
-  localStorage.setItem("em_live_user", JSON.stringify({ name: n, phone: p, village: v, landmark: l, vil: v, lmk: l, pin: pin }));
+  var n = document.getElementById("pName").value.trim(), p = document.getElementById("pPhone").value.replace(/\D/g, "").slice(-10);
+  var v = document.getElementById("pVil").value.trim(), l = document.getElementById("pLmk").value.trim(), pin = document.getElementById("pPin").value.trim() || "273413";
+  if (!n || p.length !== 10) return alert("सही नाम और 10-अंकों का मोबाइल नंबर डालें!");
+  localStorage.setItem("em_live_user", JSON.stringify({ name: n, phone: p, vil: v, lmk: l, village: v, landmark: l, pin: pin }));
   renderHome();
 }
 
 function reqReturnLive(id) {
-  var rsn = prompt("Return ka karan likhein (Size / Damage / Other):");
+  var rsn = prompt("रिटर्न का कारण लिखें (Size / Damage / Other):");
   if (!rsn) return;
   EMLIVE.updateOrder(id, { status: "Return Requested", returnReason: rsn }).then(function () { openMyOrders(); });
 }
 
 function openMyOrders() {
   var u = getUser(); if (!u || !u.phone) return openAccount();
-  document.getElementById("mainView").innerHTML = "<div class='box'>Live orders load ho rahe hain...</div>";
+  document.getElementById("mainView").innerHTML = "<div class='box'>लाइव ऑर्डर लोड हो रहे हैं...</div>";
   EMLIVE.fetchOrders().then(function (list) {
     var mine = list.filter(function (o) { return String(o.phone || "").slice(-10) === u.phone; });
-    document.getElementById("mainView").innerHTML = "<div class='box'><div style='display:flex;justify-content:space-between;align-items:center'><h3 style='margin:0'>Mere Orders (" + mine.length + ")</h3><button onclick='openMyOrders()' style='background:#2874f0;color:#fff;border:none;padding:5px 10px;border-radius:6px;font-size:11px'>Refresh</button></div>" +
-      (!mine.length ? "<p>Abhi koi order nahi hai.</p>" : mine.map(function (o) {
+    document.getElementById("mainView").innerHTML = "<div class='box'><div style='display:flex;justify-content:space-between;align-items:center'><h3 style='margin:0'>📦 मेरे ऑर्डर (" + mine.length + ")</h3><button onclick='openMyOrders()' style='background:#2874f0;color:#fff;border:none;padding:5px 10px;border-radius:6px;font-size:11px'>Refresh</button></div>" +
+      (!mine.length ? "<p>अभी कोई ऑर्डर नहीं है।</p>" : mine.map(function (o) {
         var st = String(o.status || "Packed");
         return "<div style='border:1px solid #cbd5e1;border-radius:8px;padding:10px;margin-top:8px;font-size:13px'>" +
           "<div style='display:flex;justify-content:space-between'><b>" + o.id + "</b><span style='background:#eff6ff;color:#1d4ed8;padding:2px 8px;border-radius:10px;font-weight:bold;font-size:11px'>" + st + "</span></div>" +
           "<div style='font-size:11px;color:#15803d;margin:4px 0;font-weight:bold'>Packed &rarr; Dispatched &rarr; Out for Delivery &rarr; Delivered</div>" +
           "<div>" + o.item + "</div><b>₹" + o.total + " (COD)</b>" +
-          (st === "Delivered" ? "<button class='btn' style='background:#ef4444;color:#fff;margin-top:6px' onclick=\"reqReturnLive('" + o.id + "')\">7-Day Return Karein</button>" : "") + "</div>";
+          (st === "Delivered" ? "<button class='btn' style='background:#ef4444;color:#fff;margin-top:6px' onclick=\"reqReturnLive('" + o.id + "')\">🔄 7-Day Return करें</button>" : "") + "</div>";
       }).join("")) + "</div>";
   });
 }
@@ -364,7 +355,7 @@ function openMyOrders() {
         var raw = syncObj[k] && syncObj[k].val ? JSON.parse(syncObj[k].val) : syncObj[k];
         if (Array.isArray(raw) && raw.length && raw[0] && (raw[0].n || raw[0].name || raw[0].title) && (raw[0].p || raw[0].price)) {
           found = raw.map(function (it) {
-            return { n: it.n || it.name || it.title || "Item", c: it.c || it.category || "Store", p: Number(it.p || it.price || 0), mrp: Number(it.mrp || 0), sizes: it.sizes || it.siz || "", colors: it.colors || it.col || "", desc: it.desc || "", img: (it.imgs && it.imgs[0]) || it.img || "", imgs: it.imgs || [] };
+            return { storeType: it.storeType || "", n: it.n || it.name || it.title || "Item", c: it.c || it.category || "Store", p: Number(it.p || it.price || 0), mrp: Number(it.mrp || 0), sizes: it.sizes || it.siz || "", colors: it.colors || it.col || "", desc: it.desc || "", img: (it.imgs && it.imgs[0]) || it.img || "", imgs: it.imgs || [] };
           });
         }
       } catch (e) {}
