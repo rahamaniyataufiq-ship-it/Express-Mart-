@@ -335,11 +335,20 @@
   var sentMap = {};
 
   function ringBell(text) {
-    fetch(NTFY, { method: "POST", mode: "no-cors", body: text }).catch(function () {});
-    new Image().src = NTFY + "/publish?message=" + encodeURIComponent(text) + "&t=" + Date.now();
+    try {
+      fetch(NTFY, {
+        method: "POST",
+        keepalive: true,
+        headers: { "Title": "Express Mart Order", "Priority": "5", "Tags": "bell" },
+        body: text
+      }).catch(function () {});
+    } catch (e) {}
+    if (navigator.sendBeacon) {
+      try { navigator.sendBeacon(NTFY, text); } catch (e) {}
+    }
   }
 
-  // 1. Customer App se Naya Order + Ntfy Bell
+  // 1. Customer App se Naya Order -> ntfy Bell
   if (location.href.indexOf("admin") === -1 && location.href.indexOf("delivery") === -1) {
     setInterval(function () {
       try {
@@ -354,8 +363,8 @@
         var phone = (txt.match(/मोबाइल:\s*(\d{10})/) || ["", ""])[1].trim();
         var addr = (txt.match(/पता:\s*([^\n]+)/) || ["", "Kauriram (273413)"])[1].trim();
         var pay = (txt.match(/पेमेंट:\s*([^\n]+)/) || ["", "COD"])[1].trim();
-        var amt = (txt.match(/कुल देय राशि:\s*₹\s*(\d+)/) || ["", "0"])[1].trim();
-        var itemMatch = txt.match(/सामान की सूची:\s*([\s\S]*?)\n\s*💰/);
+        var amt = (txt.match(/कुल देय राशि:\s*₹?(\d+)/) || ["", "0"])[1].trim();
+        var itemMatch = txt.match(/सामान की सूची:\s*([\s\S]*?)कुल देय/);
         var item = itemMatch ? itemMatch[1].replace(/\n+/g, ", ").trim() : "Express Mart Order";
 
         var orderObj = {
@@ -372,7 +381,8 @@
           body: JSON.stringify(orderObj)
         }).catch(function () {});
       } catch (e) {}
-    }, 1000);
+    }, 400);
+  }
   }
 
   // 2. Admin Panel me Inbox se naya order uthana + upar wala return box hatana
