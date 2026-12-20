@@ -657,3 +657,49 @@ pullCloudNow();
   setInterval(ensureWhatsAppButtons, 1500);
 })();
 </script>
+<script src="em_v2.js?v=2"></script>
+<script>
+(function () {
+  function syncV2ToRider() {
+    if (!window.EMV2) return;
+    window.EMV2.listOrders().then(function (v2List) {
+      if (!v2List.length) return;
+      var allowed = v2List.filter(function (o) {
+        var st = String(o && o.status || "").toLowerCase();
+        return st.indexOf("assign") !== -1 || st.indexOf("out") !== -1 || st.indexOf("pick") !== -1 || st.indexOf("deliver") !== -1 || st.indexOf("fail") !== -1;
+      });
+      var s = JSON.stringify(allowed);
+      localStorage.setItem("em_logistics_packets", s);
+      if (typeof window.renderRiderDashboard === "function") window.renderRiderDashboard();
+    });
+  }
+
+  var origSet = localStorage.setItem.bind(localStorage);
+  localStorage.setItem = function (k, v) {
+    origSet(k, v);
+    if (k === "em_logistics_packets" && window.EMV2) {
+      try {
+        var pkts = JSON.parse(v || "[]");
+        pkts.forEach(function (p) {
+          var id = String(p && (p.trackingId || p.id) || "");
+          if (id && p.status) {
+            window.EMV2.patchOrder(id, {
+              status: p.status,
+              agentName: p.agentName || "",
+              agentPhone: p.agentPhone || ""
+            });
+          }
+        });
+      } catch (e) {}
+    }
+  };
+
+  document.addEventListener("click", function (e) {
+    var b = e.target && (e.target.closest ? e.target.closest("button") : e.target);
+    if (b && (b.innerText || "").indexOf("Sync") !== -1) setTimeout(syncV2ToRider, 300);
+  }, true);
+
+  setTimeout(syncV2ToRider, 1200);
+})();
+</script>
+</body>
