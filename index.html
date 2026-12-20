@@ -223,31 +223,19 @@ function applyLiveLossLeaderBanner(){
   setInterval(pullCustomer, 3500);
 })();
 
-  document.addEventListener("click", function (e) {
-    var b = e.target && (e.target.closest ? e.target.closest("button") : e.target);
-    var bt = (b && b.innerText || "").toLowerCase();
-    if (bt.indexOf("confirm") === -1 && bt.indexOf("order") === -1) return;
-    setTimeout(function () {
-      var txt = document.body.innerText || "";
-      if (txt.indexOf("Order Confirmed") === -1 && txt.indexOf("कन्फर्म") === -1) return;
-      var m = txt.match(/EM-\d+/);
-      var oid = m ? m[0] : ("EM-" + Date.now());
-      if (sessionStorage.getItem("em_b_" + oid)) return;
-      sessionStorage.setItem("em_b_" + oid, "1");
-      var S = String.fromCharCode(47, 47);
-      var NTFY = "ht" + "tps:" + S + "ntfy." + "sh/em_orders_273413";
-      var msg = "New Order (" + oid + ") - Express Mart";
-      try {
-        fetch(NTFY, {
-          method: "POST",
-          keepalive: true,
-          headers: { "Title": "Express Mart Order", "Priority": "5", "Tags": "bell" },
-          body: msg
-        }).catch(function () {});
-      } catch (err) {}
-      if (navigator.sendBeacon) { try { navigator.sendBeacon(NTFY, msg); } catch (err) {} }
-    }, 1500);
-  }, true);
+    var emBellObs = new MutationObserver(function () {
+    var txt = document.body.innerText || "";
+    if (txt.indexOf("Order Confirmed") === -1) return;
+    var m = txt.match(/EM-\d+/);
+    if (!m || sessionStorage.getItem("em_b_" + m[0])) return;
+    sessionStorage.setItem("em_b_" + m[0], "1");
+    var S = String.fromCharCode(47, 47);
+    var u = "ht" + "tps:" + S + "ntfy." + "sh/em_orders_273413?title=Express+Mart&priority=5&tags=bell";
+    var msg = "New Order (" + m[0] + ") - Express Mart";
+    fetch(u, { method: "POST", mode: "no-cors", keepalive: true, body: msg }).catch(function () {});
+    if (navigator.sendBeacon) { try { navigator.sendBeacon(u, msg); } catch (e) {} }
+  });
+  emBellObs.observe(document.documentElement, { childList: true, subtree: true });
 </script>
 <script src="fix.js?v=126"></script>
 <script>
