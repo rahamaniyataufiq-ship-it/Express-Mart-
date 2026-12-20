@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Express Mart Admin V2</title>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:#f1f3f6;padding-bottom:40px;color:#111}
+header{background:#1565c0;color:#fff;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
+.wrap{padding:10px;max-width:600px;margin:auto}
+.card{background:#fff;border-radius:10px;padding:12px;margin-bottom:10px;box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.badge{display:inline-block;padding:3px 8px;border-radius:12px;font-size:11px;font-weight:bold;background:#e3f2fd;color:#1565c0}
+.row{display:flex;gap:6px;margin-top:8px}
+button{border:none;padding:9px 10px;border-radius:6px;font-weight:bold;font-size:12px;cursor:pointer;flex:1}
+select,input{width:100%;padding:8px;border:1px solid #ccc;border-radius:6px;margin-top:6px;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <div><b>👑 Express Mart Admin V2</b><div style="font-size:11px;opacity:.9">Kauriram 273413 • Clean Patch System</div></div>
+  <button onclick="loadV2Orders()" style="flex:none;background:#ffe500;color:#000">🔄 Refresh</button>
+</header>
+<div class="wrap">
+  <div class="card" style="border:2px solid #2e7d32">
+    <b>🛵 Delivery Boys (एक बार सेव करें)</b>
+    <div class="row">
+      <input id="bName" placeholder="राइडर का नाम">
+      <input id="bPhone" placeholder="10-digit मोबाइल">
+    </div>
+    <button onclick="addBoy()" style="width:100%;margin-top:8px;background:#2e7d32;color:#fff">+ राइडर जोड़ें</button>
+    <div id="boyList" style="font-size:12px;margin-top:6px;color:#444"></div>
+  </div>
+
+  <div class="card" style="border:2px solid #c2185b">
+    <b style="color:#880e4f">🔄 Customer Return Requests (<span id="retCnt">0</span>)</b>
+    <div id="retBox" style="margin-top:6px">कोई नई रिटर्न रिक्वेस्ट नहीं है।</div>
+  </div>
+
+  <div class="card">
+    <b>📦 सभी ऑर्डर्स (<span id="ordCnt">0</span>)</b>
+    <div id="ordBox" style="margin-top:8px">लोड हो रहा है...</div>
+  </div>
+</div>
+<script src="em_v2.js?v=1"></script>
+<script>
+var ALL_V2 = [];
+
+function getBoys() {
+  var b = JSON.parse(localStorage.getItem("em_delivery_boys") || "[]");
+  return b.length ? b : [{ name: "Ajay Kumar Singh", phone: "9876543210" }];
+}
+
+function addBoy() {
+  var n = document.getElementById("bName").value.trim();
+  var p = document.getElementById("bPhone").value.replace(/\D/g, "").slice(-10);
+  if (!n || p.length !== 10) return alert("सही नाम और 10-अंकों का मोबाइल डालें!");
+  var b = getBoys();
+  b.push({ name: n, phone: p });
+  localStorage.setItem("em_delivery_boys", JSON.stringify(b));
+  document.getElementById("bName").value = "";
+  document.getElementById("bPhone").value = "";
+  renderBoys();
+}
+
+function renderBoys() {
+  var b = getBoys();
+  document.getElementById("boyList").innerHTML = "उपलब्ध राइडर: " + b.map(function (x) {
+    return "<b>" + x.name + "</b> (" + x.phone + ")";
+  }).join(", ");
+}
+
+function printInvoiceV2(id) {
+  var o = ALL_V2.find(function (x) { return x.id === id; }) || {};
+  var w = window.open("", "_blank");
+  w.document.write(
+    "<html><body style='font-family:Arial;padding:18px;border:3px solid #000'>" +
+    "<h1 style='text-align:center;margin:0'>EXPRESS MART</h1>" +
+    "<p style='text-align:center;font-weight:bold'>⚡ 24 Hours Delivery • 100% Open-Box Delivery | Kauriram 273413</p><hr>" +
+    "<p><b>Order ID:</b> " + (o.id || "") + " | <b>Payment:</b> " + (o.payMode || "COD") + "<br>" +
+    "<b>Customer:</b> " + (o.customer || "") + " (" + (o.phone || "") + ")<br>" +
+    "<b>Address:</b> " + (o.address || "") + "</p>" +
+    "<div style='border:1.5px solid #000;padding:10px;margin:10px 0'><b>Items:</b><br>" + (o.item || "") + "</div>" +
+    "<h3 style='text-align:right'>Grand Total: ₹" + (o.total || 0) + "</h3></body></html>"
+  );
+  w.document.close();
+  setTimeout(function () { w.print(); }, 300);
+}
+
+function doDispatch(id) {
+  EMV2.patchOrder(id, { status: "Dispatched" }).then(function () {
+    alert("✅ Order " + id + " Dispatched!");
+    loadV2Orders();
+  });
+}
+
+function doAssign(id, isRet) {
+  var boys = getBoys();
+  var sel = document.getElementById((isRet ? "rsel-" : "osel-") + id);
+  var r = boys[sel ? Number(sel.value) : 0] || boys[0];
+  var st = isRet ? "Return Approved & Assigned" : "Assigned";
+  EMV2.patchOrder(id, { status: st, agentName: r.name, agentPhone: r.phone }).then(function () {
+    alert("✅ " + id + " → " + r.name + " को Assign हो गया!");
+    loadV2Orders();
+  });
+}
+
+function doDelete(id) {
+  if (!confirm("पक्का " + id + " को हटा दें?")) return;
+  EMV2.deleteOrder(id).then(loadV2Orders);
+}
+
+function loadV2Orders() {
+  renderBoys();
+  EMV2.listOrders().then(function (list) {
+    ALL_V2 = list;
+    var boys = getBoys();
+    var opts = boys.map(function (b, i) { return "<option value='" + i + "'>" + b.name + "</option>"; }).join("");
+    var rets = list.filter(function (o) { return String(o.status || "") === "Return Requested"; });
+    document.getElementById("retCnt").innerText = rets.length;
+    document.getElementById("retBox").innerHTML = !rets.length ? "कोई नई रिटर्न रिक्वेस्ट नहीं है।" : rets.map(function (r) {
+      return "<div style='background:#fce4ec;padding:8px;border-radius:6px;margin-top:6px'>" +
+        "<b>" + r.id + "</b> • " + r.customer + " (" + (r.returnReason || "Return") + ")" +
+        "<div class='row'><select id='rsel-" + r.id + "' style='margin:0'>" + opts + "</select>" +
+        "<button onclick=\"doAssign('" + r.id + "',true)\" style='background:#2e7d32;color:#fff'>✅ Approve & Assign</button></div></div>";
+    }).join("");
+
+    document.getElementById("ordCnt").innerText = list.length;
+    document.getElementById("ordBox").innerHTML = !list.length ? "अभी कोई V2 ऑर्डर नहीं है।" : list.map(function (o) {
+      return "<div style='border:1px solid #ddd;border-radius:8px;padding:10px;margin-bottom:8px'>" +
+        "<div style='display:flex;justify-content:space-between'><b>" + o.id + "</b><span class='badge'>" + o.status + "</span></div>" +
+        "<div style='font-size:13px;margin-top:4px'><b>" + o.customer + "</b> (" + o.phone + ")<br>" + o.address + "<br>" +
+        "<span style='color:#444'>" + o.item + "</span><br><b>₹" + o.total + " (" + o.payMode + ")</b>" +
+        (o.agentName ? " • 🛵 <b>" + o.agentName + "</b>" : "") + "</div>" +
+        "<div class='row'><select id='osel-" + o.id + "' style='margin:0'>" + opts + "</select>" +
+        "<button onclick=\"doAssign('" + o.id + "',false)\" style='background:#2e7d32;color:#fff'>🛵 Assign</button></div>" +
+        "<div class='row'>" +
+        "<button onclick=\"EMV2.print3x5Label(ALL_V2.find(x=>x.id==='" + o.id + "'))\" style='background:#111;color:#fff'>🖨️ 3x5 Label</button>" +
+        "<button onclick=\"doDispatch('" + o.id + "')\" style='background:#1565c0;color:#fff'>🚚 Dispatch</button>" +
+        "<button onclick=\"printInvoiceV2('" + o.id + "')\" style='background:#6a1b9a;color:#fff'>📄 Invoice</button>" +
+        "<button onclick=\"doDelete('" + o.id + "')\" style='background:#c62828;color:#fff;flex:none'>🗑️</button>" +
+        "</div></div>";
+    }).join("");
+  });
+}
+loadV2Orders();
+</script>
+</body>
+</html>
