@@ -631,12 +631,19 @@ pullCloudNow();
       var raw = (res[0] && res[0].val) ? res[0].val : ((res[1] && res[1].val) ? res[1].val : "[]");
       var list = [];
       try { list = JSON.parse(raw); } catch (e) {}
-      if (Array.isArray(list)) {
-        var s = JSON.stringify(list);
-        localStorage.setItem("en_orders", s);
-        localStorage.setItem("em_orders", s);
-        localStorage.setItem("em_logistics_packets", s);
-      }
+              if (Array.isArray(list)) {
+          var s = JSON.stringify(list);
+          localStorage.setItem("en_orders", s);
+          localStorage.setItem("em_orders", s);
+          var onlyAssigned = list.filter(function (o) {
+            var oid = String(o && (o.trackingId || o.id) || "");
+            if (oid === "EM-767334") return false;
+            var st = String(o && o.status || "").toLowerCase();
+            return st.indexOf("assign") !== -1 || st.indexOf("out") !== -1 || st.indexOf("pick") !== -1;
+          });
+          localStorage.setItem("em_logistics_packets", JSON.stringify(onlyAssigned));
+        }
+
       if (res[2] && res[2].val) localStorage.setItem("em_return_requests", res[2].val);
       if (typeof window.renderRiderDashboard === "function") window.renderRiderDashboard();
       ensureWhatsAppButtons();
