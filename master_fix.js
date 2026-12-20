@@ -464,8 +464,13 @@
           "<div class='ft'>RETURN: EXPRESS MART, KAURIRAM (273413)</div>" +
           "</div></body></html>"
         );
-        w.document.close();
-        setTimeout(function () { w.print(); }, 400);
+                w.document.close();
+        var done = false;
+        function goPrint() { if (!done) { done = true; w.print(); } }
+        var qImg = w.document.querySelector("img");
+        if (qImg) qImg.onload = goPrint;
+        setTimeout(goPrint, 1800);
+
       };
     });
   }
