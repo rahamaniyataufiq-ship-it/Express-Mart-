@@ -639,7 +639,7 @@ pullCloudNow();
             var oid = String(o && (o.trackingId || o.id) || "");
             if (oid === "EM-767334") return false;
             var st = String(o && o.status || "").toLowerCase();
-            return st.indexOf("assign") !== -1 || st.indexOf("out") !== -1 || st.indexOf("pick") !== -1;
+            return st.indexOf("assign") !== -1 || st.indexOf("out") !== -1 || st.indexOf("pick") !== -1 || st.indexOf("deliver") !== -1 || st.indexOf("fail") !== -1;
           });
           localStorage.setItem("em_logistics_packets", JSON.stringify(onlyAssigned));
         }
