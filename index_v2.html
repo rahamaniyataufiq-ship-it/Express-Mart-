@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Express Mart • Kauriram (273413)</title>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:#f1f3f6;padding-bottom:72px;color:#111}
+header{background:#2874f0;color:#fff;padding:10px 12px;position:sticky;top:0;z-index:20}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.srch{width:100%;padding:9px 12px;border:none;border-radius:6px;font-size:13px}
+.tabs{display:flex;gap:6px;padding:8px 10px;background:#fff;border-bottom:1px solid #ddd;overflow-x:auto}
+.tabs button{background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;padding:6px 12px;border-radius:18px;font-size:12px;font-weight:bold;white-space:nowrap}
+.tabs button.act{background:#2874f0;color:#fff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px}
+.card{background:#fff;border-radius:8px;padding:8px;box-shadow:0 1px 3px rgba(0,0,0,.1);display:flex;flex-direction:column;justify-content:space-between}
+.card img{width:100%;height:130px;object-fit:cover;border-radius:6px;background:#e2e8f0}
+.b24{background:#ecfdf5;color:#047857;font-size:10px;font-weight:bold;padding:3px 6px;border-radius:4px;margin:5px 0}
+.btn{width:100%;border:none;padding:9px;border-radius:6px;font-weight:bold;font-size:12px;cursor:pointer;margin-top:6px}
+.box{background:#fff;margin:10px;padding:12px;border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,.1)}
+input,select{width:100%;padding:9px;border:1px solid #ccc;border-radius:6px;margin-top:6px;font-size:13px}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #ddd;display:flex;justify-content:space-around;padding:10px;z-index:20}
+.nav button{background:none;border:none;font-weight:bold;font-size:13px;color:#2874f0}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:50;padding:14px}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div style="font-size:18px"><b>Express <span style="color:#ffe500">Mart</span></b> <span style="font-size:11px">• 273413</span></div>
+    <div style="display:flex;gap:6px">
+      <button onclick="openCart()" style="background:#ffe500;color:#000;border:none;padding:5px 10px;border-radius:5px;font-weight:bold;font-size:12px">🛒 Cart (<span id="cartCnt">0</span>)</button>
+      <button id="uBtn" onclick="openProfile()" style="background:rgba(255,255,255,.2);color:#fff;border:none;padding:5px 10px;border-radius:5px;font-weight:bold;font-size:12px">Login</button>
+    </div>
+  </div>
+  <input class="srch" id="qIn" oninput="renderStore()" placeholder="Search Shirt, Kurti, Grocery, Rice, Oil...">
+</header>
+
+<div id="offerBar" style="background:#fff3e0;color:#e65100;padding:7px 12px;font-size:12px;font-weight:bold;border-bottom:1px solid #ffe0b2;display:none"></div>
+<div class="tabs" id="tabBar">
+  <button class="act" onclick="setFilter('ALL',this)">All Store</button>
+  <button onclick="setFilter('SHOP',this)">👕 Shopping</button>
+  <button onclick="setFilter('GROC',this)">🛒 Grocery</button>
+  <button onclick="setFilter('199',this)">Under ₹199</button>
+  <button onclick="setFilter('299',this)">Under ₹299</button>
+  <button onclick="setFilter('499',this)">Under ₹499</button>
+</div>
+<div id="mainView"></div>
+
+<div class="nav">
+  <button onclick="renderStore()">🏠 Home</button>
+  <button onclick="openCart()">🛒 Cart</button>
+  <button onclick="openMyOrders()">📦 My Orders</button>
+</div>
+
+<div class="modal" id="posterModal">
+  <div style="background:#fff;border-radius:10px;padding:10px;max-width:360px;width:100%;text-align:center">
+    <img id="posterImg" style="width:100%;border-radius:8px;max-height:380px;object-fit:contain">
+    <button onclick="document.getElementById('posterModal').style.display='none'" class="btn" style="background:#2874f0;color:#fff">बंद करें (Continue)</button>
+  </div>
+</div>
+<script src="em_v2.js?v=1"></script>
+<script>
+var PRODS = [], CART = [], FILT = "ALL", OFFER_CFG = null;
+var GROC_KEYS = ["grocery", "kirana", "sugar", "rice", "atta", "dal", "oil", "tea", "soap", "masala", "food"];
+
+function getUser() {
+  try { return JSON.parse(localStorage.getItem("em_v2_user") || "null"); } catch (e) { return null; }
+}
+
+function isGroceryItem(p) {
+  var txt = (String(p.c || p.cat || p.category || "") + " " + String(p.n || p.name || "")).toLowerCase();
+  return GROC_KEYS.some(function (k) { return txt.indexOf(k) !== -1; });
+}
+
+function setFilter(f, btn) {
+  FILT = f;
+  document.querySelectorAll("#tabBar button").forEach(function (b) { b.classList.remove("act"); });
+  if (btn) btn.classList.add("act");
+  renderStore();
+}
+
+function addCart(idx) {
+  var p = PRODS[idx];
+  if (!p) return;
+  var ex = CART.find(function (c) { return c.idx === idx; });
+  if (ex) ex.qty++;
+  else CART.push({ idx: idx, name: p.n || p.name || "Item", price: Number(p.p || p.price || 0), qty: 1, groc: isGroceryItem(p) });
+  document.getElementById("cartCnt").innerText = CART.reduce(function (s, c) { return s + c.qty; }, 0);
+  alert("✅ " + (p.n || p.name) + " Cart में जुड़ गया!");
+}
+
+function renderStore() {
+  var q = (document.getElementById("qIn").value || "").toLowerCase().trim();
+  var list = PRODS.map(function (p, i) { return Object.assign({}, p, { _i: i }); }).filter(function (p) {
+    var nm = String(p.n || p.name || "").toLowerCase();
+    var pr = Number(p.p || p.price || 0);
+    if (q && nm.indexOf(q) === -1) return false;
+    if (FILT === "GROC" && !isGroceryItem(p)) return false;
+    if (FILT === "SHOP" && isGroceryItem(p)) return false;
+    if ((FILT === "199" || FILT === "299" || FILT === "499") && pr > Number(FILT)) return false;
+    return true;
+  });
+
+  var h = "<div style='background:#e0f2fe;color:#0369a1;text-align:center;padding:6px;font-size:11px;font-weight:bold'>🛡️ 100% Open-Box Delivery • पहली ऑर्डर ₹199+ पर ₹30 छूट</div>";
+  if (!list.length) {
+    document.getElementById("mainView").innerHTML = h + "<div class='box' style='text-align:center'>कोई सामान नहीं मिला।</div>";
+    return;
+  }
+  h += "<div class='grid'>" + list.map(function (p) {
+    var img = (p.imgs && p.imgs[0]) || p.img || p.image || "";
+    return "<div class='card'><div>" +
+      "<img src='" + img + "' loading='lazy' onerror=\"this.style.display='none'\">" +
+      "<div style='font-size:13px;font-weight:bold;margin-top:5px'>" + (p.n || p.name || "Product") + "</div>" +
+      "<div style='font-size:15px;font-weight:bold;color:#111;margin-top:3px'>₹" + (p.p || p.price || 0) + "</div>" +
+      "<div class='b24'>⚡ 24 घंटे के अंदर पक्की डिलीवरी (273413)</div></div>" +
+      "<button class='btn' style='background:#ffe500;color:#000' onclick='addCart(" + p._i + ")'>+ Add to Cart</button></div>";
+  }).join("") + "</div>";
+  document.getElementById("mainView").innerHTML = h;
+}
+
+function openCart() {
+  var u = getUser() || {};
+  if (!CART.length) {
+    document.getElementById("mainView").innerHTML = "<div class='box' style='text-align:center'><h3>🛒 आपका Cart खाली है</h3><button class='btn' style='background:#2874f0;color:#fff' onclick='renderStore()'>सामान चुनें</button></div>";
+    return;
+  }
+  var sub = CART.reduce(function (s, c) { return s + c.price * c.qty; }, 0);
+  var grocSub = CART.reduce(function (s, c) { return s + (c.groc ? c.price * c.qty : 0); }, 0);
+  var firstDisc = (!localStorage.getItem("em_v2_first_done") && sub >= 199) ? 30 : 0;
+  var sugarAdd = (OFFER_CFG && OFFER_CFG.enabled && grocSub >= Number(OFFER_CFG.minAmount || 599)) ? Number(OFFER_CFG.price || 9) : 0;
+  var finalTotal = Math.max(0, sub - firstDisc + sugarAdd);
+
+  var rows = CART.map(function (c, i) {
+    return "<div style='display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #eee;font-size:13px'>" +
+      "<span>" + c.name + " x" + c.qty + "</span><b>₹" + (c.price * c.qty) + "</b></div>";
+  }).join("");
+
+  document.getElementById("mainView").innerHTML = "<div class='box'><h3 style='margin:0 0 8px'>🛒 आपका ऑर्डर</h3>" + rows +
+    (firstDisc ? "<div style='color:#16a34a;font-size:13px;margin-top:6px'>🎉 First Order Discount: <b>-₹30</b></div>" : "") +
+    (sugarAdd ? "<div style='color:#d81b60;font-size:13px;margin-top:4px'>🔥 " + (OFFER_CFG.name || "1Kg चीनी ऑफर") + ": <b>+₹" + sugarAdd + "</b></div>" : "") +
+    "<h3 style='margin:10px 0'>कुल देय राशि: ₹" + finalTotal + " (COD)</h3>" +
+    "<input id='cName' value='" + (u.name || "") + "' placeholder='आपका पूरा नाम'>" +
+    "<input id='cPhone' value='" + (u.phone || "") + "' placeholder='10-digit मोबाइल नंबर' type='tel'>" +
+    "<input id='cAddr' value='" + (u.address || "") + "' placeholder='पूरा पता (गाँव/मोहल्ला, कौड़ीराम 273413)'>" +
+    "<button id='plBtn' onclick='placeV2Order(" + finalTotal + "," + sugarAdd + ")' class='btn' style='background:#16a34a;color:#fff;font-size:14px;padding:11px'>✅ Order Confirm करें (₹" + finalTotal + ")</button>" +
+    "<button onclick='CART=[];document.getElementById(\"cartCnt\").innerText=0;renderStore()' class='btn' style='background:#eee;color:#333'>Cart साफ़ करें</button></div>";
+}
+
+function placeV2Order(total, sugarAdd) {
+  var name = document.getElementById("cName").value.trim();
+  var phone = document.getElementById("cPhone").value.replace(/\D/g, "").slice(-10);
+  var addr = document.getElementById("cAddr").value.trim();
+  if (!name || phone.length !== 10 || !addr) return alert("सही नाम, 10-अंकों का मोबाइल और पता डालें!");
+  localStorage.setItem("em_v2_user", JSON.stringify({ name: name, phone: phone, address: addr }));
+  document.getElementById("uBtn").innerText = name.split(" ")[0];
+
+  var btn = document.getElementById("plBtn");
+  btn.disabled = true;
+  btn.innerText = "⏳ ऑर्डर कन्फ़र्म हो रहा है...";
+  var tid = "EM-" + Math.floor(100000 + Math.random() * 900000);
+  var itemTxt = CART.map(function (c) { return c.name + " x" + c.qty; }).join(", ") +
+    (sugarAdd ? ", " + (OFFER_CFG.name || "1Kg चीनी (₹9 ऑफर)") + " x1" : "");
+
+  EMV2.saveOrder({
+    trackingId: tid, customer: name, phone: phone, address: addr,
+    item: itemTxt, total: total, payMode: "COD", status: "Packed"
+  }).then(function () {
+    localStorage.setItem("em_v2_first_done", "1");
+    CART = [];
+    document.getElementById("cartCnt").innerText = "0";
+    document.getElementById("mainView").innerHTML = "<div class='box' style='border:2px solid #16a34a;text-align:center'>" +
+      "<h2 style='color:#16a34a;margin:0'>✅ Order Confirmed!</h2>" +
+      "<p><b>Order ID: " + tid + "</b><br>कुल राशि: <b>₹" + total + "</b> (COD)<br>⚡ 24 घंटे के अंदर पक्की डिलीवरी (273413)</p>" +
+      "<button onclick='openMyOrders()' class='btn' style='background:#2874f0;color:#fff'>📦 My Orders देखें</button></div>";
+  });
+}
+
+function reqReturnV2(id) {
+  var rsn = prompt("रिटर्न का कारण लिखें (जैसे: साइज छोटा है / सामान खराब है):");
+  if (!rsn || !rsn.trim()) return;
+  EMV2.patchOrder(id, { status: "Return Requested", returnReason: rsn.trim() }).then(function () {
+    alert("✅ Return Request भेज दी गई है!");
+    openMyOrders();
+  });
+}
+
+function openMyOrders() {
+  var u = getUser();
+  if (!u || !u.phone) return openProfile();
+  document.getElementById("mainView").innerHTML = "<div class='box'>लोड हो रहा है...</div>";
+  EMV2.listOrders().then(function (list) {
+    var mine = list.filter(function (o) { return String(o.phone || "").slice(-10) === u.phone; });
+    document.getElementById("mainView").innerHTML = "<div class='box'><h3 style='margin:0 0 8px'>📦 My Orders (" + mine.length + ")</h3>" +
+      (!mine.length ? "<p>अभी कोई ऑर्डर नहीं है।</p>" : mine.map(function (o) {
+        var canRet = o.status === "Delivered";
+        return "<div style='border:1px solid #ddd;border-radius:8px;padding:10px;margin-bottom:8px;font-size:13px'>" +
+          "<b>" + o.id + "</b> • <span style='color:#1565c0;font-weight:bold'>" + o.status + "</span><br>" +
+          o.item + "<br><b>₹" + o.total + "</b>" +
+          (canRet ? "<button onclick=\"reqReturnV2('" + o.id + "')\" class='btn' style='background:#fff3e0;color:#e65100;border:1px solid #ffb74d'>🔄 Return करें (7-Day)</button>" : "") +
+          "</div>";
+      }).join("")) + "</div>";
+  });
+}
+
+function openProfile() {
+  var u = getUser() || {};
+  document.getElementById("mainView").innerHTML = "<div class='box'><h3>👤 ग्राहक प्रोफ़ाइल</h3>" +
+    "<input id='pName' value='" + (u.name || "") + "' placeholder='आपका नाम'>" +
+    "<input id='pPhone' value='" + (u.phone || "") + "' placeholder='10-digit मोबाइल नंबर' type='tel'>" +
+    "<input id='pAddr' value='" + (u.address || "") + "' placeholder='पूरा पता (कौड़ीराम 273413)'>" +
+    "<button onclick='saveProf()' class='btn' style='background:#2874f0;color:#fff'>सेव करें</button></div>";
+}
+
+function saveProf() {
+  var n = document.getElementById("pName").value.trim();
+  var p = document.getElementById("pPhone").value.replace(/\D/g, "").slice(-10);
+  var a = document.getElementById("pAddr").value.trim();
+  if (!n || p.length !== 10) return alert("सही नाम और 10-अंकों का मोबाइल डालें!");
+  localStorage.setItem("em_v2_user", JSON.stringify({ name: n, phone: p, address: a }));
+  document.getElementById("uBtn").innerText = n.split(" ")[0];
+  renderStore();
+}
+
+function bootV2() {
+  var u = getUser();
+  if (u && u.name) document.getElementById("uBtn").innerText = u.name.split(" ")[0];
+  try { PRODS = JSON.parse(localStorage.getItem("em_d7") || localStorage.getItem("products") || "[]"); } catch (e) {}
+  renderStore();
+  Promise.all([
+    fetch(EMV2.FB + "/products.json?t=" + Date.now()).then(function (r) { return r.json(); }).catch(function () { return null; }),
+    EMV2.getConfig("en_loss_leader"),
+    EMV2.getConfig("em_offer_cfg")
+  ]).then(function (res) {
+    if (Array.isArray(res[0]) && res[0].length) PRODS = res[0];
+    else if (res[0] && typeof res[0] === "object") PRODS = Object.values(res[0]);
+    if (res[1] && res[1].enabled) {
+      OFFER_CFG = res[1];
+      var ob = document.getElementById("offerBar");
