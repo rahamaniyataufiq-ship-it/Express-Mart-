@@ -212,30 +212,58 @@
   setTimeout(setupInvoiceAndReturn, 1000);
   setTimeout(setupInvoiceAndReturn, 3000);
 
-  window.emExactRetAssign = function (rid) {
+    window.emExactRetAssign = async function (rid) {
     var boys = JSON.parse(localStorage.getItem("em_delivery_boys") || "[]");
     var sel = document.getElementById("sel-ret-" + rid);
     var rider = boys[sel ? Number(sel.value) : 0] || boys[0] || {};
-    var arr = JSON.parse(localStorage.getItem("em_orders") || "[]");
     var target = null;
-    arr.forEach(function (o) {
-      if ((o.trackingId || o.id) === rid) {
-        o.status = "Return Approved & Assigned"; o.agentPhone = rider.phone || ""; o.agentName = rider.name || ""; target = o;
-      }
-    });
-    var s = JSON.stringify(arr);
-    localStorage.setItem("em_orders", s);
-    fetch(FB + "/sync/em_orders.json", { method: "PUT", body: JSON.stringify({ val: s }) });
-    if (target) {
-      var rList = JSON.parse(localStorage.getItem("em_return_requests") || "[]").filter(function (r) { return (r.trackingId || r.orderId) !== rid; });
-      rList.unshift({ trackingId: rid, orderId: rid, customer: target.customer || "Customer", phone: target.phone || "", reason: target.returnReason || "Return Pickup", status: "Approved & Assigned", deliveryPhone: rider.phone || "", deliveryBoy: rider.name || "" });
+
+    try {
+      var rOrd = await fetch(FB + "/sync/em_orders.json?t=" + Date.now());
+      var dOrd = await rOrd.json();
+      var arr = (dOrd && dOrd.val) ? JSON.parse(dOrd.val) : JSON.parse(localStorage.getItem("em_orders") || "[]");
+      if (!Array.isArray(arr)) arr = [];
+
+      arr.forEach(function (o) {
+        if (String(o.trackingId || o.id) === String(rid)) {
+          o.status = "Return Approved & Assigned";
+          o.agentPhone = rider.phone || "";
+          o.agentName = rider.name || "";
+          target = o;
+        }
+      });
+
+      var s = JSON.stringify(arr);
+      localStorage.setItem("em_orders", s);
+      await fetch(FB + "/sync/em_orders.json", { method: "PUT", body: JSON.stringify({ val: s }) });
+      await fetch(FB + "/sync/en_orders.json", { method: "PUT", body: JSON.stringify({ val: s }) });
+
+      var rRet = await fetch(FB + "/sync/em_return_requests.json?t=" + Date.now());
+      var dRet = await rRet.json();
+      var rList = (dRet && dRet.val) ? JSON.parse(dRet.val) : JSON.parse(localStorage.getItem("em_return_requests") || "[]");
+      if (!Array.isArray(rList)) rList = [];
+      rList = rList.filter(function (r) { return String(r.trackingId || r.orderId || r.id) !== String(rid); });
+      var src = target || { trackingId: rid, orderId: rid, customer: "Customer", phone: "", address: "" };
+      rList.unshift({
+        trackingId: rid,
+        orderId: rid,
+        customer: src.customer || "Customer",
+        phone: src.phone || "",
+        address: src.address || "",
+        status: "Return Approved & Assigned",
+        agentPhone: rider.phone || "",
+        agentName: rider.name || ""
+      });
       var rs = JSON.stringify(rList);
       localStorage.setItem("em_return_requests", rs);
-      fetch(FB + "/sync/em_return_requests.json", { method: "PUT", body: JSON.stringify({ val: rs }) });
+      await fetch(FB + "/sync/em_return_requests.json", { method: "PUT", body: JSON.stringify({ val: rs }) });
+      if (typeof window.loadAdminOrders === "function") window.loadAdminOrders();
+      alert("✅ Return Approve होकर " + (rider.name || "Rider") + " को Assign हो गया!");
+    } catch (e) {
+      alert("⚠️ नेटवर्क धीमा है, कृपया दोबारा प्रयास करें।");
     }
-    alert("✅ Return Approve होकर " + (rider.name || "Rider") + " को Assign हो गया!");
   };
-})();
+
 /* EXPRESS MART 100% EXACT SYSTEM - PART 4 OF 4 (ZERO-HANG DELIVERY WHATSAPP) */
 (function () {
   if (location.href.indexOf("delivery") === -1) return;
