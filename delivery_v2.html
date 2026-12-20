@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Express Mart Rider V2</title>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:#f1f3f6;padding-bottom:40px;color:#111}
+header{background:#0f172a;color:#fff;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
+.wrap{padding:10px;max-width:600px;margin:auto}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.sbox{background:#fff;border-radius:8px;padding:10px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.card{background:#fff;border-radius:10px;padding:12px;margin-bottom:10px;box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.badge{display:inline-block;padding:3px 8px;border-radius:12px;font-size:11px;font-weight:bold;background:#fef3c7;color:#92400e}
+.row{display:flex;gap:6px;margin-top:8px}
+button,a.btn{border:none;padding:9px 10px;border-radius:6px;font-weight:bold;font-size:12px;cursor:pointer;flex:1;text-align:center;text-decoration:none}
+input{width:100%;padding:10px;border:1px solid #ccc;border-radius:6px;margin-top:8px;font-size:14px}
+</style>
+</head>
+<body>
+<header>
+  <div><b>🛵 Express Mart Rider V2</b><div id="rHead" style="font-size:11px;opacity:.85">Kauriram (273413)</div></div>
+  <div style="display:flex;gap:6px">
+    <button onclick="loadRiderV2()" style="background:#22c55e;color:#fff">🔄 Sync</button>
+    <button onclick="logoutRider()" style="background:#ef4444;color:#fff">Logout</button>
+  </div>
+</header>
+
+<div class="wrap" id="loginBox" style="display:none">
+  <div class="card">
+    <h3 style="margin:0 0 6px">राइडर लॉगिन</h3>
+    <input id="rNameIn" placeholder="आपका नाम (जैसे Ajay Kumar Singh)">
+    <input id="rPhoneIn" placeholder="10-digit मोबाइल नंबर" type="tel">
+    <button onclick="loginRider()" style="width:100%;margin-top:10px;background:#1565c0;color:#fff">लॉगिन करें</button>
+  </div>
+</div>
+
+<div class="wrap" id="dashBox" style="display:none">
+  <div class="stats">
+    <div class="sbox"><div style="font-size:11px;color:#555">Assigned / Active</div><b id="cAct" style="font-size:18px;color:#1565c0">0</b></div>
+    <div class="sbox"><div style="font-size:11px;color:#555">Delivered</div><b id="cDel" style="font-size:18px;color:#16a34a">0</b></div>
+    <div class="sbox"><div style="font-size:11px;color:#555">COD Cash</div><b id="cCod" style="font-size:18px;color:#d97706">₹0</b></div>
+  </div>
+  <div id="pktList">लोड हो रहा है...</div>
+</div>
+<script src="em_v2.js?v=1"></script>
+<script>
+var RIDER_PKTS = [];
+
+function getRider() {
+  try { return JSON.parse(localStorage.getItem("em_v2_rider") || "null"); } catch (e) { return null; }
+}
+
+function loginRider() {
+  var n = document.getElementById("rNameIn").value.trim();
+  var p = document.getElementById("rPhoneIn").value.replace(/\D/g, "").slice(-10);
+  if (!n || p.length !== 10) return alert("सही नाम और 10-अंकों का मोबाइल नंबर डालें!");
+  localStorage.setItem("em_v2_rider", JSON.stringify({ name: n, phone: p }));
+  initRider();
+}
+
+function logoutRider() {
+  if (!confirm("लॉगआउट करें?")) return;
+  localStorage.removeItem("em_v2_rider");
+  initRider();
+}
+
+function sendOFD(id) {
+  var r = getRider() || {};
+  var o = RIDER_PKTS.find(function (x) { return x.id === id; });
+  if (!o) return;
+  var isRet = String(o.status || "").indexOf("Return") !== -1;
+  var nextSt = isRet ? "Out for Return Pickup" : "Out for Delivery";
+  EMV2.patchOrder(id, { status: nextSt }).then(function () {
+    loadRiderV2();
+    var ph = String(o.phone || "").replace(/\D/g, "").slice(-10);
+    if (ph.length !== 10) return alert("ग्राहक का मोबाइल नंबर सही नहीं है!");
+    var msg = isRet
+      ? "नमस्ते! *Express Mart* में आपका स्वागत है। 🙏\n\n👤 *ग्राहक:* " + o.customer + "\n🆔 *रिटर्न ID:* " + o.id + "\n📍 *पता:* " + o.address + "\n\n🛵 *डिलीवरी पार्टनर:* " + (r.name || "Express Mart Rider") + "\n🔄 आपका *Return Pickup* अप्रूव हो गया है और हमारा राइडर सामान लेने आ रहा है।"
+      : "नमस्ते! *Express Mart* में आपका स्वागत है। 🙏\n\n👤 *ग्राहक:* " + o.customer + "\n🆔 *ऑर्डर ID:* " + o.id + "\n📍 *पता:* " + o.address + "\n💰 *कुल राशि:* ₹" + o.total + "\n\n🛵 *डिलीवरी पार्टनर:* " + (r.name || "Express Mart Rider") + "\n🚚 आपका ऑर्डर *Out for Delivery* हो गया है और जल्द ही आपके पते पर पहुँच रहा है।\n⚡ *24 Hours Fast Delivery* • *100% Open-Box Delivery*";
+    window.open(EMV2.P + "wa." + "me/91" + ph + "?text=" + encodeURIComponent(msg), "_blank");
+  });
+}
+
+function markDone(id, isRet) {
+  var st = isRet ? "Return Picked Up" : "Delivered";
+  if (!confirm("पक्का " + id + " को " + st + " मार्क करें?")) return;
+  EMV2.patchOrder(id, { status: st }).then(function () {
+    alert("✅ " + id + " → " + st + " हो गया!");
+    loadRiderV2();
+  });
+}
+
+function loadRiderV2() {
+  var r = getRider();
+  if (!r) return;
+  document.getElementById("rHead").innerText = "EMP • " + r.name + " (" + r.phone + ")";
+  EMV2.listOrders().then(function (list) {
+    var mine = list.filter(function (o) {
+      var ap = String(o.agentPhone || "").replace(/\D/g, "").slice(-10);
+      var an = String(o.agentName || "").trim().toLowerCase();
+      var matchRider = (ap && ap === r.phone) || (an && an === r.name.toLowerCase());
+      var st = String(o.status || "");
+      var validSt = st === "Assigned" || st === "Out for Delivery" || st === "Delivered" || st.indexOf("Return Approved") !== -1 || st.indexOf("Return Pick") !== -1;
+      return matchRider && validSt;
+    });
+    RIDER_PKTS = mine;
+    var act = 0, del = 0, cod = 0;
+    mine.forEach(function (o) {
+      var done = o.status === "Delivered" || o.status === "Return Picked Up";
+      if (done) {
+        del++;
+        if (o.status === "Delivered" && String(o.payMode || "").toUpperCase() === "COD") cod += Number(o.total || 0);
+      } else { act++; }
+    });
+    document.getElementById("cAct").innerText = act;
+    document.getElementById("cDel").innerText = del;
+    document.getElementById("cCod").innerText = "₹" + cod;
+
+    document.getElementById("pktList").innerHTML = !mine.length
+      ? "<div class='card' style='text-align:center;color:#555'>अभी आपके नाम कोई पैकेट Assign नहीं है।</div>"
+      : mine.map(function (o) {
+          var isRet = String(o.status || "").indexOf("Return") !== -1;
+          var done = o.status === "Delivered" || o.status === "Return Picked Up";
+          var ph = String(o.phone || "").replace(/\D/g, "").slice(-10);
+          var mapUrl = EMV2.P + "www.google." + "com/maps/search/?api=1&query=" + encodeURIComponent(o.address || "Kauriram 273413");
+          return "<div class='card' style='border-left:4px solid " + (done ? "#16a34a" : (isRet ? "#7c3aed" : "#2563eb")) + "'>" +
+            "<div style='display:flex;justify-content:space-between'><b>" + o.id + "</b><span class='badge'>" + o.status + "</span></div>" +
+            "<div style='font-size:13px;margin-top:5px'><b>" + o.customer + "</b><br>" + o.address + "<br>" +
+            "<span style='color:#444'>" + o.item + "</span><br><b>" + o.payMode + " ₹" + o.total + "</b></div>" +
+            "<div class='row'>" +
+            "<a class='btn' href='tel:" + ph + "' style='background:#2563eb;color:#fff'>📞 Call</a>" +
+            "<a class='btn' href='" + mapUrl + "' target='_blank' style='background:#0284c7;color:#fff'>🗺️ Map</a>" +
+            "</div>" +
+            (done ? "" :
+              "<div class='row'>" +
+              "<button onclick=\"sendOFD('" + o.id + "')\" style='background:#ea580c;color:#fff'>🚚 Out for Delivery (WA)</button>" +
+              "<button onclick=\"markDone('" + o.id + "'," + isRet + ")\" style='background:#16a34a;color:#fff'>" + (isRet ? "📦 Return Picked" : "✅ Delivered") + "</button>" +
+              "</div>") +
+            "</div>";
+        }).join("");
+  });
+}
+
+function initRider() {
+  var r = getRider();
+  document.getElementById("loginBox").style.display = r ? "none" : "block";
+  document.getElementById("dashBox").style.display = r ? "block" : "none";
+  if (r) loadRiderV2();
+}
+initRider();
+</script>
+</body>
+</html>
