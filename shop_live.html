@@ -215,42 +215,52 @@ function openMyOrders() {
   });
 }
 
-(function initShopLive() {
+(function initShop() {
   try { PRODS = JSON.parse(localStorage.getItem("em_d7") || "[]"); } catch (e) {}
   renderStore();
 
-  EMLIVE.getNode("products").then(function (cloudProds) {
-    if (Array.isArray(cloudProds) && cloudProds.length) {
-      PRODS = cloudProds;
-      renderStore();
-    } else if (!PRODS.length) {
-      fetch(EMLIVE.P + "express-mart-c14fb-default-rtdb.firebaseio." + "com/sync/em_d7.json")
-        .then(function (r) { return r.json(); })
-        .then(function (d) {
-          if (d && d.val) { PRODS = JSON.parse(d.val); renderStore(); }
-        }).catch(function () {});
-    }
+  var rootFb = EMLIVE.P + "express-mart-c14fb-default-rtdb.firebaseio." + "com";
+  fetch(rootFb + "/sync.json?t=" + Date.now()).then(function (r) { return r.json(); }).then(function (syncObj) {
+    if (!syncObj) return;
+    var found = [];
+    Object.keys(syncObj).forEach(function (k) {
+      if (found.length) return;
+      try {
+        var raw = syncObj[k] && syncObj[k].val ? JSON.parse(syncObj[k].val) : syncObj[k];
+        if (Array.isArray(raw) && raw.length && raw[0] && (raw[0].n || raw[0].name || raw[0].title) && (raw[0].p || raw[0].price)) {
+          found = raw.map(function (it) {
+            return {
+              n: it.n || it.name || it.title || "Item",
+              c: it.c || it.category || it.cat || "Store",
+              p: Number(it.p || it.price || 0),
+              img: (it.imgs && it.imgs[0]) || it.img || it.image || ""
+            };
+          });
+        }
+      } catch (e) {}
+    });
+    if (found.length) { PRODS = found; renderStore(); }
+  }).catch(function () {});
+
+  EMLIVE.getNode("products").then(function (arr) {
+    if (Array.isArray(arr) && arr.length) { PRODS = arr.concat(PRODS); renderStore(); }
   });
 
-  fetch(EMLIVE.P + "express-mart-c14fb-default-rtdb.firebaseio." + "com/sync/en_loss_leader.json")
-    .then(function (r) { return r.json(); })
-    .then(function (d) {
-      var cfg = (d && d.val) ? JSON.parse(d.val) : null;
-      if (cfg && cfg.enabled) {
-        OFFER = cfg;
-        var bar = document.getElementById("offerBar");
-        bar.style.display = "block";
-        bar.innerText = "🔥 " + (cfg.title || "Grocery Offer") + ": ₹" + cfg.minAmount + "+ किराना ऑर्डर पर " + cfg.name + " मात्र ₹" + cfg.price + " में!";
-      }
-    }).catch(function () {});
+  fetch(rootFb + "/sync/en_loss_leader.json?t=" + Date.now()).then(function (r) { return r.json(); }).then(function (d) {
+    var cfg = (d && d.val) ? JSON.parse(d.val) : d;
+    if (cfg && cfg.enabled) {
+      OFFER = cfg;
+      var bar = document.getElementById("offerBar");
+      bar.style.display = "block";
+      bar.innerText = "🔥 " + (cfg.title || "Special Offer") + ": ₹" + cfg.minAmount + "+ ऑर्डर पर " + cfg.name + " मात्र ₹" + cfg.price + " में!";
+    }
+  }).catch(function () {});
 
-  fetch(EMLIVE.P + "express-mart-c14fb-default-rtdb.firebaseio." + "com/sync/em_offer_cfg.json")
-    .then(function (r) { return r.json(); })
-    .then(function (d) {
-      var p = (d && d.val) ? JSON.parse(d.val) : null;
-      if (p && p.posterActive && p.posterImg && !sessionStorage.getItem("em_live_p_seen")) {
-        sessionStorage.setItem("em_live_p_seen", "1");
-        document.getElementById("posterImg").src = p.posterImg;
+  fetch(rootFb + "/sync/em_offer_cfg.json?t=" + Date.now()).then(function (r) { return r.json(); }).then(function (d) {
+    var p = (d && d.val) ? JSON.parse(d.val) : d;
+    if (p && p.posterActive && p.posterImg && !sessionStorage.getItem("em_live_p")) {
+      sessionStorage.setItem("em_live_p", "1");
+      document.getElementById("posterImg").src = p.posterImg;
       document.getElementById("posterModal").style.display = "flex";
     }
   }).catch(function () {});
