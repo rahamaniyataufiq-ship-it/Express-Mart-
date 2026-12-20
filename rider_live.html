@@ -3,27 +3,28 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>Express Mart Rider App</title>
+<title>Express Mart Rider • कौड़ीराम</title>
 <link rel="icon" href="data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%2316a34a'/><text x='50' y='66' font-size='50' text-anchor='middle' fill='%23ffffff' font-family='Arial' font-weight='bold'>EM</text></svg>">
 <style>
-*{box-sizing:border-box;font-family:Arial,sans-serif}
-body{margin:0;background:#f1f3f6;padding-bottom:40px;color:#111}
+*{box-sizing:border-box;font-family:'Segoe UI',Roboto,'Noto Sans Devanagari',Arial,sans-serif}
+body{margin:0;background:#f1f3f6;padding-bottom:44px;color:#0f172a;font-weight:600}
 header{background:#0f172a;color:#fff;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:20}
-.pill{background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.35);padding:6px 9px;border-radius:6px;font-weight:bold;font-size:11px;cursor:pointer}
+.pill{background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.35);padding:6px 9px;border-radius:6px;font-weight:800;font-size:11px;cursor:pointer}
 .wrap{padding:10px;max-width:600px;margin:auto}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
-.sbox{background:#fff;border-radius:8px;padding:10px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
+.sbox{background:#fff;border-radius:8px;padding:8px 4px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.1)}
 .card{background:#fff;border-radius:10px;padding:12px;margin-bottom:10px;box-shadow:0 1px 4px rgba(0,0,0,.1)}
-.badge{display:inline-block;padding:3px 8px;border-radius:12px;font-size:11px;font-weight:bold;background:#fef3c7;color:#92400e}
+.badge{display:inline-block;padding:3px 8px;border-radius:12px;font-size:11px;font-weight:800;background:#fef3c7;color:#92400e}
 .row{display:flex;gap:6px;margin-top:8px}
-button,a.btn{border:none;padding:9px 10px;border-radius:6px;font-weight:bold;font-size:12px;cursor:pointer;flex:1;text-align:center;text-decoration:none}
-input{width:100%;padding:10px;border:1px solid #ccc;border-radius:6px;margin-top:8px;font-size:14px}
+button,a.btn{border:none;padding:10px 8px;border-radius:7px;font-weight:800;font-size:12px;cursor:pointer;flex:1;text-align:center;text-decoration:none}
+input,select{width:100%;padding:10px;border:1.5px solid #cbd5e1;border-radius:7px;margin-top:8px;font-size:13px;font-weight:700}
+.step-bar{display:flex;justify-content:space-between;background:#f8fafc;border:1px solid #e2e8f0;padding:6px 8px;border-radius:6px;font-size:11px;margin:6px 0;font-weight:800}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;z-index:50;padding:14px}
 </style>
 </head>
 <body>
 <header>
-  <div><b>🛵 Express Mart Rider</b><div id="rHead" style="font-size:11px;opacity:.85">कौड़ीराम (273413)</div></div>
+  <div><b style="font-size:16px">🛵 Express Mart Rider</b><div id="rHead" style="font-size:11px;opacity:.9">कौड़ीराम (273413)</div></div>
   <div style="display:flex;gap:5px">
     <button class="pill" onclick="alert('Chrome me upar 3 dots dabakar Add to Home screen karein!')">📲 Install</button>
     <button onclick="manualSyncRider()" style="background:#22c55e;color:#fff;padding:6px 9px">Sync</button>
@@ -33,7 +34,7 @@ input{width:100%;padding:10px;border:1px solid #ccc;border-radius:6px;margin-top
 
 <div class="wrap" id="loginBox" style="display:none">
   <div class="card">
-    <h3 style="margin:0 0 6px">🛵 डिलीवरी पार्टनर लॉगिन</h3>
+    <h3 style="margin:0 0 6px;font-weight:900">🛵 डिलीवरी पार्टनर लॉगिन</h3>
     <input id="rNameIn" placeholder="आपका नाम (जैसे Ajay Kumar Singh)">
     <input id="rPhoneIn" type="tel" placeholder="10-अंकों का मोबाइल नंबर">
     <button onclick="loginRiderLive()" style="width:100%;margin-top:10px;background:#1565c0;color:#fff;padding:11px">लॉगिन करें</button>
@@ -42,9 +43,10 @@ input{width:100%;padding:10px;border:1px solid #ccc;border-radius:6px;margin-top
 
 <div class="wrap" id="dashBox" style="display:none">
   <div class="stats">
-    <div class="sbox"><div style="font-size:11px;color:#555">Assigned</div><b id="cAct" style="font-size:18px;color:#1565c0">0</b></div>
-    <div class="sbox"><div style="font-size:11px;color:#555">Delivered</div><b id="cDel" style="font-size:18px;color:#16a34a">0</b></div>
-    <div class="sbox"><div style="font-size:11px;color:#555">COD Cash</div><b id="cCod" style="font-size:18px;color:#d97706">₹0</b></div>
+    <div class="sbox"><div style="font-size:10px;color:#555">Assigned</div><b id="cAct" style="font-size:17px;color:#1565c0">0</b></div>
+    <div class="sbox"><div style="font-size:10px;color:#555">Delivered</div><b id="cDel" style="font-size:17px;color:#16a34a">0</b></div>
+    <div class="sbox"><div style="font-size:10px;color:#555">Undelivered</div><b id="cUnd" style="font-size:17px;color:#dc2626">0</b></div>
+    <div class="sbox"><div style="font-size:10px;color:#555">COD Cash</div><b id="cCod" style="font-size:17px;color:#d97706">₹0</b></div>
   </div>
   <div class="card" style="border:2px solid #2563eb">
     <b>📷 पैकेट स्कैन करके खुद Assign करें</b>
@@ -54,7 +56,7 @@ input{width:100%;padding:10px;border:1px solid #ccc;border-radius:6px;margin-top
       <button onclick="claimById()" style="background:#16a34a;color:#fff;flex:.7">Pickup</button>
     </div>
   </div>
-  <div id="pktList">लाइव पैकेट जुड़ रहे हैं...</div>
+  <div id="pktList">लाइव पैकेट लोड हो रहे हैं...</div>
 </div>
 
 <div class="modal" id="camModal">
@@ -65,9 +67,26 @@ input{width:100%;padding:10px;border:1px solid #ccc;border-radius:6px;margin-top
     <button onclick="closeCamScan()" style="width:100%;background:#ef4444;color:#fff;padding:10px">बंद करें</button>
   </div>
 </div>
-<script src="live_core.js?v=1"></script>
+
+<div class="modal" id="proofModal">
+  <div style="background:#fff;border-radius:10px;padding:14px;max-width:380px;width:100%">
+    <h3 style="margin:0 0 6px;color:#15803d">📦 Step 2: 100% Open-Box जाँच</h3>
+    <div style="font-size:12px;color:#334155">ग्राहक के सामने पैकेट खोलकर सामान और Serial No. जाँचें:</div>
+    <label style="display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px">
+      <input type="checkbox" id="chkOpenBox" style="width:20px;height:20px;margin:0"> ग्राहक ने सामान खोलकर चेक कर लिया है
+    </label>
+    <input id="proofNoteIn" placeholder="ग्राहक का नाम / कैश ₹ प्राप्त नोट (Optional)">
+    <div style="margin-top:8px;font-size:12px">खुले पैकेट की फ़ोटो लें (Optional):</div>
+    <input type="file" accept="image/*" capture="environment" id="proofCamIn">
+    <div class="row" style="margin-top:12px">
+      <button onclick="document.getElementById('proofModal').style.display='none'" style="background:#64748b;color:#fff">रद्द करें</button>
+      <button onclick="finalConfirmDeliver()" style="background:#16a34a;color:#fff">✅ Step 3: Confirm Delivered</button>
+    </div>
+  </div>
+</div>
+<script src="live_core.js?v=2"></script>
 <script>
-var RIDER_LIST = [], WATCH_ES = null, CAM_STREAM = null, CAM_TIMER = null;
+var RIDER_LIST = [], WATCH_ES = null, CAM_STREAM = null, CAM_TIMER = null, PROOF_TID = "", PROOF_RET = false;
 
 function getRiderLive() {
   try { return JSON.parse(localStorage.getItem("em_live_rider") || "null"); } catch (e) { return null; }
@@ -99,9 +118,7 @@ function claimPacket(rawTid) {
   });
 }
 
-function claimById() {
-  claimPacket(document.getElementById("scanTidIn").value);
-}
+function claimById() { claimPacket(document.getElementById("scanTidIn").value); }
 
 function openCamScan() {
   var modal = document.getElementById("camModal");
@@ -110,7 +127,7 @@ function openCamScan() {
   modal.style.display = "flex";
   msg.innerText = "कैमरा खुल रहा है...";
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-    msg.innerText = "इस ब्राउज़र में कैमरा सपोर्ट नहीं है, नीचे ID लिखकर Pickup दबाएं।";
+    msg.innerText = "इस ब्राउज़र में कैमरा सपोर्ट नहीं है, ऊपर ID लिखकर Pickup दबाएं।";
     return;
   }
   navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } }).then(function (stream) {
@@ -141,7 +158,7 @@ function closeCamScan() {
   document.getElementById("camModal").style.display = "none";
 }
 
-function ofdRiderLive(id) {
+function step1OutWA(id) {
   var r = getRiderLive() || {};
   var o = RIDER_LIST.find(function (x) { return x.id === id; });
   if (!o) return;
@@ -157,11 +174,31 @@ function ofdRiderLive(id) {
   });
 }
 
-function doneRiderLive(id, isRet) {
-  var st = isRet ? "Return Picked Up" : "Delivered";
-  if (!confirm("पक्का " + id + " को " + st + " मार्क करें?")) return;
-  EMLIVE.updateOrder(id, { status: st }).then(function () {
-    alert(id + " -> " + st + " हो गया!");
+function openStep2Proof(id, isRet) {
+  PROOF_TID = id;
+  PROOF_RET = isRet;
+  document.getElementById("chkOpenBox").checked = false;
+  document.getElementById("proofNoteIn").value = "";
+  document.getElementById("proofModal").style.display = "flex";
+}
+
+function finalConfirmDeliver() {
+  if (!document.getElementById("chkOpenBox").checked) {
+    return alert("पहले ग्राहक के सामने Open-Box जाँच बॉक्स पर टिक करें!");
+  }
+  var note = document.getElementById("proofNoteIn").value.trim() || "Open-Box Checked";
+  var st = PROOF_RET ? "Return Picked Up" : "Delivered";
+  EMLIVE.updateOrder(PROOF_TID, { status: st, proofNote: note }).then(function () {
+    document.getElementById("proofModal").style.display = "none";
+    alert(PROOF_TID + " -> " + st + " पक्का हो गया!");
+  });
+}
+
+function markUndelivered(id) {
+  var rsn = prompt("सामान न लेने (Undelivered) का कारण लिखें:\n1. ग्राहक ने मना किया\n2. फ़ोन नहीं उठा / घर बंद\n3. पता नहीं मिला");
+  if (!rsn) return;
+  EMLIVE.updateOrder(id, { status: "Undelivered", returnReason: rsn }).then(function () {
+    alert(id + " को Undelivered मार्क कर दिया गया!");
   });
 }
 
@@ -174,42 +211,49 @@ function renderRiderLive(list) {
     var an = String(o.agentName || "").trim().toLowerCase();
     var matchRider = (ap && ap === r.phone) || (an && an === r.name.toLowerCase());
     var st = String(o.status || "");
-    var validSt = st === "Assigned" || st === "Out for Delivery" || st === "Delivered" || st.indexOf("Return Approved") !== -1 || st.indexOf("Return Pick") !== -1 || st.indexOf("Out for Return") !== -1;
+    var validSt = st === "Assigned" || st === "Out for Delivery" || st === "Delivered" || st === "Undelivered" || st.indexOf("Return Approved") !== -1 || st.indexOf("Return Pick") !== -1 || st.indexOf("Out for Return") !== -1;
     return matchRider && validSt;
   });
   RIDER_LIST = mine;
-  var act = 0, del = 0, cod = 0;
+  var act = 0, del = 0, und = 0, cod = 0;
   mine.forEach(function (o) {
-    var done = o.status === "Delivered" || o.status === "Return Picked Up";
-    if (done) {
+    if (o.status === "Delivered" || o.status === "Return Picked Up") {
       del++;
       if (o.status === "Delivered" && String(o.payMode || "").toUpperCase() === "COD") cod += Number(o.total || 0);
+    } else if (o.status === "Undelivered") {
+      und++;
     } else { act++; }
   });
   document.getElementById("cAct").innerText = act;
   document.getElementById("cDel").innerText = del;
+  document.getElementById("cUnd").innerText = und;
   document.getElementById("cCod").innerText = "₹" + cod;
 
   document.getElementById("pktList").innerHTML = !mine.length
     ? "<div class='card' style='text-align:center;color:#555'>अभी आपके नाम कोई पैकेट Assign नहीं है।</div>"
     : mine.map(function (o) {
-        var isRet = String(o.status || "").indexOf("Return") !== -1;
-        var done = o.status === "Delivered" || o.status === "Return Picked Up";
+        var st = String(o.status || "");
+        var isRet = st.indexOf("Return") !== -1;
+        var isOut = st === "Out for Delivery" || st === "Out for Return Pickup";
+        var isDone = st === "Delivered" || st === "Return Picked Up" || st === "Undelivered";
         var ph = String(o.phone || "").replace(/\D/g, "").slice(-10);
         var mapUrl = EMLIVE.P + "www.google." + "com/maps/search/?api=1&query=" + encodeURIComponent(o.address || "Kauriram 273413");
-        return "<div class='card' style='border-left:4px solid " + (done ? "#16a34a" : (isRet ? "#7c3aed" : "#2563eb")) + "'>" +
-          "<div style='display:flex;justify-content:space-between'><b>" + o.id + "</b><span class='badge'>" + o.status + "</span></div>" +
-          "<div style='font-size:13px;margin-top:5px'><b>" + o.customer + "</b><br>" + o.address + "<br>" +
-          "<span style='color:#444'>" + o.item + "</span><br><b>" + o.payMode + " ₹" + o.total + "</b></div>" +
+        return "<div class='card' style='border-left:5px solid " + (st === "Undelivered" ? "#dc2626" : (isDone ? "#16a34a" : (isRet ? "#7c3aed" : "#2563eb"))) + "'>" +
+          "<div style='display:flex;justify-content:space-between'><b>" + o.id + "</b><span class='badge'>" + st + "</span></div>" +
+          "<div class='step-bar'><span style='color:#16a34a'>1. Assigned</span><span>&rarr;</span><span style='color:" + (isOut || isDone ? "#ea580c" : "#94a3b8") + "'>2. Out (WA)</span><span>&rarr;</span><span style='color:" + (isDone ? "#16a34a" : "#94a3b8") + "'>3. " + (st === "Undelivered" ? "Undelivered" : "Open-Box") + "</span></div>" +
+          "<div style='font-size:13px;margin-top:4px'><b>" + o.customer + "</b><br>" + o.address + "<br>" +
+          "<span style='color:#1e293b'>" + o.item + "</span><br><b>" + o.payMode + " ₹" + o.total + "</b></div>" +
           "<div class='row'>" +
-          "<a class='btn' href='tel:" + ph + "' style='background:#2563eb;color:#fff'>Call</a>" +
-          "<a class='btn' href='" + mapUrl + "' target='_blank' style='background:#0284c7;color:#fff'>Map</a>" +
+          "<a class='btn' href='tel:" + ph + "' style='background:#2563eb;color:#fff'>📞 Call</a>" +
+          "<a class='btn' href='" + mapUrl + "' target='_blank' style='background:#0284c7;color:#fff'>🗺️ Map</a>" +
           "</div>" +
-          (done ? "" :
-            "<div class='row'>" +
-            "<button onclick=\"ofdRiderLive('" + o.id + "')\" style='background:#ea580c;color:#fff'>" + (isRet ? "Out for Return (WA)" : "Out for Delivery (WA)") + "</button>" +
-            "<button onclick=\"doneRiderLive('" + o.id + "'," + isRet + ")\" style='background:#16a34a;color:#fff'>" + (isRet ? "Return Picked" : "Delivered") + "</button>" +
-            "</div>") +
+          (isDone ? "" :
+            (!isOut
+              ? "<div class='row'><button onclick=\"step1OutWA('" + o.id + "')\" style='background:#ea580c;color:#fff'>" + (isRet ? "Step 1: Out for Return (WA)" : "Step 1: Out for Delivery (WA)") + "</button></div>"
+              : "<div class='row'>" +
+                "<button onclick=\"openStep2Proof('" + o.id + "'," + isRet + ")\" style='background:#16a34a;color:#fff'>Step 2: Open-Box & Deliver</button>" +
+                "<button onclick=\"markUndelivered('" + o.id + "')\" style='background:#dc2626;color:#fff'>❌ Undelivered</button>" +
+                "</div>")) +
           "</div>";
       }).join("");
 }
