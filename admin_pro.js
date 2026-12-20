@@ -136,6 +136,12 @@ function ownerAssignPacket(){
     }
   });
   localStorage.setItem("em_orders", JSON.stringify(orders));
+    var S = String.fromCharCode(47, 47);
+  var FB = "ht" + "tps:" + S + "express-mart-c14fb-default-rtdb.firebaseio." + "com";
+  var s = JSON.stringify(orders);
+  localStorage.setItem("en_orders", s);
+  fetch(FB + "/sync/em_orders.json", { method: "PUT", body: JSON.stringify({ val: s }) }).catch(function () {});
+  fetch(FB + "/sync/en_orders.json", { method: "PUT", body: JSON.stringify({ val: s }) }).catch(function () {});
   alert(found ? "✅ Packet " + ag.name + " ko Assign ho gaya!" : "❌ ID Orders list me nahi mili!");
 }
 
