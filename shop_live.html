@@ -7,264 +7,246 @@
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif}
 body{margin:0;background:#f1f3f6;padding-bottom:74px;color:#111}
-header{background:#2874f0;color:#fff;padding:10px 12px;position:sticky;top:0;z-index:20;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+header{background:#2874f0;color:#fff;padding:10px 12px;position:sticky;top:0;z-index:30;box-shadow:0 2px 6px rgba(0,0,0,.15)}
 .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
-.srch{width:100%;padding:9px 12px;border:none;border-radius:6px;font-size:13px;outline:none}
-.tabs{display:flex;gap:6px;padding:8px 10px;background:#fff;border-bottom:1px solid #ddd;overflow-x:auto}
-.tabs button{background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;padding:6px 12px;border-radius:18px;font-size:12px;font-weight:bold;white-space:nowrap}
-.tabs button.act{background:#2874f0;color:#fff}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px}
-.card{background:#fff;border-radius:8px;padding:8px;box-shadow:0 1px 3px rgba(0,0,0,.1);display:flex;flex-direction:column;justify-content:space-between}
-.card img{width:100%;height:130px;object-fit:cover;border-radius:6px;background:#e2e8f0}
-.b24{background:#ecfdf5;color:#047857;font-size:10px;font-weight:bold;padding:4px 6px;border-radius:4px;margin:5px 0;border:1px solid #a7f3d0}
-.btn{width:100%;border:none;padding:9px;border-radius:6px;font-weight:bold;font-size:12px;cursor:pointer;margin-top:6px}
-.box{background:#fff;margin:10px;padding:12px;border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,.1)}
-input{width:100%;padding:9px;border:1px solid #ccc;border-radius:6px;margin-top:6px;font-size:13px}
-.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #ddd;display:flex;justify-content:space-around;padding:10px;z-index:20}
-.nav button{background:none;border:none;font-weight:bold;font-size:13px;color:#2874f0}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:50;padding:14px}
+.pill{background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.35);padding:5px 9px;border-radius:6px;font-size:11px;font-weight:bold;cursor:pointer}
+.srch{width:100%;padding:10px 12px;border:none;border-radius:8px;font-size:13px;outline:none}
+.banner{background:linear-gradient(135deg,#1d4ed8,#2563eb);color:#fff;margin:8px 10px;padding:12px;border-radius:10px;display:flex;justify-content:space-between;align-items:center}
+.stores{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 10px}
+.sbtn{background:#fff;border:2px solid #e2e8f0;border-radius:10px;padding:10px;text-align:center;cursor:pointer}
+.sbtn.act{border-color:#2874f0;background:#eff6ff}
+.sbtn.gact{border-color:#16a34a;background:#f0fdf4}
+.cats{display:flex;gap:10px;overflow-x:auto;padding:10px;background:#fff;border-top:1px solid #e2e8f0;border-bottom:1px solid #e2e8f0}
+.cat-it{min-width:68px;text-align:center;font-size:11px;font-weight:bold;color:#334155;cursor:pointer}
+.cat-ic{width:46px;height:46px;margin:0 auto 4px;border-radius:12px;background:#eff6ff;display:flex;align-items:center;justify-content:center;font-size:21px;border:1px solid #bfdbfe}
+.buds{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:8px 10px}
+.bud{background:linear-gradient(135deg,#facc15,#f59e0b);color:#111;border:2px solid #d97706;padding:10px 4px;border-radius:10px;font-weight:900;font-size:13px;cursor:pointer;text-align:center}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 10px}
+.card{background:#fff;border-radius:10px;padding:8px;box-shadow:0 1px 4px rgba(0,0,0,.08);display:flex;flex-direction:column;justify-content:space-between;position:relative;cursor:pointer}
+.off-tag{position:absolute;top:8px;left:8px;background:#16a34a;color:#fff;font-size:10px;font-weight:bold;padding:2px 6px;border-radius:4px}
+.card img{width:100%;height:135px;object-fit:cover;border-radius:8px;background:#f8fafc}
+.b24{background:#ecfdf5;color:#047857;font-size:10px;font-weight:bold;padding:3px 5px;border-radius:4px;margin:5px 0}
+.btn{width:100%;border:none;padding:10px;border-radius:8px;font-weight:bold;font-size:13px;cursor:pointer;margin-top:6px}
+.box{background:#fff;margin:10px;padding:12px;border-radius:10px;box-shadow:0 1px 4px rgba(0,0,0,.09)}
+input{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;margin-top:6px;font-size:13px}
+.chip{display:inline-block;padding:6px 12px;border:1.5px solid #cbd5e1;border-radius:6px;margin:4px 5px 0 0;font-size:12px;font-weight:bold;cursor:pointer}
+.chip.sel{border-color:#2874f0;background:#eff6ff;color:#1d4ed8}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e2e8f0;display:grid;grid-template-columns:repeat(4,1fr);padding:7px 0;z-index:30}
+.nav button{background:none;border:none;font-weight:bold;font-size:11px;color:#475569;display:flex;flex-direction:column;align-items:center;gap:2px}
+.nav button.act{color:#2874f0}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;align-items:center;justify-content:center;z-index:60;padding:12px}
 </style>
 </head>
 <body>
 <header>
   <div class="top">
-    <div style="font-size:18px"><b>Express <span style="color:#ffe500">Mart</span></b> <span style="font-size:11px">• 273413</span></div>
+    <div><b style="font-size:17px">Express <span style="color:#ffe500">Mart</span></b><div style="font-size:10px;opacity:.9">📍 कौड़ीराम 273413 • 100% Open-Box</div></div>
     <div style="display:flex;gap:6px">
-      <button onclick="openCart()" style="background:#ffe500;color:#000;border:none;padding:5px 10px;border-radius:5px;font-weight:bold;font-size:12px">🛒 Cart (<span id="cartCnt">0</span>)</button>
-      <button id="uBtn" onclick="openProfile()" style="background:rgba(255,255,255,.2);color:#fff;border:none;padding:5px 10px;border-radius:5px;font-weight:bold;font-size:12px">Login</button>
+      <button class="pill" onclick="installGuide()">📲 Install</button>
+      <button class="pill" onclick="openAccount()" style="background:#ffe500;color:#000;border:none">🎁 ₹<span id="walTop">0</span></button>
     </div>
   </div>
-  <input class="srch" id="qIn" oninput="renderStore()" placeholder="Search Shirt, Kurti, Grocery, Rice, Oil (PIN 273413)...">
+  <input class="srch" id="qIn" oninput="renderHome()" placeholder="Search Shirt, Shoes, Atta, Oil, Biscuit...">
 </header>
 
-<div id="offerBar" style="background:#fff3e0;color:#e65100;padding:7px 12px;font-size:12px;font-weight:bold;border-bottom:1px solid #ffe0b2;display:none"></div>
-<div class="tabs" id="tabBar">
-  <button class="act" onclick="setFilter('ALL',this)">All Store</button>
-  <button onclick="setFilter('SHOP',this)">👕 Shopping</button>
-  <button onclick="setFilter('GROC',this)">🛒 Grocery</button>
-  <button onclick="setFilter('199',this)">Under ₹199</button>
-  <button onclick="setFilter('299',this)">Under ₹299</button>
-  <button onclick="setFilter('499',this)">Under ₹499</button>
-</div>
+<div id="grocOfferBar" style="background:linear-gradient(90deg,#e11d48,#be123c);color:#fff;padding:8px 12px;font-size:12px;font-weight:bold;display:none"></div>
 <div id="mainView"></div>
 
-<div class="nav">
-  <button onclick="renderStore()">🏠 Home</button>
-  <button onclick="openCart()">🛒 Cart</button>
-  <button onclick="openMyOrders()">📦 My Orders</button>
+<div class="nav" id="botNav">
+  <button class="act" onclick="goTab('home',this)"><span style="font-size:16px">🏠</span>Home</button>
+  <button onclick="goTab('cats',this)"><span style="font-size:16px">▦</span>Categories</button>
+  <button onclick="goTab('acc',this)"><span style="font-size:16px">👤</span>Account</button>
+  <button onclick="goTab('cart',this)"><span style="font-size:16px">🛒</span>Cart (<span id="cartCnt">0</span>)</button>
+</div>
+
+<div class="modal" id="zoomModal" onclick="if(event.target===this)this.style.display='none'">
+  <div style="width:100%;max-width:440px;text-align:center">
+    <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+      <button onclick="toggleZoom()" style="background:#2874f0;color:#fff;border:none;padding:7px 14px;border-radius:6px;font-weight:bold">🔍 Zoom + / -</button>
+      <button onclick="document.getElementById('zoomModal').style.display='none'" style="background:#ef4444;color:#fff;border:none;padding:7px 14px;border-radius:6px;font-weight:bold">Close ✕</button>
+    </div>
+    <div style="overflow:auto;max-height:75vh;background:#000;border-radius:8px"><img id="zoomImg" onclick="toggleZoom()" style="width:100%;transition:width .2s"></div>
+  </div>
 </div>
 
 <div class="modal" id="posterModal">
   <div style="background:#fff;border-radius:10px;padding:10px;max-width:360px;width:100%;text-align:center">
     <img id="posterImg" style="width:100%;border-radius:8px;max-height:380px;object-fit:contain">
-    <button onclick="document.getElementById('posterModal').style.display='none'" class="btn" style="background:#2874f0;color:#fff">बंद करें (Continue)</button>
+    <button onclick="document.getElementById('posterModal').style.display='none'" class="btn" style="background:#2874f0;color:#fff">Continue Shopping</button>
   </div>
 </div>
 <script src="live_core.js?v=1"></script>
 <script>
-var PRODS = [], CART = [], FILT = "ALL", OFFER = null;
+var PRODS = [], CART = [], STORE = "ALL", BUD = 0, SUBCAT = "", OFFER = null;
+var CUR_PROD = null, SEL_SZ = "", SEL_COL = "", ZOOMED = false;
 
 function getUser() {
   try { return JSON.parse(localStorage.getItem("em_live_user") || "null"); } catch (e) { return null; }
 }
 
-function setFilter(f, btn) {
-  FILT = f;
-  document.querySelectorAll("#tabBar button").forEach(function (b) { b.classList.remove("act"); });
+function getMyRefCode(u) {
+  return (u && u.phone && u.phone.length === 10) ? ("EM" + u.phone.slice(-4)) : "";
+}
+
+function isGrocItem(p) {
+  var c = String((p && p.c) || "").toLowerCase();
+  var n = String((p && p.n) || "").toLowerCase();
+  var keys = ["groc", "kirana", "atta", "oil", "dal", "rice", "biscuit", "tea", "sugar", "dry", "snack", "chocolate", "soap", "food", "masala"];
+  return keys.some(function (k) { return c.indexOf(k) !== -1 || n.indexOf(k) !== -1; });
+}
+
+function installGuide() {
+  alert("📲 अपने फ़ोन में App की तरह चलाने के लिए:\n\n1. ऊपर दाईं तरफ़ Chrome के 3 डॉट (⋮) दबाएं।\n2. 'Add to Home screen' या 'Install app' पर टैप करें।\n3. Express Mart ऐप आपके फ़ोन की स्क्रीन पर आ जाएगा!");
+}
+
+function goTab(tab, btn) {
+  document.querySelectorAll("#botNav button").forEach(function (b) { b.classList.remove("act"); });
   if (btn) btn.classList.add("act");
-  renderStore();
+  if (tab === "home") { STORE = "ALL"; BUD = 0; SUBCAT = ""; renderHome(); }
+  else if (tab === "cats") renderCategories();
+  else if (tab === "acc") openAccount();
+  else if (tab === "cart") openCart();
 }
 
-function addCart(idx) {
-  var p = PRODS[idx];
-  if (!p) return;
-  CART.push(p);
-  document.getElementById("cartCnt").innerText = CART.length;
-  alert("✅ " + p.n + " Cart में जुड़ गया!");
+function openZoom(src) {
+  ZOOMED = false;
+  var im = document.getElementById("zoomImg");
+  im.src = src; im.style.width = "100%";
+  document.getElementById("zoomModal").style.display = "flex";
 }
 
-function renderStore() {
-  var q = (document.getElementById("qIn").value || "").toLowerCase();
+function toggleZoom() {
+  ZOOMED = !ZOOMED;
+  document.getElementById("zoomImg").style.width = ZOOMED ? "210%" : "100%";
+}
+
+function refreshWallet() {
   var u = getUser();
-  document.getElementById("uBtn").innerText = u ? u.name.split(" ")[0] : "Login";
+  var code = getMyRefCode(u);
+  if (!code) return;
+  EMLIVE.getNode("wallets/" + code).then(function (w) {
+    var bal = Number((w && w.balance) || 0);
+    localStorage.setItem("em_live_wal", String(bal));
+    document.getElementById("walTop").innerText = bal;
+  });
+}
+
+function updateOfferBar() {
+  var bar = document.getElementById("grocOfferBar");
+  if (STORE === "GROC" && OFFER && OFFER.enabled) {
+    bar.style.display = "block";
+    bar.innerText = "🔥 " + (OFFER.title || "Grocery Special") + ": ₹" + OFFER.minAmount + "+ किराना ऑर्डर पर " + OFFER.name + " मात्र ₹" + OFFER.price + " में!";
+  } else {
+    bar.style.display = "none";
+  }
+}
+
+function renderHome() {
+  updateOfferBar();
+  var q = (document.getElementById("qIn").value || "").toLowerCase();
+  var shopCats = [
+    { ic: "👕", nm: "Shirts", kw: "shirt" },
+    { ic: "👗", nm: "Kurti", kw: "kurti" },
+    { ic: "👟", nm: "Shoes", kw: "shoe" },
+    { ic: "🩴", nm: "Slippers", kw: "slipper" },
+    { ic: "🕶️", nm: "Sunglasses", kw: "glass" },
+    { ic: "🎒", nm: "Bags", kw: "bag" }
+  ];
+  var grocCats = [
+    { ic: "🌾", nm: "Atta & Rice", kw: "atta" },
+    { ic: "🛢️", nm: "Oil & Ghee", kw: "oil" },
+    { ic: "🍪", nm: "Biscuits", kw: "biscuit" },
+    { ic: "🥜", nm: "Dry Fruits", kw: "dry" },
+    { ic: "🍫", nm: "Chocolates", kw: "choco" },
+    { ic: "🍵", nm: "Tea & Sugar", kw: "tea" }
+  ];
+  var cats = (STORE === "GROC") ? grocCats : shopCats;
 
   var list = PRODS.filter(function (p) {
-    var cat = String(p.c || "").toLowerCase();
-    var isGroc = cat.indexOf("groc") !== -1 || cat.indexOf("kirana") !== -1 || cat.indexOf("food") !== -1;
-    if (FILT === "SHOP" && isGroc) return false;
-    if (FILT === "GROC" && !isGroc) return false;
-    if (FILT === "199" && Number(p.p) > 199) return false;
-    if (FILT === "299" && Number(p.p) > 299) return false;
-    if (FILT === "499" && Number(p.p) > 499) return false;
-    if (q && String(p.n || "").toLowerCase().indexOf(q) === -1 && String(p.sn || "").toLowerCase().indexOf(q) === -1) return false;
+    var g = isGrocItem(p);
+    if (STORE === "SHOP" && g) return false;
+    if (STORE === "GROC" && !g) return false;
+    if (BUD && Number(p.p) > BUD) return false;
+    if (SUBCAT && String(p.c + " " + p.n).toLowerCase().indexOf(SUBCAT) === -1) return false;
+    if (q && String(p.c + " " + p.n).toLowerCase().indexOf(q) === -1) return false;
     return true;
   });
 
-  document.getElementById("mainView").innerHTML = !list.length
-    ? "<div class='box' style='text-align:center'>अभी कोई सामान नहीं मिला।</div>"
+  var topHtml =
+    "<div class='banner'><div><b style='font-size:15px'>🎉 Mega Sale • Kauiriram 273413</b><div style='font-size:11px;opacity:.92'>₹199+ पहले ऑर्डर पर ₹30 छूट • Open-Box Delivery</div></div><span style='font-size:24px'>⚡</span></div>" +
+    "<div class='stores'>" +
+    "<div class='sbtn " + (STORE === "SHOP" ? "act" : "") + "' onclick=\"STORE='SHOP';SUBCAT='';renderHome()\"><b style='color:#1d4ed8;font-size:14px'>🛍️ Shopping Store</b><div style='font-size:11px;color:#555'>कपड़े, जूते, फैशन</div></div>" +
+    "<div class='sbtn " + (STORE === "GROC" ? "gact" : "") + "' onclick=\"STORE='GROC';SUBCAT='';renderHome()\"><b style='color:#15803d;font-size:14px'>🥦 Grocery Store</b><div style='font-size:11px;color:#555'>₹199+ पर फ्री डिलीवरी</div></div>" +
+    "</div>" +
+    "<div class='cats'>" + cats.map(function (c) {
+      return "<div class='cat-it' onclick=\"SUBCAT='" + c.kw + "';renderHome()\"><div class='cat-ic'>" + c.ic + "</div>" + c.nm + "</div>";
+    }).join("") + "</div>" +
+    "<div class='buds'>" +
+    "<button class='bud' onclick='BUD=(BUD===199?0:199);renderHome()'>Under ₹199</button>" +
+    "<button class='bud' onclick='BUD=(BUD===299?0:299);renderHome()'>Under ₹299</button>" +
+    "<button class='bud' onclick='BUD=(BUD===499?0:499);renderHome()'>Under ₹499</button>" +
+    "</div>";
+
+  var cardsHtml = !list.length
+    ? "<div class='box' style='text-align:center'>अभी इस सेक्शन में सामान लोड हो रहा है...</div>"
     : "<div class='grid'>" + list.map(function (p) {
         var idx = PRODS.indexOf(p);
-        var img = (p.imgs && p.imgs[0]) || p.img || "";
-        return "<div class='card'><div>" +
-          "<img src='" + img + "' loading='lazy'>" +
-          "<div style='font-size:10px;color:#2874f0;font-weight:bold;margin-top:4px'>" + (p.c || "Express Store") + "</div>" +
-          "<div style='font-size:13px;font-weight:bold;margin-top:2px'>" + p.n + "</div>" +
-          "<div style='font-size:15px;font-weight:bold;margin-top:2px'>₹" + p.p + "</div>" +
-          "<div class='b24'>⚡ 24 घंटे के अंदर पक्की डिलीवरी (273413)</div>" +
-          "</div><button class='btn' style='background:#ffe500;color:#000' onclick='addCart(" + idx + ")'>+ Add to Cart</button></div>";
+        var mrp = Number(p.mrp || 0);
+        var off = (mrp > p.p) ? Math.round(((mrp - p.p) / mrp) * 100) : 0;
+        return "<div class='card' onclick='openProductDetail(" + idx + ")'>" +
+          (off > 0 ? "<span class='off-tag'>" + off + "% OFF</span>" : "") +
+          "<div><img src='" + p.img + "' loading='lazy'>" +
+          "<div style='font-size:10px;color:#2874f0;font-weight:bold;margin-top:4px'>" + p.c + "</div>" +
+          "<div style='font-size:13px;font-weight:bold;line-height:1.3'>" + p.n + "</div>" +
+          "<div style='margin-top:4px'><b style='font-size:15px'>₹" + p.p + "</b> " +
+          (mrp > p.p ? "<span style='text-decoration:line-through;color:#64748b;font-size:12px'>₹" + mrp + "</span>" : "") + "</div>" +
+          "<div class='b24'>⚡ 24 घंटे के अंदर पक्की डिलीवरी (273413)</div></div>" +
+          "<button class='btn' style='background:#ffe500;color:#000' onclick='event.stopPropagation();quickAdd(" + idx + ")'>+ Add to Cart</button></div>";
       }).join("") + "</div>";
+
+  document.getElementById("mainView").innerHTML = topHtml + cardsHtml;
 }
 
-function openCart() {
-  var u = getUser() || { name: "", phone: "", address: "" };
-  var sub = CART.reduce(function (s, x) { return s + Number(x.p || 0); }, 0);
-  var firstDone = localStorage.getItem("em_live_first_done");
-  var disc = (!firstDone && sub >= 199) ? 30 : 0;
-  var hasGroc = CART.some(function (x) {
-    var c = String(x.c || "").toLowerCase();
-    return c.indexOf("groc") !== -1 || c.indexOf("kirana") !== -1 || c.indexOf("food") !== -1;
-  });
-  var hasOffer = OFFER && OFFER.enabled && hasGroc && sub >= Number(OFFER.minAmount || 599);
-  var total = sub - disc + (hasOffer ? Number(OFFER.price || 9) : 0);
+function renderCategories() {
+  document.getElementById("mainView").innerHTML = "<div class='box'><h3 style='margin:0 0 10px'>▦ सभी स्टोर श्रेणियाँ</h3>" +
+    "<div class='stores' style='margin:0'>" +
+    "<div class='sbtn act' onclick=\"STORE='SHOP';SUBCAT='';goTab('home')\"><b>🛍️ Shopping Store</b><div style='font-size:11px'>Shirts, Kurti, Shoes, Bags</div></div>" +
+    "<div class='sbtn gact' onclick=\"STORE='GROC';SUBCAT='';goTab('home')\"><b>🥦 Grocery Store</b><div style='font-size:11px'>Atta, Oil, Biscuit, Dry Fruits</div></div>" +
+    "</div></div>";
+}
+
+function openProductDetail(idx) {
+  var p = PRODS[idx];
+  if (!p) return;
+  CUR_PROD = p;
+  var imgs = (p.imgs && p.imgs.length) ? p.imgs : [p.img];
+  var sizes = String(p.siz || "").split(",").map(function (x) { return x.trim(); }).filter(Boolean);
+  var cols = String(p.col || "").split(",").map(function (x) { return x.trim(); }).filter(Boolean);
+  SEL_SZ = sizes[0] || "";
+  SEL_COL = cols[0] || "";
+  var mrp = Number(p.mrp || 0);
+  var off = (mrp > p.p) ? Math.round(((mrp - p.p) / mrp) * 100) : 0;
+
+  var thumbs = imgs.map(function (u) {
+    return "<img src='" + u + "' onclick=\"document.getElementById('pdMainImg').src='" + u + "'\" style='width:54px;height:54px;object-fit:cover;border-radius:6px;border:2px solid #2874f0;cursor:pointer'>";
+  }).join("");
 
   document.getElementById("mainView").innerHTML = "<div class='box'>" +
-    "<h3 style='margin:0 0 8px'>🛒 आपका कार्ट (" + CART.length + " आइटम)</h3>" +
-    (!CART.length ? "<p>कार्ट खाली है।</p>" :
-      CART.map(function (x, i) {
-        return "<div style='display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #eee;font-size:13px'>" +
-          "<span>" + x.n + " (₹" + x.p + ")</span>" +
-          "<button onclick='CART.splice(" + i + ",1);document.getElementById(\"cartCnt\").innerText=CART.length;openCart()' style='background:#ef4444;color:#fff;border:none;border-radius:4px;padding:2px 8px'>X</button></div>";
-      }).join("") +
-      (disc ? "<div style='color:#16a34a;font-size:13px;margin-top:6px'>🎉 पहला ऑर्डर छूट (₹199+): -₹30</div>" : "") +
-      (hasOffer ? "<div style='color:#d81b60;font-size:13px;margin-top:4px'>🔥 " + OFFER.name + " (+₹" + OFFER.price + ")</div>" : "") +
-      "<div style='font-size:12px;color:#047857;margin-top:6px'>🛡️ 100% Open-Box Delivery (खोलकर जाँचने के बाद पेमेंट)</div>" +
-      "<h3 style='margin:10px 0'>कुल देय राशि: ₹" + total + " (COD)</h3>" +
-      "<input id='cName' value='" + u.name + "' placeholder='आपका पूरा नाम'>" +
-      "<input id='cPhone' value='" + u.phone + "' type='tel' placeholder='10-digit मोबाइल नंबर'>" +
-      "<input id='cAddr' value='" + u.address + "' placeholder='पूरा पता (गाँव/मोहल्ला, कौड़ीराम 273413)'>" +
-      "<button class='btn' style='background:#16a34a;color:#fff;font-size:14px;padding:11px' onclick='placeOrderLive(" + total + "," + hasOffer + ")'>✅ Order Confirm Karein</button>") +
-    "</div>";
-}
-
-function placeOrderLive(total, hasOffer) {
-  var name = document.getElementById("cName").value.trim();
-  var phone = document.getElementById("cPhone").value.replace(/\D/g, "").slice(-10);
-  var addr = document.getElementById("cAddr").value.trim();
-  if (!name || phone.length !== 10 || !addr) return alert("सही नाम, 10-अंकों का मोबाइल और पूरा पता डालें!");
-  localStorage.setItem("em_live_user", JSON.stringify({ name: name, phone: phone, address: addr }));
-
-  var items = CART.map(function (x) { return x.n + " (₹" + x.p + ")"; });
-  if (hasOffer && OFFER) items.push(OFFER.name + " (₹" + OFFER.price + ")");
-  var oid = "EM-" + Math.floor(100000 + Math.random() * 900000);
-
-  EMLIVE.createOrder({
-    id: oid, customer: name, phone: phone, address: addr,
-    item: items.join(", "), total: total, payMode: "COD"
-  }).then(function () {
-    CART = [];
-    localStorage.setItem("em_live_first_done", "1");
-    document.getElementById("cartCnt").innerText = "0";
-    document.getElementById("mainView").innerHTML = "<div class='box' style='border:2px solid #16a34a;text-align:center'>" +
-      "<h2 style='color:#16a34a;margin:0'>✅ Order Confirmed!</h2>" +
-      "<p><b>Order ID:</b> " + oid + "<br><b>कुल राशि:</b> ₹" + total + " (COD)<br>⚡ 24 घंटे के अंदर पक्की डिलीवरी (273413)</p>" +
-      "<button class='btn' style='background:#2874f0;color:#fff' onclick='openMyOrders()'>📦 My Orders देखें</button></div>";
-  });
-}
-
-function openProfile() {
-  var u = getUser() || { name: "", phone: "", address: "" };
-  document.getElementById("mainView").innerHTML = "<div class='box'><h3>👤 ग्राहक प्रोफ़ाइल</h3>" +
-    "<input id='pName' value='" + u.name + "' placeholder='नाम'>" +
-    "<input id='pPhone' value='" + u.phone + "' type='tel' placeholder='10-digit मोबाइल'>" +
-    "<input id='pAddr' value='" + u.address + "' placeholder='पूरा पता'>" +
-    "<button class='btn' style='background:#2874f0;color:#fff' onclick='saveProf()'>सेव करें</button></div>";
-}
-
-function saveProf() {
-  var n = document.getElementById("pName").value.trim();
-  var p = document.getElementById("pPhone").value.replace(/\D/g, "").slice(-10);
-  var a = document.getElementById("pAddr").value.trim();
-  if (!n || p.length !== 10) return alert("सही नाम और मोबाइल डालें!");
-  localStorage.setItem("em_live_user", JSON.stringify({ name: n, phone: p, address: a }));
-  renderStore();
-}
-
-function reqReturnLive(id) {
-  var rsn = prompt("रिटर्न का कारण लिखें (जैसे Size/Damage/Other):");
-  if (!rsn) return;
-  EMLIVE.updateOrder(id, { status: "Return Requested", returnReason: rsn }).then(function () {
-    alert("✅ Return Request भेज दी गई है!");
-    openMyOrders();
-  });
-}
-
-function openMyOrders() {
-  var u = getUser();
-  if (!u || !u.phone) return openProfile();
-  document.getElementById("mainView").innerHTML = "<div class='box'>लोड हो रहा है...</div>";
-  EMLIVE.fetchOrders().then(function (list) {
-    var mine = list.filter(function (o) { return String(o.phone || "").slice(-10) === u.phone; });
-    document.getElementById("mainView").innerHTML = "<div class='box'><h3 style='margin:0 0 8px'>📦 मेरे ऑर्डर (" + mine.length + ")</h3>" +
-      (!mine.length ? "<p>अभी कोई ऑर्डर नहीं है।</p>" : mine.map(function (o) {
-        return "<div style='border:1px solid #ddd;border-radius:8px;padding:10px;margin-bottom:8px;font-size:13px'>" +
-          "<b>" + o.id + "</b> • <span style='color:#1565c0;font-weight:bold'>" + o.status + "</span><br>" +
-          o.item + "<br><b>₹" + o.total + "</b>" +
-          (o.status === "Delivered" ? "<button class='btn' style='background:#ef4444;color:#fff' onclick=\"reqReturnLive('" + o.id + "')\">🔄 7-Day Return करें</button>" : "") +
-          "</div>";
-      }).join("")) + "</div>";
-  });
-}
-
-(function initShop() {
-  try { PRODS = JSON.parse(localStorage.getItem("em_d7") || "[]"); } catch (e) {}
-  renderStore();
-
-  var rootFb = EMLIVE.P + "express-mart-c14fb-default-rtdb.firebaseio." + "com";
-  fetch(rootFb + "/sync.json?t=" + Date.now()).then(function (r) { return r.json(); }).then(function (syncObj) {
-    if (!syncObj) return;
-    var found = [];
-    Object.keys(syncObj).forEach(function (k) {
-      if (found.length) return;
-      try {
-        var raw = syncObj[k] && syncObj[k].val ? JSON.parse(syncObj[k].val) : syncObj[k];
-        if (Array.isArray(raw) && raw.length && raw[0] && (raw[0].n || raw[0].name || raw[0].title) && (raw[0].p || raw[0].price)) {
-          found = raw.map(function (it) {
-            return {
-              n: it.n || it.name || it.title || "Item",
-              c: it.c || it.category || it.cat || "Store",
-              p: Number(it.p || it.price || 0),
-              img: (it.imgs && it.imgs[0]) || it.img || it.image || ""
-            };
-          });
-        }
-      } catch (e) {}
-    });
-    if (found.length) { PRODS = found; renderStore(); }
-  }).catch(function () {});
-
-  EMLIVE.getNode("products").then(function (arr) {
-    if (Array.isArray(arr) && arr.length) { PRODS = arr.concat(PRODS); renderStore(); }
-  });
-
-  fetch(rootFb + "/sync/en_loss_leader.json?t=" + Date.now()).then(function (r) { return r.json(); }).then(function (d) {
-    var cfg = (d && d.val) ? JSON.parse(d.val) : d;
-    if (cfg && cfg.enabled) {
-      OFFER = cfg;
-      var bar = document.getElementById("offerBar");
-      bar.style.display = "block";
-      bar.innerText = "🔥 " + (cfg.title || "Special Offer") + ": ₹" + cfg.minAmount + "+ ऑर्डर पर " + cfg.name + " मात्र ₹" + cfg.price + " में!";
-    }
-  }).catch(function () {});
-
-  fetch(rootFb + "/sync/em_offer_cfg.json?t=" + Date.now()).then(function (r) { return r.json(); }).then(function (d) {
-    var p = (d && d.val) ? JSON.parse(d.val) : d;
-    if (p && p.posterActive && p.posterImg && !sessionStorage.getItem("em_live_p")) {
-      sessionStorage.setItem("em_live_p", "1");
-      document.getElementById("posterImg").src = p.posterImg;
-      document.getElementById("posterModal").style.display = "flex";
-    }
-  }).catch(function () {});
-})();
-</script>
-</body>
-</html>
+    "<button onclick='renderHome()' style='background:#eff6ff;color:#1d4ed8;border:none;padding:6px 12px;border-radius:6px;font-weight:bold;margin-bottom:8px'>← वापस स्टोर पर जाएं</button>" +
+    "<div style='position:relative;text-align:center;background:#f8fafc;border-radius:10px;padding:8px'>" +
+    "<img id='pdMainImg' src='" + imgs[0] + "' onclick='openZoom(this.src)' style='width:100%;max-height:280px;object-fit:contain;cursor:zoom-in'>" +
+    "<button onclick=\"openZoom(document.getElementById('pdMainImg').src)\" style='position:absolute;bottom:10px;right:10px;background:#111;color:#fff;border:none;padding:5px 10px;border-radius:6px;font-size:11px'>🔍 Zoom</button></div>" +
+    (imgs.length > 1 ? "<div style='display:flex;gap:6px;overflow-x:auto;margin-top:8px'>" + thumbs + "</div>" : "") +
+    "<div style='font-size:11px;color:#2874f0;font-weight:bold;margin-top:10px'>" + p.c + "</div>" +
+    "<h3 style='margin:4px 0'>" + p.n + "</h3>" +
+    "<div style='font-size:20px;font-weight:900'>₹" + p.p + " " +
+    (mrp > p.p ? "<span style='text-decoration:line-through;color:#64748b;font-size:14px'>₹" + mrp + "</span> <span style='color:#16a34a;font-size:14px'>" + off + "% OFF</span>" : "") + "</div>" +
+    "<div class='b24'>⚡ 24 घंटे के अंदर पक्की डिलीवरी • 100% Open-Box Delivery</div>" +
+    (sizes.length ? "<div style='margin-top:10px'><b>Size चुनें:</b><br>" + sizes.map(function (s, i) {
+      return "<span class='chip " + (i === 0 ? "sel" : "") + "' onclick=\"SEL_SZ='" + s + "';this.parentNode.querySelectorAll('.chip').forEach(c=>c.classList.remove('sel'));this.classList.add('sel')\">" + s + "</span>";
+    }).join("") + "</div>" : "") +
+    (cols.length ? "<div style='margin-top:10px'><b>Color चुनें:</b><br>" + cols.map(function (c, i) {
+      return "<span class='chip " + (i === 0 ? "sel" : "") + "' onclick=\"SEL_COL='" + c + "';this.parentNode.querySelectorAll('.chip').forEach(c=>c.classList.remove('sel'));this.classList.add('sel')\">" + c + "</span>";
+    }).join("") + "</div>" : "") +
+    (p.desc ? "<div style='margin-top:12px;background:#f8fafc;padding:10px;border-radius:8px;font-size:13px;line-height:1.45'><b>Product Details:</b><br>" + p.desc + "</div>" : "") +
+    "<div style='display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px'>" +
