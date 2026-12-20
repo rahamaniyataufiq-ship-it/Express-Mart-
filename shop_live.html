@@ -250,3 +250,155 @@ function openProductDetail(idx) {
     }).join("") + "</div>" : "") +
     (p.desc ? "<div style='margin-top:12px;background:#f8fafc;padding:10px;border-radius:8px;font-size:13px;line-height:1.45'><b>Product Details:</b><br>" + p.desc + "</div>" : "") +
     "<div style='display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px'>" +
+        "<button class='btn' style='background:#ffe500;color:#000' onclick='addSelectedToCart()'>+ Add to Cart</button>" +
+        "<button class='btn' style='background:#fb641b;color:#fff' onclick='addSelectedToCart()'>Buy Now (COD)</button></div></div>";
+  }
+
+  function quickAdd(idx) {
+    var p = PRODS[idx]; if (!p) return;
+    CART.push({ n: p.n, p: Number(p.p), c: p.c, sel: "" });
+    document.getElementById("cartCnt").innerText = CART.length;
+    alert(p.n + " Cart me jud gaya!");
+  }
+
+  function addSelectedToCart() {
+    if (!CUR_P) return;
+    CART.push({ n: CUR_P.n, p: Number(CUR_P.p), c: CUR_P.c, sel: " (" + SEL_SZ + ", " + SEL_CL + ")" });
+    document.getElementById("cartCnt").innerText = CART.length;
+    openCart();
+  }
+
+  function openCart() {
+    var u = getUser() || { name: "", phone: "", address: "" };
+    var sub = CART.reduce(function (s, x) { return s + Number(x.p || 0); }, 0);
+    var grocSub = CART.filter(isGrocItem).reduce(function (s, x) { return s + Number(x.p || 0); }, 0);
+    var hasGroc = grocSub > 0;
+    var delCharge = (hasGroc && grocSub < 199) ? 19 : 0;
+    var firstDone = localStorage.getItem("em_live_first_done");
+    var disc = (!firstDone && sub >= 199) ? 30 : 0;
+    var hasOffer = OFFER && OFFER.enabled && grocSub >= Number(OFFER.minAmount || 599);
+    var total = sub - disc + delCharge + (hasOffer ? Number(OFFER.price || 9) : 0);
+
+    document.getElementById("mainView").innerHTML = "<div class='box'><h3 style='margin:0 0 8px'>Aapka Cart (" + CART.length + ")</h3>" +
+      (!CART.length ? "<p>Cart khali hai.</p>" :
+        CART.map(function (x, i) {
+          return "<div style='display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #eee;font-size:13px'><span>" + x.n + (x.sel || "") + " - Rs." + x.p + "</span><button onclick='CART.splice(" + i + ",1);document.getElementById(\"cartCnt\").innerText=CART.length;openCart()' style='background:#ef4444;color:#fff;border:none;border-radius:4px;padding:2px 8px'>X</button></div>";
+        }).join("") +
+        "<div style='margin-top:8px;font-size:13px'>" +
+        (hasGroc ? (delCharge ? "<div style='color:#dc2626'>Grocery Delivery Charge (Rs.199 se kam par): +Rs.19</div>" : "<div style='color:#16a34a'>Grocery Delivery (Rs.199+): FREE</div>") : "<div style='color:#16a34a'>Delivery: FREE</div>") +
+        (disc ? "<div style='color:#16a34a'>First Order Discount: -Rs.30</div>" : "") +
+        (hasOffer ? "<div style='color:#d81b60'>Grocery Offer: " + OFFER.name + " (+Rs." + OFFER.price + ")</div>" : "") +
+        "</div><h3 style='margin:10px 0'>Kul Rashi: Rs." + total + " (COD)</h3>" +
+        "<input id='cName' value='" + u.name + "' placeholder='Pura Naam'>" +
+        "<input id='cPhone' value='" + u.phone + "' type='tel' placeholder='10-digit Mobile'>" +
+        "<input id='cAddr' value='" + u.address + "' placeholder='Pura Pata (Kauriram 273413)'>" +
+        "<input id='cRef' placeholder='Refer Code (Optional - Rs.199+ par sender ko Rs.10)'>" +
+        "<button class='btn' style='background:#16a34a;color:#fff;font-size:14px;padding:12px' onclick='placeOrderLive(" + total + "," + sub + "," + hasOffer + ")'>Order Confirm Karein (COD)</button>") + "</div>";
+  }
+  function placeOrderLive(total, sub, hasOffer) {
+    var name = document.getElementById("cName").value.trim();
+    var phone = document.getElementById("cPhone").value.replace(/\D/g, "").slice(-10);
+    var addr = document.getElementById("cAddr").value.trim();
+    var ref = (document.getElementById("cRef").value || "").trim().toUpperCase();
+    if (!name || phone.length !== 10 || !addr) return alert("Sahi Name, 10-digit Mobile aur Pata dalein!");
+    var myCode = "EM" + phone.slice(-4);
+    localStorage.setItem("em_live_user", JSON.stringify({ name: name, phone: phone, address: addr }));
+
+    if (ref && ref !== myCode && sub >= 199 && !localStorage.getItem("em_ref_used")) {
+      localStorage.setItem("em_ref_used", "1");
+      EMLIVE.getNode("wallets/" + ref).then(function (cur) {
+        EMLIVE.setNode("wallets/" + ref, Number(cur || 0) + 10);
+      });
+    }
+
+    var items = CART.map(function (x) { return x.n + (x.sel || "") + " (Rs." + x.p + ")"; });
+    if (hasOffer && OFFER) items.push(OFFER.name + " (Rs." + OFFER.price + ")");
+    var oid = "EM-" + Math.floor(100000 + Math.random() * 900000);
+
+    EMLIVE.createOrder({ id: oid, customer: name, phone: phone, address: addr, item: items.join(", "), total: total, payMode: "COD" }).then(function () {
+      CART = [];
+      localStorage.setItem("em_live_first_done", "1");
+      document.getElementById("cartCnt").innerText = "0";
+      document.getElementById("mainView").innerHTML = "<div class='box' style='border:2px solid #16a34a;text-align:center'><h2 style='color:#16a34a;margin:0'>Order Confirmed!</h2><p><b>Order ID:</b> " + oid + "<br><b>Total:</b> Rs." + total + " (COD)<br>24 Hours Delivery | 100% Open-Box</p><button class='btn' style='background:#2874f0;color:#fff' onclick='openMyOrders()'>My Orders Dekhein</button></div>";
+    });
+  }
+
+  function openAccount() {
+    var u = getUser() || { name: "", phone: "", address: "" };
+    var code = getMyRef(u);
+    var barSvg = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://w3.org" width="220" height="60"><rect width="220" height="60" fill="#fff"/><rect x="20" y="8" width="4" height="34" fill="#000"/><rect x="30" y="8" width="2" height="34" fill="#000"/><rect x="40" y="8" width="6" height="34" fill="#000"/><rect x="54" y="8" width="3" height="34" fill="#000"/><rect x="65" y="8" width="5" height="34" fill="#000"/><rect x="80" y="8" width="4" height="34" fill="#000"/><rect x="94" y="8" width="6" height="34" fill="#000"/><rect x="110" y="8" width="3" height="34" fill="#000"/><rect x="122" y="8" width="5" height="34" fill="#000"/><rect x="136" y="8" width="4" height="34" fill="#000"/><rect x="150" y="8" width="6" height="34" fill="#000"/><rect x="166" y="8" width="3" height="34" fill="#000"/><rect x="180" y="8" width="5" height="34" fill="#000"/><text x="110" y="55" font-family="Arial" font-size="13" font-weight="bold" text-anchor="middle">' + code + '</text></svg>');
+    document.getElementById("mainView").innerHTML = "<div class='box'><h3>My Account & Refer Rs.10</h3>" +
+      "<div style='background:#eff6ff;border:1.5px dashed #2563eb;padding:10px;border-radius:8px;text-align:center;margin-bottom:10px'>" +
+      "<div style='font-size:12px'>Apka Refer Code & Barcode (Dost ke Rs.199+ order par Rs.10):</div>" +
+      "<img src='" + barSvg + "' style='margin-top:6px;border:1px solid #cbd5e1;border-radius:6px'>" +
+      "<div style='font-weight:bold;color:#16a34a;margin-top:4px'>Wallet Balance: Rs.<span id='accWal'>0</span></div></div>" +
+      "<input id='pName' value='" + u.name + "' placeholder='Naam'><input id='pPhone' value='" + u.phone + "' placeholder='10-digit Mobile'><input id='pAddr' value='" + u.address + "' placeholder='Pura Pata'>" +
+      "<button class='btn' style='background:#2874f0;color:#fff' onclick='saveProf()'>Profile Save Karein</button>" +
+      "<button class='btn' style='background:#0f172a;color:#fff' onclick='openMyOrders()'>Mere Orders Dekhein</button></div>";
+    if (u.phone) EMLIVE.getNode("wallets/" + code).then(function (w) { var el = document.getElementById("accWal"); if (el) el.innerText = Number(w || 0); });
+  }
+function saveProf() {
+  var n = document.getElementById("pName").value.trim(), p = document.getElementById("pPhone").value.replace(/\D/g, "").slice(-10), a = document.getElementById("pAddr").value.trim();
+  if (!n || p.length !== 10) return alert("Sahi Naam aur Mobile dalein!");
+  localStorage.setItem("em_live_user", JSON.stringify({ name: n, phone: p, address: a }));
+  renderHome();
+}
+
+function reqReturnLive(id) {
+  var rsn = prompt("Return ka karan likhein (Size / Damage / Other):");
+  if (!rsn) return;
+  EMLIVE.updateOrder(id, { status: "Return Requested", returnReason: rsn }).then(function () { alert("Return Request bhej di gayi!"); openMyOrders(); });
+}
+
+function openMyOrders() {
+  var u = getUser(); if (!u || !u.phone) return openAccount();
+  document.getElementById("mainView").innerHTML = "<div class='box'>Load ho raha hai...</div>";
+  EMLIVE.fetchOrders().then(function (list) {
+    var mine = list.filter(function (o) { return String(o.phone || "").slice(-10) === u.phone; });
+    document.getElementById("mainView").innerHTML = "<div class='box'><h3 style='margin:0 0 8px'>Mere Orders (" + mine.length + ")</h3>" +
+      (!mine.length ? "<p>Abhi koi order nahi hai.</p>" : mine.map(function (o) {
+        return "<div style='border:1px solid #ddd;border-radius:8px;padding:10px;margin-bottom:8px;font-size:13px'><b>" + o.id + "</b> - <span style='color:#1565c0;font-weight:bold'>" + o.status + "</span><br>" + o.item + "<br><b>Rs." + o.total + "</b>" +
+          (o.status === "Delivered" ? "<button class='btn' style='background:#ef4444;color:#fff' onclick=\"reqReturnLive('" + o.id + "')\">7-Day Return Karein</button>" : "") + "</div>";
+      }).join("")) + "</div>";
+  });
+}
+
+(function initShop() {
+  renderHome();
+  var rootFb = EMLIVE.P + "express-mart-c14fb-default-rtdb.firebaseio." + "com";
+  fetch(rootFb + "/sync.json?t=" + Date.now()).then(function (r) { return r.json(); }).then(function (syncObj) {
+    if (!syncObj) return;
+    var found = [];
+    Object.keys(syncObj).forEach(function (k) {
+      if (found.length) return;
+      try {
+        var raw = syncObj[k] && syncObj[k].val ? JSON.parse(syncObj[k].val) : syncObj[k];
+        if (Array.isArray(raw) && raw.length && raw[0] && (raw[0].n || raw[0].name || raw[0].title) && (raw[0].p || raw[0].price)) {
+          found = raw.map(function (it) {
+            return { n: it.n || it.name || it.title || "Item", c: it.c || it.category || "Store", p: Number(it.p || it.price || 0), mrp: Number(it.mrp || 0), sizes: it.sizes || it.siz || "", colors: it.colors || it.col || "", desc: it.desc || "", img: (it.imgs && it.imgs[0]) || it.img || "", imgs: it.imgs || [] };
+          });
+        }
+      } catch (e) {}
+    });
+    if (found.length) { PRODS = found; renderHome(); }
+  }).catch(function () {});
+
+  EMLIVE.getNode("products").then(function (arr) {
+    if (Array.isArray(arr) && arr.length) { PRODS = arr.concat(PRODS); renderHome(); }
+  });
+  fetch(rootFb + "/sync/en_loss_leader.json?t=" + Date.now()).then(function (r) { return r.json(); }).then(function (d) {
+    var cfg = (d && d.val) ? JSON.parse(d.val) : d;
+    if (cfg && cfg.enabled) { OFFER = cfg; renderHome(); }
+  }).catch(function () {});
+  fetch(rootFb + "/sync/em_offer_cfg.json?t=" + Date.now()).then(function (r) { return r.json(); }).then(function (d) {
+    var p = (d && d.val) ? JSON.parse(d.val) : d;
+    if (p && p.posterActive && p.posterImg && !sessionStorage.getItem("em_live_p")) {
+      sessionStorage.setItem("em_live_p", "1");
+      document.getElementById("posterImg").src = p.posterImg;
+      document.getElementById("posterModal").style.display = "flex";
+    }
+  }).catch(function () {});
+})();
+</script>
+</body>
+</html>
