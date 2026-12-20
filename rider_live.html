@@ -3,11 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>Express Mart Rider Live</title>
+<title>Express Mart Rider App</title>
+<link rel="icon" href="data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%2316a34a'/><text x='50' y='66' font-size='50' text-anchor='middle' fill='%23ffffff' font-family='Arial' font-weight='bold'>EM</text></svg>">
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif}
 body{margin:0;background:#f1f3f6;padding-bottom:40px;color:#111}
 header{background:#0f172a;color:#fff;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:20}
+.pill{background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.35);padding:6px 9px;border-radius:6px;font-weight:bold;font-size:11px;cursor:pointer}
 .wrap{padding:10px;max-width:600px;margin:auto}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
 .sbox{background:#fff;border-radius:8px;padding:10px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.1)}
@@ -16,23 +18,25 @@ header{background:#0f172a;color:#fff;padding:12px 14px;display:flex;justify-cont
 .row{display:flex;gap:6px;margin-top:8px}
 button,a.btn{border:none;padding:9px 10px;border-radius:6px;font-weight:bold;font-size:12px;cursor:pointer;flex:1;text-align:center;text-decoration:none}
 input{width:100%;padding:10px;border:1px solid #ccc;border-radius:6px;margin-top:8px;font-size:14px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;z-index:50;padding:14px}
 </style>
 </head>
 <body>
 <header>
-  <div><b>🛵 Express Mart Rider</b><div id="rHead" style="font-size:11px;opacity:.85">Kauriram (273413)</div></div>
-  <div style="display:flex;gap:6px">
-    <button onclick="manualSyncRider()" style="background:#22c55e;color:#fff">🔄 Sync</button>
-    <button onclick="logoutRiderLive()" style="background:#ef4444;color:#fff">Logout</button>
+  <div><b>🛵 Express Mart Rider</b><div id="rHead" style="font-size:11px;opacity:.85">कौड़ीराम (273413)</div></div>
+  <div style="display:flex;gap:5px">
+    <button class="pill" onclick="alert('Chrome me upar 3 dots dabakar Add to Home screen karein!')">📲 Install</button>
+    <button onclick="manualSyncRider()" style="background:#22c55e;color:#fff;padding:6px 9px">Sync</button>
+    <button onclick="logoutRiderLive()" style="background:#ef4444;color:#fff;padding:6px 9px">Logout</button>
   </div>
 </header>
 
 <div class="wrap" id="loginBox" style="display:none">
   <div class="card">
-    <h3 style="margin:0 0 6px">🛵 राइडर लॉगिन</h3>
-    <input id="rNameIn" placeholder="राइडर का नाम (जैसे Ajay Kumar Singh)">
-    <input id="rPhoneIn" type="tel" placeholder="10-digit मोबाइल नंबर">
-    <button onclick="loginRiderLive()" style="width:100%;margin-top:10px;background:#1565c0;color:#fff">लॉगिन करें</button>
+    <h3 style="margin:0 0 6px">🛵 डिलीवरी पार्टनर लॉगिन</h3>
+    <input id="rNameIn" placeholder="आपका नाम (जैसे Ajay Kumar Singh)">
+    <input id="rPhoneIn" type="tel" placeholder="10-अंकों का मोबाइल नंबर">
+    <button onclick="loginRiderLive()" style="width:100%;margin-top:10px;background:#1565c0;color:#fff;padding:11px">लॉगिन करें</button>
   </div>
 </div>
 
@@ -42,11 +46,28 @@ input{width:100%;padding:10px;border:1px solid #ccc;border-radius:6px;margin-top
     <div class="sbox"><div style="font-size:11px;color:#555">Delivered</div><b id="cDel" style="font-size:18px;color:#16a34a">0</b></div>
     <div class="sbox"><div style="font-size:11px;color:#555">COD Cash</div><b id="cCod" style="font-size:18px;color:#d97706">₹0</b></div>
   </div>
+  <div class="card" style="border:2px solid #2563eb">
+    <b>📷 पैकेट स्कैन करके खुद Assign करें</b>
+    <div class="row">
+      <button onclick="openCamScan()" style="background:#2563eb;color:#fff">📷 Camera Scan</button>
+      <input id="scanTidIn" placeholder="EM-123456" style="margin:0;flex:1.2">
+      <button onclick="claimById()" style="background:#16a34a;color:#fff;flex:.7">Pickup</button>
+    </div>
+  </div>
   <div id="pktList">लाइव पैकेट जुड़ रहे हैं...</div>
+</div>
+
+<div class="modal" id="camModal">
+  <div style="background:#fff;border-radius:10px;padding:12px;max-width:360px;width:100%;text-align:center">
+    <h3 style="margin:0 0 8px">📷 पैकेट QR कोड कैमरे के सामने रखें</h3>
+    <video id="camVid" autoplay playsinline style="width:100%;border-radius:8px;background:#000;max-height:260px"></video>
+    <div id="camMsg" style="font-size:12px;color:#1565c0;margin:6px 0">स्कैन हो रहा है...</div>
+    <button onclick="closeCamScan()" style="width:100%;background:#ef4444;color:#fff;padding:10px">बंद करें</button>
+  </div>
 </div>
 <script src="live_core.js?v=1"></script>
 <script>
-var RIDER_LIST = [], WATCH_ES = null;
+var RIDER_LIST = [], WATCH_ES = null, CAM_STREAM = null, CAM_TIMER = null;
 
 function getRiderLive() {
   try { return JSON.parse(localStorage.getItem("em_live_rider") || "null"); } catch (e) { return null; }
@@ -67,6 +88,59 @@ function logoutRiderLive() {
   initRiderLive();
 }
 
+function claimPacket(rawTid) {
+  var r = getRiderLive();
+  var tid = EMLIVE.cid(String(rawTid || "").toUpperCase());
+  if (!r || !tid) return alert("सही पैकेट ID डालें!");
+  EMLIVE.updateOrder(tid, { status: "Assigned", agentName: r.name, agentPhone: r.phone }).then(function () {
+    document.getElementById("scanTidIn").value = "";
+    alert("पैकेट " + tid + " आपके नाम Assign हो गया!");
+    manualSyncRider();
+  });
+}
+
+function claimById() {
+  claimPacket(document.getElementById("scanTidIn").value);
+}
+
+function openCamScan() {
+  var modal = document.getElementById("camModal");
+  var vid = document.getElementById("camVid");
+  var msg = document.getElementById("camMsg");
+  modal.style.display = "flex";
+  msg.innerText = "कैमरा खुल रहा है...";
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    msg.innerText = "इस ब्राउज़र में कैमरा सपोर्ट नहीं है, नीचे ID लिखकर Pickup दबाएं।";
+    return;
+  }
+  navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } }).then(function (stream) {
+    CAM_STREAM = stream;
+    vid.srcObject = stream;
+    if ("BarcodeDetector" in window) {
+      var det = new BarcodeDetector({ formats: ["qr_code", "code_128", "ean_13"] });
+      CAM_TIMER = setInterval(function () {
+        det.detect(vid).then(function (codes) {
+          if (codes && codes.length && codes[0].rawValue) {
+            var val = codes[0].rawValue;
+            closeCamScan();
+            claimPacket(val);
+          }
+        }).catch(function () {});
+      }, 600);
+    } else {
+      msg.innerText = "कैमरा चालू है — QR कोड देखें या ऊपर ID लिखकर Pickup दबाएं।";
+    }
+  }).catch(function () {
+    msg.innerText = "कैमरा परमिशन नहीं मिली, कृपया ID बॉक्स में लिखकर Pickup दबाएं।";
+  });
+}
+
+function closeCamScan() {
+  if (CAM_TIMER) { clearInterval(CAM_TIMER); CAM_TIMER = null; }
+  if (CAM_STREAM) { CAM_STREAM.getTracks().forEach(function (t) { t.stop(); }); CAM_STREAM = null; }
+  document.getElementById("camModal").style.display = "none";
+}
+
 function ofdRiderLive(id) {
   var r = getRiderLive() || {};
   var o = RIDER_LIST.find(function (x) { return x.id === id; });
@@ -77,8 +151,8 @@ function ofdRiderLive(id) {
     var ph = String(o.phone || "").replace(/\D/g, "").slice(-10);
     if (ph.length !== 10) return alert("ग्राहक का मोबाइल नंबर सही नहीं है!");
     var msg = isRet
-      ? "नमस्ते! *Express Mart* में आपका स्वागत है। 🙏\n\n👤 *ग्राहक:* " + o.customer + "\n🆔 *रिटर्न ID:* " + o.id + "\n📍 *पता:* " + o.address + "\n\n🛵 *डिलीवरी पार्टनर:* " + (r.name || "Express Mart Rider") + "\n🔄 आपका *Return Pickup* अप्रूव हो गया है और हमारा राइडर सामान लेने आ रहा है।"
-      : "नमस्ते! *Express Mart* में आपका स्वागत है। 🙏\n\n👤 *ग्राहक:* " + o.customer + "\n🆔 *ऑर्डर ID:* " + o.id + "\n📍 *पता:* " + o.address + "\n💰 *कुल राशि:* ₹" + o.total + "\n\n🛵 *डिलीवरी पार्टनर:* " + (r.name || "Express Mart Rider") + "\n🚚 आपका ऑर्डर *Out for Delivery* हो गया है और जल्द ही आपके पते पर पहुँच रहा है।\n⚡ *24 Hours Fast Delivery* • *100% Open-Box Delivery*";
+      ? "नमस्ते! *Express Mart* में आपका स्वागत है।\n\nग्राहक का नाम: " + o.customer + "\nरिटर्न ID: " + o.id + "\nपता: " + o.address + "\n\nडिलीवरी पार्टनर: " + (r.name || "Express Mart Rider") + "\nआपका *Out for Return Pickup* शुरू हो गया है और हमारा राइडर सामान लेने आ रहा है।"
+      : "नमस्ते! *Express Mart* में आपका स्वागत है।\n\nग्राहक का नाम: " + o.customer + "\nऑर्डर ID: " + o.id + "\nपता: " + o.address + "\nकुल राशि: Rs." + o.total + "\n\nडिलीवरी पार्टनर: " + (r.name || "Express Mart Rider") + "\nआपका ऑर्डर *Out for Delivery* हो गया है और जल्द ही आपके पते पर पहुँच रहा है।\n24 Hours Fast Delivery • 100% Open-Box Delivery उपलब्ध है।";
     window.open(EMLIVE.P + "wa." + "me/91" + ph + "?text=" + encodeURIComponent(msg), "_blank");
   });
 }
@@ -87,7 +161,7 @@ function doneRiderLive(id, isRet) {
   var st = isRet ? "Return Picked Up" : "Delivered";
   if (!confirm("पक्का " + id + " को " + st + " मार्क करें?")) return;
   EMLIVE.updateOrder(id, { status: st }).then(function () {
-    alert("✅ " + id + " → " + st + " हो गया!");
+    alert(id + " -> " + st + " हो गया!");
   });
 }
 
@@ -100,7 +174,7 @@ function renderRiderLive(list) {
     var an = String(o.agentName || "").trim().toLowerCase();
     var matchRider = (ap && ap === r.phone) || (an && an === r.name.toLowerCase());
     var st = String(o.status || "");
-    var validSt = st === "Assigned" || st === "Out for Delivery" || st === "Delivered" || st.indexOf("Return Approved") !== -1 || st.indexOf("Return Pick") !== -1;
+    var validSt = st === "Assigned" || st === "Out for Delivery" || st === "Delivered" || st.indexOf("Return Approved") !== -1 || st.indexOf("Return Pick") !== -1 || st.indexOf("Out for Return") !== -1;
     return matchRider && validSt;
   });
   RIDER_LIST = mine;
@@ -128,13 +202,13 @@ function renderRiderLive(list) {
           "<div style='font-size:13px;margin-top:5px'><b>" + o.customer + "</b><br>" + o.address + "<br>" +
           "<span style='color:#444'>" + o.item + "</span><br><b>" + o.payMode + " ₹" + o.total + "</b></div>" +
           "<div class='row'>" +
-          "<a class='btn' href='tel:" + ph + "' style='background:#2563eb;color:#fff'>📞 Call</a>" +
-          "<a class='btn' href='" + mapUrl + "' target='_blank' style='background:#0284c7;color:#fff'>🗺️ Map</a>" +
+          "<a class='btn' href='tel:" + ph + "' style='background:#2563eb;color:#fff'>Call</a>" +
+          "<a class='btn' href='" + mapUrl + "' target='_blank' style='background:#0284c7;color:#fff'>Map</a>" +
           "</div>" +
           (done ? "" :
             "<div class='row'>" +
-            "<button onclick=\"ofdRiderLive('" + o.id + "')\" style='background:#ea580c;color:#fff'>🚚 Out for Delivery (WA)</button>" +
-            "<button onclick=\"doneRiderLive('" + o.id + "'," + isRet + ")\" style='background:#16a34a;color:#fff'>" + (isRet ? "📦 Return Picked" : "✅ Delivered") + "</button>" +
+            "<button onclick=\"ofdRiderLive('" + o.id + "')\" style='background:#ea580c;color:#fff'>" + (isRet ? "Out for Return (WA)" : "Out for Delivery (WA)") + "</button>" +
+            "<button onclick=\"doneRiderLive('" + o.id + "'," + isRet + ")\" style='background:#16a34a;color:#fff'>" + (isRet ? "Return Picked" : "Delivered") + "</button>" +
             "</div>") +
           "</div>";
       }).join("");
