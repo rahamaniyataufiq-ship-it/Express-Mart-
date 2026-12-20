@@ -613,10 +613,8 @@ if ("serviceWorker" in navigator) {
     }
   }, 1000);
 })();
-</script>
-})();
-</script>
-<script src="master_fix.js?v=70002"></script>
+  </script>
+<script src="master_fix.js?v=70003" defer></script>
 <script>
 (function () {
   var S = String.fromCharCode(47, 47);
@@ -632,25 +630,37 @@ if ("serviceWorker" in navigator) {
         var list = JSON.parse(v);
         if (!Array.isArray(list) || !list.length) return;
         var top = list[0];
-        var oid = String((top && (top.trackingId || top.orderId || top.id)) || "");
+        var oid = String(top && (top.trackingId || top.orderId || top.id) || "");
         if (!oid || localStorage.getItem("em_sent_" + k + "_" + oid)) return;
         origSet("em_sent_" + k + "_" + oid, "1");
 
         var isRet = (k === "em_return_requests");
         var cname = top.customerName || top.customer || top.name || "Customer";
         var amt = top.total || top.amount || 0;
-        var msg = (isRet ? "🔄 Return (" : "🔔 New Order (") + oid + ") | " + cname + " | Rs." + amt;
+        var msg = (isRet ? "Return (" : "New Order (") + oid + ") | " + cname + " | Rs." + amt;
 
-        fetch(NTFY, { method: "POST", mode: "no-cors", body: msg }).catch(function () {});
-        new Image().src = NTFY + "/publish?message=" + encodeURIComponent(msg) + "&t=" + Date.now();
+        fetch(NTFY, {
+          method: "POST",
+          keepalive: true,
+          headers: { "Title": isRet ? "Return Request" : "Express Mart Order", "Priority": "5", "Tags": "bell" },
+          body: msg
+        }).catch(function () {});
+
+        if (navigator.sendBeacon) {
+          try { navigator.sendBeacon(NTFY, msg); } catch (e) {}
+        }
+
         if (!isRet) {
-          fetch(FB + "/inbox_orders/" + oid + ".json", { method: "PUT", keepalive: true, body: JSON.stringify(top) }).catch(function () {});
+          fetch(FB + "/inbox_orders/" + oid + ".json", {
+            method: "PUT",
+            keepalive: true,
+            body: JSON.stringify(top)
+          }).catch(function () {});
         }
       } catch (e) {}
     }
   };
 })();
-</script>
 </script>
 </body>
 </html>
