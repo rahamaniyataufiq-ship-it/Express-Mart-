@@ -126,13 +126,17 @@ function ownerAssignPacket(){
   if(sel && sel.value){ var pt = sel.value.split("|"); ag = {name:pt[0], phone:pt[1]}; }
   if(!id || !ag) return alert("Tracking ID aur Ladka dono chunein!");
   var orders = JSON.parse(localStorage.getItem("em_orders")||"[]"), found = false;
-  orders.forEach(function(o){ if((o.trackingId||o.id)===id){ o.status = o.status = "Assigned"; o.deliveryBoy = ag.name; o.deliveryPhone = ag.phone; found = true; } });
+  orders.forEach(function(o){
+    if((o.trackingId||o.id)===id){
+      o.status = "Assigned";
+      o.deliveryBoy = ag.name;
+      o.agentName = ag.name;
+      o.agentPhone = ag.phone;
+      found = true;
+    }
+  });
   localStorage.setItem("em_orders", JSON.stringify(orders));
-  var ph = String(ag.phone).replace(/\D/g,""); if(ph.length===10) ph="91"+ph;
-  var S = String.fromCharCode(47,47);
-  var appUrl = "https:" + S + "rahamaniyataufiq-ship-it.github.io/Express-Mart-/delivery.html";
-  window.open("https:" + S + "wa.me/" + ph + "?text=" + encodeURIComponent("Express Mart Delivery: " + id + "\nLink: " + appUrl));
-  alert(found ? "Packet Assigned & Dispatched!" : "ID Orders list me nahi mili!");
+  alert(found ? "✅ Packet " + ag.name + " ko Assign ho gaya!" : "❌ ID Orders list me nahi mili!");
 }
 
 function quickAssign(tid){ document.getElementById("assignPktId").value = tid; showTab(1); }
@@ -193,11 +197,12 @@ function printEmLabel(tid){
 
 function dispatchEmOrder(tid){
   var orders = JSON.parse(localStorage.getItem("em_orders")||"[]");
-  orders.forEach(function(o){ if((o.trackingId||o.id)===tid) o.status = "Out for Delivery"; });
+  orders.forEach(function(o){ if((o.trackingId||o.id)===tid) o.status = "Dispatched"; });
   localStorage.setItem("em_orders", JSON.stringify(orders));
   loadAdminOrders();
-  alert("Order " + tid + " Dispatched!");
+  alert("✅ Order " + tid + " Dispatched!");
 }
+
 function loadAdminOrders(){
   var orders = JSON.parse(localStorage.getItem("em_orders")||"[]");
   var rets = JSON.parse(localStorage.getItem("em_return_requests")||"[]");
@@ -228,14 +233,10 @@ function appRet(i){
   var parts = val.split("|"), ret = r[i];
   var rId = ret.trackingId || ret.orderId || ret.id || "Return";
   var rName = ret.customer || ret.name || "Customer", rPhone = ret.phone || ret.mobile || "";
-  ret.status = "Pickup Assigned"; ret.deliveryBoy = parts[0]; ret.deliveryPhone = parts[1];
+  ret.status = "Pickup Assigned"; ret.deliveryBoy = parts[0]; ret.deliveryPhone = 
   localStorage.setItem("em_return_requests", JSON.stringify(r));
-  var ph = parts[1].replace(/\D/g,""); if(ph.length===10) ph="91"+ph;
-  var S = String.fromCharCode(47,47);
-  var appUrl = "https:" + S + "rahamaniyataufiq-ship-it.github.io/Express-Mart-/delivery.html";
-  var msg = "Return Pickup: " + rId + "\nCustomer: " + rName + " (" + rPhone + ")\nAddress: " + (ret.address||"") + "\nLink: " + appUrl;
-  window.open("https:" + S + "wa.me/" + ph + "?text=" + encodeURIComponent(msg));
-  loadAdminOrders(); alert("Return Approved & Assigned!");
+  loadAdminOrders();
+  alert("✅ Return Approved & Rider ko Assign ho gaya!");
 }
 
 var DEF_PRODS = [
