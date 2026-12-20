@@ -383,7 +383,7 @@
       } catch (e) {}
     }, 400);
   }
-  }
+}
 
   // 2. Admin Panel me Inbox se naya order uthana + upar wala return box hatana
   if (location.href.indexOf("admin") !== -1) {
