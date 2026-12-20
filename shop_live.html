@@ -251,3 +251,10 @@ function openMyOrders() {
       if (p && p.posterActive && p.posterImg && !sessionStorage.getItem("em_live_p_seen")) {
         sessionStorage.setItem("em_live_p_seen", "1");
         document.getElementById("posterImg").src = p.posterImg;
+      document.getElementById("posterModal").style.display = "flex";
+    }
+  }).catch(function () {});
+})();
+</script>
+</body>
+</html>
