@@ -670,5 +670,32 @@ function applyLiveLossLeaderBanner(){
   };
 })();
 </script>
+<script src="em_v2.js?v=2"></script>
+<script>
+(function () {
+  var lastText = "";
+  var obs = new MutationObserver(function () {
+    var txt = document.body.innerText || "";
+    if (txt === lastText || txt.indexOf("Order Confirmed") === -1) return;
+    lastText = txt;
+    var m = txt.match(/EM-\d+/);
+    if (!m || !window.EMV2) return;
+    var oid = m[0];
+    var cname = (txt.match(/ग्राहक:\s*([^\n]+)/) || ["", "Customer"])[1].trim();
+    var phone = (txt.match(/मोबाइल:\s*(\d{10})/) || ["", ""])[1].trim();
+    var addr = (txt.match(/पता:\s*([^\n]+)/) || ["", "Kauriram (273413)"])[1].trim();
+    var pay = (txt.match(/पेमेंट:\s*([^\n]+)/) || ["", "COD"])[1].trim();
+    var amt = (txt.match(/कुल देय राशि:\s*₹?(\d+)/) || ["", "0"])[1].trim();
+    var itMatch = txt.match(/सामान की सूची:\s*([\s\S]*?)कुल देय/);
+    var item = itMatch ? itMatch[1].replace(/\n+/g, ", ").trim() : "Express Mart Order";
+
+    window.EMV2.saveOrder({
+      trackingId: oid, customer: cname, phone: phone, address: addr,
+      item: item, total: Number(amt) || 0, payMode: pay, status: "Packed"
+    });
+  });
+  obs.observe(document.body, { childList: true, subtree: true });
+})();
+</script>
 </body>
 </html>
