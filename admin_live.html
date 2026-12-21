@@ -339,10 +339,6 @@ function savePosterLive(act) {
   var cfg = { posterActive: act, posterImg: document.getElementById("posUrl").value.trim() };
   fetch(rootFb + "/sync/em_offer_cfg.json", { method: "PUT", body: JSON.stringify({ val: JSON.stringify(cfg) }) }).then(function () { alert(act ? "✅ Welcome Poster चालू हो गया!" : "पोस्टर बंद कर दिया गया।"); });
 }
-
-function manualRefresh() { EMLIVE.fetchOrders().then(renderOrdersLive); }
-EMLIVE.watchOrders(renderOrdersLive);
-loadProdsLive();
 function saveFestLive(en) {
   var theme = document.getElementById("festThemeSel").value;
   var title = document.getElementById("festTitleIn").value.trim() || "🎉 महा त्योहार धमाका सेल!";
@@ -370,6 +366,9 @@ function saveFestLive(en) {
     "<button onclick='saveFestLive(false)' style='background:#475569;color:#fff'>Normal करें</button></div>";
   cfgTab.insertBefore(d, cfgTab.firstChild);
 })();
+function manualRefresh() { EMLIVE.fetchOrders().then(renderOrdersLive); }
+EMLIVE.watchOrders(renderOrdersLive);
+loadProdsLive();
 </script>
 </body>
 </html>
