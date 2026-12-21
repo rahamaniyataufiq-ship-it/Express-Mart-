@@ -343,6 +343,33 @@ function savePosterLive(act) {
 function manualRefresh() { EMLIVE.fetchOrders().then(renderOrdersLive); }
 EMLIVE.watchOrders(renderOrdersLive);
 loadProdsLive();
+function saveFestLive(en) {
+  var theme = document.getElementById("festThemeSel").value;
+  var title = document.getElementById("festTitleIn").value.trim() || "🎉 महा त्योहार धमाका सेल!";
+  EMLIVE.setNode("festival", { enabled: en, theme: theme, title: title }).then(function () {
+    if (window.emToast) emToast(en ? "🎉 Festival Mode चालू हो गया!" : "Normal Mode वापस आ गया!");
+    else alert(en ? "🎉 Festival Mode चालू हो गया!" : "Normal Mode वापस आ गया!");
+  });
+}
+
+(function injectFestBox() {
+  var cfgTab = document.getElementById("tab-cfg");
+  if (!cfgTab) return;
+  var d = document.createElement("div");
+  d.className = "card";
+  d.style.border = "2px solid #f59e0b";
+  d.innerHTML = "<h3 style='margin:0 0 6px;color:#b45309'>🎉 1-क्लिक Festival Mode (सभी कार्ड सजाएं)</h3>" +
+    "<select id='festThemeSel'>" +
+    "<option value='DIWALI'>🪔 Diwali / Dhanteras (सुनहरा व केसरिया कार्ड)</option>" +
+    "<option value='HOLI'>🎨 Holi Rangotsav (गुलाबी व बैंगनी रंगीन कार्ड)</option>" +
+    "<option value='EID'>🌙 Eid Mubarak (शाही हरा व सुनहरा कार्ड)</option>" +
+    "<option value='REPUBLIC'>🇮🇳 Republic / Independence Sale (तिरंगा थीम)</option></select>" +
+    "<input id='festTitleIn' placeholder='सेल पट्टी लिखें (जैसे 🪔 महा दीवाली धमाका सेल)'>" +
+    "<div class='row'>" +
+    "<button onclick='saveFestLive(true)' style='background:#d97706;color:#fff'>🎉 Festival चालू करें</button>" +
+    "<button onclick='saveFestLive(false)' style='background:#475569;color:#fff'>Normal करें</button></div>";
+  cfgTab.insertBefore(d, cfgTab.firstChild);
+})();
 </script>
 </body>
 </html>
