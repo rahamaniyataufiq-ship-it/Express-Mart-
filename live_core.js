@@ -138,4 +138,18 @@
       setTimeout(gp, 1600);
     }
   };
+  var page = location.pathname.split("/").pop() || "shop_live.html";
+  var mfFile = page.indexOf("admin") !== -1 ? "m_admin.json" : (page.indexOf("rider") !== -1 ? "m_rider.json" : "m_shop.json");
+  var lk = document.createElement("link");
+  lk.rel = "manifest";
+  lk.href = mfFile + "?v=3";
+  document.head.appendChild(lk);
+  if ("serviceWorker" in navigator) { navigator.serviceWorker.register("sw.js").catch(function () {}); }
+  var defPrompt = null;
+  window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); defPrompt = e; });
+  window.installEMApp = function () {
+    if (defPrompt) { defPrompt.prompt(); defPrompt = null; }
+    else { alert("Chrome me upar 3 dots (⋮) dabakar 'Install app' par click karein!"); }
+  };
 })();
+
