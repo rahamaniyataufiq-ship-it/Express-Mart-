@@ -369,6 +369,33 @@ function saveFestLive(en) {
 })();
 function manualRefresh() { EMLIVE.fetchOrders().then(renderOrdersLive); }
 EMLIVE.watchOrders(renderOrdersLive);
+function toggleStockLive(i) {
+  EMLIVE.getNode("products").then(function (arr) {
+    if (!Array.isArray(arr) || !arr[i]) return;
+    arr[i].outOfStock = !arr[i].outOfStock;
+    EMLIVE.setNode("products", arr).then(function () {
+      if (window.emToast) emToast(arr[i].outOfStock ? "🔴 Out of Stock कर दिया गया!" : "🟢 सामान वापस Live हो गया!");
+      loadProdsLive();
+    });
+  });
+}
+
+var _oldLoadProds = loadProdsLive;
+loadProdsLive = function () {
+  EMLIVE.getNode("products").then(function (arr) {
+    var list = Array.isArray(arr) ? arr : [];
+    document.getElementById("prodListBox").innerHTML = list.map(function (p, i) {
+      var oos = !!p.outOfStock;
+      var tag = p.storeType === "GROC" ? "🥦 Grocery" : "🛍️ Shopping";
+      var stBtn = oos
+        ? "<button onclick='toggleStockLive(" + i + ")' style='flex:none;background:#dc2626;color:#fff;margin-right:5px'>🔴 Out of Stock</button>"
+        : "<button onclick='toggleStockLive(" + i + ")' style='flex:none;background:#16a34a;color:#fff;margin-right:5px'>🟢 Live</button>";
+      return "<div class='card' style='display:flex;justify-content:space-between;align-items:center;border-left:5px solid " + (oos ? "#dc2626" : "#16a34a") + "'>" +
+        "<div><b>[" + (p.sn || "SN") + "] " + p.n + "</b><br><span style='font-size:12px;color:#555'>" + tag + " • " + p.c + " • ₹" + p.p + "</span></div>" +
+        "<div style='display:flex'>" + stBtn + "<button onclick='delProdLive(" + i + ")' style='flex:none;background:#475569;color:#fff'>हटाएं</button></div></div>";
+    }).join("");
+  });
+};
 loadProdsLive();
 </script>
 </body>
