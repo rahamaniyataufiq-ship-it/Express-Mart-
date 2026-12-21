@@ -1,21 +1,21 @@
 {
   "name": "Express Mart",
   "short_name": "Express Mart",
-  "id": "/Express-Mart-/shop/",
-  "start_url": "/Express-Mart-/shop/",
-  "scope": "/Express-Mart-/shop/",
+  "id": "/Express-Mart-/shop_live.html",
+  "start_url": "/Express-Mart-/shop_live.html",
+  "scope": "/Express-Mart-/",
   "display": "standalone",
   "background_color": "#ffffff",
-  "theme_color": "#ff6600",
+  "theme_color": "#2874f0",
   "icons": [
     {
-      "src": "icon-customer.png",
+      "src": "logo.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icon-customer.png",
+      "src": "logo.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
