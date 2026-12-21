@@ -1,0 +1,10 @@
+{
+  "name": "Express Mart",
+  "short_name": "Express Mart",
+  "start_url": "/Express-Mart-/shop_live.html",
+  "scope": "/Express-Mart-/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#2874f0",
+  "icons": [{ "src": "https://placehold.co", "sizes": "512x512", "type": "image/png" }]
+}
