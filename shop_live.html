@@ -557,6 +557,23 @@ EMLIVE.getNode("festival").then(function (f) {
   if (head && head.parentNode) head.parentNode.insertBefore(ban, head.nextSibling);
 });
 })();
+var _oldRenderShop = renderHome;
+renderHome = function () {
+  _oldRenderShop();
+  document.querySelectorAll("#mainView .card").forEach(function (card) {
+    var snEl = card.querySelector(".sn-pill");
+    if (!snEl) return;
+    var sn = snEl.innerText.trim();
+    var p = PRODS.find(function (x) { return String(x.sn || "").trim() === sn; });
+    if (p && p.outOfStock) {
+      card.style.opacity = "0.75";
+      var btn = card.querySelector("button.btn, .qbar");
+      if (btn) {
+        btn.outerHTML = "<button class='btn' disabled style='background:#fee2e2;color:#dc2626;border-color:#fca5a5;cursor:not-allowed'>❌ Out of Stock</button>";
+      }
+    }
+  });
+};
 </script>
 </body>
 </html>
