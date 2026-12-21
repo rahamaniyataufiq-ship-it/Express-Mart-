@@ -1,4 +1,4 @@
-/* EXPRESS MART LIVE CORE - BELL + REAL QR + REALTIME SYNC */
+/* EXPRESS MART LIVE CORE - PART 1 */
 (function () {
   var S = String.fromCharCode(47, 47);
   var P = "ht" + "tps:" + S;
@@ -13,15 +13,33 @@
     return P + "api.qrserver." + "com/v1/create-qr-code/?size=180x180&margin=4&data=" + encodeURIComponent(String(txt || "EM"));
   }
 
-      function ringBell(oid, text) {
-    var title = "Express Mart Order " + oid;
+  function playSiren() {
+    try {
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      var ctx = new Ctx();
+      [0, 0.25, 0.5].forEach(function (t) {
+        var o = ctx.createOscillator();
+        var g = ctx.createGain();
+        o.type = "sine";
+        o.frequency.value = 880;
+        g.gain.value = 0.25;
+        o.connect(g);
+        g.connect(ctx.destination);
+        o.start(ctx.currentTime + t);
+        o.stop(ctx.currentTime + t + 0.18);
+      });
+    } catch (e) {}
+  }
+
+  function ringBell(oid, text) {
+    playSiren();
     try {
       fetch(NTFY, {
         method: "POST",
         mode: "no-cors",
         keepalive: true,
-        headers: { "Content-Type": "text/plain" },
-        body: title + "\n" + text
+        body: "Express Mart Order (" + oid + ") - " + text
       }).catch(function () {});
     } catch (e) {}
   }
@@ -32,6 +50,7 @@
     cid: cid,
     qrUrl: qrUrl,
     ringBell: ringBell,
+    playSiren: playSiren,
 
     createOrder: function (o) {
       var oid = cid(o && (o.id || o.trackingId));
@@ -51,14 +70,13 @@
         proofNote: "",
         updatedAt: Date.now()
       };
-      ringBell(oid, "New Order (" + oid + ") | Rs." + rec.total + " | " + rec.customer);
+      ringBell(oid, "Rs." + rec.total + " | " + rec.customer + " (" + rec.phone + ")");
       return fetch(FB + "/orders/" + oid + ".json", {
         method: "PUT",
         keepalive: true,
         body: JSON.stringify(rec)
       }).then(function () { return true; }).catch(function () { return false; });
     },
-
     updateOrder: function (id, changes) {
       var oid = cid(id);
       if (!oid || !changes) return Promise.resolve(false);
@@ -139,18 +157,25 @@
       setTimeout(gp, 1600);
     }
   };
+
   var page = location.pathname.split("/").pop() || "shop_live.html";
   var mfFile = page.indexOf("admin") !== -1 ? "m_admin.json" : (page.indexOf("rider") !== -1 ? "m_rider.json" : "m_shop.json");
   var lk = document.createElement("link");
   lk.rel = "manifest";
-  lk.href = mfFile + "?v=3";
+  lk.href = mfFile + "?v=4";
   document.head.appendChild(lk);
   if ("serviceWorker" in navigator) { navigator.serviceWorker.register("sw.js").catch(function () {}); }
   var defPrompt = null;
   window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); defPrompt = e; });
+  window.emToast = function (msg) {
+    var d = document.createElement("div");
+    d.style.cssText = "position:fixed;bottom:76px;left:12px;right:12px;background:#0f172a;color:#fff;padding:12px 14px;border-radius:10px;font-size:13px;font-weight:800;z-index:9999;box-shadow:0 4px 14px rgba(0,0,0,.35);border-left:5px solid #ffe500;text-align:center";
+    d.innerText = msg;
+    document.body.appendChild(d);
+    setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 3500);
+  };
   window.installEMApp = function () {
     if (defPrompt) { defPrompt.prompt(); defPrompt = null; }
-    else { alert("Chrome me upar 3 dots (⋮) dabakar 'Install app' par click karein!"); }
+    else { window.emToast("Chrome me upar 3 dots (⋮) dabakar 'Install app' par click karein!"); }
   };
 })();
-
