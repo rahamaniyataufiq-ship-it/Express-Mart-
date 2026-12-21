@@ -6,5 +6,12 @@
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#16a34a",
-  "icons": [{ "src": "https://placehold.co", "sizes": "512x512", "type": "image/png" }]
+  "icons": [
+    {
+      "src": "data:image/svg+xml;utf8,<svg xmlns='http://w3.org' width='512' height='512' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%2316a34a'/><text x='50' y='66' font-size='48' text-anchor='middle' fill='%23ffffff' font-family='Arial' font-weight='bold'>EM</text></svg>",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
 }
