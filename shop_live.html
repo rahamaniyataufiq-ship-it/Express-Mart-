@@ -577,6 +577,42 @@ renderHome = function () {
 var fixNav = document.createElement("style");
 fixNav.innerHTML = ".nav button{font-size:10px!important;white-space:nowrap!important;padding:2px!important}";
 document.head.appendChild(fixNav);
+(function initRibbonOpening() {
+  if (sessionStorage.getItem("em_ribbon_cut")) return;
+  var ov = document.createElement("div");
+  ov.id = "emRibbonOverlay";
+  ov.style.cssText = "position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle,#991b1b 0%,#450a0a 70%,#0f172a 100%);color:#fff;text-align:center;padding:18px;transition:opacity .7s ease,transform .7s ease";
+  ov.innerHTML =
+    "<div style='border:3px solid #eab308;border-radius:18px;padding:18px 14px;max-width:390px;width:100%;background:rgba(15,23,42,.82);box-shadow:0 12px 35px rgba(0,0,0,.6)'>" +
+    "<div style='background:#ffe500;color:#0f172a;display:inline-block;padding:4px 12px;border-radius:20px;font-size:12px;font-weight:900;margin-bottom:8px'>🎊 1 JANUARY GRAND OPENING 2027 🎊</div>" +
+    "<div style='font-size:34px;font-weight:900;line-height:1.1;color:#fff'>Express <span style='color:#ffe500'>Mart</span></div>" +
+    "<div style='font-size:13px;color:#fde047;font-weight:800;margin-top:4px'>कौड़ीराम (273413) की अपनी ऑनलाइन दुकान</div>" +
+    "<div id='emRibbonBar' style='position:relative;margin:22px -14px;height:44px;background:linear-gradient(90deg,#dc2626,#ef4444,#dc2626);border-top:3px solid #ffe500;border-bottom:3px solid #ffe500;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,.5);transition:all .5s ease'>" +
+    "<span style='background:#ffe500;color:#991b1b;padding:4px 14px;border-radius:20px;font-weight:900;font-size:14px;border:2px solid #991b1b'>🎀 शुभ उद्घाटन 🎀</span></div>" +
+    "<div style='font-size:13px;color:#f8fafc;line-height:1.5;margin-bottom:14px'>📦 <b>100% Open-Box Delivery</b> • ⚡ 24 घंटे में घर पहुँच<br>🎁 पहले ऑर्डर (₹199+) पर <b>₹30 की सीधी छूट!</b></div>" +
+    "<button id='cutRibBtn' onclick='cutEmRibbon()' style='width:100%;background:linear-gradient(90deg,#facc15,#eab308);color:#0f172a;border:2px solid #fff;padding:13px;border-radius:12px;font-size:16px;font-weight:900;cursor:pointer;box-shadow:0 6px 18px rgba(234,179,8,.45)'>✂️ रिबन काटकर दुकान खोलें</button>" +
+    "<div style='font-size:11px;color:#cbd5e1;margin-top:10px'>📞 24/7 Helpline: 9278189704</div></div>";
+  document.body.appendChild(ov);
+})();
+
+function cutEmRibbon() {
+  sessionStorage.setItem("em_ribbon_cut", "1");
+  var btn = document.getElementById("cutRibBtn");
+  var rib = document.getElementById("emRibbonBar");
+  var ov = document.getElementById("emRibbonOverlay");
+  if (btn) btn.innerText = "🎉 बधाई हो! Express Mart खुल गया...";
+  if (rib) {
+    rib.style.transform = "scaleX(0)";
+    rib.style.opacity = "0";
+  }
+  setTimeout(function () {
+    if (ov) {
+      ov.style.opacity = "0";
+      ov.style.transform = "scale(1.08)";
+    }
+    setTimeout(function () { if (ov && ov.parentNode) ov.parentNode.removeChild(ov); }, 650);
+  }, 450);
+}
 </script>
 </body>
 </html>
