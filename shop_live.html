@@ -366,9 +366,36 @@ function saveProf() {
 }
 
 function reqReturnLive(id) {
-  var rsn = prompt("रिटर्न का कारण लिखें (Size / Damage / Other):");
-  if (!rsn) return;
-  EMLIVE.updateOrder(id, { status: "Return Requested", returnReason: rsn }).then(function () { openMyOrders(); });
+  var m = document.createElement("div");
+  m.id = "retBoxModal";
+  m.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;z-index:999;padding:14px";
+  m.innerHTML = "<div style='background:#fff;border-radius:12px;padding:14px;width:100%;max-width:380px'>" +
+    "<h3 style='margin:0 0 8px;color:#0f172a'>🔄 Return या Replacement चुनें</h3>" +
+    "<div style='font-size:12px;color:#475569;margin-bottom:8px'>Order ID: <b>" + id + "</b></div>" +
+    "<select id='retType' style='width:100%;padding:9px;border:1.5px solid #cbd5e1;border-radius:8px;font-weight:800'>" +
+    "<option value='Replacement'>🔄 Replacement (सामान बदलना है - Size/Color)</option>" +
+    "<option value='Return'>💸 Return (सामान वापस करना है)</option></select>" +
+    "<select id='retWhy' style='width:100%;padding:9px;border:1.5px solid #cbd5e1;border-radius:8px;font-weight:800;margin-top:8px'>" +
+    "<option value='Size Issue'>Size छोटा / बड़ा है</option>" +
+    "<option value='Damaged Item'>सामान टूटा / खराब निकला</option>" +
+    "<option value='Wrong Item'>गलत सामान आ गया</option>" +
+    "<option value='Other'>अन्य कारण</option></select>" +
+    "<input id='retNote' placeholder='अतिरिक्त जानकारी लिखें (जैसे L की जगह XL चाहिए)' style='margin-top:8px'>" +
+    "<div style='display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px'>" +
+    "<button onclick=\"document.getElementById('retBoxModal').remove()\" style='background:#64748b;color:#fff;border:none;padding:10px;border-radius:8px;font-weight:800'>रद्द करें</button>" +
+    "<button onclick=\"submitRetLive('" + id + "')\" style='background:#16a34a;color:#fff;border:none;padding:10px;border-radius:8px;font-weight:800'>✅ सबमिट करें</button>" +
+    "</div></div>";
+  document.body.appendChild(m);
+}
+
+function submitRetLive(id) {
+  var tp = document.getElementById("retType").value;
+  var why = document.getElementById("retWhy").value;
+  var nt = document.getElementById("retNote").value.trim();
+  var fullRsn = "[" + tp + "] " + why + (nt ? " - " + nt : "");
+  var st = (tp === "Replacement") ? "Replacement Requested" : "Return Requested";
+  document.getElementById("retBoxModal").remove();
+  EMLIVE.updateOrder(id, { status: st, returnReason: fullRsn }).then(function () { openMyOrders(); });
 }
 
 function openMyOrders() {
