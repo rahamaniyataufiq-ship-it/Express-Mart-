@@ -305,7 +305,7 @@ function placeOrderLive(total, sub, hasOffer, gcCut) {
   var items = CART.map(function (x) { return "[" + (x.sn || "SN") + "] " + x.n + (x.sel || "") + " x" + (x.qty || 1) + " (₹" + (x.p * (x.qty || 1)) + ")"; });
   if (hasOffer && OFFER) items.push("[OFFER] " + OFFER.name + " (₹" + OFFER.price + ")");
   if (gcCut > 0) items.push("Gift Card Used (-₹" + gcCut + ")");
-  var itemStr = items.join(", ");
+    var itemStr = items.join(" ;; ");
   var oid = "EM-" + Math.floor(100000 + Math.random() * 900000);
 
   EMLIVE.createOrder({ id: oid, customer: name, phone: phone, address: fullAddr, item: itemStr, total: total, payMode: "COD" }).then(function () {
