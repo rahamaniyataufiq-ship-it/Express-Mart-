@@ -536,6 +536,26 @@ function openMyOrders() {
       document.getElementById("posterModal").style.display = "flex";
     }
   }).catch(function () {});
+EMLIVE.getNode("festival").then(function (f) {
+  if (!f || !f.enabled) return;
+  var cfg = {
+    NEWYEAR: { hd: "linear-gradient(135deg,#1e1b4b,#2563eb)", bd: "#eab308", bg: "#eff6ff", bar: "#1e3a8a", ic: "🎊" },
+    DIWALI: { hd: "linear-gradient(135deg,#f59e0b,#ea580c)", bd: "#f59e0b", bg: "#fffbeb", bar: "#b45309", ic: "🪔" },
+    HOLI: { hd: "linear-gradient(135deg,#ec4899,#8b5cf6)", bd: "#ec4899", bg: "#fdf2f8", bar: "#be185d", ic: "🎨" },
+    EID: { hd: "linear-gradient(135deg,#059669,#047857)", bd: "#10b981", bg: "#ecfdf5", bar: "#065f46", ic: "🌙" },
+    REPUBLIC: { hd: "linear-gradient(135deg,#f97316,#16a34a)", bd: "#f97316", bg: "#fff7ed", bar: "#c2410c", ic: "🇮🇳" }
+  }[f.theme || "NEWYEAR"] || { hd: "linear-gradient(135deg,#1e1b4b,#2563eb)", bd: "#eab308", bg: "#eff6ff", bar: "#1e3a8a", ic: "🎊" };
+
+  var st = document.createElement("style");
+  st.innerHTML = ".f-head{background:" + cfg.hd + "!important}.loc-bar{color:#fff!important}.card{border:2.5px solid " + cfg.bd + "!important;background:" + cfg.bg + "!important;box-shadow:0 4px 12px rgba(0,0,0,.12)!important}";
+  document.head.appendChild(st);
+
+  var ban = document.createElement("div");
+  ban.style.cssText = "background:" + cfg.bar + ";color:#ffe500;text-align:center;padding:7px 10px;font-size:13px;font-weight:900;letter-spacing:.3px";
+  ban.innerText = cfg.ic + " " + (f.title || "Happy New Year 2027 • Grand Opening Sale!") + " " + cfg.ic;
+  var head = document.querySelector(".f-head");
+  if (head && head.parentNode) head.parentNode.insertBefore(ban, head.nextSibling);
+});
 })();
 </script>
 </body>
