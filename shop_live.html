@@ -355,32 +355,89 @@ function shareReferWA(code) {
   window.open(EMLIVE.P + "wa." + "me/?text=" + encodeURIComponent(msg), "_blank");
 }
 
+var CUR_OTP = "", CUR_PH = "";
+
+function startBrandedOtp() {
+  var n = document.getElementById("pName").value.trim();
+  var p = document.getElementById("pPhone").value.replace(/\D/g, "").slice(-10);
+  if (!n || p.length !== 10) {
+    return (window.emToast ? emToast("पहले अपना पूरा नाम और 10-अंकों का मोबाइल नंबर डालें!") : alert("सही नाम और मोबाइल नंबर डालें!"));
+  }
+  CUR_OTP = String(Math.floor(100000 + Math.random() * 900000));
+  CUR_PH = p;
+  document.getElementById("otpCardBox").style.display = "block";
+  document.getElementById("otpHintTxt").innerHTML = "Express Mart सुरक्षा कोड: <b style='font-size:16px;color:#0f172a;letter-spacing:2px'>" + CUR_OTP + "</b><br><span style='font-size:11px;color:#475569'>(यह कोड नीचे डालकर Verify दबाएं या WhatsApp पर भेजें)</span>";
+}
+
+function openWaOtpDirect() {
+  if (!CUR_OTP || !CUR_PH) return;
+  var msg = "Express Mart (कौड़ीराम 273413) लॉगिन OTP:\nआपका सत्यापन कोड *" + CUR_OTP + "* है।\n24/7 Helpline: 9278189704";
+  window.open(EMLIVE.P + "wa." + "me/91" + CUR_PH + "?text=" + encodeURIComponent(msg), "_blank");
+}
+
+function confirmBrandedOtp() {
+  var val = document.getElementById("pOtpIn").value.trim();
+  if (!CUR_OTP || val !== CUR_OTP) {
+    return (window.emToast ? emToast("❌ गलत OTP! कृपया सही 6-अंकों का कोड डालें।") : alert("गलत OTP!"));
+  }
+  var old = getUser() || {};
+  var n = document.getElementById("pName").value.trim();
+  var v = document.getElementById("pVil").value.trim() || old.vil || "";
+  var l = document.getElementById("pLmk").value.trim() || old.lmk || "";
+  var pin = document.getElementById("pPin").value.trim() || old.pin || "273413";
+  localStorage.setItem("em_live_user", JSON.stringify({ name: n, phone: CUR_PH, verified: true, vil: v, lmk: l, village: v, landmark: l, pin: pin }));
+  CUR_OTP = "";
+  if (window.emToast) emToast("✅ अकाउंट सत्यापित (Verified) हो गया!");
+  openAccount();
+}
+
 function openAccount() {
-  var u = getUser() || { name: "", phone: "", vil: "", lmk: "", pin: "273413" };
+  var u = getUser() || { name: "", phone: "", verified: false, vil: "", lmk: "", pin: "273413" };
   var code = getMyRef(u);
   var qrLink = window.location.href.split("?")[0] + "?ref=" + code;
-  document.getElementById("mainView").innerHTML = "<div class='box'><h3>👤 मेरा अकाउंट और Refer & Earn ₹10</h3>" +
-    "<div style='background:#fff;border:2px solid #2563eb;padding:12px;border-radius:12px;text-align:center;margin-bottom:10px'>" +
-    "<div style='font-size:15px;font-weight:900;color:#0f172a'>🎁 Refer & Earn ₹10 + QR Scanner</div>" +
-    "<div style='font-size:11px;color:#475569;margin-top:2px'>दोस्त को स्कैन कराएं या लिंक भेजें: दोस्त के ₹199+ ऑर्डर पर आपको ₹10 Gift Card कैश!</div>" +
-    "<div style='background:#fef3c7;color:#92400e;padding:6px;border-radius:6px;font-weight:900;margin:8px 0'>💰 आपका Gift Card बैलेंस: ₹<span id='accWal'>0</span> (Code: " + code + ")</div>" +
-    "<img src='" + EMLIVE.qrUrl(qrLink) + "' style='width:165px;height:165px;border:2px solid #0f172a;border-radius:8px;padding:4px'>" +
-    "<button class='btn' style='background:#16a34a;color:#fff;margin-top:8px;font-size:13px' onclick=\"shareReferWA('" + code + "')\">📲 WhatsApp पर लिंक शेयर करें</button></div>" +
-    "<input id='pName' value='" + (u.name || "") + "' placeholder='पूरा नाम'>" +
-    "<input id='pPhone' value='" + (u.phone || "") + "' placeholder='10-अंकों का मोबाइल नंबर'>" +
+  var badge = u.verified
+    ? "<span style='background:#dcfce7;color:#15803d;padding:4px 9px;border-radius:12px;font-size:11px;font-weight:900'>✅ Verified Customer</span>"
+    : "<span style='background:#fef3c7;color:#b45309;padding:4px 9px;border-radius:12px;font-size:11px;font-weight:900'>🔒 OTP Verify करें</span>";
+
+  document.getElementById("mainView").innerHTML = "<div class='box'>" +
+    "<div style='display:flex;justify-content:space-between;align-items:center;margin-bottom:6px'><h3 style='margin:0'>👤 मेरा अकाउंट</h3>" + badge + "</div>" +
+    "<input id='pName' value='" + (u.name || "") + "' placeholder='आपका पूरा नाम'>" +
+    "<input id='pPhone' type='tel' value='" + (u.phone || "") + "' placeholder='10-अंकों का मोबाइल नंबर'>" +
+    "<button class='btn' style='background:#0f172a;color:#ffe500;margin-top:8px;font-size:13px' onclick='startBrandedOtp()'>🔐 OTP से नंबर Verify करें</button>" +
+    "<div id='otpCardBox' style='display:none;background:#f8fafc;border:2px solid #2874f0;padding:10px;border-radius:10px;margin-top:8px'>" +
+    "<div id='otpHintTxt' style='font-size:12px;color:#1e293b'></div>" +
+    "<input id='pOtpIn' type='number' placeholder='6-अंकों का OTP डालें'>" +
+    "<div style='display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px'>" +
+    "<button class='btn' style='background:#16a34a;color:#fff' onclick='confirmBrandedOtp()'>✅ Verify करें</button>" +
+    "<button class='btn' style='background:#25d366;color:#fff' onclick='openWaOtpDirect()'>📲 WhatsApp OTP</button></div></div>" +
     "<input id='pVil' value='" + (u.vil || u.village || "") + "' placeholder='गाँव / मोहल्ला (Village)'>" +
     "<input id='pLmk' value='" + (u.lmk || u.landmark || "") + "' placeholder='पास की पहचान (Landmark)'>" +
     "<input id='pPin' value='" + (u.pin || "273413") + "' placeholder='पिनकोड (273413)'>" +
-    "<button class='btn' style='background:#2874f0;color:#fff;margin-top:8px' onclick='saveProf()'>पता और प्रोफ़ाइल सेव करें</button>" +
-    "<button class='btn' style='background:#0f172a;color:#fff;margin-top:8px' onclick='openMyOrders()'>📦 मेरे ऑर्डर और लाइव स्टेटस</button></div>";
+    "<button class='btn' style='background:#2874f0;color:#fff;margin-top:8px' onclick='saveProf()'>💾 पता और प्रोफ़ाइल सेव करें</button>" +
+    "<button class='btn' style='background:#fb641b;color:#fff;margin-top:8px;font-size:13px' onclick='openMyOrders()'>📦 My Order History (सभी ऑर्डर देखें)</button>" +
+    "<div style='background:#f0fdf4;border:1.5px solid #16a34a;padding:10px;border-radius:10px;margin-top:12px;text-align:center'>" +
+    "<div style='font-size:13px;font-weight:900;color:#15803d'>🎧 24/7 Customer Helpline: 9278189704</div>" +
+    "<div style='font-size:11px;color:#334155;margin:3px 0 8px'>किसी भी ऑर्डर, रिटर्न या सहायता के लिए कभी भी संपर्क करें</div>" +
+    "<div style='display:grid;grid-template-columns:1fr 1fr;gap:8px'>" +
+    "<a href='tel:9278189704' style='background:#2563eb;color:#fff;padding:9px;border-radius:8px;text-decoration:none;font-weight:900;font-size:12px'>📞 Call Helpline</a>" +
+    "<a href='https://wa.me' target='_blank' style='background:#16a34a;color:#fff;padding:9px;border-radius:8px;text-decoration:none;font-weight:900;font-size:12px'>💬 WhatsApp Help</a>" +
+    "</div></div>" +
+    "<div style='background:#fff;border:2px solid #2563eb;padding:12px;border-radius:12px;text-align:center;margin-top:12px'>" +
+    "<div style='font-size:14px;font-weight:900;color:#0f172a'>🎁 Refer & Earn ₹10 + QR Scanner</div>" +
+    "<div style='background:#fef3c7;color:#92400e;padding:6px;border-radius:6px;font-weight:900;margin:6px 0'>💰 Gift Card बैलेंस: ₹<span id='accWal'>0</span> (Code: " + code + ")</div>" +
+    "<img src='" + EMLIVE.qrUrl(qrLink) + "' style='width:145px;height:145px;border:2px solid #0f172a;border-radius:8px;padding:4px'>" +
+    "<button class='btn' style='background:#16a34a;color:#fff;margin-top:8px;font-size:12px' onclick=\"shareReferWA('" + code + "')\">📲 WhatsApp पर लिंक शेयर करें</button></div></div>";
   if (u.phone) EMLIVE.getNode("wallets/" + code).then(function (w) { var el = document.getElementById("accWal"); if (el) el.innerText = Number(w || 0); });
 }
 
 function saveProf() {
+  var old = getUser() || {};
   var n = document.getElementById("pName").value.trim(), p = document.getElementById("pPhone").value.replace(/\D/g, "").slice(-10);
   var v = document.getElementById("pVil").value.trim(), l = document.getElementById("pLmk").value.trim(), pin = document.getElementById("pPin").value.trim() || "273413";
-  if (!n || p.length !== 10) return alert("सही नाम और 10-अंकों का मोबाइल नंबर डालें!");
-  localStorage.setItem("em_live_user", JSON.stringify({ name: n, phone: p, vil: v, lmk: l, village: v, landmark: l, pin: pin }));
+  if (!n || p.length !== 10) return (window.emToast ? emToast("सही नाम और 10-अंकों का मोबाइल नंबर डालें!") : alert("सही नाम और मोबाइल नंबर डालें!"));
+  var isVer = (old.verified && old.phone === p) ? true : false;
+  localStorage.setItem("em_live_user", JSON.stringify({ name: n, phone: p, verified: isVer, vil: v, lmk: l, village: v, landmark: l, pin: pin }));
+  if (window.emToast) emToast("✅ प्रोफ़ाइल और पता सेव हो गया!");
   renderHome();
 }
 
@@ -419,17 +476,24 @@ function submitRetLive(id) {
 
 function openMyOrders() {
   var u = getUser(); if (!u || !u.phone) return openAccount();
-  document.getElementById("mainView").innerHTML = "<div class='box'>लाइव ऑर्डर लोड हो रहे हैं...</div>";
+  document.getElementById("mainView").innerHTML = "<div class='box'>📦 आपका पूरा Order History लोड हो रहा है...</div>";
   EMLIVE.fetchOrders().then(function (list) {
     var mine = list.filter(function (o) { return String(o.phone || "").slice(-10) === u.phone; });
-    document.getElementById("mainView").innerHTML = "<div class='box'><div style='display:flex;justify-content:space-between;align-items:center'><h3 style='margin:0'>📦 मेरे ऑर्डर (" + mine.length + ")</h3><button onclick='openMyOrders()' style='background:#2874f0;color:#fff;border:none;padding:5px 10px;border-radius:6px;font-size:11px'>Refresh</button></div>" +
-      (!mine.length ? "<p>अभी कोई ऑर्डर नहीं है।</p>" : mine.map(function (o) {
+    document.getElementById("mainView").innerHTML = "<div class='box'>" +
+      "<div style='display:flex;justify-content:space-between;align-items:center'><h3 style='margin:0'>📦 My Order History (" + mine.length + ")</h3><button onclick='openMyOrders()' style='background:#2874f0;color:#fff;border:none;padding:5px 10px;border-radius:6px;font-size:11px;font-weight:800'>🔄 Refresh</button></div>" +
+      "<div style='background:#f0fdf4;border:1px solid #16a34a;padding:7px 10px;border-radius:8px;margin-top:8px;display:flex;justify-content:space-between;align-items:center;font-size:12px'>" +
+      "<span>🎧 <b>24/7 Helpline:</b> 9278189704</span>" +
+      "<a href='tel:9278189704' style='background:#16a34a;color:#fff;padding:4px 10px;border-radius:6px;text-decoration:none;font-weight:800'>📞 Call</a></div>" +
+      (!mine.length ? "<p>अभी तक कोई ऑर्डर नहीं है।</p>" : mine.map(function (o) {
         var st = String(o.status || "Packed");
-        return "<div style='border:1px solid #cbd5e1;border-radius:8px;padding:10px;margin-top:8px;font-size:13px'>" +
-          "<div style='display:flex;justify-content:space-between'><b>" + o.id + "</b><span style='background:#eff6ff;color:#1d4ed8;padding:2px 8px;border-radius:10px;font-weight:800;font-size:11px'>" + st + "</span></div>" +
-          "<div style='font-size:11px;color:#15803d;margin:4px 0;font-weight:800'>Packed &rarr; Dispatched &rarr; Out for Delivery &rarr; Delivered</div>" +
-          "<div>" + o.item.replace(/;;/g, "<br>") + "</div><b>₹" + o.total + " (COD)</b>" +
-          (st === "Delivered" ? "<button class='btn' style='background:#ef4444;color:#fff;margin-top:6px' onclick=\"reqReturnLive('" + o.id + "')\">🔄 7-Day Return करें</button>" : "") + "</div>";
+        var dt = o.updatedAt ? new Date(o.updatedAt).toLocaleDateString("hi-IN") : "";
+        return "<div style='border:1.5px solid #cbd5e1;border-radius:10px;padding:10px;margin-top:10px;font-size:13px;background:#f8fafc'>" +
+          "<div style='display:flex;justify-content:space-between;align-items:center'><b>" + o.id + " (" + dt + ")</b><span style='background:#eff6ff;color:#1d4ed8;padding:3px 9px;border-radius:10px;font-weight:900;font-size:11px'>" + st + "</span></div>" +
+          "<div style='font-size:11px;color:#15803d;margin:5px 0;font-weight:800'>Packed &rarr; Dispatched &rarr; Out for Delivery &rarr; Delivered</div>" +
+          "<div style='color:#0f172a;line-height:1.5'>" + o.item.replace(/;;/g, "<br>") + "</div>" +
+          "<div style='margin-top:6px;display:flex;justify-content:space-between;align-items:center'><b>कुल राशि: ₹" + o.total + " (" + (o.payMode || "COD") + ")</b>" +
+          "<a href='https://wa.me" + encodeURIComponent("Express Mart Order Help: " + o.id) + "' target='_blank' style='background:#25d366;color:#fff;padding:4px 9px;border-radius:6px;text-decoration:none;font-size:11px;font-weight:800'>💬 इस ऑर्डर पर मदद</a></div>" +
+          (st === "Delivered" ? "<button class='btn' style='background:#ef4444;color:#fff;margin-top:8px' onclick=\"reqReturnLive('" + o.id + "')\">🔄 7-Day Return / Replacement करें</button>" : "") + "</div>";
       }).join("")) + "</div>";
   });
 }
@@ -476,3 +540,4 @@ function openMyOrders() {
 </script>
 </body>
 </html>
+
