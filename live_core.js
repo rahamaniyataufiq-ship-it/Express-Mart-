@@ -13,15 +13,16 @@
     return P + "api.qrserver." + "com/v1/create-qr-code/?size=180x180&margin=4&data=" + encodeURIComponent(String(txt || "EM"));
   }
 
-    function ringBell(oid, text) {
+      function ringBell(oid, text) {
     var title = "Express Mart Order " + oid;
-    var q = "?title=" + encodeURIComponent(title) + "&priority=5&tags=bell&message=" + encodeURIComponent(text);
     try {
-      var im = new Image();
-      im.src = NTFY + q + "&t=" + Date.now();
-    } catch (e) {}
-    try {
-      fetch(NTFY + q, { mode: "no-cors", keepalive: true }).catch(function () {});
+      fetch(NTFY, {
+        method: "POST",
+        mode: "no-cors",
+        keepalive: true,
+        headers: { "Content-Type": "text/plain" },
+        body: title + "\n" + text
+      }).catch(function () {});
     } catch (e) {}
   }
 
