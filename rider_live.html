@@ -306,6 +306,7 @@ function initRiderLive() {
     WATCH_ES = EMLIVE.watchOrders(renderRiderLive);
   }
 }
+
 var _oldRenderRider = renderRiderLive;
 renderRiderLive = function (list) {
   _oldRenderRider(list);
@@ -317,17 +318,7 @@ renderRiderLive = function (list) {
     }
   });
 };
-var _oldRenderRider = renderRiderLive;
-renderRiderLive = function (list) {
-  _oldRenderRider(list);
-  document.querySelectorAll("#pktList .card").forEach(function (c) {
-    if (c.innerHTML.indexOf("Return Picked Up") !== -1) {
-      c.style.borderLeftColor = "#7c3aed";
-      var b = c.querySelector(".ret-banner");
-      if (b) b.innerText = "✅ RETURN PICKED UP (सामान वापस ले लिया गया)";
-    }
-  });
-};
+
 initRiderLive();
 </script>
 </body>
