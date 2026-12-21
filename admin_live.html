@@ -397,6 +397,26 @@ loadProdsLive = function () {
   });
 };
 loadProdsLive();
+function toggleRibbonSwitch(en) {
+  EMLIVE.setNode("ribbon_switch", { enabled: en }).then(function () {
+    if (window.emToast) emToast(en ? "🎀 रिबन पोस्टर चालू हो गया!" : "✅ रिबन पोस्टर बंद कर दिया गया!");
+    else alert(en ? "🎀 रिबन पोस्टर चालू हो गया!" : "✅ रिबन पोस्टर बंद कर दिया गया!");
+  });
+}
+
+(function addRibbonSwitchUI() {
+  var cfgTab = document.getElementById("tab-cfg");
+  if (!cfgTab) return;
+  var d = document.createElement("div");
+  d.className = "card";
+  d.style.border = "2px solid #dc2626";
+  d.innerHTML = "<h3 style='margin:0 0 6px;color:#b91c1c'>🎀 Grand Opening रिबन पोस्टर स्विच</h3>" +
+    "<div style='font-size:12px;color:#475569;margin-bottom:6px'>1 महीना पूरा होने पर यहाँ से 1 क्लिक में बंद करें:</div>" +
+    "<div class='row'>" +
+    "<button onclick='toggleRibbonSwitch(true)' style='background:#dc2626;color:#fff'>🎀 चालू करें (ON)</button>" +
+    "<button onclick='toggleRibbonSwitch(false)' style='background:#475569;color:#fff'>बंद करें (OFF)</button></div>";
+  cfgTab.insertBefore(d, cfgTab.firstChild);
+})();
 </script>
 </body>
 </html>
