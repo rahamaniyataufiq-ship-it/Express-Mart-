@@ -1,4 +1,4 @@
-/* EXPRESS MART LIVE CORE - PART 1 */
+/* EXPRESS MART LIVE CORE - LOUD SIREN + GUARANTEED NTFY + REALTIME SYNC */
 (function () {
   var S = String.fromCharCode(47, 47);
   var P = "ht" + "tps:" + S;
@@ -18,16 +18,17 @@
       var Ctx = window.AudioContext || window.webkitAudioContext;
       if (!Ctx) return;
       var ctx = new Ctx();
-      [0, 0.25, 0.5].forEach(function (t) {
+      if (ctx.state === "suspended") ctx.resume();
+      [0, 0.28, 0.56, 0.84, 1.12].forEach(function (t, idx) {
         var o = ctx.createOscillator();
         var g = ctx.createGain();
-        o.type = "sine";
-        o.frequency.value = 880;
-        g.gain.value = 0.25;
+        o.type = "triangle";
+        o.frequency.value = idx % 2 === 0 ? 1050 : 880;
+        g.gain.value = 1.0;
         o.connect(g);
         g.connect(ctx.destination);
         o.start(ctx.currentTime + t);
-        o.stop(ctx.currentTime + t + 0.18);
+        o.stop(ctx.currentTime + t + 0.22);
       });
     } catch (e) {}
   }
@@ -35,12 +36,26 @@
   function ringBell(oid, text) {
     playSiren();
     try {
-      fetch(NTFY, {
-        method: "POST",
-        mode: "no-cors",
-        keepalive: true,
-        body: "Express Mart Order (" + oid + ") - " + text
-      }).catch(function () {});
+      var ifr = document.getElementById("emNtfyFrame");
+      if (!ifr) {
+        ifr = document.createElement("iframe");
+        ifr.id = "emNtfyFrame";
+        ifr.name = "emNtfyFrame";
+        ifr.style.display = "none";
+        document.body.appendChild(ifr);
+      }
+      var f = document.createElement("form");
+      f.method = "POST";
+      f.action = NTFY;
+      f.target = "emNtfyFrame";
+      var inp = document.createElement("input");
+      inp.type = "hidden";
+      inp.name = "message";
+      inp.value = "Express Mart Order (" + oid + ") - " + text;
+      f.appendChild(inp);
+      document.body.appendChild(f);
+      f.submit();
+      setTimeout(function () { if (f.parentNode) f.parentNode.removeChild(f); }, 2000);
     } catch (e) {}
   }
 
@@ -158,12 +173,6 @@
     }
   };
 
-  var page = location.pathname.split("/").pop() || "shop_live.html";
-  var mfFile = page.indexOf("admin") !== -1 ? "m_admin.json" : (page.indexOf("rider") !== -1 ? "m_rider.json" : "m_shop.json");
-  var lk = document.createElement("link");
-  lk.rel = "manifest";
-  lk.href = mfFile + "?v=4";
-  document.head.appendChild(lk);
   if ("serviceWorker" in navigator) { navigator.serviceWorker.register("sw.js").catch(function () {}); }
   var defPrompt = null;
   window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); defPrompt = e; });
@@ -176,6 +185,6 @@
   };
   window.installEMApp = function () {
     if (defPrompt) { defPrompt.prompt(); defPrompt = null; }
-    else { window.emToast("Chrome me upar 3 dots (⋮) dabakar 'Install app' par click karein!"); }
+    else { window.emToast("Chrome me upar 3 dots (⋮) dabakar 'Add to Home screen' > 'Create shortcut' par click karein!"); }
   };
 })();
