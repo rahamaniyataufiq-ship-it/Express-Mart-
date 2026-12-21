@@ -231,8 +231,11 @@ function print3x5ById(id) {
 function printInvoiceA4(id) {
   var o = ALL_LIVE.find(function (x) { return x.id === id; });
   if (!o) return;
-  var rows = String(o.item || "").split(",").map(function (it, idx) {
-    return "<tr><td style='border:1px solid #000;padding:8px;text-align:center'>" + (idx + 1) + "</td><td style='border:1px solid #000;padding:8px'>" + it.trim() + "</td><td style='border:1px solid #000;padding:8px;text-align:center'>1</td></tr>";
+    var rows = String(o.item || "").split(";;").map(function (it, idx) {
+    var txt = it.trim();
+    var m = txt.match(/\sx(\d+)\s/);
+    var q = m ? m[1] : "1";
+    return "<tr><td style='border:1px solid #000;padding:8px;text-align:center'>" + (idx + 1) + "</td><td style='border:1px solid #000;padding:8px'>" + txt + "</td><td style='border:1px solid #000;padding:8px;text-align:center'>" + q + "</td></tr>";
   }).join("");
   var w = window.open("", "_blank");
   w.document.write("<html><head><style>@page{size:A4;margin:14mm}body{font-family:Arial,sans-serif;color:#000}table{width:100%;border-collapse:collapse;margin-top:12px}</style></head><body>" +
