@@ -1,0 +1,10 @@
+{
+  "name": "Express Mart Rider",
+  "short_name": "EM Rider",
+  "start_url": "/Express-Mart-/rider_live.html",
+  "scope": "/Express-Mart-/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#16a34a",
+  "icons": [{ "src": "https://placehold.co", "sizes": "512x512", "type": "image/png" }]
+}
