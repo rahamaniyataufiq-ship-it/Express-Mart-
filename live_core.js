@@ -13,14 +13,16 @@
     return P + "api.qrserver." + "com/v1/create-qr-code/?size=180x180&margin=4&data=" + encodeURIComponent(String(txt || "EM"));
   }
 
-  function ringBell(oid, text) {
-    var k = "em_live_ring_" + oid;
-    if (localStorage.getItem(k)) return;
-    localStorage.setItem(k, "1");
-    var q = "?title=" + encodeURIComponent("Express Mart Order") + "&priority=5&tags=bell&message=" + encodeURIComponent(text);
-    try { fetch(NTFY + "/publish" + q, { mode: "no-cors", keepalive: true }).catch(function () {}); } catch (e) {}
-    try { fetch(NTFY, { method: "POST", mode: "no-cors", keepalive: true, headers: { "Title": "Express Mart Order", "Priority": "5" }, body: text }).catch(function () {}); } catch (e) {}
-    try { var im = new Image(); im.src = NTFY + "/publish" + q + "&t=" + Date.now(); } catch (e) {}
+    function ringBell(oid, text) {
+    var title = "Express Mart Order " + oid;
+    var q = "?title=" + encodeURIComponent(title) + "&priority=5&tags=bell&message=" + encodeURIComponent(text);
+    try {
+      var im = new Image();
+      im.src = NTFY + q + "&t=" + Date.now();
+    } catch (e) {}
+    try {
+      fetch(NTFY + q, { mode: "no-cors", keepalive: true }).catch(function () {});
+    } catch (e) {}
   }
 
   window.EMLIVE = {
