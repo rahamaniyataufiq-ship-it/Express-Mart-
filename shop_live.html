@@ -88,7 +88,7 @@ input,select{width:100%;padding:10px;border:1.5px solid #cbd5e1;border-radius:8p
 </div>
 <script src="live_core.js?v=35"></script>
 <script>
-var PRODS = [], CART = [], STORE = "ALL", BUD = 0, SUBCAT = -1, OFFER = null;
+var PRODS = [], CART = [], STORE = "SHOP", BUD = 0, SUBCAT = -1, OFFER = null;
 var CUR_P = null, SEL_SZ = "", SEL_CL = "", Z_BIG = false, USE_GC = false;
 var CUR_OTP = "", CUR_PH = "";
 
@@ -103,7 +103,7 @@ var SM_CATS = [
   { lbl: "Pooja & Home", rx: /pooja|agarbatti|home|पूजा/i }
 ];
 
-function setStore(s) { STORE = s; BUD = 0; SUBCAT = -1; renderHome(); }
+function setStore(s) { STORE = (s === "GROC") ? "GROC" : "SHOP"; BUD = 0; SUBCAT = -1; renderHome(); }
 function setSubCat(i) { SUBCAT = i; renderHome(); }
 function setBud(b) { BUD = b; renderHome(); }
 
