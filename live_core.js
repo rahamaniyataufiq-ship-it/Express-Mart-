@@ -33,29 +33,22 @@
     } catch (e) {}
   }
 
-  function ringBell(oid, text) {
-    playSiren();
+    function ringBell(oid, text) {
     try {
-      var ifr = document.getElementById("emNtfyFrame");
-      if (!ifr) {
-        ifr = document.createElement("iframe");
-        ifr.id = "emNtfyFrame";
-        ifr.name = "emNtfyFrame";
-        ifr.style.display = "none";
-        document.body.appendChild(ifr);
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx) {
+        var ctx = new Ctx(), o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = "sine"; o.frequency.value = 600; g.gain.value = 0.05;
+        o.connect(g); g.connect(ctx.destination);
+        o.start(); o.stop(ctx.currentTime + 0.12);
       }
-      var f = document.createElement("form");
-      f.method = "POST";
-      f.action = NTFY;
-      f.target = "emNtfyFrame";
-      var inp = document.createElement("input");
-      inp.type = "hidden";
-      inp.name = "message";
-      inp.value = "Express Mart Order (" + oid + ") - " + text;
-      f.appendChild(inp);
-      document.body.appendChild(f);
-      f.submit();
-      setTimeout(function () { if (f.parentNode) f.parentNode.removeChild(f); }, 2000);
+    } catch (e) {}
+    try {
+      fetch(NTFY, {
+        method: "POST",
+        keepalive: true,
+        body: "Express Mart Order (" + oid + ") - " + text
+      }).catch(function () {});
     } catch (e) {}
   }
 
