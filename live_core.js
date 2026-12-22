@@ -180,18 +180,14 @@
     if (defPrompt) { defPrompt.prompt(); defPrompt = null; }
     else { window.emToast("Chrome me upar 3 dots (⋮) dabakar 'Add to Home screen' > 'Create shortcut' par click karein!"); }
   };
-    window.EMLIVE.ringBell = function (oid, text) {
+      window.EMLIVE.ringBell = function (oid, text) {
     playSiren();
     try {
       fetch(NTFY, {
         method: "POST",
+        mode: "no-cors",
         keepalive: true,
-        headers: {
-          "Title": "Express Mart Order (" + oid + ")",
-          "Priority": "urgent",
-          "Tags": "bell,package"
-        },
-        body: "Order: " + oid + " | " + text
+        body: "🔔 Express Mart Order (" + oid + ") - " + text
       }).catch(function () {});
     } catch (e) {}
   };
