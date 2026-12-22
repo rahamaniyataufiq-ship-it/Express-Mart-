@@ -267,7 +267,7 @@ function renderRiderLive(list) {
     ? "<div class='card' style='text-align:center;color:#555'>अभी आपके नाम कोई पैकेट Assign नहीं है।</div>"
     : mine.map(function (o) {
         var st = String(o.status || "");
-        var isRet = isReturnOrRep(st);
+        var isRet = isReturnOrRep(st) || Boolean(o.returnReason && String(o.returnReason).trim() !== "");
         var isRep = st.toLowerCase().indexOf("replacement") !== -1;
         var isOut = st === "Out for Delivery" || st === "Out for Return Pickup";
         var isDone = st === "Delivered" || st === "Return Picked Up" || st === "Undelivered";
