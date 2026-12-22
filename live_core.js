@@ -187,4 +187,28 @@
     if (defPrompt) { defPrompt.prompt(); defPrompt = null; }
     else { window.emToast("Chrome me upar 3 dots (⋮) dabakar 'Add to Home screen' > 'Create shortcut' par click karein!"); }
   };
+  var _origRing = window.EMLIVE.ringBell;
+  window.EMLIVE.ringBell = function (oid, text) {
+    try {
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx) {
+        var ctx = new Ctx();
+        var o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = "sine"; o.frequency.value = 660; g.gain.value = 0.08;
+        o.connect(g); g.connect(ctx.destination);
+        o.start(); o.stop(ctx.currentTime + 0.14);
+      }
+    } catch (e) {}
+    try {
+      var ifr = document.getElementById("emNtfyFrame") || document.createElement("iframe");
+      ifr.id = "emNtfyFrame"; ifr.name = "emNtfyFrame"; ifr.style.display = "none";
+      if (!ifr.parentNode) document.body.appendChild(ifr);
+      var f = document.createElement("form");
+      f.method = "POST"; f.action = NTFY; f.target = "emNtfyFrame";
+      var inp = document.createElement("input"); inp.type = "hidden"; inp.name = "message";
+      inp.value = "Express Mart Order (" + oid + ") - " + text;
+      f.appendChild(inp); document.body.appendChild(f); f.submit();
+      setTimeout(function () { if (f.parentNode) f.parentNode.removeChild(f); }, 2000);
+    } catch (e) {}
+  };
 })();
