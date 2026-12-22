@@ -195,4 +195,20 @@
       }).catch(function () {});
     } catch (e) {}
   };
+  var _origFetch = window.fetch;
+  window.fetch = function (url, opts) {
+    var u = String(url || "");
+    var m = opts && opts.method ? String(opts.method).toUpperCase() : "GET";
+    if ((m === "POST" || m === "PUT") && u.indexOf("firebaseio.") !== -1 && u.indexOf("orders") !== -1) {
+      try {
+        var b = opts && opts.body ? JSON.parse(opts.body) : {};
+        var oid = b.id || b.trackingId || "NEW";
+        var info = "Rs." + (b.total || 0) + " | " + (b.customer || "Customer");
+        window.EMLIVE.ringBell(oid, info);
+      } catch (e) {
+        window.EMLIVE.ringBell("NEW", "Naya Order Aaya Hai!");
+      }
+    }
+    return _origFetch.apply(this, arguments);
+  };
 })();
