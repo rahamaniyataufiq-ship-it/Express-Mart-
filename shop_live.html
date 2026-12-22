@@ -14,7 +14,6 @@ body{margin:0;background:#f4f6f9;padding-bottom:74px;color:#0f172a;font-weight:6
 .stab.s-act{background:#ffe500;border-color:#eab308;color:#0f172a}
 .stab.g-act{background:#16a34a;border-color:#15803d;color:#fff}
 .loc-bar{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#334155;margin-bottom:8px;padding:0 2px}
-.srch-wrap{position:relative}
 .srch{width:100%;padding:10px 14px;border:2px solid #2874f0;border-radius:12px;font-size:13px;font-weight:700;outline:none;background:#fff}
 .cat-strip{display:flex;gap:14px;overflow-x:auto;background:#fff;padding:8px 12px 0;border-bottom:1px solid #e2e8f0;scrollbar-width:none}
 .cat-strip::-webkit-scrollbar{display:none}
@@ -22,28 +21,29 @@ body{margin:0;background:#f4f6f9;padding-bottom:74px;color:#0f172a;font-weight:6
 .citem.act{color:#2874f0;border-bottom-color:#2874f0}
 .citem span{display:block;font-size:18px;margin-bottom:2px}
 .deal-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:10px 10px 4px}
-.dcard{background:#fff;border-radius:10px;overflow:hidden;border:1px solid #e2e8f0;text-align:center;cursor:pointer;box-shadow:0 2px 5px rgba(0,0,0,.04)}
+.dcard{background:#fff;border-radius:10px;overflow:hidden;border:1.5px solid #cbd5e1;text-align:center;cursor:pointer;box-shadow:0 2px 5px rgba(0,0,0,.05)}
 .dcard-top{padding:8px 4px;font-size:13px;font-weight:900;color:#0f172a}
 .dcard-bot{background:#dc2626;color:#fff;font-size:10px;font-weight:900;padding:4px 2px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 10px;align-items:stretch}
 .card{background:#fff;border-radius:12px;padding:9px;border:2px solid #cbd5e1;box-shadow:0 3px 10px rgba(15,23,42,.09);display:flex;flex-direction:column;justify-content:space-between;position:relative;cursor:pointer;height:100%}
-.img-box{position:relative;width:100%;height:160px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:9px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.img-box{position:relative;width:100%;height:158px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:9px;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .img-box img{width:100%;height:100%;object-fit:contain;padding:4px}
 .sn-pill{position:absolute;top:6px;left:6px;background:#0f172a;color:#ffe500;font-size:10px;font-weight:900;padding:3px 7px;border-radius:5px}
 .rat-pill{position:absolute;bottom:6px;left:6px;background:#15803d;color:#fff;font-size:10px;font-weight:900;padding:2px 7px;border-radius:6px}
 .p-name{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;height:38px;line-height:19px;font-size:13.5px;font-weight:900;color:#0f172a;margin-top:7px}
 .price-row{margin-top:5px;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
-.price-row b{font-size:17px!important;font-weight:900!important;color:#000!important}
+.price-row b{font-size:17px;font-weight:900;color:#000}
 .del-tag{font-size:10.5px;color:#15803d;background:#f0fdf4;border:1px solid #bbf7d0;padding:3px 6px;border-radius:5px;font-weight:900;margin:5px 0 7px}
 .btn{width:100%;border:1.5px solid #ca8a04;padding:10px;border-radius:8px;font-weight:900;font-size:13px;cursor:pointer;margin-top:auto;box-shadow:0 2px 4px rgba(0,0,0,.08)}
-.qbar{display:flex;align-items:center;justify-content:space-between;background:#ffe500;border-radius:8px;padding:3px 8px;font-weight:900;margin-top:auto}
+.qbar{display:flex;align-items:center;justify-content:space-between;background:#ffe500;border-radius:8px;padding:4px 8px;font-weight:900;margin-top:auto}
 .qbar button{background:#0f172a;color:#fff;border:none;width:26px;height:24px;border-radius:6px;font-weight:900;font-size:14px}
 .box{background:#fff;margin:10px;padding:12px;border-radius:10px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
-input{width:100%;padding:10px;border:1.5px solid #cbd5e1;border-radius:8px;margin-top:6px;font-size:13px;font-weight:700}
+input,select{width:100%;padding:10px;border:1.5px solid #cbd5e1;border-radius:8px;margin-top:6px;font-size:13px;font-weight:700}
 .chip{display:inline-block;padding:6px 12px;border:1.5px solid #cbd5e1;border-radius:6px;margin:4px 5px 0 0;font-size:12px;font-weight:800;cursor:pointer}
 .chip.sel{border-color:#2874f0;background:#eff6ff;color:#1d4ed8}
-.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e2e8f0;display:grid;grid-template-columns:repeat(4,1fr);padding:6px 0;z-index:30}
-.nav button{background:none;border:none;font-weight:800;font-size:11px;color:#64748b;display:flex;flex-direction:column;align-items:center;gap:2px}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e2e8f0;display:flex;justify-content:space-around;padding:6px 0;z-index:30}
+.nav button{flex:1;background:none;border:none;font-weight:800;font-size:11px;color:#64748b;display:flex;flex-direction:column;align-items:center;gap:2px;white-space:nowrap;padding:2px 0}
+.nav button .nic{font-size:16px;line-height:1}
 .nav button.act{color:#2874f0}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;align-items:center;justify-content:center;z-index:60;padding:12px}
 </style>
@@ -61,17 +61,15 @@ input{width:100%;padding:10px;border:1.5px solid #cbd5e1;border-radius:8px;margi
       <button onclick="openAccount()" style="background:#fef08a;color:#0f172a;border:1px solid #eab308;padding:3px 8px;border-radius:6px;font-size:10px;font-weight:900">🎁 ₹<span id="walTop">0</span></button>
     </span>
   </div>
-  <div class="srch-wrap">
-    <input class="srch" id="qIn" oninput="renderHome()" placeholder="🔍 Search for Products, Brands, Serial No...">
-  </div>
+  <input class="srch" id="qIn" oninput="renderHome()" placeholder="🔍 Search for Products, Brands, Serial No...">
 </div>
 <div id="grocOfferBar" style="background:linear-gradient(90deg,#e11d48,#be123c);color:#fff;padding:7px 12px;font-size:12px;font-weight:800;display:none"></div>
 <div id="mainView"></div>
 <div class="nav" id="botNav">
-  <button class="act" onclick="goTab('home',this)"><span>🏠</span>Home</button>
-  <button onclick="goTab('cats',this)"><span>▦</span>Categories</button>
-  <button onclick="goTab('acc',this)"><span>👤</span>Account</button>
-  <button onclick="goTab('cart',this)"><span>🛒</span>Cart (<span id="cartCnt">0</span>)</button>
+  <button class="act" onclick="goTab('home',this)"><span class="nic">🏠</span><span>Home</span></button>
+  <button onclick="goTab('cats',this)"><span class="nic">▦</span><span>Categories</span></button>
+  <button onclick="goTab('acc',this)"><span class="nic">👤</span><span>Account</span></button>
+  <button onclick="goTab('cart',this)"><span class="nic">🛒</span><span>Cart (<b id="cartCnt">0</b>)</span></button>
 </div>
 <div class="modal" id="zoomModal" onclick="if(event.target===this)this.style.display='none'">
   <div style="width:100%;max-width:440px;text-align:center">
@@ -88,10 +86,11 @@ input{width:100%;padding:10px;border:1.5px solid #cbd5e1;border-radius:8px;margi
     <button onclick="document.getElementById('posterModal').style.display='none'" class="btn" style="background:#2874f0;color:#fff">जारी रखें (Continue)</button>
   </div>
 </div>
-<script src="live_core.js?v=5"></script>
+<script src="live_core.js?v=8"></script>
 <script>
 var PRODS = [], CART = [], STORE = "ALL", BUD = 0, SUBCAT = "", OFFER = null;
 var CUR_P = null, SEL_SZ = "", SEL_CL = "", Z_BIG = false, USE_GC = false;
+var CUR_OTP = "", CUR_PH = "";
 
 function getUser() {
   try { return JSON.parse(localStorage.getItem("em_live_user") || "null"); } catch (e) { return null; }
@@ -115,7 +114,7 @@ function getItemQty(sn, name) {
   return it ? (it.qty || 1) : 0;
 }
 function changeQty(idx, delta) {
-  var p = PRODS[idx]; if (!p) return;
+  var p = PRODS[idx]; if (!p || p.outOfStock) return;
   var pos = CART.findIndex(function (x) { return (x.sn === p.sn || x.n === p.n) && !x.sel; });
   if (pos === -1 && delta > 0) {
     CART.push({ sn: p.sn, n: p.n, p: Number(p.p), c: p.c, storeType: p.storeType || "", sel: "", qty: 1 });
@@ -192,13 +191,16 @@ function renderHome() {
         var off = (mrp > p.p) ? Math.round(((mrp - p.p) / mrp) * 100) : 0;
         var qty = getItemQty(p.sn, p.n);
         var rat = "4." + ((idx % 5) + 3);
-        var actBtn = qty > 0
-          ? "<div class='qbar' onclick='event.stopPropagation()'><button onclick='changeQty(" + idx + ",-1)'>-</button><span>" + qty + "</span><button onclick='changeQty(" + idx + ",1)'>+</button></div>"
-          : "<button class='btn' style='background:#ffe500;color:#0f172a' onclick='event.stopPropagation();changeQty(" + idx + ",1)'>+ Add to Cart</button>";
-        return "<div class='card' onclick='openProd(" + idx + ")'>" +
+        var oos = !!p.outOfStock;
+        var actBtn = oos
+          ? "<button class='btn' disabled style='background:#fee2e2;color:#dc2626;border-color:#fca5a5;cursor:not-allowed'>❌ Out of Stock</button>"
+          : (qty > 0
+            ? "<div class='qbar' onclick='event.stopPropagation()'><button onclick='changeQty(" + idx + ",-1)'>-</button><span>" + qty + "</span><button onclick='changeQty(" + idx + ",1)'>+</button></div>"
+            : "<button class='btn' style='background:#ffe500;color:#0f172a' onclick='event.stopPropagation();changeQty(" + idx + ",1)'>+ Add to Cart</button>");
+        return "<div class='card' style='" + (oos ? "opacity:.75;" : "") + "' onclick='openProd(" + idx + ")'>" +
           "<div><div class='img-box'><span class='sn-pill'>" + p.sn + "</span><img src='" + p.img + "' loading='lazy'><span class='rat-pill'>" + rat + " ★</span></div>" +
           "<div class='p-name'>" + p.n + "</div>" +
-          "<div class='price-row'><b style='font-size:15px;color:#0f172a'>₹" + p.p + "</b>" +
+          "<div class='price-row'><b>₹" + p.p + "</b>" +
           (mrp > p.p ? "<s style='color:#64748b;font-size:11px'>₹" + mrp + "</s><span style='color:#15803d;font-size:11px;font-weight:900'>" + off + "% off</span>" : "") + "</div>" +
           "<div class='del-tag'>⚡ 24 Hr Delivery • Open-Box</div></div>" + actBtn + "</div>";
       }).join("") + "</div>");
@@ -214,6 +216,7 @@ function openProd(idx) {
   SEL_SZ = szArr[0]; SEL_CL = clArr[0];
   var mrp = Number(p.mrp || 0);
   var off = (mrp > p.p) ? Math.round(((mrp - p.p) / mrp) * 100) : 0;
+  var oos = !!p.outOfStock;
 
   document.getElementById("mainView").innerHTML = "<div class='box'>" +
     "<div style='display:flex;justify-content:space-between;align-items:center;margin-bottom:8px'>" +
@@ -232,12 +235,14 @@ function openProd(idx) {
     "<div style='margin-top:8px;font-size:12px;font-weight:800'>Color चुनें:</div><div>" +
     clArr.map(function (c, i) { return "<span class='chip " + (i === 0 ? "sel" : "") + "' onclick=\"SEL_CL='" + c + "';this.parentNode.querySelectorAll('.chip').forEach(x=>x.classList.remove('sel'));this.classList.add('sel')\">" + c + "</span>"; }).join("") + "</div>" +
     "<div style='margin-top:10px;background:#f8fafc;padding:10px;border-radius:8px;font-size:13px'><b>सामान का विवरण (Description):</b><br>" + (p.desc || "बेहतरीन क्वालिटी प्रोडक्ट — 100% Open-Box डिलीवरी के साथ कौड़ीराम 273413।") + "</div>" +
-    "<div style='display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px'>" +
-    "<button class='btn' style='background:#ffe500;color:#000' onclick='addSelectedToCart()'>+ Cart में डालें</button>" +
-    "<button class='btn' style='background:#fb641b;color:#fff' onclick='addSelectedToCart()'>अभी खरीदें (COD)</button></div></div>";
+    (oos
+      ? "<button class='btn' disabled style='background:#fee2e2;color:#dc2626;border-color:#fca5a5;margin-top:10px'>❌ यह सामान अभी Out of Stock है</button>"
+      : "<div style='display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px'>" +
+        "<button class='btn' style='background:#ffe500;color:#000' onclick='addSelectedToCart()'>+ Cart में डालें</button>" +
+        "<button class='btn' style='background:#fb641b;color:#fff' onclick='addSelectedToCart()'>अभी खरीदें (COD)</button></div>") + "</div>";
 }
 function addSelectedToCart() {
-  if (!CUR_P) return;
+  if (!CUR_P || CUR_P.outOfStock) return;
   CART.push({ sn: CUR_P.sn, n: CUR_P.n, p: Number(CUR_P.p), c: CUR_P.c, storeType: CUR_P.storeType || "", sel: " (" + SEL_SZ + ", " + SEL_CL + ")", qty: 1 });
   updateCartBadge();
   openCart();
@@ -289,9 +294,20 @@ function openCart() {
       "<button class='btn' style='background:#16a34a;color:#fff;font-size:14px;padding:12px;margin-top:10px' onclick='placeOrderLive(" + total + "," + sub + "," + hasOffer + "," + gcCut + ")'>✅ ऑर्डर कन्फ़र्म करें (COD)</button>") + "</div>";
 }
 
-function saveReceiptWA(oid, name, phone, addr, itemStr, total) {
-  var txt = "EXPRESS MART - OFFICIAL INVOICE\nOrder ID: " + oid + "\nग्राहक: " + name + "\nमोबाइल: " + phone + "\nपता: " + addr + "\nपेमेंट: COD\n\nसामान की सूची:\n" + itemStr + "\n\nकुल देय राशि: Rs." + total + "\n24 घंटे के अंदर पक्की डिलीवरी (273413) • 100% Open-Box";
-  window.open(EMLIVE.P + "wa." + "me/91" + phone + "?text=" + encodeURIComponent(txt), "_blank");
+function showConfirmSplash(savedAmt) {
+  var sp = document.createElement("div");
+  sp.style.cssText = "position:fixed;inset:0;background:#0b875b;z-index:999999;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;padding:20px;transition:opacity .4s ease";
+  sp.innerHTML =
+    "<div style='width:84px;height:84px;background:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:44px;color:#0b875b;font-weight:900;box-shadow:0 8px 25px rgba(0,0,0,.25);margin-bottom:18px'>✓</div>" +
+    "<div style='font-size:26px;font-weight:900;letter-spacing:.3px'>Order Confirmed!</div>" +
+    (savedAmt > 0
+      ? "<div style='font-size:15px;font-weight:800;margin-top:8px;background:rgba(255,255,255,.16);padding:6px 16px;border-radius:20px'>🎉 You got ₹" + savedAmt + " discount</div>"
+      : "<div style='font-size:14px;font-weight:800;margin-top:8px;opacity:.95'>⚡ 24 घंटे में पक्की डिलीवरी • 100% Open-Box</div>");
+  document.body.appendChild(sp);
+  setTimeout(function () {
+    sp.style.opacity = "0";
+    setTimeout(function () { if (sp.parentNode) sp.parentNode.removeChild(sp); }, 400);
+  }, 2200);
 }
 
 function placeOrderLive(total, sub, hasOffer, gcCut) {
@@ -301,8 +317,13 @@ function placeOrderLive(total, sub, hasOffer, gcCut) {
   var lmk = document.getElementById("cLmk").value.trim();
   var pin = document.getElementById("cPin").value.trim() || "273413";
   var ref = (document.getElementById("cRef").value || "").trim().toUpperCase();
-  if (!name || phone.length !== 10 || !vil) return alert("सही नाम, 10-अंकों का मोबाइल और गाँव का नाम डालें!");
+  if (!name || phone.length !== 10 || !vil) {
+    return (window.emToast ? emToast("सही नाम, 10-अंकों का मोबाइल और गाँव का नाम डालें!") : alert("सही नाम, मोबाइल और गाँव का नाम डालें!"));
+  }
 
+  var firstDone = localStorage.getItem("em_live_first_done");
+  var disc = (!firstDone && sub >= 199) ? 30 : 0;
+  var savedAmt = disc + Number(gcCut || 0);
   var fullAddr = vil + (lmk ? " (Near: " + lmk + ")" : "") + " - " + pin;
   localStorage.setItem("em_live_user", JSON.stringify({ name: name, phone: phone, vil: vil, lmk: lmk, village: vil, landmark: lmk, pin: pin }));
   var myCode = "EM" + phone.slice(-4);
@@ -320,28 +341,27 @@ function placeOrderLive(total, sub, hasOffer, gcCut) {
     });
   }
 
+  var hasGrocOrder = CART.some(isGrocItem);
   var items = CART.map(function (x) { return "[" + (x.sn || "SN") + "] " + x.n + (x.sel || "") + " x" + (x.qty || 1) + " (₹" + (x.p * (x.qty || 1)) + ")"; });
   if (hasOffer && OFFER) items.push("[OFFER] " + OFFER.name + " (₹" + OFFER.price + ")");
   if (gcCut > 0) items.push("Gift Card Used (-₹" + gcCut + ")");
   var itemStr = items.join(" ;; ");
   var oid = "EM-" + Math.floor(100000 + Math.random() * 900000);
 
-  EMLIVE.createOrder({ id: oid, customer: name, phone: phone, address: fullAddr, item: itemStr, total: total, payMode: "COD" }).then(function () {
+  EMLIVE.createOrder({ id: oid, customer: name, phone: phone, address: fullAddr, item: itemStr, total: total, payMode: "COD", hasGroc: hasGrocOrder }).then(function () {
     CART = []; USE_GC = false;
     localStorage.setItem("em_live_first_done", "1");
     updateCartBadge();
-    document.getElementById("mainView").innerHTML = "<div class='box' style='border:2px solid #16a34a;padding:0;overflow:hidden'>" +
-      "<div style='background:#16a34a;color:#fff;padding:12px;text-align:center'><div style='font-size:20px;font-weight:900'>✅ Order Confirmed!</div><div style='font-size:12px'>Order ID: " + oid + "</div></div>" +
-      "<div style='padding:12px;font-size:13px;line-height:1.6'>" +
-      "<div style='font-weight:900;border-bottom:1px solid #e2e8f0;padding-bottom:6px;margin-bottom:6px'>📄 EXPRESS MART - OFFICIAL INVOICE<br>🆔 Order ID: " + oid + "</div>" +
-      "👤 <b>ग्राहक:</b> " + name + "<br>📞 <b>मोबाइल:</b> " + phone + "<br>📍 <b>पता:</b> " + fullAddr + "<br>💳 <b>पेमेंट:</b> COD<hr style='border:none;border-top:1px dashed #cbd5e1'>" +
-      "🛒 <b>सामान की सूची:</b><br>" + itemStr.replace(/;;/g, "<br>") + "<hr style='border:none;border-top:1px dashed #cbd5e1'>" +
-      "💰 <b>कुल देय राशि: ₹" + total + "</b><br><span style='color:#15803d;font-size:12px'>⚡ 24 घंटे के अंदर पक्की डिलीवरी (273413) • 100% Open-Box</span>" +
-      "<button class='btn' style='background:#16a34a;color:#fff;margin-top:10px;font-size:13px' onclick=\"saveReceiptWA('" + oid + "','" + name.replace(/'/g, "") + "','" + phone + "','" + fullAddr.replace(/'/g, "") + "','" + itemStr.replace(/'/g, "") + "'," + total + ")\">📲 WhatsApp पर रसीद सेव करें (वैकल्पिक)</button>" +
-      "<button class='btn' style='background:#0f172a;color:#fff;margin-top:8px;font-size:13px' onclick='openMyOrders()'>📦 ठीक है • मेरे ऑर्डर देखें</button></div></div>";
+    showConfirmSplash(savedAmt);
+    document.getElementById("mainView").innerHTML = "<div class='box' style='border:2px solid #0b875b;text-align:center;padding:18px 14px'>" +
+      "<div style='width:54px;height:54px;background:#dcfce7;color:#0b875b;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;margin:0 auto 8px'>✓</div>" +
+      "<h3 style='margin:0;color:#0b875b;font-size:20px'>Order Confirmed!</h3>" +
+      "<div style='font-size:13px;color:#475569;margin:4px 0 10px'>Order ID: <b>" + oid + "</b> • कुल राशि: <b>₹" + total + " (COD)</b></div>" +
+      "<div style='background:#f0fdf4;border:1px solid #bbf7d0;padding:8px;border-radius:8px;font-size:12px;color:#15803d;font-weight:800;margin-bottom:12px'>⚡ 24 घंटे के अंदर पक्की डिलीवरी (273413) • 100% Open-Box</div>" +
+      "<button class='btn' style='background:#2874f0;color:#fff;font-size:14px;padding:12px;margin-bottom:8px' onclick='openMyOrders()'>📦 My Orders में लाइव स्टेटस देखें</button>" +
+      "<button class='btn' style='background:#0f172a;color:#ffe500;font-size:13px;padding:11px' onclick='renderHome()'>🛍️ और खरीदारी करें</button></div>";
   });
 }
-
 function refreshWalletTop() {
   var u = getUser(); if (!u || !u.phone) return;
   EMLIVE.getNode("wallets/" + getMyRef(u)).then(function (w) {
@@ -354,8 +374,6 @@ function shareReferWA(code) {
   var msg = "Express Mart (कौड़ीराम 273413) से घर बैठे सामान मंगाएं! मेरा Refer Code *" + code + "* डालकर ₹199+ की पहली खरीदारी पर ₹30 की छूट पाएं:\n" + link;
   window.open(EMLIVE.P + "wa." + "me/?text=" + encodeURIComponent(msg), "_blank");
 }
-
-var CUR_OTP = "", CUR_PH = "";
 
 function startBrandedOtp() {
   var n = document.getElementById("pName").value.trim();
@@ -417,8 +435,7 @@ function openAccount() {
     "<button class='btn' style='background:#fb641b;color:#fff;margin-top:8px;font-size:13px' onclick='openMyOrders()'>📦 My Order History (सभी ऑर्डर देखें)</button>" +
     "<div style='background:#f0fdf4;border:1.5px solid #16a34a;padding:10px;border-radius:10px;margin-top:12px;text-align:center'>" +
     "<div style='font-size:13px;font-weight:900;color:#15803d'>🎧 24/7 Customer Helpline: 9278189704</div>" +
-    "<div style='font-size:11px;color:#334155;margin:3px 0 8px'>किसी भी ऑर्डर, रिटर्न या सहायता के लिए कभी भी संपर्क करें</div>" +
-    "<div style='display:grid;grid-template-columns:1fr 1fr;gap:8px'>" +
+    "<div style='display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px'>" +
     "<a href='tel:9278189704' style='background:#2563eb;color:#fff;padding:9px;border-radius:8px;text-decoration:none;font-weight:900;font-size:12px'>📞 Call Helpline</a>" +
     "<a href='https://wa.me' target='_blank' style='background:#16a34a;color:#fff;padding:9px;border-radius:8px;text-decoration:none;font-weight:900;font-size:12px'>💬 WhatsApp Help</a>" +
     "</div></div>" +
@@ -448,15 +465,9 @@ function reqReturnLive(id) {
   m.innerHTML = "<div style='background:#fff;border-radius:12px;padding:14px;width:100%;max-width:380px'>" +
     "<h3 style='margin:0 0 8px;color:#0f172a'>🔄 Return या Replacement चुनें</h3>" +
     "<div style='font-size:12px;color:#475569;margin-bottom:8px'>Order ID: <b>" + id + "</b></div>" +
-    "<select id='retType' style='width:100%;padding:9px;border:1.5px solid #cbd5e1;border-radius:8px;font-weight:800'>" +
-    "<option value='Replacement'>🔄 Replacement (सामान बदलना है - Size/Color)</option>" +
-    "<option value='Return'>💸 Return (सामान वापस करना है)</option></select>" +
-    "<select id='retWhy' style='width:100%;padding:9px;border:1.5px solid #cbd5e1;border-radius:8px;font-weight:800;margin-top:8px'>" +
-    "<option value='Size Issue'>Size छोटा / बड़ा है</option>" +
-    "<option value='Damaged Item'>सामान टूटा / खराब निकला</option>" +
-    "<option value='Wrong Item'>गलत सामान आ गया</option>" +
-    "<option value='Other'>अन्य कारण</option></select>" +
-    "<input id='retNote' placeholder='अतिरिक्त जानकारी लिखें (जैसे L की जगह XL चाहिए)' style='margin-top:8px'>" +
+    "<select id='retType'><option value='Replacement'>🔄 Replacement (सामान बदलना है)</option><option value='Return'>💸 Return (सामान वापस करना है)</option></select>" +
+    "<select id='retWhy'><option value='Size Issue'>Size छोटा / बड़ा है</option><option value='Damaged Item'>सामान टूटा / खराब निकला</option><option value='Wrong Item'>गलत सामान आ गया</option><option value='Other'>अन्य कारण</option></select>" +
+    "<input id='retNote' placeholder='अतिरिक्त जानकारी लिखें (जैसे L की जगह XL चाहिए)'>" +
     "<div style='display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px'>" +
     "<button onclick=\"document.getElementById('retBoxModal').remove()\" style='background:#64748b;color:#fff;border:none;padding:10px;border-radius:8px;font-weight:800'>रद्द करें</button>" +
     "<button onclick=\"submitRetLive('" + id + "')\" style='background:#16a34a;color:#fff;border:none;padding:10px;border-radius:8px;font-weight:800'>✅ सबमिट करें</button>" +
@@ -487,15 +498,32 @@ function openMyOrders() {
       (!mine.length ? "<p>अभी तक कोई ऑर्डर नहीं है।</p>" : mine.map(function (o) {
         var st = String(o.status || "Packed");
         var dt = o.updatedAt ? new Date(o.updatedAt).toLocaleDateString("hi-IN") : "";
+        var isGroc = !!o.hasGroc || PRODS.some(function (p) { return isGrocItem(p) && String(o.item || "").indexOf(p.sn) !== -1; });
+        var retHtml = "";
+        if (st === "Delivered") {
+          retHtml = isGroc
+            ? "<div style='margin-top:8px;padding:6px 8px;background:#fefce8;border:1px solid #fde047;border-radius:6px;font-size:11px;font-weight:800;color:#854d0e'>🥦 Grocery Item: No Return (डिलीवरी पर Open-Box जाँच उपलब्ध)</div>"
+            : "<button class='btn' style='background:#ef4444;color:#fff;margin-top:8px' onclick=\"reqReturnLive('" + o.id + "')\">🔄 7-Day Return / Replacement करें</button>";
+        }
         return "<div style='border:1.5px solid #cbd5e1;border-radius:10px;padding:10px;margin-top:10px;font-size:13px;background:#f8fafc'>" +
           "<div style='display:flex;justify-content:space-between;align-items:center'><b>" + o.id + " (" + dt + ")</b><span style='background:#eff6ff;color:#1d4ed8;padding:3px 9px;border-radius:10px;font-weight:900;font-size:11px'>" + st + "</span></div>" +
           "<div style='font-size:11px;color:#15803d;margin:5px 0;font-weight:800'>Packed &rarr; Dispatched &rarr; Out for Delivery &rarr; Delivered</div>" +
           "<div style='color:#0f172a;line-height:1.5'>" + o.item.replace(/;;/g, "<br>") + "</div>" +
           "<div style='margin-top:6px;display:flex;justify-content:space-between;align-items:center'><b>कुल राशि: ₹" + o.total + " (" + (o.payMode || "COD") + ")</b>" +
-          "<a href='https://wa.me" + encodeURIComponent("Express Mart Order Help: " + o.id) + "' target='_blank' style='background:#25d366;color:#fff;padding:4px 9px;border-radius:6px;text-decoration:none;font-size:11px;font-weight:800'>💬 इस ऑर्डर पर मदद</a></div>" +
-          (st === "Delivered" ? "<button class='btn' style='background:#ef4444;color:#fff;margin-top:8px' onclick=\"reqReturnLive('" + o.id + "')\">🔄 7-Day Return / Replacement करें</button>" : "") + "</div>";
+          "<a href='https://wa.me" + encodeURIComponent("Express Mart Order Help: " + o.id) + "' target='_blank' style='background:#25d366;color:#fff;padding:4px 9px;border-radius:6px;text-decoration:none;font-size:11px;font-weight:800'>💬 इस ऑर्डर पर मदद</a></div>" + retHtml + "</div>";
       }).join("")) + "</div>";
   });
+}
+
+function cutEmRibbon() {
+  sessionStorage.setItem("em_ribbon_cut", "1");
+  var btn = document.getElementById("cutRibBtn"), rib = document.getElementById("emRibbonBar"), ov = document.getElementById("emRibbonOverlay");
+  if (btn) btn.innerText = "🎉 बधाई हो! Express Mart खुल गया...";
+  if (rib) { rib.style.transform = "scaleX(0)"; rib.style.opacity = "0"; }
+  setTimeout(function () {
+    if (ov) { ov.style.opacity = "0"; ov.style.transform = "scale(1.08)"; }
+    setTimeout(function () { if (ov && ov.parentNode) ov.parentNode.removeChild(ov); }, 650);
+  }, 450);
 }
 
 (function initShop() {
@@ -528,108 +556,45 @@ function openMyOrders() {
     var cfg = (d && d.val) ? JSON.parse(d.val) : d;
     if (cfg && cfg.enabled) { OFFER = cfg; renderHome(); }
   }).catch(function () {});
-  fetch(rootFb + "/sync/em_offer_cfg.json?t=" + Date.now()).then(function (r) { return r.json(); }).then(function (d) {
-    var p = (d && d.val) ? JSON.parse(d.val) : d;
-    if (p && p.posterActive && p.posterImg && !sessionStorage.getItem("em_live_p")) {
-      sessionStorage.setItem("em_live_p", "1");
-      document.getElementById("posterImg").src = p.posterImg;
-      document.getElementById("posterModal").style.display = "flex";
-    }
-  }).catch(function () {});
-EMLIVE.getNode("festival").then(function (f) {
-  if (!f || !f.enabled) return;
-  var cfg = {
-    NEWYEAR: { hd: "linear-gradient(135deg,#1e1b4b,#2563eb)", bd: "#eab308", bg: "#eff6ff", bar: "#1e3a8a", ic: "🎊" },
-    DIWALI: { hd: "linear-gradient(135deg,#f59e0b,#ea580c)", bd: "#f59e0b", bg: "#fffbeb", bar: "#b45309", ic: "🪔" },
-    HOLI: { hd: "linear-gradient(135deg,#ec4899,#8b5cf6)", bd: "#ec4899", bg: "#fdf2f8", bar: "#be185d", ic: "🎨" },
-    EID: { hd: "linear-gradient(135deg,#059669,#047857)", bd: "#10b981", bg: "#ecfdf5", bar: "#065f46", ic: "🌙" },
-    REPUBLIC: { hd: "linear-gradient(135deg,#f97316,#16a34a)", bd: "#f97316", bg: "#fff7ed", bar: "#c2410c", ic: "🇮🇳" }
-  }[f.theme || "NEWYEAR"] || { hd: "linear-gradient(135deg,#1e1b4b,#2563eb)", bd: "#eab308", bg: "#eff6ff", bar: "#1e3a8a", ic: "🎊" };
 
-  var st = document.createElement("style");
-  st.innerHTML = ".f-head{background:" + cfg.hd + "!important}.loc-bar{color:#fff!important}.card{border:2.5px solid " + cfg.bd + "!important;background:" + cfg.bg + "!important;box-shadow:0 4px 12px rgba(0,0,0,.12)!important}";
-  document.head.appendChild(st);
-
-  var ban = document.createElement("div");
-  ban.style.cssText = "background:" + cfg.bar + ";color:#ffe500;text-align:center;padding:7px 10px;font-size:13px;font-weight:900;letter-spacing:.3px";
-  ban.innerText = cfg.ic + " " + (f.title || "Happy New Year 2027 • Grand Opening Sale!") + " " + cfg.ic;
-  var head = document.querySelector(".f-head");
-  if (head && head.parentNode) head.parentNode.insertBefore(ban, head.nextSibling);
-});
-})();
-var _oldRenderShop = renderHome;
-renderHome = function () {
-  _oldRenderShop();
-  document.querySelectorAll("#mainView .card").forEach(function (card) {
-    var snEl = card.querySelector(".sn-pill");
-    if (!snEl) return;
-    var sn = snEl.innerText.trim();
-    var p = PRODS.find(function (x) { return String(x.sn || "").trim() === sn; });
-    if (p && p.outOfStock) {
-      card.style.opacity = "0.75";
-      var btn = card.querySelector("button.btn, .qbar");
-      if (btn) {
-        btn.outerHTML = "<button class='btn' disabled style='background:#fee2e2;color:#dc2626;border-color:#fca5a5;cursor:not-allowed'>❌ Out of Stock</button>";
-      }
-    }
+  EMLIVE.getNode("festival").then(function (f) {
+    if (!f || !f.enabled) return;
+    var cfg = {
+      NEWYEAR: { hd: "linear-gradient(135deg,#1e1b4b,#2563eb)", bd: "#eab308", bg: "#eff6ff", bar: "#1e3a8a", ic: "🎊" },
+      DIWALI: { hd: "linear-gradient(135deg,#f59e0b,#ea580c)", bd: "#f59e0b", bg: "#fffbeb", bar: "#b45309", ic: "🪔" },
+      HOLI: { hd: "linear-gradient(135deg,#ec4899,#8b5cf6)", bd: "#ec4899", bg: "#fdf2f8", bar: "#be185d", ic: "🎨" },
+      EID: { hd: "linear-gradient(135deg,#059669,#047857)", bd: "#10b981", bg: "#ecfdf5", bar: "#065f46", ic: "🌙" },
+      REPUBLIC: { hd: "linear-gradient(135deg,#f97316,#16a34a)", bd: "#f97316", bg: "#fff7ed", bar: "#c2410c", ic: "🇮🇳" }
+    }[f.theme || "NEWYEAR"] || { hd: "linear-gradient(135deg,#1e1b4b,#2563eb)", bd: "#eab308", bg: "#eff6ff", bar: "#1e3a8a", ic: "🎊" };
+    var st = document.createElement("style");
+    st.innerHTML = ".f-head{background:" + cfg.hd + "!important}.loc-bar{color:#fff!important}.card{border:2.5px solid " + cfg.bd + "!important;background:" + cfg.bg + "!important;box-shadow:0 4px 12px rgba(0,0,0,.12)!important}";
+    document.head.appendChild(st);
+    var ban = document.createElement("div");
+    ban.style.cssText = "background:" + cfg.bar + ";color:#ffe500;text-align:center;padding:7px 10px;font-size:13px;font-weight:900";
+    ban.innerText = cfg.ic + " " + (f.title || "Happy New Year 2027 • Grand Opening Sale!") + " " + cfg.ic;
+    var head = document.querySelector(".f-head");
+    if (head && head.parentNode) head.parentNode.insertBefore(ban, head.nextSibling);
   });
-};
-var fixNav = document.createElement("style");
-fixNav.innerHTML = ".nav button{font-size:10px!important;white-space:nowrap!important;padding:2px!important}";
-document.head.appendChild(fixNav);
-(function initRibbonOpening() {
-  if (sessionStorage.getItem("em_ribbon_cut")) return;
-  var ov = document.createElement("div");
-  ov.id = "emRibbonOverlay";
-  ov.style.cssText = "position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle,#991b1b 0%,#450a0a 70%,#0f172a 100%);color:#fff;text-align:center;padding:18px;transition:opacity .7s ease,transform .7s ease";
-  ov.innerHTML =
-    "<div style='border:3px solid #eab308;border-radius:18px;padding:18px 14px;max-width:390px;width:100%;background:rgba(15,23,42,.82);box-shadow:0 12px 35px rgba(0,0,0,.6)'>" +
-    "<div style='background:#ffe500;color:#0f172a;display:inline-block;padding:4px 12px;border-radius:20px;font-size:12px;font-weight:900;margin-bottom:8px'>🎊 1 JANUARY GRAND OPENING 2027 🎊</div>" +
-    "<div style='font-size:34px;font-weight:900;line-height:1.1;color:#fff'>Express <span style='color:#ffe500'>Mart</span></div>" +
-    "<div style='font-size:13px;color:#fde047;font-weight:800;margin-top:4px'>कौड़ीराम (273413) की अपनी ऑनलाइन दुकान</div>" +
-    "<div id='emRibbonBar' style='position:relative;margin:22px -14px;height:44px;background:linear-gradient(90deg,#dc2626,#ef4444,#dc2626);border-top:3px solid #ffe500;border-bottom:3px solid #ffe500;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,.5);transition:all .5s ease'>" +
-    "<span style='background:#ffe500;color:#991b1b;padding:4px 14px;border-radius:20px;font-weight:900;font-size:14px;border:2px solid #991b1b'>🎀 शुभ उद्घाटन 🎀</span></div>" +
-    "<div style='font-size:13px;color:#f8fafc;line-height:1.5;margin-bottom:14px'>📦 <b>100% Open-Box Delivery</b> • ⚡ 24 घंटे में घर पहुँच<br>🎁 पहले ऑर्डर (₹199+) पर <b>₹30 की सीधी छूट!</b></div>" +
-    "<button id='cutRibBtn' onclick='cutEmRibbon()' style='width:100%;background:linear-gradient(90deg,#facc15,#eab308);color:#0f172a;border:2px solid #fff;padding:13px;border-radius:12px;font-size:16px;font-weight:900;cursor:pointer;box-shadow:0 6px 18px rgba(234,179,8,.45)'>✂️ रिबन काटकर दुकान खोलें</button>" +
-    "<div style='font-size:11px;color:#cbd5e1;margin-top:10px'>📞 24/7 Helpline: 9278189704</div></div>";
-  document.body.appendChild(ov);
-})();
 
-function cutEmRibbon() {
-  sessionStorage.setItem("em_ribbon_cut", "1");
-  var btn = document.getElementById("cutRibBtn");
-  var rib = document.getElementById("emRibbonBar");
-  var ov = document.getElementById("emRibbonOverlay");
-  if (btn) btn.innerText = "🎉 बधाई हो! Express Mart खुल गया...";
-  if (rib) {
-    rib.style.transform = "scaleX(0)";
-    rib.style.opacity = "0";
-  }
-  setTimeout(function () {
-    if (ov) {
-      ov.style.opacity = "0";
-      ov.style.transform = "scale(1.08)";
-    }
-    setTimeout(function () { if (ov && ov.parentNode) ov.parentNode.removeChild(ov); }, 650);
-  }, 450);
-}
-var _oldOpenOrders = openMyOrders;
-openMyOrders = function () {
-  _oldOpenOrders();
-  setTimeout(function () {
-    document.querySelectorAll("#mainView .box > div").forEach(function (card) {
-      var txt = card.innerText || "";
-      var hasGroc = PRODS.some(function (p) { return isGrocItem(p) && txt.indexOf(p.sn) !== -1; });
-      if (hasGroc) {
-        var retBtn = card.querySelector("button.btn");
-        if (retBtn) {
-          retBtn.outerHTML = "<div style='margin-top:8px;padding:6px 8px;background:#fefce8;border:1px solid #fde047;border-radius:6px;font-size:11px;font-weight:800;color:#854d0e'>🥦 Grocery Item: No Return (डिलीवरी पर Open-Box जाँच उपलब्ध)</div>";
-        }
-      }
-    });
-  }, 600);
-};
+  EMLIVE.getNode("ribbon_switch").then(function (sw) {
+    if (sw && sw.enabled === false) return;
+    if (sessionStorage.getItem("em_ribbon_cut")) return;
+    var ov = document.createElement("div");
+    ov.id = "emRibbonOverlay";
+    ov.style.cssText = "position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle,#991b1b 0%,#450a0a 70%,#0f172a 100%);color:#fff;text-align:center;padding:18px;transition:opacity .7s ease,transform .7s ease";
+    ov.innerHTML =
+      "<div style='border:3px solid #eab308;border-radius:18px;padding:18px 14px;max-width:390px;width:100%;background:rgba(15,23,42,.82);box-shadow:0 12px 35px rgba(0,0,0,.6)'>" +
+      "<div style='background:#ffe500;color:#0f172a;display:inline-block;padding:4px 12px;border-radius:20px;font-size:12px;font-weight:900;margin-bottom:8px'>🎊 1 JANUARY GRAND OPENING 2027 🎊</div>" +
+      "<div style='font-size:34px;font-weight:900;line-height:1.1;color:#fff'>Express <span style='color:#ffe500'>Mart</span></div>" +
+      "<div style='font-size:13px;color:#fde047;font-weight:800;margin-top:4px'>कौड़ीराम (273413) की अपनी ऑनलाइन दुकान</div>" +
+      "<div id='emRibbonBar' style='position:relative;margin:22px -14px;height:44px;background:linear-gradient(90deg,#dc2626,#ef4444,#dc2626);border-top:3px solid #ffe500;border-bottom:3px solid #ffe500;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,.5);transition:all .5s ease'>" +
+      "<span style='background:#ffe500;color:#991b1b;padding:4px 14px;border-radius:20px;font-weight:900;font-size:14px;border:2px solid #991b1b'>🎀 शुभ उद्घाटन 🎀</span></div>" +
+      "<div style='font-size:13px;color:#f8fafc;line-height:1.5;margin-bottom:14px'>📦 <b>100% Open-Box Delivery</b> • ⚡ 24 घंटे में घर पहुँच<br>🎁 पहले ऑर्डर (₹199+) पर <b>₹30 की सीधी छूट!</b></div>" +
+      "<button id='cutRibBtn' onclick='cutEmRibbon()' style='width:100%;background:linear-gradient(90deg,#facc15,#eab308);color:#0f172a;border:2px solid #fff;padding:13px;border-radius:12px;font-size:16px;font-weight:900;cursor:pointer;box-shadow:0 6px 18px rgba(234,179,8,.45)'>✂️ रिबन काटकर दुकान खोलें</button>" +
+      "<div style='font-size:11px;color:#cbd5e1;margin-top:10px'>📞 24/7 Helpline: 9278189704</div></div>";
+    document.body.appendChild(ov);
+  });
+})();
 </script>
 </body>
 </html>
-
