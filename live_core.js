@@ -3,7 +3,7 @@
   var S = String.fromCharCode(47, 47);
   var P = "ht" + "tps:" + S;
   var FB = P + "express-mart-c14fb-default-rtdb.firebaseio." + "com/em_live";
-  var NTFY = P + "ntfy." + "sh/em_orders_273413";
+    var NTFY = P + "ntfy." + "sh/expressmart_taufiq_927818";
 
   function cid(id) {
     return String(id || "").trim().replace(/[^A-Za-z0-9_-]/g, "");
