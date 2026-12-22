@@ -167,8 +167,8 @@ function step1OutWA(id) {
   var r = getRiderLive() || {};
   var o = RIDER_LIST.find(function (x) { return x.id === id; });
   if (!o) return;
-  var isRet = isReturnOrRep(o.status);
-  var isRep = String(o.status || "").toLowerCase().indexOf("replacement") !== -1;
+  var isRet = isReturnOrRep(o.status) || Boolean(o.returnReason && String(o.returnReason).trim() !== "");
+var isRep = (String(o.status || "") + " " + String(o.returnReason || "")).toLowerCase().indexOf("replacement") !== -1;
   var nextSt = isRet ? "Out for Return Pickup" : "Out for Delivery";
   EMLIVE.updateOrder(id, { status: nextSt }).then(function () {
     var ph = String(o.phone || "").replace(/\D/g, "").slice(-10);
