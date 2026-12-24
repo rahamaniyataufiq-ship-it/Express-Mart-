@@ -2,7 +2,7 @@
 (function () {
   var S = String.fromCharCode(47, 47);
   var P = "ht" + "tps:" + S;
-  var FB = P + "express-mart-c14fb-default-rtdb.firebaseio." + "com/em_live";
+  var FB = P + "express-mart-live2-default-rtdb.firebaseio." + "com/em_live";
     var NTFY = P + "ntfy." + "sh/expressmart_taufiq_927818";
 
   function cid(id) {
