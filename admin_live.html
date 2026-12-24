@@ -588,6 +588,132 @@ function printPouchStickers24() {
     "<button onclick='printPouchStickers24()' style='width:100%;margin-top:8px;background:#15803d;color:#fff;padding:11px'>🖨️ A4 शीट (24 स्टिकर) प्रिंट / PDF सेव करें</button>";
   cfgTab.appendChild(d);
 })();
+var FAST_PMAP = {};
+
+function renderAdminProdList() {
+  var list = Object.keys(FAST_PMAP).map(function (k) { return FAST_PMAP[k]; }).filter(function (x) { return x && x.n; });
+  list.sort(function (a, b) { return Number(b.addedAt || 0) - Number(a.addedAt || 0); });
+  document.getElementById("prodListBox").innerHTML =
+    "<div class='card' style='background:#f0fdf4;border:2px solid #16a34a'>" +
+    "<div style='display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap'>" +
+    "<b>🔒 सुरक्षित सामान: " + list.length + "</b>" +
+    "<div style='display:flex;gap:5px'>" +
+    "<button onclick='downloadProdBackup()' style='flex:none;background:#15803d;color:#fff;padding:6px 9px'>📥 Backup</button>" +
+    "<label style='background:#2563eb;color:#fff;padding:6px 9px;border-radius:6px;font-size:12px;font-weight:800;cursor:pointer'>📤 Restore<input type='file' accept='.json' style='display:none' onchange='restoreProdBackup(this)'></label>" +
+    "</div></div></div>" +
+    list.map(function (p) {
+      var tag = p.storeType === "FOOD" ? "🍔 Food" : (p.storeType === "GROC" ? "🥦 Grocery" : "🛍️ Shop");
+      var oos = !!p.outOfStock;
+      return "<div class='card' style='display:flex;justify-content:space-between;align-items:center;gap:6px'>" +
+        "<div style='display:flex;align-items:center;gap:8px'><img src='" + (p.img || "logo.png") + "' style='width:42px;height:42px;object-fit:cover;border-radius:6px;border:1px solid #cbd5e1'>" +
+        "<div><b>[" + p.sn + "] " + p.n + "</b>" + (oos ? " <span style='color:#dc2626;font-size:11px'>(Out)</span>" : "") +
+        "<br><span style='font-size:11.5px;color:#555'>" + tag + " • " + p.c + " • ₹" + p.p + "</span></div></div>" +
+        "<div style='display:flex;gap:4px'>" +
+        "<label style='background:#0284c7;color:#fff;padding:6px 7px;border-radius:6px;font-size:11px;font-weight:800;cursor:pointer'>📷<input type='file' accept='image/*' multiple style='display:none' onchange=\"quickPhotoSafe('" + p.sn + "',this)\"></label>" +
+        "<button onclick=\"toggleOosSafe('" + p.sn + "'," + (!oos) + ")\" style='flex:none;background:" + (oos ? "#16a34a" : "#f59e0b") + ";color:#fff;padding:6px 7px'>" + (oos ? "In" : "Out") + "</button>" +
+        "<button onclick=\"delProdSafe('" + p.sn + "')\" style='flex:none;background:#ef4444;color:#fff;padding:6px 7px'>X</button></div></div>";
+    }).join("");
+}
+
+function loadProdsLive() {
+  if (Object.keys(FAST_PMAP).length) { renderAdminProdList(); return; }
+  document.getElementById("prodListBox").innerHTML = "<div class='card'>⚡ सुरक्षित तिजोरी लोड हो रही है...</div>";
+  Promise.all([EMLIVE.getNode("products_map"), EMLIVE.getNode("products")]).then(function (res) {
+    FAST_PMAP = (res[0] && typeof res[0] === "object") ? res[0] : {};
+    if (Array.isArray(res[1])) {
+      res[1].forEach(function (p) {
+        if (p && p.sn && !FAST_PMAP[p.sn]) {
+          FAST_PMAP[p.sn] = p;
+          EMLIVE.setNode("products_map/" + p.sn, p);
+        }
+      });
+    }
+    renderAdminProdList();
+  });
+}
+
+function addProdLive() {
+  var n = document.getElementById("pName").value.trim(), c = document.getElementById("pCat").value.trim() || "General";
+  var mrp = Number(document.getElementById("pMrp").value || 0), p = Number(document.getElementById("pPrice").value || 0);
+  var rawSn = document.getElementById("pSn").value.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
+  var sn = rawSn || ("SN-" + Math.floor(1000 + Math.random() * 9000));
+  var sizes = document.getElementById("pSizes").value.trim(), colors = document.getElementById("pColors").value.trim();
+  var desc = document.getElementById("pDesc").value.trim();
+  if (!n || !p) return alert("सामान का नाम और बेचने की कीमत ज़रूर डालें!");
+  var imgs = UP_IMGS.length ? UP_IMGS.slice() : new Array("logo.png");
+  var itemObj = { sn: sn, storeType: ADMIN_STORE, n: n, c: c, p: p, mrp: mrp, sizes: sizes, colors: colors, desc: desc, img: imgs[0], imgs: imgs, addedAt: Date.now() };
+
+  EMLIVE.setNode("products_map/" + sn, itemObj).then(function () {
+    FAST_PMAP[sn] = itemObj;
+    new Array("pName", "pCat", "pMrp", "pPrice", "pSn", "pSizes", "pColors", "pDesc").forEach(function (id) { document.getElementById(id).value = ""; });
+    document.getElementById("pFiles").value = "";
+    document.getElementById("photoPrev").innerHTML = "";
+    UP_IMGS = new Array();
+    renderAdminProdList();
+    alert("✅ [" + sn + "] अलग सुरक्षित लॉकर में तुरंत लाइव हो गया!");
+  });
+}
+
+function quickPhotoSafe(sn, inp) {
+  if (!FAST_PMAP[sn] || !inp.files || !inp.files.length) return;
+  var files = Array.prototype.slice.call(inp.files, 0, 6), arr = new Array(), done = 0;
+  files.forEach(function (file) {
+    var rd = new FileReader();
+    rd.onload = function (ev) {
+      var img = new Image();
+      img.onload = function () {
+        var c = document.createElement("canvas"), scale = Math.min(1, 450 / img.width);
+        c.width = img.width * scale; c.height = img.height * scale;
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        arr.push(c.toDataURL("image/jpeg", 0.65));
+        done++;
+        if (done === files.length) {
+          FAST_PMAP[sn].img = arr[0]; FAST_PMAP[sn].imgs = arr;
+          EMLIVE.setNode("products_map/" + sn, FAST_PMAP[sn]).then(renderAdminProdList);
+        }
+      };
+      img.src = ev.target.result;
+    };
+    rd.readAsDataURL(file);
+  });
+}
+
+function toggleOosSafe(sn, val) {
+  if (!FAST_PMAP[sn]) return;
+  FAST_PMAP[sn].outOfStock = val;
+  renderAdminProdList();
+  EMLIVE.setNode("products_map/" + sn + "/outOfStock", val);
+}
+
+function delProdSafe(sn) {
+  if (!confirm("क्या [" + sn + "] को हटाएं?")) return;
+  delete FAST_PMAP[sn];
+  renderAdminProdList();
+  EMLIVE.setNode("products_map/" + sn, null);
+}
+
+function downloadProdBackup() {
+  var blob = new Blob([JSON.stringify(FAST_PMAP || {}, null, 2)], { type: "application/json" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "express_mart_backup.json";
+  a.click();
+}
+
+function restoreProdBackup(inp) {
+  if (!inp.files || !inp.files[0]) return;
+  var rd = new FileReader();
+  rd.onload = function (e) {
+    try {
+      var obj = JSON.parse(e.target.result);
+      EMLIVE.setNode("products_map", obj).then(function () {
+        FAST_PMAP = obj; renderAdminProdList();
+        alert("✅ पूरा बैकअप सफलतापूर्वक वापस आ गया!");
+      });
+    } catch (err) { alert("सही बैकअप फ़ाइल चुनें!"); }
+  };
+  rd.readAsText(inp.files[0]);
+}
 </script>
 </body>
 </html>
