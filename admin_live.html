@@ -329,13 +329,13 @@ function delProdLive(i) {
 }
 
 function saveOfferLive(en) {
-  var rootFb = EMLIVE.P + "express-mart-c14fb-default-rtdb.firebaseio." + "com";
+  var rootFb = EMLIVE.P + "express-mart-live2-default-rtdb.firebaseio." + "com";
   var cfg = { enabled: en, title: document.getElementById("ofTitle").value.trim() || "Mega Grocery Offer", name: document.getElementById("ofName").value.trim() || "1 Kg Sugar", minAmount: Number(document.getElementById("ofMin").value) || 599, price: Number(document.getElementById("ofPrice").value) || 9 };
   fetch(rootFb + "/sync/en_loss_leader.json", { method: "PUT", body: JSON.stringify({ val: JSON.stringify(cfg) }) }).then(function () { alert(en ? "✅ किराना ऑफ़र चालू हो गया!" : "ऑफ़र बंद कर दिया गया।"); });
 }
 
 function savePosterLive(act) {
-  var rootFb = EMLIVE.P + "express-mart-c14fb-default-rtdb.firebaseio." + "com";
+  var rootFb = EMLIVE.P + "express-mart-live2-default-rtdb.firebaseio." + "com";
   var cfg = { posterActive: act, posterImg: document.getElementById("posUrl").value.trim() };
   fetch(rootFb + "/sync/em_offer_cfg.json", { method: "PUT", body: JSON.stringify({ val: JSON.stringify(cfg) }) }).then(function () { alert(act ? "✅ Welcome Poster चालू हो गया!" : "पोस्टर बंद कर दिया गया।"); });
 }
