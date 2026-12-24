@@ -562,7 +562,7 @@ function openMyOrders() {
   renderHome();
 
   var lastSync = Number(localStorage.getItem("em_last_fb_pull") || 0);
-  if (!PRODS.length || (Date.now() - lastSync) > 1800000) {
+  if (!PRODS.length || (Date.now() - lastSync) > 5000) {
     Promise.all([
       fetch(rootFb + "/sync.json").then(function (r) { return r.json(); }).catch(function () { return null; }),
       EMLIVE.getNode("products")
