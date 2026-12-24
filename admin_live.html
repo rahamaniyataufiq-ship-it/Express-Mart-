@@ -895,6 +895,38 @@ function bulkLoad131Safe(btn) {
     alert("🎉 100% सफल! आपके सभी 131 सामान (किराना + ब्यूटी + किचन + इलेक्ट्रॉनिक्स) लाइव हो गए!");
   });
 }
+function quickEditPrice(sn) {
+  var it = FAST_PMAP[sn];
+  if (!it) return;
+  var np = prompt(it.n + "\nनई बेचने की कीमत (₹) लिखें:", it.p);
+  if (!np || isNaN(np)) return;
+  var nm = prompt("नया MRP Cutting Rate (₹) लिखें:", it.mrp || it.p);
+  it.p = Number(np);
+  if (nm && !isNaN(nm)) it.mrp = Number(nm);
+  EMLIVE.setNode("products_map/" + sn, it).then(renderAdminProdList);
+}
+
+function quickSwitchStore(sn) {
+  var it = FAST_PMAP[sn];
+  if (!it) return;
+  it.storeType = (it.storeType === "GROC") ? "SHOP" : "GROC";
+  EMLIVE.setNode("products_map/" + sn, it).then(renderAdminProdList);
+}
+
+var _baseRenderAdmin = renderAdminProdList;
+renderAdminProdList = function () {
+  _baseRenderAdmin();
+  var box = document.getElementById("prodListBox");
+  if (!box) return;
+  var topBar = "<div class='card' style='background:#eff6ff;border:2px solid #2563eb;text-align:center'>" +
+    "<button onclick='bulkLoad131Safe(this)' style='width:100%;background:#7c3aed;color:#fff;padding:12px;font-size:13.5px'>🚀 1-Click: सारे 131 सामान अभी लाइव करें</button>" +
+    "<div style='font-size:11px;color:#334155;margin-top:5px'>हर सामान के आगे: <b>📷</b> फ़ोटो • <b>₹</b> रेट • <b>🔄</b> Shop/Grocery बदलें</div></div>";
+  box.innerHTML = topBar + box.innerHTML.replace(/toggleOosSafe\('([^']+)'/g, function (m, sn) {
+    return "quickEditPrice('" + sn + "')\" style='flex:none;background:#0f172a;color:#ffe500;padding:6px 7px'>₹</button>" +
+      "<button onclick=\"quickSwitchStore('" + sn + "')\" style='flex:none;background:#6366f1;color:#fff;padding:6px 6px'>🔄</button>" +
+      "<button onclick=\"toggleOosSafe('" + sn + "'";
+  });
+};
 </script>
 </body>
 </html>
