@@ -649,6 +649,83 @@ EMLIVE.getNode("products_map").then(function (mp) {
     renderHome();
   }
 });
+var EM_PAGE_LIMIT = 36;
+
+function emIdbSave(list) {
+  try {
+    var rq = indexedDB.open("em_big_store", 1);
+    rq.onupgradeneeded = function (e) { e.target.result.createObjectStore("kv"); };
+    rq.onsuccess = function (e) {
+      var tx = e.target.result.transaction("kv", "readwrite");
+      tx.objectStore("kv").put({ ts: Date.now(), items: list }, "prods600");
+    };
+  } catch (err) {}
+}
+
+function emIdbLoad(cb) {
+  try {
+    var rq = indexedDB.open("em_big_store", 1);
+    rq.onupgradeneeded = function (e) { e.target.result.createObjectStore("kv"); };
+    rq.onsuccess = function (e) {
+      var g = e.target.result.transaction("kv", "readonly").objectStore("kv").get("prods600");
+      g.onsuccess = function () { cb(g.result || null); };
+      g.onerror = function () { cb(null); };
+    };
+    rq.onerror = function () { cb(null); };
+  } catch (err) { cb(null); }
+}
+
+if (typeof renderHome === "function") {
+  var _origRenderHome600 = renderHome;
+  renderHome = function () {
+    _origRenderHome600();
+    var grid = document.getElementById("pGrid");
+    if (!grid) return;
+    var cards = grid.children;
+    if (cards.length > EM_PAGE_LIMIT) {
+      for (var i = EM_PAGE_LIMIT; i < cards.length; i++) cards[i].style.display = "none";
+      var oldBtn = document.getElementById("emMoreBtn");
+      if (oldBtn) oldBtn.remove();
+      var b = document.createElement("button");
+      b.id = "emMoreBtn";
+      b.style.cssText = "grid-column:1/-1;padding:12px;background:#0f172a;color:#ffe500;border:none;border-radius:10px;font-weight:900;font-size:13px;margin:8px 0;cursor:pointer";
+      b.innerText = "⬇️ और सामान देखें (" + (cards.length - EM_PAGE_LIMIT) + " बाकी)";
+      b.onclick = function () { EM_PAGE_LIMIT += 36; renderHome(); };
+      grid.appendChild(b);
+    }
+    grid.querySelectorAll("img").forEach(function (im) { im.loading = "lazy"; });
+  };
+}
+
+if (typeof openDetail === "function") {
+  var _origOpenDetail600 = openDetail;
+  openDetail = function (sn) {
+    _origOpenDetail600(sn);
+    EMLIVE.getNode("product_gallery/" + sn).then(function (gal) {
+      if (!Array.isArray(gal) || !gal.length) return;
+      var p = PRODS.find(function (x) { return x.sn === sn; });
+      if (p) { p.imgs = gal; _origOpenDetail600(sn); }
+    });
+  };
+}
+
+emIdbLoad(function (cached) {
+  if (cached && Array.isArray(cached.items) && cached.items.length) {
+    PRODS = cached.items;
+    renderHome();
+    if ((Date.now() - Number(cached.ts || 0)) < 600000) return;
+  }
+  EMLIVE.getNode("products_map").then(function (mp) {
+    if (!mp || typeof mp !== "object") return;
+    var list = Object.keys(mp).map(function (k) { return mp[k]; }).filter(function (x) { return x && x.n; });
+    list.sort(function (a, b) { return Number(b.addedAt || 0) - Number(a.addedAt || 0); });
+    if (list.length) {
+      PRODS = list;
+      emIdbSave(list);
+      renderHome();
+    }
+  });
+});
 </script>
 </body>
 </html>
