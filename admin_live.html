@@ -530,6 +530,64 @@ function manualRefresh() { EMLIVE.fetchOrders().then(renderOrdersLive); syncBoys
 
 syncBoysFromCloud();
 EMLIVE.watchOrders(renderOrdersLive);
+function printPouchStickers24() {
+  var nm = document.getElementById("lblPName").value.trim() || "शुद्ध चना दाल (Chana Dal)";
+  var wt = document.getElementById("lblPWt").value;
+  var mrp = document.getElementById("lblPMrp").value.trim() || "110";
+  var pkd = document.getElementById("lblPPkd").value.trim() || "Jan 2027";
+  var exp = document.getElementById("lblPExp").value;
+  var fss = document.getElementById("lblPFssai").value.trim() || "Applied For";
+  localStorage.setItem("em_fssai_no", fss);
+
+  var one = "<div class='st'>" +
+    "<div class='hd'>EXPRESS MART • शुद्धता की गारंटी</div>" +
+    "<div class='nm'>" + nm + "</div>" +
+    "<div class='rw'><span>Net Wt: <b>" + wt + "</b></span><span>MRP: <b>₹" + mrp + "</b> <small>(Incl. taxes)</small></span></div>" +
+    "<div class='rw'><span>PKD: <b>" + pkd + "</b></span><span>Best Before: <b>" + exp + "</b></span></div>" +
+    "<div class='ft'>Packed & Marketed By: <b>Express Mart</b>, Kauriram, Gorakhpur (273413)<br>Customer Care: 9278189704 • FSSAI Lic. No: <b>" + fss + "</b></div>" +
+    "</div>";
+
+  var all24 = "";
+  for (var i = 0; i < 24; i++) all24 += one;
+
+  var w = window.open("", "_blank");
+  w.document.write(
+    "<html><head><style>" +
+    "@page{size:A4;margin:6mm}body{margin:0;font-family:Arial,'Noto Sans Devanagari',sans-serif;color:#000}" +
+    ".grid{display:grid;grid-template-columns:repeat(3,1fr);gap:3.5mm}" +
+    ".st{border:1.5px solid #000;border-radius:4px;padding:4px 6px;height:33.5mm;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between}" +
+    ".hd{background:#0f172a;color:#fff;font-size:8.5px;font-weight:900;text-align:center;padding:2px;border-radius:2px;letter-spacing:.3px}" +
+    ".nm{font-size:11.5px;font-weight:900;text-align:center;border-bottom:1px dashed #94a3b8;padding-bottom:2px;white-space:nowrap;overflow:hidden}" +
+    ".rw{display:flex;justify-content:space-between;font-size:9.5px}" +
+    ".ft{border-top:1px solid #000;padding-top:2px;font-size:7.3px;line-height:1.25}" +
+    "</style></head><body><div class='grid'>" + all24 + "</div></body></html>"
+  );
+  w.document.close();
+  setTimeout(function () { w.print(); }, 400);
+}
+
+(function injectPouchLabelBox() {
+  var cfgTab = document.getElementById("tab-cfg");
+  if (!cfgTab) return;
+  var savedFss = localStorage.getItem("em_fssai_no") || "";
+  var d = document.createElement("div");
+  d.className = "card";
+  d.style.border = "2px solid #15803d";
+  d.innerHTML =
+    "<h3 style='margin:0 0 6px;color:#15803d'>🏷️ पाउच बैक स्टिकर प्रिंट (A4 पर 24 लेबल)</h3>" +
+    "<input id='lblPName' placeholder='सामान का नाम (जैसे शुद्ध चना दाल / काबुली चना)'>" +
+    "<div class='row'>" +
+    "<select id='lblPWt' style='margin:0'><option value='500 g'>500 g पाउच</option><option value='1 Kg' selected>1 Kg पाउच</option><option value='250 g'>250 g पाउच</option><option value='5 Kg'>5 Kg पैक</option></select>" +
+    "<input id='lblPMrp' type='number' placeholder='MRP ₹ (जैसे 110)' style='margin:0'>" +
+    "</div>" +
+    "<div class='row'>" +
+    "<input id='lblPPkd' value='Jan 2027' placeholder='PKD महीना (Jan 2027)' style='margin:0'>" +
+    "<select id='lblPExp' style='margin:0'><option value='3 Months'>3 Months</option><option value='6 Months' selected>6 Months</option><option value='12 Months'>12 Months</option></select>" +
+    "</div>" +
+    "<input id='lblPFssai' value='" + savedFss + "' placeholder='FSSAI No. (खाली छोड़ने पर Applied For छपेगा)'>" +
+    "<button onclick='printPouchStickers24()' style='width:100%;margin-top:8px;background:#15803d;color:#fff;padding:11px'>🖨️ A4 शीट (24 स्टिकर) प्रिंट / PDF सेव करें</button>";
+  cfgTab.appendChild(d);
+})();
 </script>
 </body>
 </html>
