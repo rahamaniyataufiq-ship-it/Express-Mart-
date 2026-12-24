@@ -17,13 +17,14 @@ header{background:#1565c0;color:#fff;padding:12px 14px;display:flex;justify-cont
 .card{background:#fff;border-radius:10px;padding:12px;margin-bottom:10px;box-shadow:0 1px 4px rgba(0,0,0,.1)}
 .badge{display:inline-block;padding:3px 8px;border-radius:12px;font-size:11px;font-weight:800;background:#e3f2fd;color:#1565c0}
 .row{display:flex;gap:6px;margin-top:8px}
-button{border:none;padding:9px 10px;border-radius:6px;font-weight:800;font-size:12px;cursor:pointer;flex:1}
+button,a.ubtn{border:none;padding:9px 10px;border-radius:6px;font-weight:800;font-size:12px;cursor:pointer;flex:1;text-align:center;text-decoration:none}
 input,select,textarea{width:100%;padding:9px;border:1.5px solid #cbd5e1;border-radius:6px;margin-top:6px;font-size:13px;font-weight:700}
 .st-box{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px}
 .st-btn{padding:9px 4px;border:2px solid #cbd5e1;border-radius:8px;background:#f8fafc;color:#111;font-weight:800;font-size:11px}
 .st-btn.s-act{border-color:#2563eb;background:#eff6ff;color:#1d4ed8}
 .st-btn.g-act{border-color:#16a34a;background:#f0fdf4;color:#15803d}
 .st-btn.f-act{border-color:#ea580c;background:#fff7ed;color:#c2410c}
+.pay-box{background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:9px;padding:10px;margin-top:8px}
 </style>
 </head>
 <body>
@@ -39,7 +40,7 @@ input,select,textarea{width:100%;padding:9px;border:1.5px solid #cbd5e1;border-r
   <button class="act" onclick="showTab('ord',this)">📦 लाइव ऑर्डर (<span id="cntOrd">0</span>)</button>
   <button onclick="showTab('ret',this)">🔄 रिटर्न (<span id="cntRet">0</span>)</button>
   <button onclick="showTab('prd',this)">👕 सामान जोड़ें</button>
-  <button onclick="showTab('cfg',this)">🎁 ऑफ़र & राइडर</button>
+  <button onclick="showTab('cfg',this)">🎁 ऑफ़र & राइडर पेमेंट</button>
 </div>
 
 <div class="wrap" id="tab-ord">
@@ -63,18 +64,18 @@ input,select,textarea{width:100%;padding:9px;border:1.5px solid #cbd5e1;border-r
       <button type="button" id="btnStFood" class="st-btn" onclick="setAdminStore('FOOD')">🍔 Fast Food</button>
     </div>
     <div class="row">
-      <input id="pSn" placeholder="Serial No. (जैसे SN-0630 — खाली छोड़ने पर ऑटो बनेगा)" style="margin:0">
-      <input id="pCat" placeholder="श्रेणी (Shirt / Kirana / Pizza / Burger)" style="margin:0">
+      <input id="pSn" placeholder="Serial No. (जैसे SN-0630 — खाली पर ऑटो)" style="margin:0">
+      <input id="pCat" placeholder="श्रेणी (Shirt / Kirana / Oil)" style="margin:0">
     </div>
-    <input id="pName" placeholder="सामान का नाम (जैसे Cotton Shirt / Paneer Pizza / 5kg Atta)">
+    <input id="pName" placeholder="सामान का नाम (जैसे Cotton Shirt / 5kg Atta)">
     <div class="row">
       <input id="pMrp" type="number" oninput="calcDiscPct()" placeholder="MRP Cutting Rate (₹)" style="margin:0">
       <input id="pPrice" type="number" oninput="calcDiscPct()" placeholder="बेचने की कीमत (₹)" style="margin:0">
     </div>
     <div id="pctPreview" style="font-size:12px;font-weight:800;color:#16a34a;margin-top:4px">छूट (Discount): 0% OFF</div>
     <div class="row">
-      <input id="pSizes" placeholder="Sizes / Plate (S, M, L या Regular, Large)" style="margin:0">
-      <input id="pColors" placeholder="Colors / Variant (Black, Blue या Extra Cheese)" style="margin:0">
+      <input id="pSizes" placeholder="Sizes / Weight (S, M, L या 1kg)" style="margin:0">
+      <input id="pColors" placeholder="Colors / Variant (Black, Blue)" style="margin:0">
     </div>
     <textarea id="pDesc" rows="2" placeholder="Product Description (क्वालिटी, वजन, सामग्री...)"></textarea>
     <div style="margin-top:8px;font-size:12px;font-weight:800">गैलरी से 7–8 फ़ोटो चुनें:</div>
@@ -86,17 +87,31 @@ input,select,textarea{width:100%;padding:9px;border:1.5px solid #cbd5e1;border-r
 </div>
 
 <div class="wrap" id="tab-cfg" style="display:none">
-  <div class="card">
-    <h3 style="margin:0 0 6px">🛵 Delivery Boys</h3>
-    <div class="row"><input id="bName" placeholder="राइडर नाम" style="margin:0"><input id="bPhone" placeholder="10-digit मोबाइल" style="margin:0"></div>
-    <button onclick="addBoyLive()" style="width:100%;margin-top:8px;background:#2e7d32;color:#fff">+ राइडर सेव करें</button>
-    <div id="boyListBox" style="font-size:12px;margin-top:6px"></div>
+  <div class="card" style="border:2px solid #0b5c4a">
+    <h3 style="margin:0 0 6px;color:#0b5c4a">🛵 Delivery Boys & Weekly Payout</h3>
+    <div class="row">
+      <input id="bName" placeholder="राइडर नाम" style="margin:0">
+      <input id="bPhone" type="tel" placeholder="10-digit मोबाइल" style="margin:0">
+    </div>
+    <div class="row">
+      <input id="bUpi" placeholder="राइडर UPI ID (जैसे boy@ybl)" style="margin:0;flex:1.2">
+      <select id="bRate" style="margin:0;flex:1">
+        <option value="16">📍 नज़दीक (₹16/pkt)</option>
+        <option value="17">🛵 दूरी (₹17/pkt)</option>
+      </select>
+    </div>
+    <button onclick="addBoyLive()" style="width:100%;margin-top:8px;background:#2e7d32;color:#fff">+ राइडर व रेट सेव करें</button>
+    <div id="boyListBox" style="font-size:12px;margin-top:8px"></div>
   </div>
   <div class="card">
-    <h3 style="margin:0 0 6px">🔥 किराना चीनी ऑफ़र & Welcome Poster</h3>
+    <h3 style="margin:0 0 6px">🔥 किराना चीनी ऑफ़र & Card Sale Frame</h3>
+    <div class="row" style="margin-bottom:8px">
+      <button onclick="toggleSaleFrame(true)" style="background:#b91c1c;color:#ffe500">🎊 Sale Card Frame ON</button>
+      <button onclick="toggleSaleFrame(false)" style="background:#475569;color:#fff">Sale Frame OFF</button>
+    </div>
     <input id="ofTitle" placeholder="ऑफ़र हेडिंग (Mega Grocery Offer)">
-    <input id="ofName" placeholder="ऑफ़र सामान (1 Kg Sugar)">
-    <div class="row"><input id="ofMin" type="number" placeholder="न्यूनतम किराना ऑर्डर (599)"><input id="ofPrice" type="number" placeholder="ऑफ़र कीमत (9)"></div>
+    <input id="ofName" placeholder="ऑफ़र सामान (1 किलो चीनी)">
+    <div class="row"><input id="ofMin" type="number" placeholder="न्यूनतम किराना ऑर्डर (599)"><input id="ofPrice" type="number" placeholder="ऑफ़र कीमत (29)"></div>
     <button onclick="saveOfferLive(true)" style="width:100%;margin-top:8px;background:#d81b60;color:#fff">🔥 ऑफ़र चालू करें</button>
     <button onclick="saveOfferLive(false)" style="width:100%;margin-top:6px;background:#64748b;color:#fff">ऑफ़र बंद करें</button>
     <hr style="margin:12px 0">
@@ -105,18 +120,18 @@ input,select,textarea{width:100%;padding:9px;border:1.5px solid #cbd5e1;border-r
     <button onclick="savePosterLive(false)" style="width:100%;margin-top:6px;background:#64748b;color:#fff">पोस्टर बंद करें</button>
   </div>
 </div>
-<script src="live_core.js?v=3"></script>
+<script src="live_core.js?v=40"></script>
 <script>
-var ALL_LIVE = [], ADMIN_STORE = "SHOP", UP_IMGS = [];
+var ALL_LIVE = new Array(), ADMIN_STORE = "SHOP", UP_IMGS = new Array(), BOYS_CACHE = new Array();
 
 function showTab(t, btn) {
-  ["ord", "ret", "prd", "cfg"].forEach(function (x) {
+  new Array("ord", "ret", "prd", "cfg").forEach(function (x) {
     document.getElementById("tab-" + x).style.display = (x === t) ? "block" : "none";
   });
   document.querySelectorAll("#adTabs button").forEach(function (b) { b.classList.remove("act"); });
   if (btn) btn.classList.add("act");
   if (t === "prd") loadProdsLive();
-  if (t === "cfg") loadBoysLive();
+  if (t === "cfg") renderBoysPayout();
 }
 
 function setAdminStore(st) {
@@ -134,8 +149,8 @@ function calcDiscPct() {
 }
 
 function handleMultiPhotos(inp) {
-  var files = Array.prototype.slice.call(inp.files || [], 0, 8);
-  UP_IMGS = [];
+  var files = Array.prototype.slice.call(inp.files || new Array(), 0, 8);
+  UP_IMGS = new Array();
   var prev = document.getElementById("photoPrev");
   prev.innerHTML = "";
   files.forEach(function (file) {
@@ -159,48 +174,152 @@ function handleMultiPhotos(inp) {
 }
 
 function getBoysList() {
-  try { return JSON.parse(localStorage.getItem("em_live_boys") || "[]"); } catch (e) { return []; }
+  if (BOYS_CACHE.length) return BOYS_CACHE;
+  try { return JSON.parse(localStorage.getItem("em_live_boys") || "null") || new Array(); } catch (e) { return new Array(); }
+}
+function saveBoysBoth(list) {
+  BOYS_CACHE = list;
+  localStorage.setItem("em_live_boys", JSON.stringify(list));
+  EMLIVE.setNode("riders", list);
+}
+function syncBoysFromCloud() {
+  EMLIVE.getNode("riders").then(function (arr) {
+    if (Array.isArray(arr) && arr.length) {
+      BOYS_CACHE = arr;
+      localStorage.setItem("em_live_boys", JSON.stringify(arr));
+    } else {
+      BOYS_CACHE = getBoysList();
+    }
+    renderBoysPayout();
+    renderOrdersLive(ALL_LIVE);
+  });
 }
 
 function boyOptionsHtml() {
   var b = getBoysList();
   var h = "<option value=''>-- राइडर चुनें --</option>";
-  b.forEach(function (x) { h += "<option value='" + x.name + "|" + x.phone + "'>" + x.name + " (" + x.phone + ")</option>"; });
+  b.forEach(function (x) {
+    var rt = Number(x.rate || 16);
+    h += "<option value='" + x.name + "|" + x.phone + "|" + rt + "'>" + x.name + " (₹" + rt + "/pkt)</option>";
+  });
   return h;
 }
 
-function loadBoysLive() {
+function renderBoysPayout() {
   var b = getBoysList();
-  document.getElementById("quickBoy").innerHTML = boyOptionsHtml();
-  document.getElementById("boyListBox").innerHTML = !b.length ? "अभी कोई राइडर नहीं जुड़ा है।" : b.map(function (x, i) {
-    return "<div style='padding:5px 0;border-bottom:1px solid #eee;display:flex;justify-content:space-between'><span>" + x.name + " (" + x.phone + ")</span><button onclick='delBoyLive(" + i + ")' style='flex:none;background:#ef4444;color:#fff;padding:2px 8px'>X</button></div>";
-  }).join("");
+  var qb = document.getElementById("quickBoy");
+  if (qb) qb.innerHTML = boyOptionsHtml();
+  var todayStr = new Date().toDateString();
+
+  document.getElementById("boyListBox").innerHTML = !b.length
+    ? "अभी कोई राइडर नहीं जुड़ा है।"
+    : b.map(function (x, i) {
+        var rt = Number(x.rate || 16);
+        var mine = ALL_LIVE.filter(function (o) {
+          var ap = String(o.agentPhone || "").replace(/\D/g, "").slice(-10);
+          var an = String(o.agentName || "").trim().toLowerCase();
+          return (ap && ap === x.phone) || (an && an === x.name.toLowerCase());
+        });
+        var codHold = 0, tdEarn = 0, wkEarn = 0, wkPkts = 0;
+        mine.forEach(function (o) {
+          var st = String(o.status || "");
+          var isDone = (st === "Delivered" || st === "Return Picked Up");
+          var oRate = Number(o.pktRate || rt);
+          if (st === "Delivered") {
+            var isCash = String(o.payMode || "COD").toUpperCase() === "COD" && String(o.collectedVia || "CASH") !== "UPI_QR";
+            if (isCash && !o.cashSettled) codHold += Number(o.total || 0);
+          }
+          if (isDone) {
+            var dt = new Date(Number(o.deliveredAt || o.updatedAt || Date.now())).toDateString();
+            if (dt === todayStr) tdEarn += oRate;
+            if (!o.riderPaid) { wkEarn += oRate; wkPkts++; }
+          }
+        });
+        var upiLink = x.upi
+          ? ("upi:" + String.fromCharCode(47, 47) + "pay?pa=" + encodeURIComponent(x.upi) + "&pn=" + encodeURIComponent(x.name) + "&am=" + wkEarn + "&cu=INR&tn=" + encodeURIComponent("ExpressMart Weekly Payout"))
+          : "";
+        return "<div class='pay-box'>" +
+          "<div style='display:flex;justify-content:space-between;align-items:center'>" +
+          "<b>🛵 " + x.name + " (" + x.phone + ") • <span style='color:#0b5c4a'>₹" + rt + "/pkt</span></b>" +
+          "<button onclick='delBoyLive(" + i + ")' style='flex:none;background:#ef4444;color:#fff;padding:3px 8px'>X</button></div>" +
+          "<div style='font-size:11px;color:#475569;margin-top:2px'>UPI: <b>" + (x.upi || "सेट नहीं है") + "</b> • रेट बदलें: " +
+          "<button onclick='changeBoyRate(" + i + ",16)' style='flex:none;padding:2px 7px;background:" + (rt === 16 ? "#16a34a;color:#fff" : "#e2e8f0;color:#000") + "'>₹16</button> " +
+          "<button onclick='changeBoyRate(" + i + ",17)' style='flex:none;padding:2px 7px;background:" + (rt === 17 ? "#16a34a;color:#fff" : "#e2e8f0;color:#000") + "'>₹17</button></div>" +
+          "<div style='display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:8px;text-align:center;background:#fff;padding:6px;border-radius:6px;border:1px solid #e2e8f0'>" +
+          "<div><div style='font-size:10px;color:#64748b'>COD बकाया</div><b style='color:#d97706;font-size:13px'>₹" + codHold + "</b></div>" +
+          "<div><div style='font-size:10px;color:#64748b'>आज कमाई</div><b style='color:#15803d;font-size:13px'>₹" + tdEarn + "</b></div>" +
+          "<div><div style='font-size:10px;color:#64748b'>हफ़्ते का बकाया</div><b style='color:#0b5c4a;font-size:13px'>₹" + wkEarn + " (" + wkPkts + ")</b></div></div>" +
+          "<div class='row'>" +
+          "<button onclick=\"settleRiderCash('" + x.phone + "','" + x.name + "')\" style='background:#f59e0b;color:#fff'>💵 COD कैश जमा (₹0)</button>" +
+          (upiLink && wkEarn > 0 ? "<a class='ubtn' href='" + upiLink + "' style='background:#1565c0;color:#fff'>💸 Pay ₹" + wkEarn + " UPI</a>" : "") +
+          "<button onclick=\"markRiderWeekPaid('" + x.phone + "','" + x.name + "')\" style='background:#0b5c4a;color:#fff'>✅ Week Paid</button>" +
+          "</div></div>";
+      }).join("");
 }
 
 function addBoyLive() {
-  var n = document.getElementById("bName").value.trim(), p = document.getElementById("bPhone").value.replace(/\D/g, "").slice(-10);
+  var n = document.getElementById("bName").value.trim();
+  var p = document.getElementById("bPhone").value.replace(/\D/g, "").slice(-10);
+  var upi = document.getElementById("bUpi").value.trim();
+  var rt = Number(document.getElementById("bRate").value || 16);
   if (!n || p.length !== 10) return alert("राइडर का नाम और 10-अंकों का मोबाइल डालें!");
-  var b = getBoysList(); b.push({ name: n, phone: p });
-  localStorage.setItem("em_live_boys", JSON.stringify(b));
-  document.getElementById("bName").value = ""; document.getElementById("bPhone").value = "";
-  loadBoysLive(); renderOrdersLive(ALL_LIVE);
+  var b = getBoysList();
+  var ex = b.findIndex(function (x) { return x.phone === p; });
+  if (ex !== -1) b[ex] = { name: n, phone: p, upi: upi, rate: rt };
+  else b.push({ name: n, phone: p, upi: upi, rate: rt });
+  saveBoysBoth(b);
+  document.getElementById("bName").value = ""; document.getElementById("bPhone").value = ""; document.getElementById("bUpi").value = "";
+  renderBoysPayout(); renderOrdersLive(ALL_LIVE);
+}
+
+function changeBoyRate(i, newRt) {
+  var b = getBoysList();
+  if (!b[i]) return;
+  b[i].rate = newRt;
+  saveBoysBoth(b);
+  renderBoysPayout(); renderOrdersLive(ALL_LIVE);
 }
 
 function delBoyLive(i) {
+  if (!confirm("इस राइडर को हटाएं?")) return;
   var b = getBoysList(); b.splice(i, 1);
-  localStorage.setItem("em_live_boys", JSON.stringify(b));
-  loadBoysLive(); renderOrdersLive(ALL_LIVE);
+  saveBoysBoth(b);
+  renderBoysPayout(); renderOrdersLive(ALL_LIVE);
 }
-function dispatchLive(id) {
-  EMLIVE.updateOrder(id, { status: "Dispatched" });
+
+function settleRiderCash(ph, nm) {
+  var targets = ALL_LIVE.filter(function (o) {
+    var match = (String(o.agentPhone || "").slice(-10) === ph) || (String(o.agentName || "").toLowerCase() === nm.toLowerCase());
+    return match && o.status === "Delivered" && !o.cashSettled;
+  });
+  if (!targets.length) return alert("इस राइडर पर कोई COD कैश बकाया नहीं है!");
+  if (!confirm(nm + " से पूरा COD नकद कैश मिल गया? (उसका COD मीटर ₹0 हो जाएगा)")) return;
+  Promise.all(targets.map(function (o) { return EMLIVE.updateOrder(o.id, { cashSettled: true }); })).then(function () {
+    alert("✅ COD कैश हिसाब क्लोज़ (₹0) हो गया!");
+  });
 }
+
+function markRiderWeekPaid(ph, nm) {
+  var targets = ALL_LIVE.filter(function (o) {
+    var match = (String(o.agentPhone || "").slice(-10) === ph) || (String(o.agentName || "").toLowerCase() === nm.toLowerCase());
+    var done = (o.status === "Delivered" || o.status === "Return Picked Up");
+    return match && done && !o.riderPaid;
+  });
+  if (!targets.length) return alert("इस हफ़्ते का कोई बकाया पैकेट नहीं है!");
+  if (!confirm(nm + " के " + targets.length + " पैकेट का साप्ताहिक पेमेंट चुकता (Paid) मार्क करें?")) return;
+  Promise.all(targets.map(function (o) { return EMLIVE.updateOrder(o.id, { riderPaid: true }); })).then(function () {
+    alert("✅ इस हफ़्ते का राइडर पेमेंट Paid हो गया और नया हफ़्ता ₹0 से शुरू!");
+  });
+}
+function dispatchLive(id) { EMLIVE.updateOrder(id, { status: "Dispatched" }); }
 
 function assignLive(id, selId) {
   var val = document.getElementById(selId).value;
   if (!val) return alert("पहले राइडर चुनें!");
   var p = val.split("|");
-  EMLIVE.updateOrder(id, { status: "Assigned", agentName: p[0], agentPhone: p[1] || "" }).then(function () {
-    alert(id + " को " + p[0] + " के नाम Assign कर दिया गया!");
+  var rt = Number(p[2] || 16);
+  EMLIVE.updateOrder(id, { status: "Assigned", agentName: p[0], agentPhone: p[1] || "", pktRate: rt }).then(function () {
+    alert(id + " को " + p[0] + " (₹" + rt + "/pkt) के नाम Assign कर दिया गया!");
   });
 }
 
@@ -208,8 +327,9 @@ function approveRetLive(id, selId) {
   var val = document.getElementById(selId).value;
   if (!val) return alert("रिटर्न पिकअप के लिए राइडर चुनें!");
   var p = val.split("|");
-  EMLIVE.updateOrder(id, { status: "Return Approved", agentName: p[0], agentPhone: p[1] || "" }).then(function () {
-    alert("रिटर्न अप्रूव होकर " + p[0] + " को भेज दिया गया!");
+  var rt = Number(p[2] || 16);
+  EMLIVE.updateOrder(id, { status: "Return Approved", agentName: p[0], agentPhone: p[1] || "", pktRate: rt }).then(function () {
+    alert("रिटर्न अप्रूव होकर " + p[0] + " (₹" + rt + "/pkt) को भेज दिया गया!");
   });
 }
 
@@ -218,9 +338,10 @@ function quickAssign() {
   var val = document.getElementById("quickBoy").value;
   if (!tid || !val) return alert("ऑर्डर ID और राइडर दोनों चुनें!");
   var p = val.split("|");
-  EMLIVE.updateOrder(tid, { status: "Assigned", agentName: p[0], agentPhone: p[1] || "" }).then(function () {
+  var rt = Number(p[2] || 16);
+  EMLIVE.updateOrder(tid, { status: "Assigned", agentName: p[0], agentPhone: p[1] || "", pktRate: rt }).then(function () {
     document.getElementById("quickTid").value = "";
-    alert(tid + " को " + p[0] + " के नाम Assign कर दिया गया!");
+    alert(tid + " को " + p[0] + " (₹" + rt + "/pkt) के नाम Assign कर दिया गया!");
   });
 }
 
@@ -232,7 +353,7 @@ function print3x5ById(id) {
 function printInvoiceA4(id) {
   var o = ALL_LIVE.find(function (x) { return x.id === id; });
   if (!o) return;
-    var rows = String(o.item || "").split(";;").map(function (it, idx) {
+  var rows = String(o.item || "").split(";;").map(function (it, idx) {
     var txt = it.trim();
     var m = txt.match(/\sx(\d+)\s/);
     var q = m ? m[1] : "1";
@@ -258,20 +379,25 @@ function deleteAllLive() {
 }
 
 function renderOrdersLive(list) {
-  ALL_LIVE = list || [];
-  var rets = ALL_LIVE.filter(function (o) { return String(o.status || "").indexOf("Return") !== -1; });
+  ALL_LIVE = list || new Array();
+  var rets = ALL_LIVE.filter(function (o) {
+    var s = String(o.status || "").toLowerCase();
+    return s.indexOf("return") !== -1 || s.indexOf("replacement") !== -1;
+  });
   document.getElementById("cntOrd").innerText = ALL_LIVE.length;
   document.getElementById("cntRet").innerText = rets.length;
   var opts = boyOptionsHtml();
-  document.getElementById("quickBoy").innerHTML = opts;
+  var qb = document.getElementById("quickBoy");
+  if (qb) qb.innerHTML = opts;
+  renderBoysPayout();
 
   document.getElementById("liveOrdBox").innerHTML = !ALL_LIVE.length
     ? "<div class='card' style='text-align:center;color:#555'>अभी कोई ऑर्डर नहीं है।</div>"
     : ALL_LIVE.map(function (o) {
         var selId = "sel_" + o.id;
         return "<div class='card'><div style='display:flex;justify-content:space-between'><b>" + o.id + "</b><span class='badge'>" + o.status + "</span></div>" +
-          "<div style='font-size:13px;margin-top:5px'><b>" + o.customer + "</b> (" + o.phone + ")<br>" + o.address + "<br><span style='color:#1e293b'>" + o.item + "</span><br><b>" + o.payMode + " ₹" + o.total + "</b>" +
-          (o.agentName ? "<br><span style='color:#15803d'>🛵 राइडर: <b>" + o.agentName + "</b></span>" : "") +
+          "<div style='font-size:13px;margin-top:5px'><b>" + o.customer + "</b> (" + o.phone + ")<br>" + o.address + "<br><span style='color:#1e293b'>" + o.item + "</span><br><b>" + o.payMode + " ₹" + o.total + (o.cashSettled ? " (✅ कैश प्राप्त)" : "") + "</b>" +
+          (o.agentName ? "<br><span style='color:#15803d'>🛵 राइडर: <b>" + o.agentName + " (₹" + (o.pktRate || 16) + "/pkt" + (o.riderPaid ? " • Paid✅" : "") + ")</b></span>" : "") +
           (o.returnReason ? "<br><span style='color:#dc2626'>नोट: " + o.returnReason + "</span>" : "") + "</div>" +
           "<div class='row'><button onclick=\"print3x5ById('" + o.id + "')\" style='background:#0f172a;color:#fff'>🖨️ 3x5 Label</button>" +
           "<button onclick=\"printInvoiceA4('" + o.id + "')\" style='background:#2563eb;color:#fff'>📄 A4 Bill</button>" +
@@ -285,19 +411,31 @@ function renderOrdersLive(list) {
     ? "<div class='card' style='text-align:center'>कोई नई रिटर्न रिक्वेस्ट नहीं है।</div>"
     : rets.map(function (o) {
         var selId = "rsel_" + o.id;
-        return "<div class='card' style='border-left:4px solid #7c3aed'><b>" + o.id + " • " + o.customer + "</b> (" + o.phone + ")<div style='font-size:12px;margin:4px 0'>कारण: " + (o.returnReason || "Return") + "<br>सामान: " + o.item + "</div>" +
+        return "<div class='card' style='border-left:4px solid #7c3aed'><b>" + o.id + " • " + o.customer + "</b> (" + o.phone + ")<div style='font-size:12px;margin:4px 0'>स्थिति: <b>" + o.status + "</b><br>कारण: " + (o.returnReason || "Return") + "<br>सामान: " + o.item + "</div>" +
           "<div class='row'><select id='" + selId + "' style='margin:0'>" + opts + "</select><button onclick=\"approveRetLive('" + o.id + "','" + selId + "')\" style='background:#7c3aed;color:#fff'>Approve & Assign</button></div></div>";
       }).join("");
 }
 
+function toggleOosLive(i) {
+  EMLIVE.getNode("products").then(function (arr) {
+    if (!Array.isArray(arr) || !arr[i]) return;
+    arr[i].outOfStock = !arr[i].outOfStock;
+    EMLIVE.setNode("products", arr).then(loadProdsLive);
+  });
+}
+
 function loadProdsLive() {
   EMLIVE.getNode("products").then(function (arr) {
-    var list = Array.isArray(arr) ? arr : [];
+    var list = Array.isArray(arr) ? arr : new Array();
     document.getElementById("prodListBox").innerHTML = list.map(function (p, i) {
       var tag = p.storeType === "FOOD" ? "🍔 Fast Food" : (p.storeType === "GROC" ? "🥦 Grocery" : "🛍️ Shopping");
-      return "<div class='card' style='display:flex;justify-content:space-between;align-items:center'>" +
-        "<div><b>[" + (p.sn || "SN") + "] " + p.n + "</b><br><span style='font-size:12px;color:#555'>" + tag + " • " + p.c + " • ₹" + p.p + "</span></div>" +
-        "<button onclick='delProdLive(" + i + ")' style='flex:none;background:#ef4444;color:#fff'>हटाएं</button></div>";
+      var oos = !!p.outOfStock;
+      return "<div class='card' style='display:flex;justify-content:space-between;align-items:center;gap:6px'>" +
+        "<div><b>[" + (p.sn || "SN") + "] " + p.n + "</b>" + (oos ? " <span style='color:#dc2626;font-size:11px'>(Out of Stock)</span>" : "") +
+        "<br><span style='font-size:12px;color:#555'>" + tag + " • " + p.c + " • ₹" + p.p + "</span></div>" +
+        "<div style='display:flex;gap:5px'>" +
+        "<button onclick='toggleOosLive(" + i + ")' style='flex:none;background:" + (oos ? "#16a34a" : "#f59e0b") + ";color:#fff;padding:6px 8px'>" + (oos ? "In Stock करें" : "Out of Stock") + "</button>" +
+        "<button onclick='delProdLive(" + i + ")' style='flex:none;background:#ef4444;color:#fff;padding:6px 8px'>हटाएं</button></div></div>";
     }).join("");
   });
 }
@@ -309,42 +447,60 @@ function addProdLive() {
   var sizes = document.getElementById("pSizes").value.trim(), colors = document.getElementById("pColors").value.trim();
   var desc = document.getElementById("pDesc").value.trim();
   if (!n || !p) return alert("सामान का नाम और बेचने की कीमत ज़रूर डालें!");
-  var imgs = UP_IMGS.length ? UP_IMGS.slice() : ["https://placehold.co"];
+  var imgs = UP_IMGS.length ? UP_IMGS.slice() : new Array("logo.png");
   EMLIVE.getNode("products").then(function (arr) {
-    var list = Array.isArray(arr) ? arr : [];
+    var list = Array.isArray(arr) ? arr : new Array();
     list.unshift({ sn: sn, storeType: ADMIN_STORE, n: n, c: c, p: p, mrp: mrp, sizes: sizes, colors: colors, desc: desc, img: imgs[0], imgs: imgs });
     EMLIVE.setNode("products", list).then(function () {
-      ["pName", "pCat", "pMrp", "pPrice", "pSn", "pSizes", "pColors", "pDesc"].forEach(function (id) { document.getElementById(id).value = ""; });
-      document.getElementById("photoPrev").innerHTML = ""; UP_IMGS = [];
+      new Array("pName", "pCat", "pMrp", "pPrice", "pSn", "pSizes", "pColors", "pDesc").forEach(function (id) { document.getElementById(id).value = ""; });
+      document.getElementById("photoPrev").innerHTML = ""; UP_IMGS = new Array();
       alert("✅ सामान [" + sn + "] लाइव हो गया!"); loadProdsLive();
     });
   });
 }
 
 function delProdLive(i) {
+  if (!confirm("क्या इस सामान को हटाएं?")) return;
   EMLIVE.getNode("products").then(function (arr) {
     if (!Array.isArray(arr)) return;
-    arr.splice(i, 1); EMLIVE.setNode("products", arr).then(loadProdsLive);
+    arr.splice(i, 1);
+    EMLIVE.setNode("products", arr).then(loadProdsLive);
+  });
+}
+
+function toggleSaleFrame(en) {
+  EMLIVE.setNode("ribbon_switch", { enabled: en }).then(function () {
+    alert(en ? "🎊 हर कार्ड पर Special Sale Frame चालू हो गया!" : "Sale Frame बंद कर दिया गया!");
   });
 }
 
 function saveOfferLive(en) {
   var rootFb = EMLIVE.P + "express-mart-live2-default-rtdb.firebaseio." + "com";
-  var cfg = { enabled: en, title: document.getElementById("ofTitle").value.trim() || "Mega Grocery Offer", name: document.getElementById("ofName").value.trim() || "1 Kg Sugar", minAmount: Number(document.getElementById("ofMin").value) || 599, price: Number(document.getElementById("ofPrice").value) || 9 };
-  fetch(rootFb + "/sync/en_loss_leader.json", { method: "PUT", body: JSON.stringify({ val: JSON.stringify(cfg) }) }).then(function () { alert(en ? "✅ किराना ऑफ़र चालू हो गया!" : "ऑफ़र बंद कर दिया गया।"); });
+  var cfg = {
+    enabled: en,
+    title: document.getElementById("ofTitle").value.trim() || "Mega Grocery Offer",
+    name: document.getElementById("ofName").value.trim() || "1 किलो चीनी",
+    minAmount: Number(document.getElementById("ofMin").value) || 599,
+    price: Number(document.getElementById("ofPrice").value) || 29
+  };
+  fetch(rootFb + "/sync/en_loss_leader.json", { method: "PUT", body: JSON.stringify({ val: JSON.stringify(cfg) }) }).then(function () {
+    alert(en ? "✅ किराना ऑफ़र चालू हो गया!" : "ऑफ़र बंद कर दिया गया।");
+  });
 }
 
 function savePosterLive(act) {
   var rootFb = EMLIVE.P + "express-mart-live2-default-rtdb.firebaseio." + "com";
   var cfg = { posterActive: act, posterImg: document.getElementById("posUrl").value.trim() };
-  fetch(rootFb + "/sync/em_offer_cfg.json", { method: "PUT", body: JSON.stringify({ val: JSON.stringify(cfg) }) }).then(function () { alert(act ? "✅ Welcome Poster चालू हो गया!" : "पोस्टर बंद कर दिया गया।"); });
+  fetch(rootFb + "/sync/em_offer_cfg.json", { method: "PUT", body: JSON.stringify({ val: JSON.stringify(cfg) }) }).then(function () {
+    alert(act ? "✅ Welcome Poster चालू हो गया!" : "पोस्टर बंद कर दिया गया।");
+  });
 }
+
 function saveFestLive(en) {
   var theme = document.getElementById("festThemeSel").value;
   var title = document.getElementById("festTitleIn").value.trim() || "🎉 महा त्योहार धमाका सेल!";
   EMLIVE.setNode("festival", { enabled: en, theme: theme, title: title }).then(function () {
-    if (window.emToast) emToast(en ? "🎉 Festival Mode चालू हो गया!" : "Normal Mode वापस आ गया!");
-    else alert(en ? "🎉 Festival Mode चालू हो गया!" : "Normal Mode वापस आ गया!");
+    alert(en ? "🎉 Festival Mode चालू हो गया!" : "Normal Mode वापस आ गया!");
   });
 }
 
@@ -359,64 +515,21 @@ function saveFestLive(en) {
     "<option value='NEWYEAR'>🎊 New Year 2027 (शाही नीला व सुनहरा कार्ड)</option>" +
     "<option value='DIWALI'>🪔 Diwali / Dhanteras (सुनहरा व केसरिया कार्ड)</option>" +
     "<option value='HOLI'>🎨 Holi Rangotsav (गुलाबी व बैंगनी रंगीन कार्ड)</option>" +
-    "<option value='EID'>🌙 Eid Mubarak (शाही हरा व सुनहरा कार्ड)</option>" +
-    "<option value='REPUBLIC'>🇮🇳 Republic / Independence Sale (तिरंगा थीम)</option></select>" +
-    "<input id='festTitleIn' placeholder='सेल पट्टी लिखें (जैसे 🪔 महा दीवाली धमाका सेल)'>" +
+    "<option value='EID'>🌙 Eid Mubarak (हरा व सुनहरा कार्ड)</option>" +
+    "<option value='REPUBLIC'>🇮🇳 26 Jan / 15 Aug (तिरंगा स्पेशल कार्ड)</option>" +
+    "</select>" +
+    "<input id='festTitleIn' placeholder='सेल पट्टी लिखें (जैसे 🔥 महा न्यू ईयर धमाका सेल)'>" +
     "<div class='row'>" +
-    "<button onclick='saveFestLive(true)' style='background:#d97706;color:#fff'>🎉 Festival चालू करें</button>" +
-    "<button onclick='saveFestLive(false)' style='background:#475569;color:#fff'>Normal करें</button></div>";
+    "<button onclick='saveFestLive(true)' style='background:#f59e0b;color:#fff'>🎉 Festival चालू करें</button>" +
+    "<button onclick='saveFestLive(false)' style='background:#475569;color:#fff'>Normal करें</button>" +
+    "</div>";
   cfgTab.insertBefore(d, cfgTab.firstChild);
 })();
-function manualRefresh() { EMLIVE.fetchOrders().then(renderOrdersLive); }
+
+function manualRefresh() { EMLIVE.fetchOrders().then(renderOrdersLive); syncBoysFromCloud(); }
+
+syncBoysFromCloud();
 EMLIVE.watchOrders(renderOrdersLive);
-function toggleStockLive(i) {
-  EMLIVE.getNode("products").then(function (arr) {
-    if (!Array.isArray(arr) || !arr[i]) return;
-    arr[i].outOfStock = !arr[i].outOfStock;
-    EMLIVE.setNode("products", arr).then(function () {
-      if (window.emToast) emToast(arr[i].outOfStock ? "🔴 Out of Stock कर दिया गया!" : "🟢 सामान वापस Live हो गया!");
-      loadProdsLive();
-    });
-  });
-}
-
-var _oldLoadProds = loadProdsLive;
-loadProdsLive = function () {
-  EMLIVE.getNode("products").then(function (arr) {
-    var list = Array.isArray(arr) ? arr : [];
-    document.getElementById("prodListBox").innerHTML = list.map(function (p, i) {
-      var oos = !!p.outOfStock;
-      var tag = p.storeType === "GROC" ? "🥦 Grocery" : "🛍️ Shopping";
-      var stBtn = oos
-        ? "<button onclick='toggleStockLive(" + i + ")' style='flex:none;background:#dc2626;color:#fff;margin-right:5px'>🔴 Out of Stock</button>"
-        : "<button onclick='toggleStockLive(" + i + ")' style='flex:none;background:#16a34a;color:#fff;margin-right:5px'>🟢 Live</button>";
-      return "<div class='card' style='display:flex;justify-content:space-between;align-items:center;border-left:5px solid " + (oos ? "#dc2626" : "#16a34a") + "'>" +
-        "<div><b>[" + (p.sn || "SN") + "] " + p.n + "</b><br><span style='font-size:12px;color:#555'>" + tag + " • " + p.c + " • ₹" + p.p + "</span></div>" +
-        "<div style='display:flex'>" + stBtn + "<button onclick='delProdLive(" + i + ")' style='flex:none;background:#475569;color:#fff'>हटाएं</button></div></div>";
-    }).join("");
-  });
-};
-loadProdsLive();
-function toggleRibbonSwitch(en) {
-  EMLIVE.setNode("ribbon_switch", { enabled: en }).then(function () {
-    if (window.emToast) emToast(en ? "🎀 रिबन पोस्टर चालू हो गया!" : "✅ रिबन पोस्टर बंद कर दिया गया!");
-    else alert(en ? "🎀 रिबन पोस्टर चालू हो गया!" : "✅ रिबन पोस्टर बंद कर दिया गया!");
-  });
-}
-
-(function addRibbonSwitchUI() {
-  var cfgTab = document.getElementById("tab-cfg");
-  if (!cfgTab) return;
-  var d = document.createElement("div");
-  d.className = "card";
-  d.style.border = "2px solid #dc2626";
-  d.innerHTML = "<h3 style='margin:0 0 6px;color:#b91c1c'>🎀 Grand Opening रिबन पोस्टर स्विच</h3>" +
-    "<div style='font-size:12px;color:#475569;margin-bottom:6px'>1 महीना पूरा होने पर यहाँ से 1 क्लिक में बंद करें:</div>" +
-    "<div class='row'>" +
-    "<button onclick='toggleRibbonSwitch(true)' style='background:#dc2626;color:#fff'>🎀 चालू करें (ON)</button>" +
-    "<button onclick='toggleRibbonSwitch(false)' style='background:#475569;color:#fff'>बंद करें (OFF)</button></div>";
-  cfgTab.insertBefore(d, cfgTab.firstChild);
-})();
 </script>
 </body>
 </html>
