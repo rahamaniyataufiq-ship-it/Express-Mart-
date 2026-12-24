@@ -553,39 +553,57 @@ function openMyOrders() {
       }).join("")) + "</div>";
   });
 }
-
 (function initShop() {
-  renderHome();
   var rootFb = EMLIVE.P + "express-mart-c14fb-default-rtdb.firebaseio." + "com";
-  fetch(rootFb + "/sync.json?t=" + Date.now()).then(function (r) { return r.json(); }).then(function (syncObj) {
-    if (!syncObj) return;
-    var found = new Array();
-    Object.keys(syncObj).forEach(function (k) {
-      if (found.length) return;
-      try {
-        var raw = syncObj[k] && syncObj[k].val ? JSON.parse(syncObj[k].val) : syncObj[k];
-        if (Array.isArray(raw) && raw.length && raw[0] && (raw[0].n || raw[0].name || raw[0].title) && (raw[0].p || raw[0].price)) {
-          found = raw.map(function (it, i) {
-            return { sn: it.sn || it.code || ("SN-" + (1001 + i)), storeType: it.storeType || "", n: it.n || it.name || it.title || "Item", c: it.c || it.category || "Store", p: Number(it.p || it.price || 0), mrp: Number(it.mrp || 0), sizes: it.sizes || it.siz || "", colors: it.colors || it.col || "", desc: it.desc || "", img: (it.imgs && it.imgs[0]) || it.img || "", imgs: it.imgs || new Array() };
-          });
-        }
-      } catch (e) {}
-    });
-    if (found.length) {
-      var oldIds = PRODS.map(function (x) { return x.sn; });
-      PRODS = PRODS.concat(found.filter(function (x) { return oldIds.indexOf(x.sn) === -1; }));
-      renderHome();
-    }
-  }).catch(function () {});
+  var cached = localStorage.getItem("em_cached_prods");
+  if (cached) {
+    try { PRODS = JSON.parse(cached) || new Array(); } catch (e) {}
+  }
+  renderHome();
 
-  EMLIVE.getNode("products").then(function (arr) {
-    if (Array.isArray(arr) && arr.length) {
-      var mapped = arr.map(function (it, i) { it.sn = it.sn || ("SN-" + (2001 + i)); return it; });
-      var curIds = PRODS.map(function (x) { return x.sn; });
-      PRODS = mapped.concat(PRODS.filter(function (x) { return curIds.indexOf(x.sn) === -1; }));
-      renderHome();
-    }
-  });
+  var lastSync = Number(localStorage.getItem("em_last_fb_pull") || 0);
+  if (!PRODS.length || (Date.now() - lastSync) > 1800000) {
+    Promise.all([
+      fetch(rootFb + "/sync.json").then(function (r) { return r.json(); }).catch(function () { return null; }),
+      EMLIVE.getNode("products")
+    ]).then(function (res) {
+      var syncObj = res[0], arr = res[1], merged = new Array();
+      if (Array.isArray(arr)) {
+        arr.forEach(function (it, i) {
+          if (it && (it.n || it.name)) {
+            it.sn = it.sn || ("SN-" + (2001 + i));
+            merged.push(it);
+          }
+        });
+      }
+      if (syncObj && typeof syncObj === "object") {
+        Object.keys(syncObj).forEach(function (k) {
+          try {
+            var raw = syncObj[k] && syncObj[k].val ? JSON.parse(syncObj[k].val) : syncObj[k];
+            if (Array.isArray(raw)) {
+              raw.forEach(function (it, i) {
+                if (it && (it.n || it.name || it.title) && (it.p || it.price)) {
+                  var sn = it.sn || it.code || ("SN-" + (1001 + i));
+                  if (!merged.some(function (m) { return m.sn === sn || m.n === (it.n || it.name); })) {
+                    merged.push({ sn: sn, storeType: it.storeType || "", n: it.n || it.name || it.title, c: it.c || it.category || "Store", p: Number(it.p || it.price || 0), mrp: Number(it.mrp || 0), sizes: it.sizes || it.siz || "", colors: it.colors || it.col || "", desc: it.desc || "", img: (it.imgs && it.imgs[0]) || it.img || "", imgs: it.imgs || new Array() });
+                  }
+                }
+              });
+            }
+          } catch (e) {}
+        });
+      }
+      if (merged.length) {
+        PRODS = merged;
+        try {
+          localStorage.setItem("em_cached_prods", JSON.stringify(merged));
+          localStorage.setItem("em_last_fb_pull", String(Date.now()));
+        } catch (e) {}
+        renderHome();
+      }
+    });
+  }
+
   fetch(rootFb + "/sync/en_loss_leader.json?t=" + Date.now()).then(function (r) { return r.json(); }).then(function (d) {
     var cfg = (d && d.val) ? JSON.parse(d.val) : d;
     if (cfg && cfg.enabled) { OFFER = cfg; renderHome(); }
