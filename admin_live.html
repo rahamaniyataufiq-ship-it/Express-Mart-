@@ -927,6 +927,117 @@ renderAdminProdList = function () {
       "<button onclick=\"toggleOosSafe('" + sn + "'";
   });
 };
+var _prevRenderAdmin2 = renderAdminProdList;
+renderAdminProdList = function () {
+  _prevRenderAdmin2();
+  var box = document.getElementById("prodListBox");
+  if (!box) return;
+  var extraBar = "<div class='card' style='background:#fefce8;border:2px solid #ca8a04;text-align:center'>" +
+    "<button onclick='bulkLoadExtra34(this)' style='width:100%;background:#ea580c;color:#fff;padding:12px;font-size:13.5px'>➕ 1-Click: बाकी 34 सामान (पाउच दालें + Creatine + Birthday + घड़ी) जोड़ें</button>" +
+    "<div style='font-size:11px;color:#713f12;margin-top:4px'>🔒 पुराने 131 सामान 100% सुरक्षित रहेंगे • ⚡ 600-प्रोडक्ट स्मार्ट फ़ोटो मोड चालू</div></div>";
+  box.innerHTML = extraBar + box.innerHTML;
+};
+
+function bulkLoadExtra34(btn) {
+  if (!confirm("पुराने सामानों को बिना छेड़े ये 34 नए सामान भी सुरक्षित लॉकर में जोड़ दें?")) return;
+  if (btn) { btn.disabled = true; btn.innerText = "⏳ 34 नए सामान जुड़ रहे हैं..."; }
+  var moreList = new Array(
+    "SN-1301|GROC|Atta, Rice & Dal|Express Mart लाल मसूर दाल (Red Masoor Pouch)|62|78|500g|Clean Unpolished Red Masoor Dal Zip Pouch",
+    "SN-1302|GROC|Atta, Rice & Dal|Express Mart पीली मूंग दाल (Yellow Moong Pouch)|72|90|500g|Easy Digest Pure Moong Dhuli Dal Zip Pouch",
+    "SN-1303|GROC|Atta, Rice & Dal|Express Mart लाल राजमा (Red Rajma Pouch)|85|110|500g|Soft Cooking Premium Red Rajma Zip Pouch",
+    "SN-1304|GROC|Atta, Rice & Dal|Express Mart मूंगफली दाना (Raw Peanuts Pouch)|78|98|500g|Crunchy Bold Groundnut Dana Zip Pouch",
+    "SN-1305|GROC|Atta, Rice & Dal|Express Mart काबुली चना (White Chole Pouch)|88|115|500g|Big Size White Kabuli Chana Zip Pouch",
+    "SN-1306|GROC|Atta, Rice & Dal|Express Mart शुद्ध चना दाल (Chana Dal Pouch)|56|72|500g|Farm Fresh Pure Chana Dal Zip Pouch",
+    "SN-1307|GROC|Atta, Rice & Dal|Express Mart देसी काला चना (Kala Chana Pouch)|54|68|500g|High Protein Desi Brown Chana Zip Pouch",
+    "SN-1308|GROC|Atta, Rice & Dal|Express Mart अरहर / तूर दाल (Toor Dal Pouch)|92|115|500g|Unpolished Deshi Arhar Dal Zip Pouch",
+    "SN-1309|GROC|Sugar & Staples|Express Mart शुद्ध चीनी पाउच (1 Kg Sugar Pouch)|46|55|1 Kg|Clean Crystal White Sugar Standup Pouch",
+    "SN-1310|GROC|Atta, Rice & Dal|Express Mart काली उड़द साबुत (Black Urad Pouch)|82|105|500g|Whole Black Urad Dal Makhani Special",
+    "SN-1311|GROC|Atta, Rice & Dal|Express Mart सफेद धुली उड़द दाल (White Urad Pouch)|86|110|500g|Pure White Urad Dhuli Dal Zip Pouch",
+    "SN-1312|GROC|Atta, Rice & Dal|Express Mart साबुत मलका मसूर (Whole Brown Masoor)|68|85|500g|Desi Khadi Masoor Dal Zip Pouch",
+    "SN-1313|GROC|Atta, Rice & Dal|Express Mart काली छिलका उड़द दाल (Split Black Urad)|79|99|500g|Traditional Urad Chilka Dal Zip Pouch",
+    "SN-1314|GROC|Dry Fruits|Wellcore Micronised Creatine Monohydrate (Fruit Fusion)|549|799|122g (33 Serv)|100% Pure Muscle Strength Creatine",
+    "SN-1315|GROC|Dry Fruits|Wellcore Micronised Creatine Monohydrate (Kiwi Kick)|549|799|122g (33 Serv)|Micronised Fast Absorption Creatine",
+    "SN-1316|GROC|Dry Fruits|Pintola High Protein Dark Chocolate Peanut Butter|299|375|510g|With Whey Protein Dark Choco Spread",
+    "SN-1317|GROC|Dry Fruits|Pintola High Protein Peanut Butter (1 Kg Big Tub)|525|649|1 Kg|30g Protein Fitness Jar",
+    "SN-1318|GROC|Dry Fruits|Jumbo Special Walnut In Shell (साबुत अखरोट)|289|380|500g|Thin Shell Kashmiri Akhrot",
+    "SN-1319|GROC|Dry Fruits|Ambrosia Kashmiri Walnut Kernels (अखरोट गिरी)|269|350|200g|Omega-3 Rich Walnut Giri",
+    "SN-1320|GROC|Dry Fruits|Indica Fresh Amla Murabba Juicy Jar|145|185|1 Kg|Immunity Rich Amla Murabba",
+    "SN-1321|GROC|Dry Fruits|Dabur Chyawanprash 3X Immunity (1Kg+100g)|365|425|1.1 Kg|Ayurvedic Winter Immunity Jar",
+    "SN-1322|GROC|Tea & Biscuits|Kellogg's Corn Flakes Original Breakfast|175|199|475g|Crispy Golden Corn Flakes Box",
+    "SN-1323|GROC|Tea & Biscuits|Kellogg's Multigrain Chocos Kids Pack|185|215|375g|Chocolaty Crunchy Wheat Scoops",
+    "SN-1324|GROC|Tea & Biscuits|Haldiram's Soan Papdi Pure Sweet Pack|125|145|500g|Flaky Cardamom Soan Papdi",
+    "SN-1325|GROC|Tea & Biscuits|Haldiram's White Rasbhari Rasgulla Pack|135|160|500g|Soft Spongy Juicy Rasbhari",
+    "SN-1326|GROC|Tea & Biscuits|Haldiram's Triple Treat Festive Gift Box|215|235|450g|Assorted Sweets & Namkeen Box",
+    "SN-1327|GROC|Tea & Biscuits|Amul Chocominis Rich Chocolate Tin Box|140|160|250g|Miniature Milk Chocolates Tin",
+    "SN-1328|GROC|Tea & Biscuits|Golden Heart Rocher Chocolate Gift Box|229|299|Heart Box|Luxury Golden Choco Balls",
+    "SN-2201|SHOP|Fashion|Classic Golden Rim Silent Wall Clock|259|399|10 Inch|Gold Finish Clear Number Wall Clock",
+    "SN-2202|SHOP|Fashion|Modern Orange & Teal Silent Wall Clock|269|429|10 Inch|Stylish Living Room Silent Clock",
+    "SN-2203|SHOP|For You|Royal King & Princess Birthday Crown Tiara|99|199|Free Size|Golden & Silver Party Crown",
+    "SN-2204|SHOP|For You|Acrylic Happy Birthday Glitter Cake Topper|45|99|Pack|Stylish Golden & Pink Cake Topper",
+    "SN-2205|SHOP|For You|Happy Birthday Foil Balloon & Cap Combo|129|249|Full Kit|Metallic Balloons + Prince Cap",
+    "SN-2206|SHOP|For You|Metallic Golden & I Love You Party Candles|49|99|Pack|Spiral & Heart Birthday Candles"
+  );
+
+  var now = Date.now();
+  var jobs = moreList.map(function (line, idx) {
+    var p = line.split("|");
+    var sn = p.shift(), st = p.shift(), cat = p.shift(), nm = p.shift();
+    var pr = Number(p.shift()), mr = Number(p.shift()), sz = p.shift(), ds = p.shift();
+    if (FAST_PMAP[sn] && FAST_PMAP[sn].img && FAST_PMAP[sn].img !== "logo.png") return Promise.resolve();
+    var obj = {
+      sn: sn, storeType: st, c: cat, n: nm, p: pr, mrp: mr,
+      sizes: sz, colors: "", desc: ds, img: "logo.png", imgs: new Array("logo.png"),
+      addedAt: now + ((40 - idx) * 1000)
+    };
+    FAST_PMAP[sn] = obj;
+    return EMLIVE.setNode("products_map/" + sn, obj);
+  });
+
+  Promise.all(jobs).then(function () {
+    if (btn) { btn.disabled = false; btn.innerText = "✅ सभी 34 नए सामान भी जुड़ गए!"; }
+    renderAdminProdList();
+    alert("🎉 बधाई हो तौफ़ीक़ भाई! सभी 34 नए सामान भी सुरक्षित लॉकर में लाइव हो गए!");
+  });
+}
+
+quickPhotoSafe = function (sn, inp) {
+  if (!FAST_PMAP[sn] || !inp.files || !inp.files.length) return;
+  var files = Array.prototype.slice.call(inp.files, 0, 5), hdArr = new Array(), thumb = "", done = 0;
+  files.forEach(function (file, idx) {
+    var rd = new FileReader();
+    rd.onload = function (ev) {
+      var img = new Image();
+      img.onload = function () {
+        var c1 = document.createElement("canvas"), s1 = Math.min(1, 460 / img.width);
+        c1.width = img.width * s1; c1.height = img.height * s1;
+        c1.getContext("2d").drawImage(img, 0, 0, c1.width, c1.height);
+        hdArr[idx] = c1.toDataURL("image/jpeg", 0.65);
+        if (idx === 0) {
+          var c2 = document.createElement("canvas"), s2 = Math.min(1, 270 / img.width);
+          c2.width = img.width * s2; c2.height = img.height * s2;
+          c2.getContext("2d").drawImage(img, 0, 0, c2.width, c2.height);
+          thumb = c2.toDataURL("image/jpeg", 0.56);
+        }
+        done++;
+        if (done === files.length) {
+          var cleanHd = hdArr.filter(Boolean);
+          FAST_PMAP[sn].img = thumb || cleanHd[0];
+          FAST_PMAP[sn].imgs = new Array(FAST_PMAP[sn].img);
+          FAST_PMAP[sn].hasGal = cleanHd.length > 1;
+          Promise.all([
+            EMLIVE.setNode("products_map/" + sn, FAST_PMAP[sn]),
+            EMLIVE.setNode("product_gallery/" + sn, cleanHd)
+          ]).then(function () {
+            renderAdminProdList();
+            if (window.emToast) emToast("✅ [" + sn + "] की " + cleanHd.length + " फ़ोटो 600-प्रोडक्ट मोड में सेव!");
+          });
+        }
+      };
+      img.src = ev.target.result;
+    };
+    rd.readAsDataURL(file);
+  });
+};
 </script>
 </body>
 </html>
