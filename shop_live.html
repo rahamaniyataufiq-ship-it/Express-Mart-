@@ -638,6 +638,17 @@ function openMyOrders() {
     document.head.appendChild(st);
   });
 })();
+EMLIVE.getNode("products_map").then(function (mp) {
+  if (!mp || typeof mp !== "object") return;
+  var list = Object.keys(mp).map(function (k) { return mp[k]; }).filter(function (x) { return x && x.n; });
+  list.sort(function (a, b) { return Number(b.addedAt || 0) - Number(a.addedAt || 0); });
+  if (list.length) {
+    var ids = list.map(function (x) { return x.sn; });
+    PRODS = list.concat(PRODS.filter(function (x) { return ids.indexOf(x.sn) === -1; }));
+    try { localStorage.setItem("em_cached_prods", JSON.stringify(PRODS)); } catch (e) {}
+    renderHome();
+  }
+});
 </script>
 </body>
 </html>
