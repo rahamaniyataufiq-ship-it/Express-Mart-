@@ -1038,6 +1038,54 @@ quickPhotoSafe = function (sn, inp) {
     rd.readAsDataURL(file);
   });
 };
+var ADMIN_SEARCH_Q = "", ADMIN_ONLY_NOIMG = false;
+
+function runAdminSearch(val) {
+  ADMIN_SEARCH_Q = String(val || "").trim().toLowerCase();
+  renderAdminProdList();
+}
+
+function toggleNoImgFilter() {
+  ADMIN_ONLY_NOIMG = !ADMIN_ONLY_NOIMG;
+  renderAdminProdList();
+}
+
+var _prevRenderAdminSearch = renderAdminProdList;
+renderAdminProdList = function () {
+  _prevRenderAdminSearch();
+  var box = document.getElementById("prodListBox");
+  if (!box) return;
+
+  var searchCard = document.createElement("div");
+  searchCard.className = "card";
+  searchCard.style.cssText = "border:2px solid #0f172a;background:#f8fafc;position:sticky;top:52px;z-index:15";
+  searchCard.innerHTML =
+    "<div style='display:flex;gap:6px;align-items:center'>" +
+    "<input id='adProdSearchIn' value='" + ADMIN_SEARCH_Q.replace(/'/g, "&#39;") + "' oninput='runAdminSearch(this.value)' placeholder='🔍 नाम या Serial No. से सामान खोजें (जैसे Pond, Dal, SN-1002)...' style='margin:0;flex:1'>" +
+    (ADMIN_SEARCH_Q ? "<button onclick=\"runAdminSearch('')\" style='flex:none;background:#ef4444;color:#fff;padding:9px 11px'>X</button>" : "") +
+    "</div>" +
+    "<div style='display:flex;gap:6px;margin-top:6px'>" +
+    "<button onclick='toggleNoImgFilter()' style='background:" + (ADMIN_ONLY_NOIMG ? "#ea580c;color:#fff" : "#e2e8f0;color:#0f172a") + ";padding:7px;font-size:11.5px'>" +
+    (ADMIN_ONLY_NOIMG ? "✅ अभी सिर्फ़ बिना फ़ोटो वाले दिख रहे हैं (सब दिखाएं)" : "📸 सिर्फ़ बिना फ़ोटो वाले सामान दिखाएं") +
+    "</button></div>";
+
+  box.insertBefore(searchCard, box.firstChild);
+
+  var cards = box.querySelectorAll(".card");
+  cards.forEach(function (c) {
+    if (c === searchCard) return;
+    var txt = c.innerText || "";
+    if (txt.indexOf("सुरक्षित सामान:") !== -1 || txt.indexOf("1-Click:") !== -1) return;
+    var matchQ = !ADMIN_SEARCH_Q || txt.toLowerCase().indexOf(ADMIN_SEARCH_Q) !== -1;
+    var im = c.querySelector("img");
+    var hasNoImg = !im || String(im.getAttribute("src") || "").indexOf("logo.png") !== -1;
+    var matchImg = !ADMIN_ONLY_NOIMG || hasNoImg;
+    c.style.display = (matchQ && matchImg) ? "flex" : "none";
+  });
+
+  var inp = document.getElementById("adProdSearchIn");
+  if (inp && ADMIN_SEARCH_Q) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+};
 </script>
 </body>
 </html>
