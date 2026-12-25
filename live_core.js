@@ -1,9 +1,10 @@
-/* EXPRESS MART LIVE CORE - LOUD SIREN + GUARANTEED NTFY + REALTIME SYNC */
+/* EXPRESS MART LIVE CORE - LOUD SIREN + FULL NTFY MESSAGE + URGENT ALARM */
 (function () {
   var S = String.fromCharCode(47, 47);
   var P = "ht" + "tps:" + S;
   var FB = P + "express-mart-live2-default-rtdb.firebaseio." + "com/em_live";
-    var NTFY = P + "ntfy." + "sh/expressmart_taufiq_927818";
+  var NTFY = P + "ntfy." + "sh/expressmart_taufiq_927818";
+  var LAST_SENT_KEY = "";
 
   function cid(id) {
     return String(id || "").trim().replace(/[^A-Za-z0-9_-]/g, "");
@@ -19,7 +20,7 @@
       if (!Ctx) return;
       var ctx = new Ctx();
       if (ctx.state === "suspended") ctx.resume();
-      [0, 0.28, 0.56, 0.84, 1.12].forEach(function (t, idx) {
+      new Array(0, 0.28, 0.56, 0.84, 1.12).forEach(function (t, idx) {
         var o = ctx.createOscillator();
         var g = ctx.createGain();
         o.type = "triangle";
@@ -33,21 +34,21 @@
     } catch (e) {}
   }
 
-    function ringBell(oid, text) {
+  function ringBell(oid, text, headTitle) {
+    var dedup = oid + "|" + String(text || "").slice(0, 30);
+    if (LAST_SENT_KEY === dedup) return;
+    LAST_SENT_KEY = dedup;
+    setTimeout(function () { if (LAST_SENT_KEY === dedup) LAST_SENT_KEY = ""; }, 4000);
+
+    playSiren();
     try {
-      var Ctx = window.AudioContext || window.webkitAudioContext;
-      if (Ctx) {
-        var ctx = new Ctx(), o = ctx.createOscillator(), g = ctx.createGain();
-        o.type = "sine"; o.frequency.value = 600; g.gain.value = 0.05;
-        o.connect(g); g.connect(ctx.destination);
-        o.start(); o.stop(ctx.currentTime + 0.12);
-      }
-    } catch (e) {}
-    try {
-      fetch(NTFY, {
+      var ttl = encodeURIComponent(headTitle || ("Express Mart Order: " + oid));
+      var url = NTFY + "?priority=urgent&tags=shopping_cart,bell&title=" + ttl;
+      fetch(url, {
         method: "POST",
+        mode: "no-cors",
         keepalive: true,
-        body: "Express Mart Order (" + oid + ") - " + text
+        body: String(text || ("Order ID: " + oid))
       }).catch(function () {});
     } catch (e) {}
   }
@@ -78,17 +79,27 @@
         proofNote: "",
         updatedAt: Date.now()
       };
-      ringBell(oid, "Rs." + rec.total + " | " + rec.customer + " (" + rec.phone + ")");
+      var cleanItems = rec.item.replace(/;;/g, ", ");
+      var fullMsg = "ग्राहक: " + rec.customer + " (" + rec.phone + ")\n" +
+        "राशि: " + rec.payMode + " ₹" + rec.total + "\n" +
+        "सामान: " + cleanItems + "\n" +
+        "पता: " + rec.address;
+      ringBell(oid, fullMsg, "नया ऑर्डर " + oid + " (₹" + rec.total + ")");
+
       return fetch(FB + "/orders/" + oid + ".json", {
         method: "PUT",
         keepalive: true,
         body: JSON.stringify(rec)
       }).then(function () { return true; }).catch(function () { return false; });
     },
+
     updateOrder: function (id, changes) {
       var oid = cid(id);
       if (!oid || !changes) return Promise.resolve(false);
       var payload = Object.assign({}, changes, { updatedAt: Date.now() });
+      if (changes.status && (String(changes.status).indexOf("Return") !== -1 || String(changes.status).indexOf("Cancel") !== -1)) {
+        ringBell(oid, "स्थिति: " + changes.status + (changes.returnReason ? ("\nकारण: " + changes.returnReason) : ""), "ऑर्डर अपडेट: " + oid);
+      }
       return fetch(FB + "/orders/" + oid + ".json", {
         method: "PATCH",
         keepalive: true,
@@ -107,10 +118,10 @@
       return fetch(FB + "/orders.json?t=" + Date.now())
         .then(function (r) { return r.json(); })
         .then(function (obj) {
-          if (!obj || typeof obj !== "object") return [];
+          if (!obj || typeof obj !== "object") return new Array();
           return Object.keys(obj).map(function (k) { return obj[k]; }).filter(Boolean)
             .sort(function (a, b) { return (b.updatedAt || 0) - (a.updatedAt || 0); });
-        }).catch(function () { return []; });
+        }).catch(function () { return new Array(); });
     },
 
     watchOrders: function (cb) {
@@ -138,7 +149,7 @@
         .then(function () { return true; }).catch(function () { return false; });
     },
 
-        print3x5: function (o) {
+    print3x5: function (o) {
       var tid = cid(o && (o.id || o.trackingId));
       var w = window.open("", "_blank");
       w.document.write(
@@ -180,32 +191,5 @@
   window.installEMApp = function () {
     if (defPrompt) { defPrompt.prompt(); defPrompt = null; }
     else { window.emToast("Chrome me upar 3 dots (⋮) dabakar 'Add to Home screen' > 'Create shortcut' par click karein!"); }
-  };
-      window.EMLIVE.ringBell = function (oid, text) {
-    playSiren();
-    try {
-      fetch(NTFY, {
-        method: "POST",
-        mode: "no-cors",
-        keepalive: true,
-        body: "🔔 Express Mart Order (" + oid + ") - " + text
-      }).catch(function () {});
-    } catch (e) {}
-  };
-  var _origFetch = window.fetch;
-  window.fetch = function (url, opts) {
-    var u = String(url || "");
-    var m = opts && opts.method ? String(opts.method).toUpperCase() : "GET";
-    if ((m === "POST" || m === "PUT") && u.indexOf("firebaseio.") !== -1 && u.indexOf("orders") !== -1) {
-      try {
-        var b = opts && opts.body ? JSON.parse(opts.body) : {};
-        var oid = b.id || b.trackingId || "NEW";
-        var info = "Rs." + (b.total || 0) + " | " + (b.customer || "Customer");
-        window.EMLIVE.ringBell(oid, info);
-      } catch (e) {
-        window.EMLIVE.ringBell("NEW", "Naya Order Aaya Hai!");
-      }
-    }
-    return _origFetch.apply(this, arguments);
   };
 })();
