@@ -726,6 +726,15 @@ emIdbLoad(function (cached) {
     }
   });
 });
+EMLIVE.getNode("product_gallery").then(function (allGal) {
+  if (!allGal || typeof allGal !== "object") return;
+  PRODS.forEach(function (p) {
+    if (p && p.sn && Array.isArray(allGal[p.sn]) && allGal[p.sn].length > 1) {
+      p.img = allGal[p.sn][0];
+      p.imgs = allGal[p.sn];
+    }
+  });
+});
 </script>
 </body>
 </html>
