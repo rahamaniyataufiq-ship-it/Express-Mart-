@@ -1086,6 +1086,51 @@ renderAdminProdList = function () {
   var inp = document.getElementById("adProdSearchIn");
   if (inp && ADMIN_SEARCH_Q) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
 };
+function confirmCallWA(id) {
+  var o = ALL_LIVE.find(function (x) { return x.id === id; });
+  if (!o) return;
+  EMLIVE.updateOrder(id, { callConfirmed: true }).then(function () {
+    var ph = String(o.phone || "").replace(/\D/g, "").slice(-10);
+    if (ph.length !== 10) return alert("ऑर्डर Confirmed मार्क हो गया!");
+    var msg = "नमस्ते *" + o.customer + "* जी! 🙏\n*Express Mart (कौड़ीराम)* से आपका ऑर्डर कॉल पर *Confirm* कर लिया गया है।\n\n" +
+      "📦 *ऑर्डर ID:* " + o.id + "\n" +
+      "🛍️ *सामान:* " + String(o.item || "").replace(/;;/g, ", ") + "\n" +
+      "💰 *कुल राशि:* " + o.payMode + " ₹" + o.total + "\n" +
+      "📍 *पता:* " + o.address + "\n\n" +
+      "आपका पैकेट पैक किया जा रहा है और जल्द ही डिलीवर किया जाएगा। (100% Open-Box Delivery उपलब्ध)";
+    window.open(EMLIVE.P + "wa." + "me/91" + ph + "?text=" + encodeURIComponent(msg), "_blank");
+  });
+}
+
+function rejectFakeOrder(id) {
+  if (!confirm("क्या ग्राहक ने मना किया / Fake ऑर्डर है? इसे Cancelled मार्क करें?")) return;
+  EMLIVE.updateOrder(id, { status: "Cancelled", returnReason: "Call पर रद्द / Fake Order" });
+}
+
+var _prevRenderOrdersCall = renderOrdersLive;
+renderOrdersLive = function (list) {
+  _prevRenderOrdersCall(list);
+  var box = document.getElementById("liveOrdBox");
+  if (!box) return;
+  var cards = box.querySelectorAll(".card");
+  cards.forEach(function (c, idx) {
+    var o = ALL_LIVE[idx];
+    if (!o || !o.id) return;
+    var ph = String(o.phone || "").replace(/\D/g, "").slice(-10);
+    var isConf = !!o.callConfirmed;
+    var bar = document.createElement("div");
+    bar.className = "row";
+    bar.style.cssText = "background:#f8fafc;padding:6px;border-radius:7px;border:1px dashed #cbd5e1;margin-top:7px";
+    bar.innerHTML =
+      "<a class='ubtn' href='tel:" + ph + "' style='background:#0284c7;color:#fff;padding:8px 6px'>📞 Call</a>" +
+      "<button onclick=\"confirmCallWA('" + o.id + "')\" style='background:" + (isConf ? "#15803d" : "#16a34a") + ";color:#fff;padding:8px 6px;flex:1.5'>" +
+      (isConf ? "✅ Call Confirmed (WA)" : "✔️ Confirm + WA") + "</button>" +
+      "<button onclick=\"rejectFakeOrder('" + o.id + "')\" style='background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5;padding:8px 6px;flex:.8'>❌ Cancel</button>";
+    var firstRow = c.querySelector(".row");
+    if (firstRow) c.insertBefore(bar, firstRow);
+    else c.appendChild(bar);
+  });
+};
 </script>
 </body>
 </html>
