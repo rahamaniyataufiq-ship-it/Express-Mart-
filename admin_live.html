@@ -1191,6 +1191,24 @@ renderAdminProdList = function () {
     return "loadToTopForm('" + sn + "')\" style='flex:none;background:#16a34a;color:#fff;padding:6px 7px'>✏️</button><button onclick=\"quickEditPrice('" + sn + "')";
   });
 };
+(function autoRecoverSavedGallery() {
+  Promise.all([EMLIVE.getNode("products_map"), EMLIVE.getNode("product_gallery")]).then(function (res) {
+    var mp = res[0] || {}, gal = res[1] || {}, fixed = 0;
+    Object.keys(gal).forEach(function (sn) {
+      if (mp[sn] && Array.isArray(gal[sn]) && gal[sn].length && (!mp[sn].imgs || mp[sn].imgs.length < gal[sn].length || mp[sn].img !== gal[sn][0])) {
+        mp[sn].img = gal[sn][0];
+        mp[sn].imgs = gal[sn];
+        FAST_PMAP[sn] = mp[sn];
+        EMLIVE.setNode("products_map/" + sn, mp[sn]);
+        fixed++;
+      }
+    });
+    if (fixed > 0) {
+      renderAdminProdList();
+      alert("✅ कमाल हो गया! आपके " + fixed + " सामानों की सभी HD फ़ोटो और ज़ूम अपने-आप ठीक हो गए — दोबारा अपलोड नहीं करना पड़ेगा!");
+    }
+  });
+})();
 </script>
 </body>
 </html>
