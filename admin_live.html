@@ -1209,6 +1209,47 @@ renderAdminProdList = function () {
     }
   });
 })();
+(function syncManualProdsToAdmin() {
+  Promise.all([EMLIVE.getNode("products_map"), EMLIVE.getNode("products")]).then(function (res) {
+    var mp = (res[0] && typeof res[0] === "object") ? res[0] : {};
+    var oldArr = Array.isArray(res[1]) ? res[1] : new Array();
+    var changed = false;
+
+    Object.keys(mp).forEach(function (k) {
+      var item = mp[k];
+      if (item && item.n && !item.sn) {
+        item.sn = k.indexOf("SN-") === 0 ? k : ("SN-" + Math.floor(1000 + Math.random() * 9000));
+        FAST_PMAP[item.sn] = item;
+        EMLIVE.setNode("products_map/" + item.sn, item);
+        changed = true;
+      } else if (item && item.n) {
+        FAST_PMAP[k] = item;
+      }
+    });
+
+    var existingNames = Object.keys(FAST_PMAP).map(function (k) {
+      return String((FAST_PMAP[k] && FAST_PMAP[k].n) || "").trim().toLowerCase();
+    });
+
+    oldArr.forEach(function (p, idx) {
+      if (!p || !p.n) return;
+      var nm = String(p.n).trim().toLowerCase();
+      var sn = p.sn ? String(p.sn).trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "") : "";
+      if (!sn) sn = "SN-M" + (100 + idx);
+      if (!FAST_PMAP[sn] && existingNames.indexOf(nm) === -1) {
+        p.sn = sn;
+        if (!p.addedAt) p.addedAt = Date.now() + ((50 - idx) * 1000);
+        FAST_PMAP[sn] = p;
+        EMLIVE.setNode("products_map/" + sn, p);
+        changed = true;
+      }
+    });
+
+    if (changed || Object.keys(FAST_PMAP).length) {
+      renderAdminProdList();
+    }
+  });
+})();
 </script>
 </body>
 </html>
