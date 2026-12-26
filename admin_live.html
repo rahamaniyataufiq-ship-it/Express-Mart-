@@ -1133,6 +1133,64 @@ function attachCallBarsNow() {
 
 setInterval(attachCallBarsNow, 500);
 attachCallBarsNow();
+quickPhotoSafe = function (sn, inp) {
+  if (!FAST_PMAP[sn] || !inp.files || !inp.files.length) return;
+  var files = Array.prototype.slice.call(inp.files, 0, 6), hdArr = new Array(), done = 0;
+  files.forEach(function (file, idx) {
+    var rd = new FileReader();
+    rd.onload = function (ev) {
+      var img = new Image();
+      img.onload = function () {
+        var c = document.createElement("canvas"), s = Math.min(1, 520 / img.width);
+        c.width = img.width * s; c.height = img.height * s;
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        hdArr[idx] = c.toDataURL("image/jpeg", 0.72);
+        done++;
+        if (done === files.length) {
+          var clean = hdArr.filter(Boolean);
+          FAST_PMAP[sn].img = clean[0];
+          FAST_PMAP[sn].imgs = clean;
+          EMLIVE.setNode("products_map/" + sn, FAST_PMAP[sn]).then(function () {
+            renderAdminProdList();
+            alert("✅ [" + sn + "] की सभी " + clean.length + " HD फ़ोटो (ज़ूम और गैलरी के साथ) सेव हो गईं!");
+          });
+        }
+      };
+      img.src = ev.target.result;
+    };
+    rd.readAsDataURL(file);
+  });
+};
+
+function loadToTopForm(sn) {
+  var p = FAST_PMAP[sn];
+  if (!p) return;
+  setAdminStore(p.storeType || "SHOP");
+  document.getElementById("pSn").value = p.sn || "";
+  document.getElementById("pCat").value = p.c || "";
+  document.getElementById("pName").value = p.n || "";
+  document.getElementById("pMrp").value = p.mrp || "";
+  document.getElementById("pPrice").value = p.p || "";
+  document.getElementById("pSizes").value = p.sizes || "";
+  document.getElementById("pColors").value = p.colors || "";
+  document.getElementById("pDesc").value = p.desc || "";
+  UP_IMGS = Array.isArray(p.imgs) ? p.imgs.slice() : new Array(p.img || "logo.png");
+  document.getElementById("photoPrev").innerHTML = UP_IMGS.map(function (u) {
+    return "<img src='" + u + "' style='width:52px;height:52px;object-fit:cover;border-radius:6px;border:1px solid #94a3b8'>";
+  }).join("");
+  calcDiscPct();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+var _prevRenderFullEdit = renderAdminProdList;
+renderAdminProdList = function () {
+  _prevRenderFullEdit();
+  var box = document.getElementById("prodListBox");
+  if (!box) return;
+  box.innerHTML = box.innerHTML.replace(/quickEditPrice\('([^']+)'\)/g, function (m, sn) {
+    return "loadToTopForm('" + sn + "')\" style='flex:none;background:#16a34a;color:#fff;padding:6px 7px'>✏️</button><button onclick=\"quickEditPrice('" + sn + "')";
+  });
+};
 </script>
 </body>
 </html>
