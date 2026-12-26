@@ -735,6 +735,23 @@ EMLIVE.getNode("product_gallery").then(function (allGal) {
     }
   });
 });
+function emHasRealPhoto(p) {
+  if (!p || !p.img) return false;
+  var u = String(p.img).trim().toLowerCase();
+  if (!u || u === "logo.png" || u.indexOf("placehold.co") !== -1) return false;
+  return true;
+}
+
+if (typeof renderHome === "function") {
+  var _prevRenderOnlyReal = renderHome;
+  renderHome = function () {
+    if (Array.isArray(PRODS)) {
+      PRODS = PRODS.filter(emHasRealPhoto);
+    }
+    _prevRenderOnlyReal();
+  };
+  renderHome();
+}
 </script>
 </body>
 </html>
