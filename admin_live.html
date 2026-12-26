@@ -1107,19 +1107,18 @@ function rejectFakeOrder(id) {
   EMLIVE.updateOrder(id, { status: "Cancelled", returnReason: "Call पर रद्द / Fake Order" });
 }
 
-var _prevRenderOrdersCall = renderOrdersLive;
-renderOrdersLive = function (list) {
-  _prevRenderOrdersCall(list);
+function attachCallBarsNow() {
   var box = document.getElementById("liveOrdBox");
-  if (!box) return;
+  if (!box || !Array.isArray(ALL_LIVE) || !ALL_LIVE.length) return;
   var cards = box.querySelectorAll(".card");
   cards.forEach(function (c, idx) {
+    if (c.querySelector(".call-confirm-bar")) return;
     var o = ALL_LIVE[idx];
     if (!o || !o.id) return;
     var ph = String(o.phone || "").replace(/\D/g, "").slice(-10);
     var isConf = !!o.callConfirmed;
     var bar = document.createElement("div");
-    bar.className = "row";
+    bar.className = "row call-confirm-bar";
     bar.style.cssText = "background:#f8fafc;padding:6px;border-radius:7px;border:1px dashed #cbd5e1;margin-top:7px";
     bar.innerHTML =
       "<a class='ubtn' href='tel:" + ph + "' style='background:#0284c7;color:#fff;padding:8px 6px'>📞 Call</a>" +
@@ -1130,7 +1129,10 @@ renderOrdersLive = function (list) {
     if (firstRow) c.insertBefore(bar, firstRow);
     else c.appendChild(bar);
   });
-};
+}
+
+setInterval(attachCallBarsNow, 500);
+attachCallBarsNow();
 </script>
 </body>
 </html>
