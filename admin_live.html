@@ -1326,6 +1326,80 @@ EMLIVE.print3x5 = function (o) {
     im.src = qrApi;
   });
 };
+function printThankYouCard(id) {
+  var o = ALL_LIVE.find(function (x) { return x.id === id; });
+  if (!o) return;
+  var tid = EMLIVE.cid(o.id || o.trackingId);
+  var dt = o.updatedAt ? new Date(o.updatedAt).toLocaleDateString("en-IN") : new Date().toLocaleDateString("en-IN");
+  var cname = o.customer || "Valued Customer";
+  var pay = String(o.payMode || "COD").toUpperCase();
+  var shopUrl = location.origin + location.pathname.replace("admin_live.html", "shop_live.html");
+  var qrApi = EMLIVE.qrUrl(shopUrl);
+  var isEligible = Number(o.total || 0) >= 199;
+
+  var w = window.open("", "_blank");
+  function renderCard(qrData) {
+    w.document.open();
+    w.document.write(
+      "<html><head><style>" +
+      "@page{size:4in 6in;margin:0}*{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;color:#000}" +
+      "html,body{margin:0;padding:0;font-family:Arial,'Noto Sans Devanagari',sans-serif}" +
+      ".box{width:3.88in;height:5.88in;margin:0.06in auto;border:4px double #000;padding:9px 10px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;text-align:center;page-break-inside:avoid;overflow:hidden}" +
+      ".top{background:#000!important;padding:6px;border-radius:6px}" +
+      ".top div{color:#fff!important;font-weight:900}" +
+      ".nm{border:2px dashed #000;padding:6px;border-radius:8px;background:#f8fafc}" +
+      ".cod-pill{display:inline-block;border:2.5px solid #000;padding:3px 10px;border-radius:6px;font-size:14px;font-weight:900;margin-top:4px;background:#fff}" +
+      ".dhamaka{border:3px solid #000;border-radius:10px;padding:7px 6px}" +
+      ".amt{background:#000!important;color:#fff!important;display:inline-block;padding:4px 14px;border-radius:20px;font-size:19px;font-weight:900;margin:3px 0}" +
+      ".dots{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:5px}" +
+      ".dot{border:1.5px solid #000;border-radius:5px;padding:2px 0;font-size:9.5px;font-weight:900}" +
+      ".ft{display:flex;justify-content:space-between;align-items:center;border-top:2px solid #000;padding-top:5px;text-align:left;font-size:9.8px;font-weight:800}" +
+      "</style></head><body><div class='box'>" +
+      "<div class='top'><div style='font-size:16.5px;letter-spacing:.5px'>EXPRESS MART</div><div style='font-size:9.5px;margin-top:2px'>KAURIRAM'S #1 ONLINE SUPERSTORE (273413)</div></div>" +
+      "<div class='nm'><div style='font-size:11.5px;font-weight:800'>दिल से धन्यवाद (Thank You)</div>" +
+      "<div style='font-size:18px;font-weight:900;margin:2px 0'>🙏 " + cname + " जी!</div>" +
+      "<div style='font-size:10.5px;font-weight:800'>Order ID: <b>" + tid + "</b> • Date: " + dt + "</div>" +
+      "<div class='cod-pill'>" + pay + " AMOUNT : Rs. " + (o.total || 0) + "/-</div></div>" +
+      "<div class='dhamaka'>" +
+      "<div style='font-size:11.5px;font-weight:900;text-decoration:underline'>🔥 रियल कैश महा-धमाका ऑफ़र 🔥</div>" +
+      "<div class='amt'>₹100 सीधा नकद / UPI</div>" +
+      "<div style='font-size:11px;font-weight:800;line-height:1.38;margin-top:2px'>यह कार्ड संभाल कर रखें! अपने नाम के ऐसे <b>10 ओरिजिनल Thank You Card</b> (₹199+ ऑर्डर वाले) जमा करके वापस दें और हमसे सीधा <b>₹100 Cash या PhonePe/UPI</b> ले लें!</div>" +
+      "<div class='dots'><div class='dot'>1</div><div class='dot'>2</div><div class='dot'>3</div><div class='dot'>4</div><div class='dot'>5</div><div class='dot'>6</div><div class='dot'>7</div><div class='dot'>8</div><div class='dot'>9</div><div class='dot'>10=₹100</div></div>" +
+      "</div>" +
+      "<div style='font-size:10px;font-weight:900;background:#f1f5f9;padding:4px;border-radius:6px;border:1.5px solid #000'>" +
+      (isEligible ? "✅ VALID REWARD CARD (1/10) • Sign: _________" : "ℹ️ (नोट: ₹199+ के ऑर्डर पर ही रिवॉर्ड कार्ड मान्य होगा)") +
+      "</div>" +
+      "<div class='ft'><div style='line-height:1.35'><b>अगला ऑर्डर घर बैठे करें:</b><br>• 100% Open-Box Delivery<br>• ₹199+ पर FREE Delivery<br>• Ordered Through Express Mart</div>" +
+      "<div style='text-align:center'><img src='" + qrData + "' style='width:70px;height:70px;border:2px solid #000;padding:1px;display:block'><span style='font-size:8px'>SCAN TO ORDER</span></div></div>" +
+      "</div></body></html>"
+    );
+    w.document.close();
+    setTimeout(function () { w.focus(); w.print(); }, 350);
+  }
+
+  fetch(qrApi).then(function (r) { return r.blob(); }).then(function (b) {
+    var rd = new FileReader();
+    rd.onloadend = function () { renderCard(rd.result); };
+    rd.readAsDataURL(b);
+  }).catch(function () { renderCard(qrApi); });
+}
+
+function attachThankYouBtns() {
+  var box = document.getElementById("liveOrdBox");
+  if (!box || !Array.isArray(ALL_LIVE)) return;
+  box.querySelectorAll(".card").forEach(function (c, idx) {
+    if (c.querySelector(".ty-card-btn")) return;
+    var o = ALL_LIVE[idx];
+    if (!o || !o.id) return;
+    var b = document.createElement("button");
+    b.className = "ty-card-btn";
+    b.style.cssText = "width:100%;margin-top:6px;background:#7c3aed;color:#fff;padding:8px;border:none;border-radius:7px;font-weight:900;font-size:12.5px;cursor:pointer";
+    b.innerText = "🎁 Print Thank You + ₹100 Dhamaka Card";
+    b.onclick = function () { printThankYouCard(o.id); };
+    c.appendChild(b);
+  });
+}
+setInterval(attachThankYouBtns, 600);
 </script>
 </body>
 </html>
