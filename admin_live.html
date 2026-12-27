@@ -1250,6 +1250,60 @@ renderAdminProdList = function () {
     }
   });
 })();
+EMLIVE.print3x5 = function (o) {
+  if (!o) return;
+  var tid = EMLIVE.cid(o.id || o.trackingId);
+  var baseTs = o.updatedAt ? Number(o.updatedAt) : Date.now();
+  var promDt = new Date(baseTs + 86400000).toLocaleDateString("en-IN");
+  var pay = String(o.payMode || "COD").toUpperCase();
+
+  var raw = String(o.item || "Express Mart Order").split(";;").map(function (s, i) {
+    var t = s.trim();
+    var qm = t.match(/(x\d+\s*\([^)]+\)|x\d+)$/i);
+    var qt = qm ? " " + qm[0] : "";
+    var shortName = t.split(/\s*[—|–-]\s*/)[0].trim();
+    if (shortName.length > 36) shortName = shortName.slice(0, 34) + "..";
+    if (qt && shortName.indexOf(qm[0]) === -1) shortName += qt;
+    return (i + 1) + ". " + shortName;
+  });
+  var itemHtml = raw.slice(0, 4).join("<br>") + (raw.length > 4 ? "<br><b>+ " + (raw.length - 4) + " और आइटम (बिल देखें)</b>" : "");
+
+  var w = window.open("", "_blank");
+  w.document.write(
+    "<html><head><style>" +
+    "@page{size:4in 6in;margin:0}html,body{margin:0;padding:0;font-family:Arial,'Noto Sans Devanagari',sans-serif;color:#000}" +
+    ".box{width:3.88in;height:5.88in;margin:0.06in auto;border:3.5px solid #000;padding:9px 10px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;page-break-inside:avoid}" +
+    ".hd{display:flex;justify-content:space-between;align-items:center;background:#000;color:#fff;padding:7px 10px;font-size:17px;font-weight:900;letter-spacing:.4px}" +
+    ".sub{display:flex;justify-content:space-between;border-bottom:2.5px solid #000;padding:5px 2px;font-size:12px;font-weight:900}" +
+    ".mid{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #000;padding:8px 2px;gap:8px}" +
+    ".cod{border:3px solid #000;padding:6px 10px;margin-top:7px;display:inline-block;font-size:20px;font-weight:900}" +
+    ".addr{border-bottom:2.5px solid #000;padding:8px 2px;line-height:1.38}" +
+    ".itm{border-bottom:2.5px solid #000;padding:7px 2px;font-size:12px;line-height:1.42;font-weight:800}" +
+    ".bar{text-align:center;border-bottom:2px dashed #000;padding:5px 0;font-family:monospace;font-size:15px;letter-spacing:3.5px;font-weight:900}" +
+    ".ft{display:flex;justify-content:space-between;align-items:center;padding-top:5px;font-size:10.5px;font-weight:800;line-height:1.32}" +
+    "</style></head><body><div class='box'>" +
+    "<div><div class='hd'><span>🛒 EXPRESS MART</span><span>" + pay + "</span></div>" +
+    "<div class='sub'><span>HUB: KAURIRAM (273413)</span><span>DELIVERY BY: " + promDt + "</span></div></div>" +
+    "<div class='mid'><div><div style='font-size:11.5px;font-weight:800'>ORDER / AWB ID:</div>" +
+    "<div style='font-size:19px;font-weight:900;margin-top:2px'>" + tid + "</div>" +
+    "<div class='cod'>" + pay + " : Rs." + (o.total || 0) + "/-</div></div>" +
+    "<div style='text-align:center'><img src='" + EMLIVE.qrUrl(tid) + "' style='width:124px;height:124px;border:2.5px solid #000;padding:2px'><div style='font-size:9.5px;font-weight:900;margin-top:2px'>SCAN TO ASSIGN</div></div></div>" +
+    "<div class='addr'><div style='font-size:10.5px;font-weight:900;text-decoration:underline'>DELIVER TO:</div>" +
+    "<div style='font-size:19px;font-weight:900;margin:3px 0'>" + (o.customer || "Customer") + "</div>" +
+    "<div style='font-size:14px;font-weight:800'>" + (o.address || "Kauriram (273413)") + "</div></div>" +
+    "<div class='itm'><div style='font-size:10.5px;text-decoration:underline;margin-bottom:3px'>📦 SHORT ITEM SUMMARY (" + raw.length + "):</div>" + itemHtml + "</div>" +
+    "<div class='bar'>||| || |||| | ||| |||| |||<br><span style='font-size:11px;letter-spacing:1px'>*" + tid + "*</span></div>" +
+    "<div class='ft'><div><b>RETURN / SELLER:</b> Express Mart<br>Kauriram Market, Gorakhpur - 273413<br>Ordered Through Express Mart</div>" +
+    "<div style='border:2px solid #000;padding:4px 7px;text-align:right'>✅ 100% OPEN-BOX<br>⚡ 24 HR PROMISE<br>🔄 24H RETURN*</div></div>" +
+    "</div></body></html>"
+  );
+  w.document.close();
+  var done = false;
+  function gp() { if (!done) { done = true; w.print(); } }
+  var im = w.document.querySelector("img");
+  if (im) im.onload = gp;
+  setTimeout(gp, 1500);
+};
 </script>
 </body>
 </html>
