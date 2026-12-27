@@ -1330,11 +1330,13 @@ printInvoiceA4 = function (id) {
   var o = ALL_LIVE.find(function (x) { return x.id === id; });
   if (!o) return;
   var tid = EMLIVE.cid(o.id || o.trackingId);
-  var dt = o.updatedAt ? new Date(o.updatedAt).toLocaleDateString("en-IN") : new Date().toLocaleDateString("en-IN");
+  var baseTs = o.updatedAt ? Number(o.updatedAt) : Date.now();
+  var dt = new Date(baseTs).toLocaleDateString("en-IN");
+  var expDt = new Date(baseTs + (30 * 86400000)).toLocaleDateString("en-IN");
   var pay = String(o.payMode || "COD").toUpperCase();
   var cname = o.customer || "Customer";
   var shopUrl = location.origin + location.pathname.replace("admin_live.html", "shop_live.html");
-  var qrSrc = EMLIVE.qrUrl(shopUrl);
+  var qrApi = EMLIVE.qrUrl(shopUrl);
 
   var rawItems = String(o.item || "").split(";;").filter(Boolean);
   var hasDel19 = o.item && String(o.item).indexOf("DEL-19") !== -1;
@@ -1348,64 +1350,68 @@ printInvoiceA4 = function (id) {
     return "<tr><td style='text-align:center'>" + (i + 1) + "</td><td>" + t + "</td><td style='text-align:center'>" + qty + "</td></tr>";
   }).join("");
 
-  var html = "<html><head><style>" +
-    "@page{size:A4;margin:8mm}*{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;color:#000;box-sizing:border-box}" +
-    "body{margin:0;padding:4px;font-family:Arial,'Noto Sans Devanagari',sans-serif}" +
-    ".inv{border:2.5px solid #000;padding:12px}" +
-    ".ihd{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #000;padding-bottom:8px}" +
-    "table{width:100%;border-collapse:collapse;margin-top:8px;font-size:12.5px}" +
-    "th,td{border:1.5px solid #000;padding:6px 8px;text-align:left}" +
-    "th{background:#f1f5f9!important;font-weight:900}" +
-    ".cut{margin:14px 0;border-top:2px dashed #000;text-align:center;font-size:11px;font-weight:900;position:relative}" +
-    ".cut span{background:#fff;padding:0 10px;position:relative;top:-8px}" +
-    ".ty{border:3.5px double #000;border-radius:10px;padding:12px}" +
-    ".ty-top{background:#000!important;padding:7px 12px;border-radius:6px;display:flex;justify-content:space-between;align-items:center}" +
-    ".ty-top span{color:#fff!important;font-weight:900}" +
-    ".ty-grid{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:10px}" +
-    ".cod-tag{display:inline-block;border:2px solid #000;padding:4px 10px;border-radius:6px;font-weight:900;font-size:13.5px;margin-top:5px}" +
-    ".offer-box{border:2.5px solid #000;border-radius:8px;padding:8px 10px;margin-top:9px;text-align:center}" +
-    ".cash-pill{background:#000!important;color:#fff!important;display:inline-block;padding:4px 14px;border-radius:20px;font-size:16px;font-weight:900;margin:3px 0}" +
-    ".slots{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin-top:7px}" +
-    ".sl{border:1.5px solid #000;border-radius:4px;padding:3px 0;font-size:10px;font-weight:900;text-align:center}" +
-    "</style></head><body>" +
-    "<div class='inv'>" +
-    "<div class='ihd'><div><div style='font-size:20px;font-weight:900'>EXPRESS MART</div><div style='font-size:12px;font-weight:700'>Kauriram, Gorakhpur (273413)</div></div>" +
-    "<div style='text-align:right;font-size:12px;line-height:1.4'><b>SALE & PACKING INVOICE</b><br>Order ID: <b>" + tid + "</b> | Date: " + dt + "<br>Mode: <b>" + pay + "</b></div></div>" +
-    "<div style='padding:8px 0;font-size:13px;line-height:1.45'><b>Customer:</b> " + cname + "<br><b>Mobile:</b> " + (o.phone || "") + "<br><b>Address:</b> " + (o.address || "") + "</div>" +
-    "<table><thead><tr><th style='width:46px;text-align:center'>S.No</th><th>Product Description & Serial No.</th><th style='width:54px;text-align:center'>Qty</th></tr></thead><tbody>" + rowsHtml + "</tbody></table>" +
-    "<div style='text-align:right;font-size:17px;font-weight:900;padding:9px 0;border-bottom:1.5px solid #000'>Total Payable: Rs." + (o.total || 0) + " (" + pay + ")</div>" +
-    "<div style='padding-top:6px;font-size:11px;font-weight:700;display:flex;justify-content:space-between'><span>24 Hours Delivery • 100% Open-Box Check Available • 24H Return Policy*</span><span>Ordered Through Express Mart</span></div>" +
-    "</div>" +
-    "<div class='cut'><span>✂️ यहाँ से काटकर ग्राहक को Thank You रिवॉर्ड कार्ड दें (KEEP THIS REWARD CARD) ✂️</span></div>" +
-    "<div class='ty'>" +
-    "<div class='ty-top'><span style='font-size:15px'>🎁 EXPRESS MART THANK YOU & REWARD CARD</span><span style='font-size:11.5px'>KAURIRAM (273413)</span></div>" +
-    "<div class='ty-grid'><div style='flex:1'>" +
-    "<div style='font-size:12px;font-weight:800'>दिल से धन्यवाद (Thank You For Shopping)</div>" +
-    "<div style='font-size:20px;font-weight:900;margin:2px 0'>🙏 " + cname + " जी!</div>" +
-    "<div style='font-size:11.5px;font-weight:800'>Order ID: <b>" + tid + "</b> • Date: " + dt + "</div>" +
-    "<div class='cod-tag'>" + pay + " AMOUNT : Rs. " + (o.total || 0) + "/-</div></div>" +
-    "<div style='text-align:center'><img id='a4QrImg' src='" + qrSrc + "' style='width:84px;height:84px;border:2px solid #000;padding:2px;display:block'><div style='font-size:8.5px;font-weight:900;margin-top:2px'>SCAN TO ORDER</div></div></div>" +
-    "<div class='offer-box'>" +
-    "<div style='font-size:12px;font-weight:900'>🔥 रियल कैश महा-धमाका : 10 कार्ड जमा करें = ₹100 सीधा नकद / UPI पाएं! 🔥</div>" +
-    "<div class='cash-pill'>₹100 REAL CASH / UPI REWARD</div>" +
-    "<div style='font-size:11.5px;font-weight:800;line-height:1.4'>यह कार्ड संभाल कर रखें! अपने नाम के ऐसे <b>10 ओरिजिनल Thank You Card</b> (₹199+ ऑर्डर वाले) संभाल कर रखें और 10 कार्ड वापस देकर हमसे सीधा <b>₹100 नकद या PhonePe/UPI</b> ले लें!</div>" +
-    "<div class='slots'><div class='sl'>1</div><div class='sl'>2</div><div class='sl'>3</div><div class='sl'>4</div><div class='sl'>5</div><div class='sl'>6</div><div class='sl'>7</div><div class='sl'>8</div><div class='sl'>9</div><div class='sl'>10=₹100</div></div></div>" +
-    "<div style='margin-top:8px;display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:900;background:#f8fafc;padding:6px 8px;border:1.5px solid #000;border-radius:6px'>" +
-    "<span>" + (isEligible ? "✅ VALID REWARD CARD (₹199+ Order Verified)" : "ℹ️ नोट: केवल ₹199+ सामान वाले ऑर्डर पर ही यह रिवॉर्ड कार्ड गिना जाएगा") + "</span>" +
-    "<span>Authorized Sign: _______________</span></div>" +
-    "</div></body></html>";
-
   var w = window.open("", "_blank");
   if (!w) return alert("कृपया ब्राउज़र में Pop-up Allow करें!");
-  w.document.open();
-  w.document.write(html);
-  w.document.close();
-  var done = false;
-  function trig() { if (!done) { done = true; w.focus(); w.print(); } }
-  var im = w.document.getElementById("a4QrImg");
-  if (im && im.complete) setTimeout(trig, 200);
-  else if (im) { im.onload = function () { setTimeout(trig, 200); }; im.onerror = trig; setTimeout(trig, 1200); }
-  else setTimeout(trig, 300);
+
+  function writeA4Now(qrDataUrl) {
+    var html = "<html><head><style>" +
+      "@page{size:A4;margin:8mm}*{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;color:#000;box-sizing:border-box}" +
+      "body{margin:0;padding:4px;font-family:Arial,'Noto Sans Devanagari',sans-serif}" +
+      ".inv{border:2.5px solid #000;padding:12px}" +
+      ".ihd{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #000;padding-bottom:8px}" +
+      "table{width:100%;border-collapse:collapse;margin-top:8px;font-size:12.5px}" +
+      "th,td{border:1.5px solid #000;padding:6px 8px;text-align:left}" +
+      "th{background:#f1f5f9!important;font-weight:900}" +
+      ".cut{margin:14px 0;border-top:2px dashed #000;text-align:center;font-size:11px;font-weight:900;position:relative}" +
+      ".cut span{background:#fff;padding:0 10px;position:relative;top:-8px}" +
+      ".ty{border:3.5px double #000;border-radius:10px;padding:12px}" +
+      ".ty-top{background:#000!important;padding:7px 12px;border-radius:6px;display:flex;justify-content:space-between;align-items:center}" +
+      ".ty-top span{color:#fff!important;font-weight:900}" +
+      ".ty-grid{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:10px}" +
+      ".cod-tag{display:inline-block;border:2px solid #000;padding:4px 10px;border-radius:6px;font-weight:900;font-size:13.5px;margin-top:5px}" +
+      ".offer-box{border:2.5px solid #000;border-radius:8px;padding:8px 10px;margin-top:9px;text-align:center}" +
+      ".cash-pill{background:#000!important;color:#fff!important;display:inline-block;padding:4px 14px;border-radius:20px;font-size:16px;font-weight:900;margin:3px 0}" +
+      ".slots{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin-top:7px}" +
+      ".sl{border:1.5px solid #000;border-radius:4px;padding:3px 0;font-size:10px;font-weight:900;text-align:center}" +
+      "</style></head><body>" +
+      "<div class='inv'>" +
+      "<div class='ihd'><div><div style='font-size:20px;font-weight:900'>EXPRESS MART</div><div style='font-size:12px;font-weight:700'>Kauriram, Gorakhpur (273413)</div></div>" +
+      "<div style='text-align:right;font-size:12px;line-height:1.4'><b>SALE & PACKING INVOICE</b><br>Order ID: <b>" + tid + "</b> | Date: " + dt + "<br>Mode: <b>" + pay + "</b></div></div>" +
+      "<div style='padding:8px 0;font-size:13px;line-height:1.45'><b>Customer:</b> " + cname + "<br><b>Mobile:</b> " + (o.phone || "") + "<br><b>Address:</b> " + (o.address || "") + "</div>" +
+      "<table><thead><tr><th style='width:46px;text-align:center'>S.No</th><th>Product Description & Serial No.</th><th style='width:54px;text-align:center'>Qty</th></tr></thead><tbody>" + rowsHtml + "</tbody></table>" +
+      "<div style='text-align:right;font-size:17px;font-weight:900;padding:9px 0;border-bottom:1.5px solid #000'>Total Payable: Rs." + (o.total || 0) + " (" + pay + ")</div>" +
+      "<div style='padding-top:6px;font-size:11px;font-weight:700;display:flex;justify-content:space-between'><span>24 Hours Delivery • 100% Open-Box Check Available • 24H Return Policy*</span><span>Ordered Through Express Mart</span></div>" +
+      "</div>" +
+      "<div class='cut'><span>✂️ यहाँ से काटकर ग्राहक को Thank You रिवॉर्ड कार्ड दें (1 MONTH VALIDITY) ✂️</span></div>" +
+      "<div class='ty'>" +
+      "<div class='ty-top'><span style='font-size:15px'>🎁 EXPRESS MART THANK YOU & REWARD CARD</span><span style='font-size:11.5px'>VALID FOR 30 DAYS</span></div>" +
+      "<div class='ty-grid'><div style='flex:1'>" +
+      "<div style='font-size:12px;font-weight:800'>दिल से धन्यवाद (Thank You For Shopping)</div>" +
+      "<div style='font-size:20px;font-weight:900;margin:2px 0'>🙏 " + cname + " जी!</div>" +
+      "<div style='font-size:11.5px;font-weight:800'>Order ID: <b>" + tid + "</b> • Issue Date: " + dt + " • <b>Valid Till: " + expDt + "</b></div>" +
+      "<div class='cod-tag'>" + pay + " AMOUNT : Rs. " + (o.total || 0) + "/-</div></div>" +
+      "<div style='text-align:center'><img src='" + qrDataUrl + "' style='width:84px;height:84px;border:2px solid #000;padding:2px;display:block'><div style='font-size:8.5px;font-weight:900;margin-top:2px'>SCAN TO ORDER</div></div></div>" +
+      "<div class='offer-box'>" +
+      "<div style='font-size:12px;font-weight:900'>🔥 रियल कैश महा-धमाका : 1 महीने में 10 कार्ड पूरे करें = ₹100 सीधा नकद / UPI पाएं! 🔥</div>" +
+      "<div class='cash-pill'>₹100 REAL CASH / UPI (WITHIN 1 MONTH)</div>" +
+      "<div style='font-size:11.2px;font-weight:800;line-height:1.4'><b>शर्तें लागू:</b> अपने नाम के ऐसे <b>10 ओरिजिनल Thank You Card</b> (प्रत्येक ₹199+ ऑर्डर वाले) पहले कार्ड की तारीख से <b>1 महीने (30 दिन) के अंदर</b> संभाल कर पूरा करें और 10 कार्ड वापस देकर हमसे सीधा <b>₹100 नकद या PhonePe/UPI</b> ले लें! (30 दिन बाद कार्ड स्वतः एक्सपायर हो जाएगा)</div>" +
+      "<div class='slots'><div class='sl'>1</div><div class='sl'>2</div><div class='sl'>3</div><div class='sl'>4</div><div class='sl'>5</div><div class='sl'>6</div><div class='sl'>7</div><div class='sl'>8</div><div class='sl'>9</div><div class='sl'>10=₹100</div></div></div>" +
+      "<div style='margin-top:8px;display:flex;justify-content:space-between;align-items:center;font-size:10.8px;font-weight:900;background:#f8fafc;padding:6px 8px;border:1.5px solid #000;border-radius:6px'>" +
+      "<span>" + (isEligible ? "✅ VALID CARD (₹199+ Verified • Expires: " + expDt + ")" : "ℹ️ नोट: केवल ₹199+ सामान वाले ऑर्डर पर ही यह रिवॉर्ड कार्ड मान्य होगा") + "</span>" +
+      "<span>Authorized Sign: _______________</span></div>" +
+      "</div></body></html>";
+
+    w.document.open();
+    w.document.write(html);
+    w.document.close();
+    setTimeout(function () { w.focus(); w.print(); }, 300);
+  }
+
+  fetch(qrApi).then(function (r) { return r.blob(); }).then(function (blob) {
+    var rd = new FileReader();
+    rd.onloadend = function () { writeA4Now(rd.result); };
+    rd.readAsDataURL(blob);
+  }).catch(function () { writeA4Now(qrApi); });
 };
 </script>
 </body>
