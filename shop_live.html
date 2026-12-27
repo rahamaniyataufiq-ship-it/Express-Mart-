@@ -905,6 +905,44 @@ openMyOrders = function () {
       }).join("")) + "</div>";
   });
 };
+(function enableInstantZeroLagShop() {
+  var _rawGet = EMLIVE.getNode;
+  EMLIVE.getNode = function (path) {
+    if (path === "products") return Promise.resolve(new Array());
+    return _rawGet.call(EMLIVE, path);
+  };
+
+  function pullFreshMap(ver) {
+    _rawGet.call(EMLIVE, "products_map").then(function (mp) {
+      if (!mp || typeof mp !== "object") return;
+      var list = Object.keys(mp).map(function (k) { return mp[k]; }).filter(function (x) {
+        return x && x.n && x.img && String(x.img).toLowerCase() !== "logo.png";
+      });
+      list.sort(function (a, b) { return Number(b.addedAt || 0) - Number(a.addedAt || 0); });
+      if (list.length) {
+        PRODS = list;
+        if (ver) localStorage.setItem("em_prods_ver", String(ver));
+        if (typeof emIdbSave === "function") emIdbSave(list);
+        renderHome();
+      }
+    });
+  }
+
+  if (typeof emIdbLoad === "function") {
+    emIdbLoad(function (cached) {
+      if (cached && Array.isArray(cached.items) && cached.items.length) {
+        PRODS = cached.items;
+        renderHome();
+      }
+      _rawGet.call(EMLIVE, "products_ver").then(function (remoteVer) {
+        var localVer = localStorage.getItem("em_prods_ver") || "";
+        if (!cached || !cached.items || !cached.items.length || !remoteVer || String(remoteVer) !== String(localVer)) {
+          pullFreshMap(remoteVer || Date.now());
+        }
+      });
+    });
+  }
+})();
 </script>
 </body>
 </html>
