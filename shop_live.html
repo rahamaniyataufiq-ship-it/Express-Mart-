@@ -752,6 +752,159 @@ if (typeof renderHome === "function") {
   };
   renderHome();
 }
+function showEmTermsModal() {
+  var old = document.getElementById("emTermsPop");
+  if (old) old.remove();
+  var m = document.createElement("div");
+  m.id = "emTermsPop";
+  m.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.8);display:flex;align-items:center;justify-content:center;z-index:9999;padding:14px";
+  m.innerHTML =
+    "<div style='background:#fff;border-radius:12px;padding:16px;max-width:390px;width:100%;max-height:82vh;overflow-y:auto;line-height:1.55;font-size:13px;color:#0f172a'>" +
+    "<h3 style='margin:0 0 8px;color:#0b5c4a;border-bottom:1.5px solid #cbd5e1;padding-bottom:6px'>📜 Express Mart नियम एवं शर्तें</h3>" +
+    "<b>1. 100% Open-Box Delivery नियम:</b><br>डिलीवरी पार्टनर के सामने ही पैकेट खोलकर सामान की संख्या, टूट-फूट और एक्सपायरी ज़रूर चेक कर लें। स्वीकार करने के बाद टूटे सामान का दावा मान्य नहीं होगा।<br><br>" +
+    "<b>2. केवल 24 घंटे की Return नीति:</b><br>डिलीवरी के समय से केवल <b>24 घंटे के भीतर</b> ही अंदरूनी खराबी या गलत सामान पर Return/Replacement अनुरोध किया जा सकता है। 24 घंटे बाद सुविधा स्वतः समाप्त (Expire) हो जाएगी।<br><br>" +
+    "<b>3. नो-रिटर्न सामान:</b><br>किराना/खाने-पीने का सामान, खुली ब्यूटी क्रीम/कॉस्मेटिक, और इस्तेमाल किया गया सामान वापस नहीं होगा।<br><br>" +
+    "<b>4. डिलीवरी शुल्क नीति:</b><br>₹199 से कम के ऑर्डर पर ₹19 डिलीवरी चार्ज लगेगा। ₹199 या अधिक के ऑर्डर पर डिलीवरी बिल्कुल <b>FREE</b> रहेगी।<br><br>" +
+    "<button onclick=\"document.getElementById('emTermsPop').remove()\" style='width:100%;background:#0f172a;color:#ffe500;border:none;padding:11px;border-radius:8px;font-weight:900;cursor:pointer'>समझ गया / बंद करें</button></div>";
+  document.body.appendChild(m);
+}
+
+openCart = function () {
+  checkSugarRule();
+  updateCartBadge();
+  var u = getUser() || { name: "", phone: "", vil: "", lmk: "", pin: "273413" };
+  var sub = CART.reduce(function (s, x) { return s + Number(x.p || 0) * Number(x.qty || 1); }, 0);
+  var grocSub = CART.filter(isGrocItem).reduce(function (s, x) { return s + Number(x.p || 0) * Number(x.qty || 1); }, 0);
+  var delCharge = (sub > 0 && sub < 199) ? 19 : 0;
+  var needFree = Math.max(0, 199 - sub);
+  var firstDone = localStorage.getItem("em_live_first_done");
+  var disc = (!firstDone && sub >= 199) ? 30 : 0;
+  var hasOffer = OFFER && OFFER.enabled && grocSub >= Number(OFFER.minOrder || 999999);
+  var gcBal = Number(document.getElementById("walTop").innerText || 0);
+  var gcCut = (USE_GC && gcBal > 0) ? Math.min(gcBal, Math.max(0, sub - disc)) : 0;
+  var total = sub - disc - gcCut + delCharge + (hasOffer ? Number(OFFER.price || 0) : 0);
+
+  document.getElementById("mainView").innerHTML = "<div class='box'>" +
+    "<h3 style='margin:0 0 8px'>🛒 आपका कार्ट (" + CART.length + ")</h3>" +
+    (!CART.length ? "<p>कार्ट अभी खाली है।</p><button class='btn' onclick='renderHome()' style='background:#2874f0;color:#fff'>🛍️ खरीदारी शुरू करें</button>" :
+      (delCharge > 0
+        ? "<div style='background:#fff7ed;border:1.5px solid #fb923c;color:#9a3412;padding:8px;border-radius:8px;font-size:12px;font-weight:800;margin-bottom:8px'>🚚 अभी ₹19 डिलीवरी चार्ज जुड़ा है — <b>₹" + needFree + "</b> का सामान और जोड़ें और <b>FREE Delivery</b> पाएं!</div>"
+        : "<div style='background:#f0fdf4;border:1.5px solid #22c55e;color:#15803d;padding:8px;border-radius:8px;font-size:12px;font-weight:800;margin-bottom:8px'>🎉 आपका ऑर्डर ₹199+ है — आपकी <b>Home Delivery FREE</b> है!</div>") +
+      CART.map(function (x, i) {
+        var q = x.qty || 1;
+        return "<div style='display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e2e8f0;padding:7px 0;font-size:13px'>" +
+          "<span><b>[" + (x.sn || "SN") + "]</b> " + x.n + (x.sel ? " (" + x.sel + ")" : "") + " × " + q + "<br><b style='color:#15803d'>₹" + (Number(x.p) * q) + "</b></span>" +
+          "<button onclick='CART.splice(" + i + ",1);openCart()' style='background:#fee2e2;color:#dc2626;border:none;padding:5px 9px;border-radius:6px;font-weight:800'>हटाएं</button></div>";
+      }).join("") +
+      "<div style='margin-top:8px;font-size:13px;line-height:1.7'>" +
+      "<div>सामान का कुल मूल्य: <b>₹" + sub + "</b></div>" +
+      (delCharge > 0 ? "<div style='color:#dc2626;font-weight:800'>डिलीवरी चार्ज (₹199 से कम): <b>+ ₹19</b></div>" : "<div style='color:#16a34a;font-weight:800'>डिलीवरी चार्ज (₹199+): <b>FREE (₹0)</b></div>") +
+      (disc ? "<div style='color:#16a34a;font-weight:800'>पहला ऑर्डर छूट: <b>- ₹30</b></div>" : "") +
+      (hasOffer ? "<div style='color:#d81b60;font-weight:800'>किराना ऑफ़र: " + OFFER.name + " (+₹" + OFFER.price + ")</div>" : "") +
+      (gcBal > 0 ? "<div style='background:#eff6ff;padding:7px;border-radius:6px;margin-top:4px'><label style='display:flex;align-items:center;gap:6px;font-weight:800'><input type='checkbox' " + (USE_GC ? "checked" : "") + " onchange='USE_GC=this.checked;openCart()' style='width:16px;height:16px;margin:0'> Wallet ₹" + gcBal + " इस्तेमाल करें</label></div>" : "") +
+      "</div><h3 style='margin:10px 0;color:#0f172a'>कुल देय राशि: ₹" + total + " (COD)</h3>" +
+      "<input id='cName' value='" + (u.name || "") + "' placeholder='आपका पूरा नाम *'>" +
+      "<input id='cPhone' value='" + (u.phone || "") + "' type='tel' placeholder='10-अंकों का मोबाइल नंबर *'>" +
+      "<input id='cVil' value='" + (u.vil || u.village || "") + "' placeholder='गाँव / मोहल्ला / बाज़ार का नाम *'>" +
+      "<input id='cLmk' value='" + (u.lmk || u.landmark || "") + "' placeholder='नज़दीकी पहचान (Landmark)'>" +
+      "<input id='cPin' value='" + (u.pin || "273413") + "' placeholder='पिनकोड (273413)'>" +
+      "<input id='cRef' placeholder='दोस्त का Refer Code (₹199+ पर उन्हें ₹10 मिलेंगे)'>" +
+      "<div style='background:#f8fafc;border:1.5px solid #cbd5e1;padding:9px;border-radius:8px;margin:10px 0;font-size:12px'>" +
+      "<label style='display:flex;align-items:flex-start;gap:8px;cursor:pointer;font-weight:800'>" +
+      "<input type='checkbox' id='chkEmTerms' checked style='width:18px;height:18px;margin-top:2px;flex:none'>" +
+      "<span>मैं <b>Express Mart</b> की Open-Box, ₹19 डिलीवरी और <b>24-घंटे रिटर्न शर्तों</b> से सहमत हूँ। <a href='javascript:void(0)' onclick='showEmTermsModal()' style='color:#2563eb;text-decoration:underline'>शर्तें पढ़ें</a></span></label></div>" +
+      "<button class='btn' style='background:#16a34a;color:#fff;font-size:15px;padding:12px;width:100%' onclick='placeOrderWithRules(" + total + "," + sub + "," + (hasOffer ? "true" : "false") + "," + gcCut + "," + delCharge + ")'>✅ ऑर्डर कन्फ़र्म करें (COD ₹" + total + ")</button>"
+    ) + "</div>";
+};
+function placeOrderWithRules(total, sub, hasOffer, gcCut, delCharge) {
+  var chk = document.getElementById("chkEmTerms");
+  if (chk && !chk.checked) {
+    return (window.emToast ? emToast("ऑर्डर करने से पहले नियम एवं शर्तों पर टिक (✓) करें!") : alert("कृपया नियम एवं शर्तों पर टिक करें!"));
+  }
+  var addedFeeRow = false;
+  if (delCharge > 0) {
+    CART.push({ sn: "DEL-19", n: "Delivery Charge (Order < ₹199)", p: 19, qty: 1, sel: "" });
+    addedFeeRow = true;
+  }
+  var beforeLen = CART.length;
+  placeOrderLive(total, sub, hasOffer, gcCut);
+  if (addedFeeRow && CART.length === beforeLen) {
+    CART.pop();
+  }
+}
+
+function triggerEmReturnBox(oid) {
+  if (typeof openRetModalLive === "function") return openRetModalLive(oid);
+  if (typeof askReturnLive === "function") return askReturnLive(oid);
+  if (typeof openReturnBox === "function") return openReturnBox(oid);
+  var m = document.createElement("div");
+  m.id = "retBoxModal";
+  m.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;z-index:9999;padding:14px";
+  m.innerHTML =
+    "<div style='background:#fff;border-radius:12px;padding:15px;max-width:360px;width:100%'>" +
+    "<h3 style='margin:0 0 8px;color:#dc2626'>🔄 24-Hour Return / Replacement</h3>" +
+    "<select id='retType' style='width:100%;padding:9px;border:1.5px solid #cbd5e1;border-radius:8px;font-weight:800;margin-bottom:8px'>" +
+    "<option value='Replacement'>सामान बदलना है (Replacement)</option>" +
+    "<option value='Return'>सामान वापस करना है (Return)</option></select>" +
+    "<select id='retWhy' style='width:100%;padding:9px;border:1.5px solid #cbd5e1;border-radius:8px;font-weight:800;margin-bottom:8px'>" +
+    "<option value='गलत साइज़ / वेरिएंट आ गया'>गलत साइज़ / वेरिएंट आ गया</option>" +
+    "<option value='अंदरूनी खराबी (Defective Item)'>अंदरूनी खराबी (Defective Item)</option>" +
+    "<option value='अलग सामान प्राप्त हुआ'>अलग सामान प्राप्त हुआ</option></select>" +
+    "<input id='retNote' placeholder='कोई अतिरिक्त विवरण (Optional)' style='width:100%;padding:9px;border:1.5px solid #cbd5e1;border-radius:8px;margin-bottom:10px'>" +
+    "<div style='display:grid;grid-template-columns:1fr 1fr;gap:8px'>" +
+    "<button onclick=\"document.getElementById('retBoxModal').remove()\" style='background:#64748b;color:#fff;border:none;padding:10px;border-radius:8px;font-weight:800'>रद्द करें</button>" +
+    "<button onclick=\"submitRetLive('" + oid + "')\" style='background:#ef4444;color:#fff;border:none;padding:10px;border-radius:8px;font-weight:800'>Submit</button></div></div>";
+  document.body.appendChild(m);
+}
+
+openMyOrders = function () {
+  var u = getUser();
+  if (!u || !u.phone) return openAccount();
+  document.getElementById("mainView").innerHTML = "<div class='box'>ऑर्डर लोड हो रहे हैं...</div>";
+  EMLIVE.fetchOrders().then(function (list) {
+    var uph = String(u.phone).replace(/\D/g, "").slice(-10);
+    var mine = list.filter(function (o) {
+      return String(o.phone || "").replace(/\D/g, "").slice(-10) === uph;
+    });
+    document.getElementById("mainView").innerHTML = "<div class='box'>" +
+      "<div style='display:flex;justify-content:space-between;align-items:center;margin-bottom:8px'>" +
+      "<h3 style='margin:0'>📦 मेरे ऑर्डर्स</h3>" +
+      "<button onclick='showEmTermsModal()' style='background:#eff6ff;color:#1d4ed8;border:1px solid #93c5fd;padding:5px 9px;border-radius:6px;font-size:11.5px;font-weight:800'>📜 रिटर्न शर्तें</button></div>" +
+      "<div style='background:#f0fdf4;border:1px solid #16a34a;padding:8px;border-radius:8px;display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:12px'>" +
+      "<span>🎧 <b>24/7 Helpline:</b> 9278189704</span>" +
+      "<a href='tel:9278189704' style='background:#16a34a;color:#fff;padding:5px 10px;border-radius:6px;text-decoration:none;font-weight:800'>📞 Call</a></div>" +
+      (!mine.length ? "<p>अभी तक कोई ऑर्डर नहीं है।</p>" : mine.map(function (o) {
+        var st = String(o.status || "Packed");
+        var dt = o.updatedAt ? new Date(o.updatedAt).toLocaleDateString("hi-IN") : "";
+        var isGroc = !!o.hasGroc || PRODS.some(function (p) { return p.storeType === "GROC" && String(o.item || "").indexOf(p.n) !== -1; });
+        var baseTs = Number(o.deliveredAt || o.updatedAt || 0);
+        var hrsPass = baseTs ? ((Date.now() - baseTs) / 3600000) : 0;
+        var hrsLeft = Math.max(0, Math.ceil(24 - hrsPass));
+        var isExp24 = hrsPass >= 24;
+
+        var retHtml = "";
+        if (st === "Delivered") {
+          if (isGroc) {
+            retHtml = "<div style='margin-top:8px;padding:6px 8px;background:#fef2f2;color:#991b1b;border-radius:6px;font-size:11.5px;font-weight:800'>🥦 किराना सामान (Open-Box जाँच के बाद No-Return)</div>";
+          } else if (isExp24) {
+            retHtml = "<div style='margin-top:8px;padding:7px 8px;background:#f1f5f9;color:#64748b;border:1px solid #cbd5e1;border-radius:6px;font-size:11.5px;font-weight:800;text-align:center'>⏳ 24 घंटे की Return / Replacement समय-सीमा समाप्त (Expired)</div>";
+          } else {
+            retHtml = "<button class='btn' onclick=\"triggerEmReturnBox('" + o.id + "')\" style='background:#ef4444;color:#fff;margin-top:8px;width:100%;font-size:12px'>🔄 Return / Replacement करें (" + hrsLeft + " घंटे शेष)</button>";
+          }
+        }
+
+        var waHelp = EMLIVE.P + "wa." + "me/919278189704?text=" + encodeURIComponent("नमस्ते Express Mart! मेरे ऑर्डर " + o.id + " के बारे में मदद चाहिए।");
+        return "<div style='border:1.5px solid #cbd5e1;border-radius:10px;padding:10px;margin-bottom:10px;background:#fff'>" +
+          "<div style='display:flex;justify-content:space-between;align-items:center'><b>" + o.id + "</b><span style='background:#fef3c7;color:#92400e;padding:3px 8px;border-radius:10px;font-size:11px;font-weight:900'>" + st + "</span></div>" +
+          "<div style='font-size:11px;color:#15803d;margin:5px 0;font-weight:800'>📅 " + dt + " • 100% Open-Box Delivery</div>" +
+          "<div style='color:#0f172a;line-height:1.5;font-size:12.5px'>" + String(o.item || "").replace(/;;/g, "<br>") + "</div>" +
+          "<div style='margin-top:6px;display:flex;justify-content:space-between;align-items:center;border-top:1px dashed #e2e8f0;padding-top:6px'>" +
+          "<b>कुल: ₹" + o.total + " (" + (o.payMode || "COD") + ")</b>" +
+          "<a href='" + waHelp + "' target='_blank' style='color:#15803d;font-size:12px;font-weight:900;text-decoration:none'>💬 WhatsApp Help</a></div>" +
+          retHtml + "</div>";
+      }).join("")) + "</div>";
+  });
+};
 </script>
 </body>
 </html>
