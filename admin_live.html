@@ -1403,6 +1403,47 @@ printInvoiceA4 = function (id) {
   w.document.close();
   setTimeout(function () { w.focus(); w.print(); }, 250);
 };
+var _origSetNodeVer = EMLIVE.setNode;
+EMLIVE.setNode = function (path, data) {
+  return _origSetNodeVer.call(EMLIVE, path, data).then(function (ok) {
+    if (String(path || "").indexOf("products_map") === 0) {
+      _origSetNodeVer.call(EMLIVE, "products_ver", Date.now());
+    }
+    return ok;
+  });
+};
+
+addProdLive = function () {
+  var n = document.getElementById("pName").value.trim(), c = document.getElementById("pCat").value.trim() || "General";
+  var mrp = Number(document.getElementById("pMrp").value || 0), p = Number(document.getElementById("pPrice").value || 0);
+  var rawSn = document.getElementById("pSn").value.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
+  var sn = rawSn || ("SN-" + Math.floor(1000 + Math.random() * 9000));
+  var sizes = document.getElementById("pSizes").value.trim(), colors = document.getElementById("pColors").value.trim();
+  var desc = document.getElementById("pDesc").value.trim();
+  if (!n || !p) return alert("सामान का नाम और बेचने की कीमत ज़रूर डालें!");
+
+  var imgs = UP_IMGS.length ? UP_IMGS.slice() : new Array("logo.png");
+  var itemObj = {
+    sn: sn, storeType: ADMIN_STORE, n: n, c: c, p: p, mrp: mrp,
+    sizes: sizes, colors: colors, desc: desc, img: imgs[0], imgs: imgs,
+    addedAt: Date.now() + 60000
+  };
+
+  FAST_PMAP[sn] = itemObj;
+  if (typeof ADMIN_SEARCH_Q !== "undefined") ADMIN_SEARCH_Q = "";
+  if (typeof ADMIN_ONLY_NOIMG !== "undefined") ADMIN_ONLY_NOIMG = false;
+
+  EMLIVE.setNode("products_map/" + sn, itemObj).then(function () {
+    new Array("pName", "pCat", "pMrp", "pPrice", "pSn", "pSizes", "pColors", "pDesc").forEach(function (id) {
+      var el = document.getElementById(id); if (el) el.value = "";
+    });
+    var pf = document.getElementById("pFiles"); if (pf) pf.value = "";
+    document.getElementById("photoPrev").innerHTML = "";
+    UP_IMGS = new Array();
+    renderAdminProdList();
+    alert("✅ सामान [" + sn + "] सेव हो गया! यह नीचे लिस्ट में सबसे ऊपर और Customer App के (" + (ADMIN_STORE === "GROC" ? "🥦 Grocery Store" : "🛍️ Express Mart") + ") टैब में तुरंत लाइव है!");
+  });
+};
 </script>
 </body>
 </html>
