@@ -943,6 +943,42 @@ openMyOrders = function () {
     });
   }
 })();
+(function lockAppBackButton() {
+  var LAST_SCROLL_Y = 0;
+  var IN_SUB_PAGE = false;
+
+  function isOnHomeScreen() {
+    return !!document.getElementById("pGrid");
+  }
+
+  document.addEventListener("click", function () {
+    if (isOnHomeScreen()) {
+      LAST_SCROLL_Y = window.scrollY || window.pageYOffset || 0;
+    }
+    setTimeout(function () {
+      if (!isOnHomeScreen() && !IN_SUB_PAGE) {
+        IN_SUB_PAGE = true;
+        try { history.pushState({ emPage: "sub" }, ""); } catch (e) {}
+      } else if (isOnHomeScreen()) {
+        IN_SUB_PAGE = false;
+      }
+    }, 60);
+  }, true);
+
+  window.addEventListener("popstate", function () {
+    var pop = document.getElementById("emTermsPop") || document.getElementById("retBoxModal") || document.getElementById("imgZoomModal");
+    if (pop) {
+      pop.remove();
+      try { history.pushState({ emPage: "sub" }, ""); } catch (e) {}
+      return;
+    }
+    if (!isOnHomeScreen() && typeof renderHome === "function") {
+      IN_SUB_PAGE = false;
+      renderHome();
+      setTimeout(function () { window.scrollTo(0, LAST_SCROLL_Y); }, 30);
+    }
+  });
+})();
 </script>
 </body>
 </html>
