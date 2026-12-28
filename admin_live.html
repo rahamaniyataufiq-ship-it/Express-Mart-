@@ -1444,6 +1444,59 @@ addProdLive = function () {
     alert("✅ सामान [" + sn + "] सेव हो गया! यह नीचे लिस्ट में सबसे ऊपर और Customer App के (" + (ADMIN_STORE === "GROC" ? "🥦 Grocery Store" : "🛍️ Express Mart") + ") टैब में तुरंत लाइव है!");
   });
 };
+function renderOrderedPhotoPrev() {
+  var box = document.getElementById("photoPrev");
+  if (!box) return;
+  box.innerHTML = UP_IMGS.map(function (u, i) {
+    var isMain = (i === 0);
+    return "<div onclick='makeCoverImg(" + i + ")' style='display:inline-block;position:relative;margin:3px;cursor:pointer'>" +
+      "<img src='" + u + "' style='width:58px;height:58px;object-fit:cover;border-radius:7px;border:" + (isMain ? "3px solid #16a34a" : "1.5px solid #94a3b8") + "'>" +
+      "<span style='position:absolute;bottom:2px;left:2px;right:2px;background:" + (isMain ? "#16a34a" : "rgba(15,23,42,.75)") + ";color:#fff;font-size:9px;font-weight:900;text-align:center;border-radius:4px;padding:1px 0'>" +
+      (isMain ? "★ 1 (Main)" : (i + 1)) + "</span></div>";
+  }).join("");
+}
+
+function makeCoverImg(idx) {
+  if (!UP_IMGS[idx] || idx === 0) return;
+  var picked = UP_IMGS.splice(idx, 1)[0];
+  UP_IMGS.unshift(picked);
+  renderOrderedPhotoPrev();
+}
+
+(function fixExactPhotoOrder() {
+  var pf = document.getElementById("pFiles");
+  if (!pf) return;
+  var freshInp = pf.cloneNode(true);
+  pf.parentNode.replaceChild(freshInp, pf);
+
+  freshInp.addEventListener("change", function () {
+    if (!this.files || !this.files.length) return;
+    var files = Array.prototype.slice.call(this.files, 0, 8);
+    var ordered = new Array(files.length);
+    var done = 0;
+    document.getElementById("photoPrev").innerHTML = "<span style='font-size:12px;font-weight:800;color:#2563eb'>⏳ फ़ोटो सही क्रम में सेट हो रही हैं...</span>";
+
+    files.forEach(function (file, idx) {
+      var rd = new FileReader();
+      rd.onload = function (ev) {
+        var img = new Image();
+        img.onload = function () {
+          var c = document.createElement("canvas"), s = Math.min(1, 520 / img.width);
+          c.width = img.width * s; c.height = img.height * s;
+          c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+          ordered[idx] = c.toDataURL("image/jpeg", 0.72);
+          done++;
+          if (done === files.length) {
+            UP_IMGS = ordered.filter(Boolean);
+            renderOrderedPhotoPrev();
+          }
+        };
+        img.src = ev.target.result;
+      };
+      rd.readAsDataURL(file);
+    });
+  });
+})();
 </script>
 </body>
 </html>
