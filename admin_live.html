@@ -1497,6 +1497,63 @@ function makeCoverImg(idx) {
     });
   });
 })();
+(function injectBulkEditor() {
+  var box = document.getElementById("prodListBox");
+  if (!box) return;
+  var bar = document.createElement("div");
+  bar.style.cssText = "margin-bottom:8px";
+  bar.innerHTML = "<button onclick='openBulkPriceEditor()' style='width:100%;background:#0f172a;color:#ffe500;padding:10px;border-radius:8px;font-weight:900'>⚡ एक साथ रेट व नाम बदलें (Bulk Editor)</button><div id='bulkEdBox' style='display:none;margin-top:8px'></div>";
+  box.parentNode.insertBefore(bar, box);
+
+  window.openBulkPriceEditor = function () {
+    var ed = document.getElementById("bulkEdBox");
+    if (ed.style.display === "block") { ed.style.display = "none"; return; }
+    ed.style.display = "block";
+    var keys = Object.keys(FAST_PMAP || {});
+    ed.innerHTML = "<div class='card' style='border:2px solid #0f172a;background:#fffbeb'><div style='display:flex;justify-content:space-between;align-items:center;margin-bottom:6px'><b>⚡ तेज़ रेट और नाम एडिटर (" + keys.length + ")</b><button onclick=\"document.getElementById('bulkEdBox').style.display='none'\" style='flex:none;background:#ef4444;color:#fff;padding:3px 8px'>बंद करें</button></div><input id='bkSrch' oninput='filterBulkRows(this.value)' placeholder='🔍 नाम या SN सर्च करें (जैसे Dal, SN-1308)...' style='margin-bottom:8px'><div id='bkRows' style='max-height:420px;overflow-y:auto'>" +
+      keys.map(function (sn) {
+        var p = FAST_PMAP[sn];
+        if (!p || !p.n) return "";
+        return "<div class='bk-row' data-q='" + (sn + " " + p.n).toLowerCase() + "' style='background:#fff;border:1px solid #cbd5e1;border-radius:8px;padding:7px;margin-bottom:6px'>" +
+          "<div style='font-size:11px;color:#1d4ed8;font-weight:900'>" + sn + " (" + (p.c || "") + ")</div>" +
+          "<input id='bkn_" + sn + "' value=\"" + String(p.n).replace(/"/g, "&quot;") + "\" style='margin-top:4px;font-size:12px;padding:6px'>" +
+          "<div class='row' style='margin-top:5px'>" +
+          "<input id='bkm_" + sn + "' type='number' value='" + (p.mrp || 0) + "' placeholder='MRP' style='margin:0;padding:6px'>" +
+          "<input id='bkp_" + sn + "' type='number' value='" + (p.p || 0) + "' placeholder='Price' style='margin:0;padding:6px'>" +
+          "<button onclick=\"saveBulkItem('" + sn + "')\" style='flex:none;background:#16a34a;color:#fff;padding:6px 10px'>Save</button>" +
+          "<button onclick=\"delBulkItem('" + sn + "',this)\" style='flex:none;background:#ef4444;color:#fff;padding:6px 8px'>X</button>" +
+          "</div></div>";
+      }).join("") + "</div></div>";
+  };
+
+  window.filterBulkRows = function (v) {
+    var q = String(v || "").toLowerCase();
+    document.querySelectorAll(".bk-row").forEach(function (r) {
+      r.style.display = r.getAttribute("data-q").indexOf(q) !== -1 ? "block" : "none";
+    });
+  };
+
+  window.saveBulkItem = function (sn) {
+    var p = FAST_PMAP[sn];
+    if (!p) return;
+    p.n = document.getElementById("bkn_" + sn).value.trim() || p.n;
+    p.mrp = Number(document.getElementById("bkm_" + sn).value || 0);
+    p.p = Number(document.getElementById("bkp_" + sn).value || 0);
+    EMLIVE.setNode("products_map/" + sn, p).then(function () {
+      renderAdminProdList();
+      if (window.emToast) emToast("✅ " + sn + " अपडेट हो गया!");
+    });
+  };
+
+  window.delBulkItem = function (sn, btn) {
+    if (!confirm(sn + " को हमेशा के लिए हटाएं?")) return;
+    delete FAST_PMAP[sn];
+    EMLIVE.setNode("products_map/" + sn, null).then(function () {
+      btn.closest(".bk-row").remove();
+      renderAdminProdList();
+    });
+  };
+})();
 </script>
 </body>
 </html>
