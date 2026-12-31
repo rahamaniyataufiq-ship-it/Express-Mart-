@@ -1087,6 +1087,30 @@ openMyOrders = function () {
     if (window.emToast) emToast("✅ आपकी रिक्वेस्ट Admin को भेज दी गई है! सामान आते ही हम " + ph + " पर कॉल करेंगे।");
   };
 })();
+(function routeNotifyViaLiveOrders() {
+  window.sendNotifyReq = function (idx) {
+    var p = PRODS[idx];
+    var nm = document.getElementById("rqName").value.trim();
+    var ph = document.getElementById("rqPhone").value.replace(/\D/g, "").slice(-10);
+    if (!nm || ph.length !== 10) return alert("सही नाम और 10-अंकों का मोबाइल नंबर डालें!");
+    document.getElementById("emReqPop").remove();
+    var reqId = "REQ-" + Math.floor(100000 + Math.random() * 900000);
+    var ordData = {
+      id: reqId,
+      customer: nm,
+      phone: ph,
+      address: "🔔 सामान मँगवाने की डिमांड (Notify Me)",
+      item: "[" + (p.sn || "SN") + "] " + p.n + " (₹" + (p.p || 0) + ") — मँगवाना है",
+      total: Number(p.p || 0),
+      payMode: "DEMAND"
+    };
+    if (window.EMLIVE && EMLIVE.createOrder) {
+      EMLIVE.createOrder(ordData).then(function () {
+        alert("✅ आपकी डिमांड रिक्वेस्ट (" + reqId + ") दुकान पर भेज दी गई है! सामान आते ही हम " + ph + " पर कॉल करेंगे।");
+      });
+    }
+  };
+})();
 </script>
 </body>
 </html>
