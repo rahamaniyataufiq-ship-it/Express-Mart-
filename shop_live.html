@@ -979,6 +979,68 @@ openMyOrders = function () {
     }
   });
 })();
+(function injectNotifyMeSystem() {
+  function isReqItem(p) {
+    return p && (String(p.desc || "").toUpperCase().indexOf("#REQ") !== -1 || String(p.n || "").toUpperCase().indexOf("#REQ") !== -1);
+  }
+
+  window.askNotifyMe = function (idx) {
+    var p = PRODS[idx];
+    if (!p) return;
+    var u = getUser() || { name: "", phone: "" };
+    var old = document.getElementById("emReqPop");
+    if (old) old.remove();
+    var m = document.createElement("div");
+    m.id = "emReqPop";
+    m.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;z-index:9999;padding:14px";
+    m.innerHTML = "<div style='background:#fff;border-radius:12px;padding:15px;max-width:380px;width:100%;border:2px solid #1d4ed8'>" +
+      "<h3 style='margin:0 0 6px;color:#1d4ed8'>🔔 सामान मँगवाएं (Notify Me)</h3>" +
+      "<div style='font-size:12px;color:#334155;margin-bottom:8px'><b>" + p.n + "</b> (₹" + p.p + ")<br>यह सामान अभी स्टॉक में नहीं है। अपना नाम व नंबर दें, दुकान पर आते ही हम आपको कॉल करेंगे!</div>" +
+      "<input id='rqName' value='" + (u.name || "") + "' placeholder='आपका नाम'>" +
+      "<input id='rqPhone' type='tel' value='" + (u.phone || "") + "' placeholder='10-अंकों का मोबाइल नंबर'>" +
+      "<div style='display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px'>" +
+      "<button onclick=\"document.getElementById('emReqPop').remove()\" style='background:#e2e8f0;color:#0f172a;border:none;padding:9px;border-radius:7px;font-weight:800'>रद्द करें</button>" +
+      "<button onclick='sendNotifyReq(" + idx + ")' style='background:#1d4ed8;color:#fff;border:none;padding:9px;border-radius:7px;font-weight:800'>🔔 रिक्वेस्ट भेजें</button>" +
+      "</div></div>";
+    document.body.appendChild(m);
+  };
+
+  window.sendNotifyReq = function (idx) {
+    var p = PRODS[idx];
+    var nm = document.getElementById("rqName").value.trim();
+    var ph = document.getElementById("rqPhone").value.replace(/\D/g, "").slice(-10);
+    if (!nm || ph.length !== 10) return (window.emToast ? emToast("⚠️ सही नाम और 10-अंकों का मोबाइल डालें!") : alert("सही नाम और नंबर डालें!"));
+    document.getElementById("emReqPop").remove();
+    var msg = "🔔 मँगवाएं (Notify Me)\nसामान: [" + p.sn + "] " + p.n + " (₹" + p.p + ")\nग्राहक: " + nm + " (" + ph + ")";
+    if (window.EMLIVE && EMLIVE.ringBell) EMLIVE.ringBell("REQ-" + p.sn + "-" + ph, msg, "🔔 सामान मँगवाएं: " + p.n);
+    if (window.emToast) emToast("✅ आपकी रिक्वेस्ट मिल गई! सामान आते ही हम " + ph + " पर कॉल करेंगे।");
+  };
+
+  if (typeof renderHome === "function") {
+    var _origRH = renderHome;
+    renderHome = function () {
+      _origRH();
+      document.querySelectorAll("#mainView .card").forEach(function (card) {
+        var oc = card.getAttribute("onclick") || "";
+        var m = oc.match(/openProd\((\d+)\)/);
+        if (!m) return;
+        var idx = Number(m[1]);
+        var p = PRODS[idx];
+        if (!isReqItem(p)) return;
+        var dt = card.querySelector(".del-tag");
+        if (dt) { dt.innerText = "⏳ ऑन-डिमांड • 2–4 दिन में उपलब्ध"; dt.style.color = "#1d4ed8"; dt.style.background = "#eff6ff"; }
+        var btn = card.querySelector(".btn");
+        if (btn) {
+          btn.disabled = false;
+          btn.innerText = "🔔 मँगवाएं (Notify Me)";
+          btn.style.cssText = "background:#1d4ed8;color:#fff;border-color:#1e40af;cursor:pointer";
+          btn.setAttribute("onclick", "event.stopPropagation();askNotifyMe(" + idx + ")");
+        }
+      });
+    };
+    renderHome();
+  }
+})();
 </script>
 </body>
 </html>
