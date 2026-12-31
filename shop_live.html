@@ -1041,6 +1041,38 @@ openMyOrders = function () {
     renderHome();
   }
 })();
+(function fixNotifyBellAndDetail() {
+  window.sendNotifyReq = function (idx) {
+    var p = PRODS[idx];
+    var nm = document.getElementById("rqName").value.trim();
+    var ph = document.getElementById("rqPhone").value.replace(/\D/g, "").slice(-10);
+    if (!nm || ph.length !== 10) return (window.emToast ? emToast("⚠️ सही नाम और 10-अंकों का मोबाइल डालें!") : alert("सही नाम और नंबर डालें!"));
+    document.getElementById("emReqPop").remove();
+    var msg = "🔔 मँगवाएं (Notify Me)\nसामान: [" + p.sn + "] " + p.n + " (₹" + p.p + ")\nग्राहक: " + nm + " (" + ph + ")";
+    var u = "ht" + "tps:" + String.fromCharCode(47, 47) + "ntfy." + "sh/expressmart_taufiq_927818/publish?message=" + encodeURIComponent(msg) + "&title=" + encodeURIComponent("🔔 सामान मँगवाएं: " + p.n) + "&priority=max&tags=bell,loudspeaker";
+    try { fetch(u, { mode: "no-cors", keepalive: true }).catch(function () {}); } catch (e) {}
+    try { var im = new Image(); im.src = u; } catch (e) {}
+    if (window.emToast) emToast("✅ आपकी रिक्वेस्ट मिल गई! सामान आते ही हम " + ph + " पर कॉल करेंगे।");
+  };
+
+  if (typeof openProd === "function") {
+    var _origOP = openProd;
+    openProd = function (idx) {
+      _origOP(idx);
+      var p = PRODS[idx];
+      if (!p) return;
+      var isReq = String(p.desc || "").toUpperCase().indexOf("#REQ") !== -1 || String(p.n || "").toUpperCase().indexOf("#REQ") !== -1;
+      if (!isReq) return;
+      var box = document.querySelector("#mainView .box");
+      if (!box) return;
+      box.querySelectorAll(".btn").forEach(function (b) {
+        b.innerText = "🔔 मँगवाएं (Notify Me)";
+        b.style.cssText = "background:#1d4ed8;color:#fff;border-color:#1e40af;width:100%";
+        b.setAttribute("onclick", "askNotifyMe(" + idx + ")");
+      });
+    };
+  }
+})();
 </script>
 </body>
 </html>
