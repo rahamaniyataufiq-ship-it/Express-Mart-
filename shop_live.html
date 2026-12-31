@@ -1073,6 +1073,20 @@ openMyOrders = function () {
     };
   }
 })();
+(function saveNotifyToAdmin() {
+  window.sendNotifyReq = function (idx) {
+    var p = PRODS[idx];
+    var nm = document.getElementById("rqName").value.trim();
+    var ph = document.getElementById("rqPhone").value.replace(/\D/g, "").slice(-10);
+    if (!nm || ph.length !== 10) return (window.emToast ? emToast("⚠️ सही नाम और 10-अंकों का मोबाइल डालें!") : alert("सही नाम और नंबर डालें!"));
+    document.getElementById("emReqPop").remove();
+    var reqId = "REQ_" + Date.now();
+    var rec = { id: reqId, sn: p.sn || "", product: p.n || "", price: p.p || 0, customer: nm, phone: ph, time: Date.now() };
+    if (window.EMLIVE && EMLIVE.setNode) EMLIVE.setNode("item_requests/" + reqId, rec);
+    if (window.EMLIVE && EMLIVE.ringBell) EMLIVE.ringBell(reqId, "🔔 मँगवाएं: " + p.n + " (₹" + p.p + ")\nग्राहक: " + nm + " (" + ph + ")", "🔔 सामान डिमांड: " + p.n);
+    if (window.emToast) emToast("✅ आपकी रिक्वेस्ट Admin को भेज दी गई है! सामान आते ही हम " + ph + " पर कॉल करेंगे।");
+  };
+})();
 </script>
 </body>
 </html>
