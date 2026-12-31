@@ -1554,6 +1554,42 @@ function makeCoverImg(idx) {
     });
   };
 })();
+(function showCustomerItemRequests() {
+  var ordTab = document.getElementById("tab-ord");
+  if (!ordTab) return;
+  var box = document.createElement("div");
+  box.id = "adminReqBox";
+  ordTab.insertBefore(box, ordTab.firstChild);
+
+  window.loadAdminItemReqs = function () {
+    EMLIVE.getNode("item_requests").then(function (obj) {
+      if (!obj || typeof obj !== "object") { box.innerHTML = ""; return; }
+      var list = Object.keys(obj).map(function (k) { return obj[k]; }).filter(Boolean).sort(function (a, b) { return (b.time || 0) - (a.time || 0); });
+      if (!list.length) { box.innerHTML = ""; return; }
+      box.innerHTML = "<div class='card' style='border:2px solid #1d4ed8;background:#eff6ff'>" +
+        "<div style='display:flex;justify-content:space-between;align-items:center;margin-bottom:6px'><b style='color:#1d4ed8'>🔔 सामान मँगवाने की रिक्वेस्ट (" + list.length + ")</b><button onclick='loadAdminItemReqs()' style='flex:none;background:#1d4ed8;color:#fff;padding:3px 8px;font-size:11px'>🔄 Refresh</button></div>" +
+        list.map(function (r) {
+          var wa = EMLIVE.P + "wa." + "me/91" + r.phone + "?text=" + encodeURIComponent("नमस्ते " + r.customer + " जी! Express Mart कौड़ीराम से आपका मँगवाया हुआ सामान [" + r.product + "] दुकान पर आ गया है। क्या हम इसे आज डिलीवर कर दें?");
+          return "<div style='background:#fff;border:1px solid #bfdbfe;border-radius:8px;padding:8px;margin-top:6px;font-size:12px'>" +
+            "<div><b>📦 [" + (r.sn || "SN") + "] " + r.product + " (₹" + r.price + ")</b></div>" +
+            "<div style='color:#334155;margin-top:3px'>👤 <b>" + r.customer + "</b> • 📞 <b>" + r.phone + "</b></div>" +
+            "<div class='row'>" +
+            "<a class='ubtn' href='tel:" + r.phone + "' style='background:#16a34a;color:#fff'>📞 Call</a>" +
+            "<a class='ubtn' href='" + wa + "' target='_blank' style='background:#25d366;color:#fff'>💬 WhatsApp</a>" +
+            "<button onclick=\"delItemReq('" + r.id + "')\" style='flex:none;background:#ef4444;color:#fff'>हटाएं</button>" +
+            "</div></div>";
+        }).join("") + "</div>";
+    });
+  };
+
+  window.delItemReq = function (id) {
+    if (!confirm("इस डिमांड रिक्वेस्ट को हटाएं?")) return;
+    EMLIVE.setNode("item_requests/" + id, null).then(loadAdminItemReqs);
+  };
+
+  loadAdminItemReqs();
+  setInterval(loadAdminItemReqs, 15000);
+})();
 </script>
 </body>
 </html>
