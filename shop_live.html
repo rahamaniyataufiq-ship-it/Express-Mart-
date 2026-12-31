@@ -1022,7 +1022,7 @@ openMyOrders = function () {
       total: 1,
       payMode: "DEMAND"
     }).then(function () {
-      alert("✅ आपकी रिक्वेस्ट (" + reqId + ") दुकान पर भेज दी गई है! सामान आते ही हम " + ph + " पर कॉल करेंगे।");
+      if (window.emToast) emToast("✅ आपकी रिक्वेस्ट (" + reqId + ") दुकान पर भेज दी गई है! सामान आते ही हम " + ph + " पर कॉल करेंगे।");
     });
   };
 
