@@ -400,6 +400,68 @@ function initRiderLive() {
 }
 
 initRiderLive();
+(function enableLivePodCamera() {
+  var POD_DATA = "";
+  var modal = document.getElementById("proofModal");
+  var noteEl = document.getElementById("proofNoteIn");
+  if (!modal || !noteEl) return;
+
+  var box = document.createElement("div");
+  box.style.cssText = "margin:8px 0;padding:8px;border:1.5px dashed #2563eb;border-radius:8px;background:#eff6ff;text-align:center";
+  box.innerHTML = "<label style='display:block;background:#2563eb;color:#fff;padding:8px;border-radius:7px;font-size:12px;font-weight:800;cursor:pointer'>📸 Live Product Photo खींचें" +
+    "<input id='podCamIn' type='file' accept='image/*' capture='environment' style='display:none'></label>" +
+    "<img id='podPrevImg' style='display:none;max-width:100%;max-height:140px;margin:8px auto 0;border-radius:6px;border:1px solid #94a3b8'>";
+  noteEl.parentNode.insertBefore(box, noteEl);
+
+  var cam = document.getElementById("podCamIn");
+  var prev = document.getElementById("podPrevImg");
+  cam.addEventListener("change", function () {
+    var f = cam.files && cam.files[0];
+    if (!f) return;
+    var rd = new FileReader();
+    rd.onload = function (ev) {
+      var im = new Image();
+      im.onload = function () {
+        var c = document.createElement("canvas");
+        var sc = Math.min(1, 360 / im.width);
+        c.width = Math.round(im.width * sc);
+        c.height = Math.round(im.height * sc);
+        c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+        POD_DATA = c.toDataURL("image/jpeg", 0.55);
+        prev.src = POD_DATA;
+        prev.style.display = "block";
+      };
+      im.src = ev.target.result;
+    };
+    rd.readAsDataURL(f);
+  });
+
+  if (typeof window.openStep2Proof === "function") {
+    var _origStep2 = window.openStep2Proof;
+    window.openStep2Proof = function () {
+      POD_DATA = "";
+      cam.value = "";
+      prev.style.display = "none";
+      return _origStep2.apply(this, arguments);
+    };
+  }
+
+  modal.addEventListener("click", function (e) {
+    var b = e.target && e.target.closest("button");
+    if (!b) return;
+    var txt = String(b.innerText || "").toLowerCase();
+    if (txt.indexOf("cancel") !== -1 || txt.indexOf("रद्द") !== -1 || txt.indexOf("close") !== -1 || txt === "x") return;
+    if (!POD_DATA) {
+      e.stopImmediatePropagation();
+      e.preventDefault();
+      if (window.emToast) emToast("⚠️ पहले Live Product Photo खींचें!");
+      return;
+    }
+    if (window.PROOF_TID && window.EMLIVE && EMLIVE.setNode) {
+      EMLIVE.setNode("pod_photos/" + EMLIVE.cid(window.PROOF_TID), { img: POD_DATA, at: Date.now() });
+    }
+  }, true);
+})();
 </script>
 </body>
 </html>
