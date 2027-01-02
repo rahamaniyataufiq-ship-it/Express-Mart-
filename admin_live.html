@@ -1654,6 +1654,80 @@ window.saveBulkItem = function (sn) {
     if (window.emToast) emToast("✅ " + sn + " सेव हो गया: ₹" + updated.p);
   });
 };
+(function captureOriginalBillsAsJpgFixed() {
+  var sc = document.createElement("script");
+  sc.src = "ht" + "tps:" + String.fromCharCode(47, 47) + "cdnjs.cloudflare." + "com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js";
+  document.head.appendChild(sc);
+
+  var _origOpen = window.open;
+  window.open = function (url) {
+    if (url && String(url).trim() !== "") return _origOpen.apply(window, arguments);
+    var htmlBuf = "";
+    return {
+      document: {
+        open: function () { htmlBuf = ""; },
+        write: function (s) { htmlBuf += s; },
+        close: function () { showExactBillJpgModal(htmlBuf); },
+        querySelector: function () { return {}; }
+      },
+      print: function () {},
+      focus: function () {},
+      close: function () {}
+    };
+  };
+
+  function showExactBillJpgModal(rawHtml) {
+    var old = document.getElementById("emBillModal");
+    if (old) old.remove();
+
+    var isA4 = rawHtml.indexOf("REWARD CARD") !== -1 || rawHtml.indexOf("SALE & PACKING") !== -1;
+    var m = rawHtml.match(/EM-[A-Za-z0-9-]+/);
+    var oid = m ? m[0] : Date.now();
+    var fname = (isA4 ? "Bill_A4_" : "Label_3x5_") + oid + ".jpg";
+
+    var wrap = document.createElement("div");
+    wrap.id = "emBillModal";
+    wrap.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:99999;display:flex;flex-direction:column;padding:10px";
+    wrap.innerHTML =
+      "<div style='display:flex;gap:8px;max-width:460px;width:100%;margin:0 auto 8px'>" +
+      "<button id='emDlJpgBtn' style='flex:2;background:#16a34a;color:#fff;padding:12px;border-radius:8px;font-size:14px;font-weight:900;border:2px solid #fff'>⬇️ Download JPG (" + (isA4 ? "A4 Bill" : "3x5 Label") + ")</button>" +
+      "<button onclick=\"document.getElementById('emBillModal').remove()\" style='flex:1;background:#ef4444;color:#fff;padding:12px;border-radius:8px;font-size:14px;font-weight:900;border:2px solid #fff'>✕ बंद</button>" +
+      "</div>" +
+      "<div style='flex:1;overflow:auto;background:#334155;border-radius:8px;padding:8px;text-align:center'>" +
+      "<iframe id='emBillFrame' style='background:#fff;border:0;width:" + (isA4 ? "794px;height:1123px" : "320px;height:560px") + "'></iframe></div>";
+    document.body.appendChild(wrap);
+
+    var ifr = document.getElementById("emBillFrame");
+    var idoc = ifr.contentDocument || ifr.contentWindow.document;
+    idoc.open();
+    idoc.write(rawHtml);
+    idoc.close();
+
+    document.getElementById("emDlJpgBtn").onclick = function () {
+      var btn = this;
+      if (!window.html2canvas) return alert("2 सेकंड रुकें और दोबारा दबाएं!");
+      btn.innerText = "⏳ JPG बन रहा है...";
+      var target = idoc.querySelector(".inv") || idoc.querySelector(".box") || idoc.body;
+      window.html2canvas(target, {
+        scale: 3,
+        useCORS: true,
+        backgroundColor: "#ffffff",
+        windowWidth: isA4 ? 794 : 320
+      }).then(function (cv) {
+        var a = document.createElement("a");
+        a.href = cv.toDataURL("image/jpeg", 0.96);
+        a.download = fname;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        btn.innerText = "✅ JPG डाउनलोड हो गया!";
+      }).catch(function (e) {
+        btn.innerText = "⬇️ Download JPG";
+        alert("त्रुटि: " + e.message);
+      });
+    };
+  }
+})();
 </script>
 </body>
 </html>
