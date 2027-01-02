@@ -1654,6 +1654,98 @@ window.saveBulkItem = function (sn) {
     if (window.emToast) emToast("✅ " + sn + " सेव हो गया: ₹" + updated.p);
   });
 };
+window.EM_SAVE_JPG = function (cv, name) {
+  var a = document.createElement("a");
+  a.href = cv.toDataURL("image/jpeg", 0.95);
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function () { document.body.removeChild(a); }, 500);
+};
+window.EM_WRAP_TXT = function (ctx, txt, x, y, maxW, lh) {
+  var line = "";
+  String(txt || "").split(/\s+/).forEach(function (w) {
+    var t = line ? (line + " " + w) : w;
+    if (ctx.measureText(t).width > maxW && line) {
+      ctx.fillText(line, x, y); line = w; y += lh;
+    } else { line = t; }
+  });
+  if (line) { ctx.fillText(line, x, y); y += lh; }
+  return y;
+};
+if (window.EMLIVE) {
+  EMLIVE.print3x5 = function (o) {
+    var tid = EMLIVE.cid(o && (o.id || o.trackingId));
+    var cv = document.createElement("canvas");
+    cv.width = 600; cv.height = 1000;
+    var c = cv.getContext("2d");
+    c.fillStyle = "#fff"; c.fillRect(0, 0, 600, 1000);
+    c.strokeStyle = "#000"; c.lineWidth = 8;
+    c.strokeRect(18, 18, 564, 964);
+    c.fillStyle = "#000"; c.font = "900 32px Arial";
+    c.fillText("EXPRESS MART", 38, 72);
+    c.fillText(String((o && o.payMode) || "COD").toUpperCase(), 440, 72);
+    c.lineWidth = 6;
+    c.beginPath(); c.moveTo(18, 96); c.lineTo(582, 96); c.stroke();
+    c.font = "900 24px Arial"; c.fillText("KAU / 273413", 38, 148);
+    c.font = "900 28px Arial"; c.fillText("AWB: " + tid, 38, 198);
+    c.strokeRect(38, 224, 240, 66);
+    c.font = "900 36px Arial";
+    c.fillText("Rs." + ((o && o.total) || 0), 54, 270);
+    c.beginPath(); c.moveTo(18, 360); c.lineTo(582, 360); c.stroke();
+    c.font = "900 22px Arial"; c.fillText("DELIVER TO:", 38, 408);
+    c.font = "900 34px Arial";
+    c.fillText(String((o && o.customer) || "Customer"), 38, 456);
+    c.font = "700 26px Arial";
+    EM_WRAP_TXT(c, (o && o.address) || "Kauriram (273413)", 38, 504, 520, 36);
+    c.beginPath(); c.moveTo(18, 860); c.lineTo(582, 860); c.stroke();
+    c.font = "900 22px Arial";
+    c.fillText("100% OPEN-BOX | 24 HR DELIVERY", 38, 908);
+    c.fillText("ID: " + tid, 38, 946);
+    var qr = new Image();
+    qr.crossOrigin = "anonymous";
+    qr.onload = function () {
+      c.drawImage(qr, 340, 120, 210, 210);
+      c.strokeRect(340, 120, 210, 210);
+      EM_SAVE_JPG(cv, "Label_3x5_" + tid + ".jpg");
+    };
+    qr.onerror = function () { EM_SAVE_JPG(cv, "Label_3x5_" + tid + ".jpg"); };
+    qr.src = EMLIVE.qrUrl(tid);
+  };
+}
+window.printInvoiceA4 = function (id) {
+  var o = (window.ALL_LIVE || []).find(function (x) { return x.id === id; });
+  if (!o) return;
+  var cv = document.createElement("canvas");
+  cv.width = 800; cv.height = 1130;
+  var c = cv.getContext("2d");
+  c.fillStyle = "#fff"; c.fillRect(0, 0, 800, 1130);
+  c.strokeStyle = "#000"; c.lineWidth = 4;
+  c.strokeRect(24, 24, 752, 1082);
+  c.fillStyle = "#000"; c.font = "900 34px Arial";
+  c.fillText("EXPRESS MART", 46, 78);
+  c.font = "700 19px Arial";
+  c.fillText("Kauriram, Gorakhpur (273413)", 46, 108);
+  c.fillText("Order: " + o.id + " | " + o.payMode, 470, 78);
+  c.beginPath(); c.moveTo(24, 130); c.lineTo(776, 130); c.stroke();
+  c.font = "700 22px Arial";
+  c.fillText("Customer: " + (o.customer || ""), 46, 172);
+  c.fillText("Mobile: " + (o.phone || ""), 46, 206);
+  var y = EM_WRAP_TXT(c, "Address: " + (o.address || ""), 46, 240, 700, 30) + 18;
+  c.beginPath(); c.moveTo(24, y); c.lineTo(776, y); c.stroke();
+  y += 34;
+  c.font = "900 22px Arial"; c.fillText("ITEMS:", 46, y);
+  y += 34;
+  c.font = "700 20px Arial";
+  String(o.item || "").split(";;").forEach(function (it, i) {
+    y = EM_WRAP_TXT(c, (i + 1) + ". " + it.trim(), 46, y, 700, 28) + 6;
+  });
+  c.font = "900 30px Arial";
+  c.fillText("Total Payable: Rs." + (o.total || 0) + " (" + o.payMode + ")", 46, 1020);
+  c.font = "700 18px Arial";
+  c.fillText("24 Hours Delivery | 100% Open-Box Check Available", 46, 1068);
+  EM_SAVE_JPG(cv, "Bill_A4_" + o.id + ".jpg");
+};
 </script>
 </body>
 </html>
