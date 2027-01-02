@@ -1628,49 +1628,32 @@ function makeCoverImg(idx) {
   addPodButtons();
   setInterval(addPodButtons, 2500);
 })();
-(function fixInstantAdminEdit() {
-  function bumpVer() {
-    var v = String(Date.now());
-    return EMLIVE.setNode("products_ver", v);
-  }
-
-  var _origSet = EMLIVE.setNode;
-  EMLIVE.setNode = function (path, data) {
-    var p = String(path || "");
-    var req = _origSet.call(EMLIVE, p, data);
-    if (p.indexOf("products_map") === 0 || p === "products") {
-      req.then(function () {
-        _origSet.call(EMLIVE, "products_ver", String(Date.now()));
-      });
-    }
-    return req;
-  };
-
-  window.saveBulkItem = function (sn) {
-    var item = (window.FAST_PMAP && FAST_PMAP[sn]) || null;
-    if (!item) return;
-    var nEl = document.getElementById("bkn_" + sn);
-    var mEl = document.getElementById("bkm_" + sn);
-    var pEl = document.getElementById("bkp_" + sn);
-    var updated = Object.assign({}, item, {
-      sn: sn,
-      n: (nEl && nEl.value.trim()) || item.n,
-      mrp: Number((mEl && mEl.value) || 0),
-      p: Number((pEl && pEl.value) || 0),
-      updatedAt: Date.now()
+window.saveBulkItem = function (sn) {
+  var item = (window.FAST_PMAP && FAST_PMAP[sn]) || {};
+  var nEl = document.getElementById("bkn_" + sn);
+  var mEl = document.getElementById("bkm_" + sn);
+  var pEl = document.getElementById("bkp_" + sn);
+  var updated = Object.assign({}, item, {
+    sn: sn,
+    n: (nEl && nEl.value.trim()) || item.n || "",
+    mrp: Number((mEl && mEl.value) || 0),
+    p: Number((pEl && pEl.value) || 0),
+    updatedAt: Date.now()
+  });
+  FAST_PMAP[sn] = updated;
+  var base = EMLIVE.FB;
+  fetch(base + "/products_map/" + sn + ".json", {
+    method: "PUT",
+    body: JSON.stringify(updated)
+  }).then(function () {
+    return fetch(base + "/products_ver.json", {
+      method: "PUT",
+      body: JSON.stringify(String(Date.now()))
     });
-    FAST_PMAP[sn] = updated;
-    EMLIVE.setNode("products_map/" + sn, updated).then(function (ok) {
-      if (!ok) {
-        if (window.emToast) emToast("⚠️ सेव नहीं हुआ, इंटरनेट चेक करें!");
-        return;
-      }
-      bumpVer();
-      if (typeof renderAdminProdList === "function") renderAdminProdList();
-      if (window.emToast) emToast("✅ " + sn + " तुरंत अपडेट और लाइव हो गया!");
-    });
-  };
-})();
+  }).then(function () {
+    if (window.emToast) emToast("✅ " + sn + " सेव हो गया: ₹" + updated.p);
+  });
+};
 </script>
 </body>
 </html>
