@@ -1684,6 +1684,8 @@ window.saveBulkItem = function (sn) {
     var m = rawHtml.match(/EM-[A-Za-z0-9-]+/);
     var oid = m ? m[0] : Date.now();
     var fname = (isA4 ? "Bill_A4_" : "Label_3x5_") + oid + ".jpg";
+    var wPx = isA4 ? 794 : 400;
+    var hPx = isA4 ? 1123 : 620;
 
     var wrap = document.createElement("div");
     wrap.id = "emBillModal";
@@ -1694,7 +1696,7 @@ window.saveBulkItem = function (sn) {
       "<button onclick=\"document.getElementById('emBillModal').remove()\" style='flex:1;background:#ef4444;color:#fff;padding:12px;border-radius:8px;font-size:14px;font-weight:900;border:2px solid #fff'>✕ बंद</button>" +
       "</div>" +
       "<div style='flex:1;overflow:auto;background:#334155;border-radius:8px;padding:8px;text-align:center'>" +
-      "<iframe id='emBillFrame' style='background:#fff;border:0;width:" + (isA4 ? "794px;height:1123px" : "320px;height:560px") + "'></iframe></div>";
+      "<iframe id='emBillFrame' style='background:#fff;border:0;width:" + wPx + "px;height:" + hPx + "px'></iframe></div>";
     document.body.appendChild(wrap);
 
     var ifr = document.getElementById("emBillFrame");
@@ -1702,17 +1704,20 @@ window.saveBulkItem = function (sn) {
     idoc.open();
     idoc.write(rawHtml);
     idoc.close();
+    idoc.body.style.background = "#ffffff";
+    idoc.body.style.padding = isA4 ? "16px" : "8px";
+    idoc.body.style.boxSizing = "border-box";
 
     document.getElementById("emDlJpgBtn").onclick = function () {
       var btn = this;
       if (!window.html2canvas) return alert("2 सेकंड रुकें और दोबारा दबाएं!");
       btn.innerText = "⏳ JPG बन रहा है...";
-      var target = idoc.querySelector(".inv") || idoc.querySelector(".box") || idoc.body;
-      window.html2canvas(target, {
+      window.html2canvas(idoc.body, {
         scale: 3,
         useCORS: true,
         backgroundColor: "#ffffff",
-        windowWidth: isA4 ? 794 : 320
+        width: wPx,
+        windowWidth: wPx
       }).then(function (cv) {
         var a = document.createElement("a");
         a.href = cv.toDataURL("image/jpeg", 0.96);
